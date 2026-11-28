@@ -1,4 +1,4 @@
-import { PADDLE, WIDTH, type Player } from "./config.ts";
+import { PADDLE, TABLE, type Player } from "./config.ts";
 import { clampX } from "./physics.ts";
 
 export type Layout = "single" | "split";
@@ -20,13 +20,23 @@ export class Touches {
 
   /** The paddle x a finger at `nx` asks for. */
   aim(nx: number): number {
-    return clampX(WIDTH / 2 + (nx - 0.5) * WIDTH * this.sensitivity);
+    return clampX(TABLE.w / 2 + (nx - 0.5) * TABLE.w * this.sensitivity);
+  }
+
+  /** Whose half a point at `ny` (0 top to 1 bottom) is. */
+  playerAt(ny: number): Player {
+    return this.layout === "single" || ny >= 0.5 ? 0 : 1;
+  }
+
+  /** Whether a finger is down on this player's paddle right now. */
+  holding(p: Player): boolean {
+    return this.held[p] !== null;
   }
 
   /** A finger lands. Returns the player it drives and the x to aim for, or null if it was ignored. */
   down(id: number, nx: number, ny: number): { player: Player; x: number } | null {
     if (this.owner.has(id)) return null;
-    const player: Player = this.layout === "single" || ny >= 0.5 ? 0 : 1;
+    const player = this.playerAt(ny);
     if (this.held[player] !== null) return null;
     this.owner.set(id, player);
     this.held[player] = id;

@@ -2,9 +2,14 @@ import { AiPlayer } from "./ai.ts";
 import {
   FLOW,
   LEVELS,
+  MACHINE,
   PADDLE,
+  PADDLE_Y,
   PHYSICS as P,
   PRACTICE,
+  SERVE,
+  SHOT,
+  TABLE,
   type Level,
   type Mode,
   type Player,
@@ -13,32 +18,41 @@ import {
   type Rules,
 } from "./config.ts";
 import {
+  clamp,
   movePaddle,
   newWorld,
-  placeForServe,
-  serve,
+  nextBounce,
+  other,
+  reachedPaddle,
+  returnShot,
+  serveShot,
   speedOf,
-  step,
+  stepBall,
+  toss,
+  type BallEvent,
   type Hit,
-  type StepEvent,
   type World,
 } from "./physics.ts";
+import { RallyRules, type Reason, type Verdict } from "./rules.ts";
 import { awardPoint, isDeuce, matchPointFor, newScore, serverFor, type Score } from "./scoring.ts";
 
 /*
- * The match: a state machine that owns the rules, the clock and the dice, and knows nothing about the
- * screen. Time goes in through `advance(seconds)` and the physics runs in fixed steps, so the same
- * inputs always give the same game. A renderer asks `view()` what to draw.
+ * The match: a state machine that owns the clock and the dice and knows nothing about the screen. The
+ * physics (physics.ts) reports what happens to the ball, the rules (rules.ts) decide what it means, and
+ * this decides what happens next. Time goes in through `advance(seconds)` and the physics runs in fixed
+ * steps, so the same inputs always give the same game. A renderer asks `view()` what to draw.
  *
- *   idle -> countdown -> serve -> rally -> point -> (serve | setComplete -> countdown | matchComplete)
- *   any playing phase <-> paused;   any phase -> restarting -> countdown
+ *   idle -> countdown -> serve -> toss -> rally -> point -> (serve | setComplete -> countdown | matchComplete)
+ *   a let: rally -> let -> serve;   any playing phase <-> paused;   any phase -> restarting -> countdown
  */
 export type Phase =
   | "idle"
   | "countdown"
   | "serve"
+  | "toss"
   | "rally"
   | "point"
+  | "let"
   | "paused"
   | "setComplete"
   | "matchComplete"
@@ -46,11 +60,13 @@ export type Phase =
 
 export type GameEvent =
   | { type: "tick"; n: number }
-  | { type: "serve"; server: Player }
+  | { type: "toss"; server: Player }
   | { type: "hit"; hit: Hit; rally: number; combo: number }
-  | { type: "wall" }
+  | { type: "bounce"; side: Player; speed: number }
+  | { type: "net"; kind: "cord" | "block" }
   | { type: "milestone"; rally: number }
-  | { type: "point"; winner: Player | null; rally: number }
+  | { type: "point"; winner: Player | null; rally: number; reason: Reason }
+  | { type: "let" }
   | { type: "setEnd"; winner: Player }
   | { type: "matchEnd"; winner: Player }
   | { type: "matchPoint"; player: Player }
@@ -69,6 +85,7 @@ export interface Stats {
   players: [PlayerStats, PlayerStats];
   longestRally: number;
   rallies: number;
+  lets: number;
   /** Seconds of play (the clock does not run while paused). */
   seconds: number;
 }
@@ -94,9 +111,10 @@ export interface GameOptions {
 }
 
 export interface Effect {
-  kind: "hit" | "wall";
+  kind: "hit" | "bounce" | "net";
   x: number;
   y: number;
+  z: number;
   age: number;
   player: Player | null;
   perfect: boolean;
@@ -105,34 +123,51 @@ export interface Effect {
 
 export interface View {
   phase: Phase;
-  ball: { x: number; y: number; vx: number; vy: number; spin: number; visible: boolean };
+  ball: {
+    x: number;
+    y: number;
+    z: number;
+    vx: number;
+    vy: number;
+    vz: number;
+    top: number;
+    side: number;
+    visible: boolean;
+  };
   paddles: [number, number];
   score: Score;
   server: Player;
+  /** A person serving has to tap: who that is, while the game waits for them. */
+  serveWait: Player | null;
   /** 3, 2, 1 while counting down, otherwise 0. */
   count: number;
-  trail: { x: number; y: number }[];
+  trail: { x: number; y: number; z: number }[];
   rally: number;
   /** 0 to 1, the ball's speed against the fastest it can go. */
   speed: number;
   effects: Effect[];
   /** Who won the last point (null in practice, or when none was played). */
   pointWinner: Player | null;
+  /** Why the last point ended, and whether it was a let. */
+  reason: Reason | null;
   matchPoint: Player | null;
   deuce: boolean;
   winner: Player | null;
   /** Seconds in the current phase. */
   phaseTime: number;
   mode: Mode;
+  /** Training: where the ball will bounce next (practice only). */
+  marker: { x: number; y: number } | null;
 }
 
-const TRAIL = 16;
+const TRAIL = 14;
 
 export class Game {
   readonly mode: Mode;
   readonly rules: Rules;
   phase: Phase = "idle";
   world: World = newWorld();
+  readonly judge = new RallyRules();
   score: Score = newScore(0);
   stats: Stats = this.freshStats();
   winner: Player | null = null;
@@ -143,22 +178,33 @@ export class Game {
   private readonly onEvent?: (e: GameEvent) => void;
   private readonly bots: [AiPlayer | null, AiPlayer | null];
   private readonly speedScale: number;
-  private readonly wall: Player | null;
   private clock = 0;
   private acc = 0;
   private phaseT = 0;
   private lastTick = 0;
   private pausedFrom: Phase = "idle";
   private grace = 0;
+  private hitId = 0;
+  private hitAt = 0;
   private pointWinner: Player | null = null;
+  private reason: Reason | null = null;
   private pending: { setWon: Player | null; matchWon: Player | null } = {
     setWon: null,
     matchWon: null,
   };
   private combo: [number, number] = [0, 0];
-  private trail: { x: number; y: number }[] = [];
-  private effects: { kind: "hit" | "wall"; x: number; y: number; at: number; hit?: Hit }[] = [];
+  private trail: { x: number; y: number; z: number }[] = [];
+  private effects: {
+    kind: Effect["kind"];
+    x: number;
+    y: number;
+    z: number;
+    at: number;
+    hit?: Hit;
+  }[] = [];
+  private marker: { x: number; y: number } | null = null;
   private stepCount = 0;
+  private ev: BallEvent[] = [];
 
   constructor(o: GameOptions) {
     this.mode = o.mode;
@@ -173,13 +219,14 @@ export class Game {
       lv[0] ? new AiPlayer(LEVELS[lv[0]], 0, this.rnd) : null,
       lv[1] ? new AiPlayer(LEVELS[lv[1]], 1, this.rnd) : null,
     ];
+    // Practice: the ball machine stands where the opponent would.
+    if (o.mode === "practice") this.bots[1] = new AiPlayer(MACHINE, 1, this.rnd);
     this.speedScale = o.mode === "practice" ? PRACTICE[o.practiceSpeed ?? "normal"] : 1;
-    this.wall = o.mode === "practice" ? 1 : null;
     this.applyBotSpeeds();
   }
 
   private freshStats(): Stats {
-    return { players: [blank(), blank()], longestRally: 0, rallies: 0, seconds: 0 };
+    return { players: [blank(), blank()], longestRally: 0, rallies: 0, lets: 0, seconds: 0 };
   }
   private applyBotSpeeds() {
     for (const p of [0, 1] as const) {
@@ -202,13 +249,11 @@ export class Game {
   }
 
   private beginCountdown() {
-    this.world.ball.vx = 0;
-    this.world.ball.vy = 0;
     this.lastTick = 0;
     this.go("countdown");
     this.emit({ type: "tick", n: FLOW.countdown });
     this.lastTick = FLOW.countdown;
-    placeForServe(this.world, serverFor(this.score, this.rules));
+    this.restBall(serverFor(this.score, this.rules));
   }
 
   /** A fresh match with the same settings. The old one fades out for a moment. */
@@ -226,8 +271,11 @@ export class Game {
     this.combo = [0, 0];
     this.trail = [];
     this.effects = [];
+    this.marker = null;
     this.pointWinner = null;
+    this.reason = null;
     this.pending = { setWon: null, matchWon: null };
+    this.hitId = 0;
     for (const b of this.bots) b?.reset();
     this.clock = 0;
     this.acc = 0;
@@ -245,19 +293,25 @@ export class Game {
     const back = this.pausedFrom;
     this.go(back);
     // A moment to get the fingers back on the screen before the ball moves again.
-    if (back === "rally") this.grace = 1;
+    if (back === "rally" || back === "toss") this.grace = FLOW.grace;
     this.emit({ type: "resume" });
   }
 
   /** Where the finger or the keyboard wants this player's paddle. Ignored for computer players. */
   setTarget(p: Player, x: number) {
     if (this.bots[p]) return;
-    if (this.mode === "practice" && p === 1) return;
     this.world.paddles[p].target = x;
   }
   /** Nudges the target by `dx` (keyboard play). */
   nudge(p: Player, dx: number) {
     this.setTarget(p, this.world.paddles[p].target + dx);
+  }
+
+  /** A person asks to serve: only the server, only while the game waits for the serve. */
+  serve(p: Player): boolean {
+    if (this.phase !== "serve" || this.judge.server !== p || this.bots[p]) return false;
+    this.startToss();
+    return true;
   }
 
   /** Moves the match on by `dt` seconds. Safe to call with any dt; large gaps are cut short. */
@@ -275,22 +329,29 @@ export class Game {
     }
   }
 
+  private botTargets() {
+    const playing = this.phase === "rally";
+    for (const p of [0, 1] as const) {
+      const bot = this.bots[p];
+      if (!bot) continue;
+      const o = other(p);
+      this.world.paddles[p].target = bot.update(this.world, {
+        t: this.clock,
+        incoming: playing && this.judge.hitter === o,
+        hitAt: this.hitAt,
+        bounced: this.judge.bounced,
+        opponentX: this.world.paddles[o].x,
+        ballId: this.hitId,
+      });
+    }
+  }
+
   private tick(dt: number) {
     this.clock += dt;
     this.phaseT += dt;
     this.stepCount++;
-    if (this.phase === "rally") this.stats.seconds += dt;
-
-    // Computer players choose a target every step.
-    for (const p of [0, 1] as const) {
-      const bot = this.bots[p];
-      if (bot)
-        this.world.paddles[p].target = bot.update(
-          this.clock,
-          this.world,
-          this.world.paddles[p === 0 ? 1 : 0].x,
-        );
-    }
+    if (this.phase === "rally" || this.phase === "toss") this.stats.seconds += dt;
+    this.botTargets();
 
     switch (this.phase) {
       case "restarting":
@@ -302,7 +363,7 @@ export class Game {
         break;
       case "countdown": {
         this.moveOnly(dt);
-        placeForServe(this.world, serverFor(this.score, this.rules));
+        this.restBall(serverFor(this.score, this.rules));
         const n = FLOW.countdown - Math.floor(this.phaseT / FLOW.countdownStep);
         if (n < this.lastTick && n > 0) {
           this.lastTick = n;
@@ -311,20 +372,20 @@ export class Game {
         if (this.phaseT >= FLOW.countdown * FLOW.countdownStep) this.beginServe();
         break;
       }
-      case "serve": {
+      case "serve":
         this.moveOnly(dt);
-        const s = serverFor(this.score, this.rules);
-        placeForServe(this.world, s);
-        if (this.phaseT >= FLOW.serveDelay) {
-          serve(this.world, s, this.rnd() * 2 - 1, this.speedScale);
-          this.rally = 0;
-          this.combo = [0, 0];
-          this.trail = [];
-          this.go("rally");
-          this.emit({ type: "serve", server: s });
-        }
+        this.restBall(this.judge.server);
+        if (this.bots[this.judge.server] && this.phaseT >= FLOW.serveDelay) this.startToss();
         break;
-      }
+      case "toss":
+        if (this.grace > 0) {
+          this.grace -= dt;
+          this.moveOnly(dt);
+          break;
+        }
+        this.moveOnly(dt);
+        this.tossStep(dt);
+        break;
       case "rally":
         if (this.grace > 0) {
           this.grace -= dt;
@@ -346,6 +407,10 @@ export class Game {
           } else this.beginServe();
         }
         break;
+      case "let":
+        this.moveOnly(dt);
+        if (this.phaseT >= FLOW.letHold) this.beginServe();
+        break;
       case "setComplete":
         this.moveOnly(dt);
         if (this.phaseT >= FLOW.setHold) this.beginCountdown();
@@ -360,83 +425,167 @@ export class Game {
     for (const p of this.world.paddles) movePaddle(p, dt);
   }
 
+  /** The ball waits on the server's paddle. */
+  private restBall(server: Player) {
+    const b = this.world.ball;
+    b.x = this.world.paddles[server].x;
+    b.y = PADDLE_Y[server];
+    b.z = SERVE.tossZ;
+    b.vx = b.vy = b.vz = 0;
+    b.top = b.side = 0;
+  }
+
   private beginServe() {
     const s = serverFor(this.score, this.rules);
-    placeForServe(this.world, s);
+    this.judge.begin(s);
+    this.restBall(s);
+    this.trail = [];
+    this.marker = null;
     this.go("serve");
-    const mp = matchPointFor(this.score, this.rules);
+    const mp = this.mode === "practice" ? null : matchPointFor(this.score, this.rules);
     if (mp !== null) this.emit({ type: "matchPoint", player: mp });
   }
 
-  private rallyStep(dt: number) {
-    const ev: StepEvent[] = [];
-    step(this.world, dt, ev, this.speedScale, this.wall);
-    if (this.stepCount % 2 === 0) {
-      this.trail.push({ x: this.world.ball.x, y: this.world.ball.y });
-      if (this.trail.length > TRAIL) this.trail.shift();
-    }
-    for (const e of ev) {
-      if (e.type === "wall") {
-        this.effects.push({
-          kind: "wall",
-          x: this.world.ball.x,
-          y: this.world.ball.y,
-          at: this.clock,
-        });
-        this.emit({ type: "wall" });
-      } else if (e.type === "hit") {
-        this.onHit(e.hit);
-      } else if (e.type === "out") {
-        this.onOut(e.loser);
-        return;
-      }
+  private startToss() {
+    const s = this.judge.server;
+    toss(this.world.ball, s, this.world.paddles[s].x);
+    this.rally = 0;
+    this.combo = [0, 0];
+    this.reason = null;
+    this.pointWinner = null;
+    this.go("toss");
+    this.emit({ type: "toss", server: s });
+  }
+
+  /** The ball rises and falls; at the right height on the way down the server strikes it. */
+  private tossStep(dt: number) {
+    const b = this.world.ball;
+    this.ev.length = 0;
+    stepBall(b, dt, this.ev);
+    if (b.vz < 0 && b.z <= SERVE.strikeZ) {
+      const s = this.judge.server;
+      const paddle = this.world.paddles[s];
+      const plan = serveShot(b, s, paddle, this.speedScale);
+      this.judge.hit(s);
+      this.hitId++;
+      this.hitAt = this.clock;
+      const hit: Hit = {
+        player: s,
+        u: 0,
+        power: 0,
+        perfect: false,
+        smash: false,
+        speed: Math.hypot(plan.vx, plan.vy),
+        top: 0,
+        side: b.side,
+        legal: plan.legal,
+      };
+      this.afterHit(hit, true);
+      this.go("rally");
     }
   }
 
-  private onHit(h: Hit) {
+  private rallyStep(dt: number) {
+    const b = this.world.ball;
+    const prevY = b.y;
+    this.ev.length = 0;
+    movePaddle(this.world.paddles[0], dt);
+    movePaddle(this.world.paddles[1], dt);
+    stepBall(b, dt, this.ev);
+    if (this.stepCount % 2 === 0) {
+      this.trail.push({ x: b.x, y: b.y, z: b.z });
+      if (this.trail.length > TRAIL) this.trail.shift();
+    }
+    for (const e of this.ev) {
+      let v: Verdict = null;
+      if (e.type === "bounce") {
+        this.effects.push({ kind: "bounce", x: e.x, y: e.y, z: 0, at: this.clock });
+        this.marker = null;
+        this.emit({ type: "bounce", side: e.side, speed: e.speed });
+        v = this.judge.bounce(e.side);
+      } else if (e.type === "net") {
+        this.effects.push({ kind: "net", x: e.x, y: TABLE.netY, z: e.z, at: this.clock });
+        this.emit({ type: "net", kind: e.kind });
+        v = this.judge.net(e.kind);
+      } else if (e.type === "floor") {
+        v = this.judge.floor();
+      }
+      if (v) {
+        this.resolve(v);
+        return;
+      }
+    }
+    for (const p of [0, 1] as const) {
+      if (!this.judge.canHit(p)) continue;
+      const r = reachedPaddle({ y: prevY }, b, p, this.world.paddles[p]);
+      if (!r) continue;
+      b.x = r.x;
+      b.z = r.z;
+      const bot = this.bots[p];
+      const hit = returnShot(b, p, this.world.paddles[p], {
+        rally: this.rally,
+        scale: this.speedScale,
+        bonus: bot?.bonus(),
+      });
+      this.judge.hit(p);
+      this.hitId++;
+      this.hitAt = this.clock;
+      this.afterHit(hit, false);
+      if (this.mode === "practice" && p === 1) {
+        const nb = nextBounce(b);
+        this.marker = nb ? { x: nb.x, y: nb.y } : null;
+      }
+      break;
+    }
+  }
+
+  private afterHit(h: Hit, isServe: boolean) {
     this.rally++;
     const ps = this.stats.players[h.player];
     ps.hits++;
-    if (h.perfect) {
+    if (!isServe && h.perfect) {
       ps.perfect++;
       this.combo[h.player]++;
       ps.maxCombo = Math.max(ps.maxCombo, this.combo[h.player]);
-    } else this.combo[h.player] = 0;
+    } else if (!isServe) this.combo[h.player] = 0;
     if (h.smash) ps.smashes++;
     ps.maxSpeed = Math.max(ps.maxSpeed, h.speed);
     this.stats.longestRally = Math.max(this.stats.longestRally, this.rally);
-    this.effects.push({
-      kind: "hit",
-      x: this.world.ball.x,
-      y: this.world.ball.y,
-      at: this.clock,
-      hit: h,
-    });
+    const b = this.world.ball;
+    this.effects.push({ kind: "hit", x: b.x, y: b.y, z: b.z, at: this.clock, hit: h });
     this.emit({ type: "hit", hit: h, rally: this.rally, combo: this.combo[h.player] });
     if ((FLOW.milestones as readonly number[]).includes(this.rally)) {
       this.emit({ type: "milestone", rally: this.rally });
     }
   }
 
-  private onOut(loser: Player) {
+  /** The rules have decided. Exactly one verdict is acted on per rally (the judge goes quiet after it). */
+  private resolve(v: Exclude<Verdict, null>) {
+    if (v.kind === "let") {
+      this.stats.lets++;
+      this.reason = null;
+      this.go("let");
+      this.emit({ type: "let" });
+      return;
+    }
     this.stats.rallies++;
     const rally = this.rally;
+    this.reason = v.reason;
     if (this.mode === "practice") {
       // No score: the rally just ends and a new ball is served.
       this.pointWinner = null;
       this.pending = { setWon: null, matchWon: null };
       this.go("point");
-      this.emit({ type: "point", winner: null, rally });
+      this.emit({ type: "point", winner: null, rally, reason: v.reason });
       return;
     }
-    const winner: Player = loser === 0 ? 1 : 0;
-    const r = awardPoint(this.score, this.rules, winner);
-    this.stats.players[winner].points++;
+    const r = awardPoint(this.score, this.rules, v.winner);
+    this.stats.players[v.winner].points++;
     this.score = r.score;
-    this.pointWinner = winner;
+    this.pointWinner = v.winner;
     this.pending = { setWon: r.setWon, matchWon: r.matchWon };
     this.go("point");
-    this.emit({ type: "point", winner, rally });
+    this.emit({ type: "point", winner: v.winner, rally, reason: v.reason });
   }
 
   /** Where everything is right now, for the renderer. */
@@ -448,40 +597,48 @@ export class Game {
         ? Math.max(1, FLOW.countdown - Math.floor(this.phaseT / FLOW.countdownStep))
         : 0;
     const mp = this.mode === "practice" ? null : matchPointFor(this.score, this.rules);
+    const server = serverFor(this.score, this.rules);
     return {
       phase: this.phase,
       ball: {
         x: b.x,
         y: b.y,
+        z: b.z,
         vx: b.vx,
         vy: b.vy,
-        spin: b.spin,
+        vz: b.vz,
+        top: b.top,
+        side: b.side,
         visible: phase !== "idle" && phase !== "restarting",
       },
       paddles: [this.world.paddles[0].x, this.world.paddles[1].x],
       score: this.score,
-      server: serverFor(this.score, this.rules),
+      server,
+      serveWait: phase === "serve" && !this.bots[server] ? server : null,
       count,
       trail: this.trail,
       rally: this.rally,
-      speed: Math.min(1, speedOf(b) / (P.maxSpeed * this.speedScale)),
+      speed: clamp(speedOf(b) / SHOT.speedMax, 0, 1),
       effects: this.effects
         .filter((f) => this.clock - f.at < 0.55)
         .map((f) => ({
           kind: f.kind,
           x: f.x,
           y: f.y,
+          z: f.z,
           age: this.clock - f.at,
           player: f.hit?.player ?? null,
           perfect: f.hit?.perfect ?? false,
           smash: f.hit?.smash ?? false,
         })),
       pointWinner: this.pointWinner,
+      reason: this.reason,
       matchPoint: mp,
       deuce: this.mode !== "practice" && isDeuce(this.score, this.rules),
       winner: this.winner,
       phaseTime: this.phaseT,
       mode: this.mode,
+      marker: this.mode === "practice" ? this.marker : null,
     };
   }
 }

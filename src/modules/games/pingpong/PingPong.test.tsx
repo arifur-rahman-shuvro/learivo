@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { TABLE } from "./config.ts";
 import PingPong from "./PingPong.tsx";
 
 /*
@@ -10,7 +11,8 @@ const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 const press = (name: RegExp | string) => fireEvent.click(screen.getByRole("button", { name }));
 const text = (id: string) => screen.getByTestId(id).textContent;
 const stage = () => screen.getByRole("group", { name: /^Table/ });
-const paddles = () => [Number(stage().dataset.p0), Number(stage().dataset.p1)];
+/** Paddle positions as a fraction of the table width, which is how the tests think about them. */
+const paddles = () => [Number(stage().dataset.p0) / TABLE.w, Number(stage().dataset.p1) / TABLE.w];
 const settingsKey = "learivo.pingpong.settings";
 const saved = () => JSON.parse(window.localStorage.getItem(settingsKey)!);
 
@@ -21,9 +23,22 @@ function setup(preset?: Record<string, unknown>) {
   render(<PingPong onExit={exit} onFinish={finish} />);
   return { exit, finish };
 }
-/** Plays with no fingers on the screen until `done` is true (or fails). */
-function until(done: () => boolean, limitMs = 240000) {
-  for (let t = 0; t < limitMs && !done(); t += 100) tick(100);
+/** A person who only ever taps to serve: taps in the server's half whenever the game is waiting. */
+function tapServe() {
+  const w = stage().dataset.wait;
+  if (w === "0" || w === "1") {
+    const ny = w === "0" ? 0.9 : 0.1;
+    fireEvent.pointerDown(stage(), { pointerId: 99, clientX: cx(0.5), clientY: ny * 640 });
+    fireEvent.pointerUp(stage(), { pointerId: 99 });
+  }
+}
+/** Plays, tapping to serve and never moving the paddle, until `done` is true (or fails). */
+function until(done: () => boolean, limitMs = 900000, each?: (step: number) => void) {
+  for (let t = 0, i = 0; t < limitMs && !done(); t += 100, i++) {
+    tick(100);
+    each?.(i);
+    if (screen.queryByTestId("result") === null) tapServe();
+  }
   expect(done()).toBe(true);
 }
 const start = () => {
@@ -33,20 +48,20 @@ const start = () => {
     left: 0,
     top: 0,
     width: 360,
-    height: 600,
+    height: 640,
     right: 360,
-    bottom: 600,
+    bottom: 640,
     x: 0,
     y: 0,
     toJSON: () => ({}),
   });
 };
-/** Table x (0..1) to a clientX on the 360 px wide picture. */
-const cx = (tx: number) => 20 + tx * 320;
+/** Table x (0..1) to a clientX on the 360 px wide picture (the table is 300 px wide, 30 px in). */
+const cx = (tx: number) => 30 + tx * 300;
 const down = (id: number, tx: number, ny: number) =>
-  fireEvent.pointerDown(stage(), { pointerId: id, clientX: cx(tx), clientY: ny * 600 });
+  fireEvent.pointerDown(stage(), { pointerId: id, clientX: cx(tx), clientY: ny * 640 });
 const move = (id: number, tx: number) =>
-  fireEvent.pointerMove(stage(), { pointerId: id, clientX: cx(tx), clientY: 300 });
+  fireEvent.pointerMove(stage(), { pointerId: id, clientX: cx(tx), clientY: 320 });
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -139,7 +154,7 @@ describe("Mini table tennis home", () => {
 
 describe("a match against the computer", () => {
   it("counts down, serves, and the computer scores when you do not move", () => {
-    setup({ mode: "ai", level: "normal", target: 5 });
+    setup({ mode: "ai", level: "normal", target: 5, bestOf: 1 });
     start();
     expect(text("score-0")).toBe("0");
     expect(text("score-1")).toBe("0");
@@ -147,7 +162,7 @@ describe("a match against the computer", () => {
     expect(Number(text("score-0")) + Number(text("score-1"))).toBe(1);
   });
   it("a finished match shows the winner, keeps the records and reports once", () => {
-    const { finish } = setup({ mode: "ai", level: "easy", target: 5 });
+    const { finish } = setup({ mode: "ai", level: "easy", target: 5, bestOf: 1 });
     start();
     until(() => screen.queryByTestId("result") !== null);
     expect(text("winner")).toMatch(/You win!|You lose/);
@@ -161,7 +176,7 @@ describe("a match against the computer", () => {
     expect(finish).toHaveBeenCalledTimes(1);
   });
   it("Rematch starts a fresh match at 0 - 0", () => {
-    setup({ mode: "ai", level: "easy", target: 5 });
+    setup({ mode: "ai", level: "easy", target: 5, bestOf: 1 });
     start();
     until(() => screen.queryByTestId("result") !== null);
     press("Rematch");
@@ -247,9 +262,15 @@ describe("two players on one phone", () => {
     expect(screen.getByText("Player 2")).toBeTruthy();
   });
   it("a finished match counts as a 2 Player match", () => {
-    setup({ mode: "local", target: 5 });
+    setup({ mode: "local", target: 5, bestOf: 1 });
     start();
-    until(() => screen.queryByTestId("result") !== null);
+    down(7, 0.97, 0.1); // player 2 parks a thumb in the corner and never returns a ball
+    down(1, 0.5, 0.9); // player 1 sweeps the paddle side to side
+    until(
+      () => screen.queryByTestId("result") !== null,
+      900000,
+      (i) => move(1, i % 12 < 6 ? 0.1 : 0.9),
+    );
     expect(text("winner")).toMatch(/Player [12] wins!/);
     const rec = JSON.parse(window.localStorage.getItem("learivo.pingpong.stats")!);
     expect(rec.localMatches).toBe(1);
@@ -287,7 +308,7 @@ describe("pause and restart", () => {
     expect(screen.queryByTestId("pause")).toBeNull();
   });
   it("Restart starts again at 0 - 0 and Main menu goes home", () => {
-    setup({ mode: "ai", level: "easy", target: 5 });
+    setup({ mode: "ai", level: "easy", target: 5, bestOf: 1 });
     start();
     until(() => text("score-0") !== "0" || text("score-1") !== "0");
     press("Pause");
@@ -314,7 +335,7 @@ describe("pause and restart", () => {
 });
 
 describe("practice and statistics", () => {
-  it("practice has no score, only a rally counter, and the wall sends the ball back", () => {
+  it("practice has no score, only a rally counter, and the machine sends the ball back", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     setup({ mode: "practice" });
     start();

@@ -1,9 +1,11 @@
 /*
- * Mini table tennis: every number that tunes the feel lives here (no other file has a magic number).
+ * Mini ping pong: every number that tunes the feel lives here (no other file has a magic number).
  *
- * The table is seen from above. x runs left to right from 0 to 1, y runs down from 0 to HEIGHT.
- * Player 0 is at the bottom, player 1 at the top. Speeds are table units per second. Nothing here
- * touches the screen, so all of it can be unit tested.
+ * The table is seen from above, in metres, with the official singles proportions: x runs across the
+ * 1.525 m width, y runs along the 2.74 m length, z is the height above the table top. Player 0 stands
+ * at the bottom (large y), player 1 at the top (y near 0), the net is at y = 1.37. The ball is simulated
+ * in 3D (x, y, z) and drawn on the table plane with a shadow, so bounce, net clearance and serves behave
+ * like the real sport. Nothing here touches the screen, so all of it can be unit tested.
  */
 export type Player = 0 | 1;
 export type Rnd = () => number;
@@ -11,79 +13,167 @@ export type Mode = "ai" | "local" | "practice";
 export type Level = "easy" | "normal" | "hard" | "expert";
 export type PracticeSpeed = "slow" | "normal" | "fast";
 
-export const WIDTH = 1;
-export const HEIGHT = 1.6;
-
-export const BALL_R = 0.028;
-export const PADDLE = {
-  halfW: 0.12,
-  halfT: 0.016,
-  /** Distance from the table edge to the paddle's centre line. */
-  inset: 0.085,
-  /** Fastest a paddle can travel (finger or AI), units per second. */
-  maxSpeed: 3.4,
+/** Standard singles table (ITTF), in metres. */
+export const TABLE = {
+  w: 1.525,
+  l: 2.74,
+  /** The net crosses the middle of the length. */
+  netY: 1.37,
+  netH: 0.1525,
+  /** The net posts stand this far outside the table's sides; a ball passing outside misses the net. */
+  postOut: 0.1525,
 } as const;
-export const PADDLE_Y: Record<Player, number> = { 0: HEIGHT - PADDLE.inset, 1: PADDLE.inset };
+
+/** The ball is 40 mm across; the drawing makes it larger so it can be seen (BALL_VISUAL). */
+export const BALL_R = 0.02;
+export const BALL_VISUAL = 2.3;
+
+export const PADDLE = {
+  halfW: 0.14,
+  /** The paddle stands just beyond the table's end line. */
+  inset: 0.14,
+  /** Highest point above the table top the paddle can reach, and the lowest. */
+  reachUp: 0.55,
+  reachDown: -0.1,
+  /** Fastest a paddle can travel sideways (finger or computer), metres per second. */
+  maxSpeed: 3.2,
+  /** How quickly the paddle follows the finger (per second); higher is snappier. */
+  follow: 26,
+} as const;
+export const PADDLE_Y: Record<Player, number> = {
+  0: TABLE.l + PADDLE.inset,
+  1: -PADDLE.inset,
+};
 
 export const PHYSICS = {
   /** Fixed simulation step; the screen frame rate never changes the physics. */
   step: 1 / 120,
   /** Most steps run for one frame (a slow phone catches up, a hidden tab does not). */
   maxSteps: 12,
-  serveSpeed: 1.15,
-  /** Ball speed grows by this much on every hit, up to maxSpeed. */
-  hitGain: 0.035,
-  maxSpeed: 2.7,
-  /** Largest angle the ball can leave the paddle at, in degrees from straight up the table. */
-  maxAngle: 52,
-  /** Extra angle from the paddle's own sideways speed (fraction of maxSpeed => degrees). */
-  velAngle: 10,
-  /** Hitting the ball near the middle of the paddle is a perfect hit. */
-  perfectZone: 0.22,
-  perfectBoost: 1.05,
-  /** A paddle moving at least this fast (units/s) when it hits is a smash. */
-  smashSpeed: 1.6,
-  smashBoost: 1.12,
-  wallBounce: 0.98,
-  /** Sideways push on the ball from spin, and how quickly spin dies away. */
-  spinCurve: 0.9,
-  spinDecay: 0.55,
-  spinFromVelocity: 0.35,
-  spinFromOffset: 0.9,
-  maxSpin: 1.6,
-  /** The ball never flies flatter than this fraction of its speed along the table. */
-  minForward: 0.55,
+  /**
+   * Real gravity is 9.81, but real table tennis is far too quick to follow on a phone. Time here runs
+   * about twice as slow as the real sport, so gravity is a quarter of 9.81 and speeds are half; the arcs
+   * have the real shape.
+   */
+  gravity: 2.45,
+  /** Air drag: the share of speed lost per second. */
+  drag: 0.05,
+  /** Vertical energy kept on a table bounce. */
+  restitution: 0.88,
+  /** Horizontal speed lost on a table bounce. */
+  bounceFriction: 0.07,
+  /** Magnus effect: sideways and up/down acceleration from spin, per m/s of ball speed. */
+  sideCurve: 0.35,
+  topDip: 0.28,
+  maxSideAccel: 1.0,
+  maxTopAccel: 1.0,
+  /** Spin fades by this share per second, and is mostly lost on a table bounce. */
+  spinDecay: 0.15,
+  bounceSpinKeep: 0.6,
+  /** Topspin speeds the ball up off the table (and backspin slows it) by this much at full spin. */
+  bounceTopKick: 0.2,
+  /** Sidespin kicks the ball sideways off the table by this many m/s at full spin. */
+  bounceSideKick: 0.5,
+  /** A ball that skims the top of the net by less than this just clips the cord and carries on. */
+  cordBand: 0.022,
+  /** The ball is lost when it falls this far below the table top. */
+  floor: -0.8,
+  /** The ball never takes longer than this to settle (seconds) or the point is decided. */
+  maxFlight: 6,
+} as const;
+
+/** Shots. Power runs from 0 (a soft push) to 1 (an all-out smash). */
+export const SHOT = {
+  /** Speed along the table (m/s) at power 0 and at power 1. */
+  speedMin: 2.0,
+  speedMax: 5.2,
+  /** How far past the net the ball lands (m) at power 0 and 1: a full-power smash lands past the end line. */
+  depthMin: 0.28,
+  depthMax: 1.43,
+  /** Power starts here, then adds the incoming ball's speed and the paddle's own speed. */
+  base: 0.3,
+  fromBall: 0.35,
+  fromPaddle: 0.45,
+  /** Rally length adds a little power (up to rallyCap), so long rallies speed up. */
+  rallyGain: 0.012,
+  rallyCap: 0.4,
+  /** Ball speeds (m/s) that count as the slowest and fastest incoming ball. */
+  ballSlow: 2.0,
+  ballFast: 5.2,
+  /** Where on the paddle the ball lands sets the angle: share of the half table width at the paddle's edge. */
+  angleFromOffset: 0.62,
+  angleFromSpeed: 0.22,
+  /** The ball never aims closer than this to a side line (m). */
+  sideMargin: 0.07,
+  /** Spin from power: topspin above `spinPivot`, backspin below it. */
+  spinPivot: 0.4,
+  spinGain: 2.5,
+  /** Sidespin from the paddle's sideways speed (1 = the fastest paddle). */
+  sideGain: 0.85,
+  /** A hit this close to the paddle middle (share of half width) is a perfect hit; this much power is a smash. */
+  perfectZone: 0.25,
+  smashPower: 0.82,
+  /** Share of a sideways landing error the planner corrects (the rest is the curve of the spin). */
+  curveFix: 0.6,
+  /** The ball should clear the net by at least this much (m) for a shot to count as clearing it. */
+  netMargin: 0.035,
+  /** Candidate launch heights tried by the planner (m/s). */
+  vzMin: -0.5,
+  vzMax: 3.2,
+  /** The planner tries launch speeds in coarse steps, then in fine steps around the best one. */
+  vzCoarse: 0.12,
+  vzFine: 0.01,
+} as const;
+
+/** The assisted quick serve: the server taps, the game tosses the ball, lets it fall and strikes it. */
+export const SERVE = {
+  tossZ: 0.18,
+  /** At least 16 cm above the start (the real rule); the toss rises this high. */
+  tossRise: 0.3,
+  strikeZ: 0.26,
+  speed: 2.3,
+  /** First bounce on the server's half and second bounce on the receiver's half, as depths (m). */
+  firstDepth: 0.55,
+  secondDepth: 0.7,
+  /** Serve aim across the table from where the paddle stands and how it moves. */
+  crossFromPaddle: 0.6,
+  crossFromSpeed: 0.12,
 } as const;
 
 /** How the match moves between points. Times in seconds. */
 export const FLOW = {
   countdown: 3,
   countdownStep: 0.8,
-  serveDelay: 0.75,
-  pointHold: 1.15,
+  /** A computer server waits this long before tossing. */
+  serveDelay: 0.9,
+  pointHold: 1.25,
+  letHold: 0.9,
   setHold: 1.9,
   restart: 0.35,
+  /** The first moments after Resume are slow to give the fingers time to find the paddles. */
+  grace: 0.9,
   /** Pops up at these rally lengths. */
   milestones: [5, 10, 20, 30],
 } as const;
 
-export const PRACTICE: Record<PracticeSpeed, number> = { slow: 0.75, normal: 1, fast: 1.3 };
+export const PRACTICE: Record<PracticeSpeed, number> = { slow: 0.78, normal: 1, fast: 1.25 };
 
 export interface AiCfg {
   label: string;
   blurb: string;
-  /** The AI sees the ball this long ago (seconds). */
+  /** The AI starts moving this long after the opponent hits (seconds). */
   reaction: number;
-  /** How fast its paddle can move. */
+  /** How fast its paddle can move (m/s). */
   speed: number;
-  /** Size of the random aiming error, in table units. */
+  /** Size of the random aiming error, in metres. */
   error: number;
   /** Chance per incoming ball that it misjudges badly. */
   mistake: number;
   /** 0 to 1: how much it tries to hit the ball away from the human. */
   placement: number;
-  /** 0 to 1: how well it allows for spin and wall bounces when it predicts. */
-  prediction: number;
+  /** Extra power it puts into its shots (0 to 0.5), and how much that power wobbles. */
+  drive: number;
+  wobble: number;
 }
 
 export const LEVELS: Record<Level, AiCfg> = {
@@ -91,42 +181,58 @@ export const LEVELS: Record<Level, AiCfg> = {
     label: "Easy",
     blurb: "Slow to react, often misses",
     reaction: 0.3,
-    speed: 0.85,
+    speed: 1.5,
     error: 0.1,
     mistake: 0.2,
     placement: 0,
-    prediction: 0.5,
+    drive: 0,
+    wobble: 0.1,
   },
   normal: {
     label: "Normal",
     blurb: "A fair rally partner",
     reaction: 0.2,
-    speed: 1.35,
+    speed: 2.2,
     error: 0.055,
     mistake: 0.09,
     placement: 0.35,
-    prediction: 0.8,
+    drive: 0.04,
+    wobble: 0.1,
   },
   hard: {
     label: "Hard",
     blurb: "Quick and aims away from you",
     reaction: 0.13,
-    speed: 1.8,
+    speed: 2.8,
     error: 0.035,
     mistake: 0.05,
     placement: 0.75,
-    prediction: 1,
+    drive: 0.07,
+    wobble: 0.08,
   },
   expert: {
     label: "Expert",
     blurb: "Rarely misses, plays the angles",
-    reaction: 0.09,
-    speed: 2.4,
+    reaction: 0.08,
+    speed: 3.2,
     error: 0.018,
     mistake: 0.02,
     placement: 1,
-    prediction: 1,
+    drive: 0.1,
+    wobble: 0.06,
   },
+};
+/** The practice ball machine: always gets the ball back, gently, to somewhere near the middle. */
+export const MACHINE: AiCfg = {
+  label: "Ball machine",
+  blurb: "Returns every ball, gently",
+  reaction: 0,
+  speed: 4,
+  error: 0.02,
+  mistake: 0,
+  placement: 0,
+  drive: -0.12,
+  wobble: 0.05,
 };
 export const LEVEL_ORDER: readonly Level[] = ["easy", "normal", "hard", "expert"];
 
@@ -137,7 +243,7 @@ export interface Rules {
   /** Sets in the match: 1, 3 or 5 (best of). */
   bestOf: 1 | 3 | 5;
 }
-export const DEFAULT_RULES: Rules = { target: 11, winBy: 2, bestOf: 1 };
+export const DEFAULT_RULES: Rules = { target: 11, winBy: 2, bestOf: 3 };
 export const TARGETS: readonly Rules["target"][] = [5, 7, 11, 21];
 export const BEST_OF: readonly Rules["bestOf"][] = [1, 3, 5];
 

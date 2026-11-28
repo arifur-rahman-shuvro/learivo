@@ -39,7 +39,7 @@ export const DEFAULT_SETTINGS: Settings = {
   level: "normal",
   practiceSpeed: "normal",
   target: 11,
-  bestOf: 1,
+  bestOf: 3,
 };
 
 const SETTINGS_KEY = "learivo.pingpong.settings";

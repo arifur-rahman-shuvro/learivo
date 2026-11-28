@@ -211,3 +211,11 @@
     animation: none;
   }
 }
+
+.pp-serve {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent, #4f8cff) 22%, transparent);
+}
