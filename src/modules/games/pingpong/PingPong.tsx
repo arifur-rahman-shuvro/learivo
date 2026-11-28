@@ -17,6 +17,7 @@ import {
 } from "./config.ts";
 import { KEY_SPEED, Touches } from "./controls.ts";
 import { Game, type GameEvent, type View } from "./game.ts";
+import type { Reason } from "./rules.ts";
 import { H, W, draw, tableX } from "./render.ts";
 import {
   loadRecord,
@@ -33,7 +34,7 @@ import "./pingpong.css";
 const MODE_INFO: Record<Mode, { label: string; hint: string }> = {
   ai: { label: "Vs Computer", hint: "One thumb, four levels" },
   local: { label: "2 Players", hint: "Share the phone, one thumb each" },
-  practice: { label: "Practice", hint: "Rally against the wall, no score" },
+  practice: { label: "Practice", hint: "A ball machine and a landing marker, no score" },
 };
 const MODE_ORDER: readonly Mode[] = ["ai", "local", "practice"];
 
@@ -168,14 +169,23 @@ export default function PingPong({ onExit, onFinish }: GameProps) {
       >
         <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
           <li>Slide a finger left and right to move your paddle. Your paddle is at the bottom.</li>
-          <li>Return the ball. If it gets past your paddle, your opponent scores.</li>
           <li>
-            Hit with the middle of the paddle for a perfect hit: faster and straighter. Hit near the
-            edge to send the ball sideways. Move the paddle fast as you hit for a smash.
+            Tap to serve. The ball is tossed up and struck as it falls. A serve must bounce on your
+            side, then on your opponent&apos;s side.
           </li>
-          <li>The ball speeds up every hit. A long rally gets quick, so stay centred.</li>
           <li>
-            First to 11 wins, and you must win by two points. Deuce means both are one point away.
+            A return must bounce once on your side and go over the net. Let it bounce twice, hit it
+            out or into the net, and your opponent scores. A serve that touches the net but lands
+            right is a let and is served again.
+          </li>
+          <li>
+            The ball has height: watch its shadow on the table. Hit with the middle of the paddle
+            for a straight shot, near the edge to angle it. Move the paddle as you hit for pace and
+            spin. A hard shot can fly long.
+          </li>
+          <li>
+            First to 11 wins a game, and you must win by two. Serve changes every two points, and
+            every point from 10-10. The match is best of 3 games.
           </li>
           <li>
             2 Players: the lower half of the screen is player 1 and the upper half is player 2. Each
@@ -386,11 +396,23 @@ interface MatchProps {
   onFinish: GameProps["onFinish"];
 }
 
+/** Seconds a thumb rests on the paddle before the serve starts by itself. */
+const HOLD_TO_SERVE = 0.9;
+
+const REASONS: Record<Reason, string> = {
+  serve: "Serve fault",
+  out: "Out",
+  net: "Into the net",
+  ownHalf: "Bounced on own side",
+  doubleBounce: "Second bounce",
+  missed: "Missed",
+};
+
 const names = (mode: Mode): [string, string] =>
   mode === "local"
     ? ["Player 1", "Player 2"]
     : mode === "practice"
-      ? ["You", "Wall"]
+      ? ["You", "Machine"]
       : ["You", "Computer"];
 
 function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: MatchProps) {
@@ -421,15 +443,19 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
             case "tick":
               sound.play("tick");
               break;
-            case "serve":
+            case "toss":
               sound.play("go");
+              break;
+            case "bounce":
+              sound.play("bounce");
+              break;
+            case "net":
+            case "let":
+              sound.play("net");
               break;
             case "hit":
               sound.play(e.hit.smash ? "smash" : e.hit.perfect ? "perfect" : "hit");
               buzz(e.hit.smash ? 30 : 12, vib);
-              break;
-            case "wall":
-              sound.play("wall");
               break;
             case "pause":
             case "resume":
@@ -479,16 +505,27 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
         }
       }
       game.advance(dt);
-      const v = game.view();
+      let v = game.view();
+      // Holding a thumb on the paddle also serves, so nobody has to lift to start the next point.
+      if (
+        v.serveWait !== null &&
+        v.phaseTime > HOLD_TO_SERVE &&
+        touches.current.holding(v.serveWait)
+      ) {
+        game.serve(v.serveWait);
+        v = game.view();
+      }
       const st = stage.current;
       if (st) {
         // Where the paddles are, for tests and assistive tools; cheap to keep up to date.
         st.dataset.p0 = v.paddles[0].toFixed(3);
         st.dataset.p1 = v.paddles[1].toFixed(3);
+        st.dataset.phase = v.phase;
+        st.dataset.wait = v.serveWait === null ? "" : String(v.serveWait);
       }
       if (ctx) draw(ctx, v, THEMES[settingsRef.current.theme]!, settingsRef.current.quality, now);
       // The page text only changes with the phase and the score, so it only re-renders then.
-      const sig = `${v.phase}|${v.score.points}|${v.score.sets}|${v.matchPoint}|${v.deuce}|${game.version}`;
+      const sig = `${v.phase}|${v.score.points}|${v.score.sets}|${v.matchPoint}|${v.deuce}|${v.server}|${game.version}`;
       if (sig !== shown) {
         shown = sig;
         redraw((n) => n + 1);
@@ -600,7 +637,9 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
     e.preventDefault();
     if (game.phase === "paused") return;
     const { nx, ny } = point(e);
+    // A tap in the server's half serves, even if that thumb was already resting on the paddle.
     const t = touches.current.down(e.pointerId, nx, ny);
+    game.serve(touches.current.playerAt(ny));
     if (t) {
       game.setTarget(t.player, t.x);
       try {
@@ -626,23 +665,32 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
   const theme = THEMES[settings.theme]!;
 
   const banner =
-    phase === "point" && view.pointWinner !== null
-      ? `Point: ${view.pointWinner === 0 ? n0 : n1}`
-      : phase === "setComplete"
-        ? `Set to ${sets[0] > sets[1] ? n0 : n1}`
-        : view.matchPoint !== null && phase !== "matchComplete"
-          ? `Match point: ${view.matchPoint === 0 ? n0 : n1}`
-          : view.deuce && phase !== "matchComplete"
-            ? "Deuce"
-            : "";
+    phase === "let"
+      ? "Let: serve again"
+      : phase === "point" && mode === "practice" && view.reason
+        ? REASONS[view.reason]
+        : phase === "point" && view.pointWinner !== null
+          ? `Point: ${view.pointWinner === 0 ? n0 : n1}. ${REASONS[view.reason ?? "missed"]}`
+          : phase === "setComplete"
+            ? `Game to ${view.pointWinner === 0 ? n0 : n1}`
+            : view.matchPoint !== null && phase !== "matchComplete"
+              ? `Match point: ${view.matchPoint === 0 ? n0 : n1}`
+              : view.deuce && phase !== "matchComplete"
+                ? "Deuce"
+                : "";
 
   const hud = (p: 0 | 1, flip: boolean) => (
     <div className={`pp-hud lv-card ${flip ? "pp-flip" : ""}`} data-testid={`hud-${p}`}>
       <span className="pp-dot" style={{ background: p === 0 ? theme.p0 : theme.p1 }} aria-hidden />
-      <span className="font-semibold">{p === 0 ? n0 : n1}</span>
+      <span className="font-semibold whitespace-nowrap">{p === 0 ? n0 : n1}</span>
       {multi && (
         <span className="text-xs text-muted" data-testid={`sets-${p}`}>
-          Sets {sets[p]}
+          Games {sets[p]}
+        </span>
+      )}
+      {mode !== "practice" && view.server === p && (
+        <span className="pp-serve" data-testid={`serving-${p}`}>
+          Serving
         </span>
       )}
       <span className="pp-score tabular-nums" data-testid={`score-${p}`}>
@@ -729,7 +777,7 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
                   : `${n1} wins!`}
             </p>
             <p className="m-0 text-lg font-semibold tabular-nums" data-testid="final">
-              {multi ? `Sets ${sets[0]} - ${sets[1]}, last set ` : ""}
+              {multi ? `Games ${sets[0]} - ${sets[1]}, last game ` : ""}
               {pts[0]} - {pts[1]}
             </p>
             <dl className="pp-facts pp-facts-dark m-0">

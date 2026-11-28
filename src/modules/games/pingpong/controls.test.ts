@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PADDLE } from "./config.ts";
+import { TABLE } from "./config.ts";
 import { Touches } from "./controls.ts";
 
 describe("two players on one screen", () => {
@@ -14,8 +14,8 @@ describe("two players on one screen", () => {
     t.sensitivity = 1;
     t.down(1, 0.3, 0.9);
     t.down(2, 0.7, 0.1);
-    expect(t.move(1, 0.35)).toEqual({ player: 0, x: 0.35 });
-    expect(t.move(2, 0.65)).toEqual({ player: 1, x: 0.65 });
+    expect(t.move(1, 0.35)).toEqual({ player: 0, x: 0.35 * TABLE.w });
+    expect(t.move(2, 0.65)).toEqual({ player: 1, x: 0.65 * TABLE.w });
     expect(t.move(1, 0.4)?.player).toBe(0);
   });
   it("a finger that wanders across the middle keeps its own paddle", () => {
@@ -71,18 +71,18 @@ describe("where the paddle goes", () => {
   it("follows the finger across the table and stays on it", () => {
     const t = new Touches("single");
     t.sensitivity = 1;
-    expect(t.aim(0.5)).toBe(0.5);
-    expect(t.aim(0.6)).toBeCloseTo(0.6, 9);
-    expect(t.aim(-1)).toBe(PADDLE.halfW);
-    expect(t.aim(2)).toBe(1 - PADDLE.halfW);
+    expect(t.aim(0.5)).toBeCloseTo(TABLE.w / 2, 9);
+    expect(t.aim(0.6)).toBeCloseTo(0.6 * TABLE.w, 9);
+    expect(t.aim(-1)).toBe(0);
+    expect(t.aim(2)).toBe(TABLE.w);
   });
   it("a higher sensitivity lets a short drag cover more of the table", () => {
     const t = new Touches("single");
     t.sensitivity = 1;
-    const base = t.aim(0.6) - 0.5;
+    const base = t.aim(0.6) - TABLE.w / 2;
     t.sensitivity = 1.5;
-    expect(t.aim(0.6) - 0.5).toBeCloseTo(base * 1.5, 9);
+    expect(t.aim(0.6) - TABLE.w / 2).toBeCloseTo(base * 1.5, 9);
     t.sensitivity = 0.7;
-    expect(t.aim(0.6) - 0.5).toBeCloseTo(base * 0.7, 9);
+    expect(t.aim(0.6) - TABLE.w / 2).toBeCloseTo(base * 0.7, 9);
   });
 });
