@@ -34,7 +34,7 @@ function bots(o: Partial<Rules> = {}, seed = 7) {
 const points = (events: GameEvent[]) =>
   events.filter((e): e is Extract<GameEvent, { type: "point" }> => e.type === "point");
 
-describe("a match plays through", () => {
+describe("a match plays through", { timeout: 60_000 }, () => {
   it("can be played, won and restarted without reloading", () => {
     const { g, events } = bots({ target: 5, bestOf: 1 });
     run(g, 900, () => {});

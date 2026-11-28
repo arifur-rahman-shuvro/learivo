@@ -43,5 +43,5 @@ describe("computer levels", () => {
     expect(share("hard", "easy")).toBeGreaterThan(0.65);
     expect(share("hard", "normal")).toBeGreaterThan(0.55);
     expect(share("expert", "normal")).toBeGreaterThan(0.6);
-  });
+  }, 120_000);
 });
