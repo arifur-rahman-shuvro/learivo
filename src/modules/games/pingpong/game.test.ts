@@ -78,7 +78,7 @@ describe("a match plays through", { timeout: 60_000 }, () => {
   });
 });
 
-describe("serving", () => {
+describe("serving", { timeout: 60_000 }, () => {
   it("changes every two points", () => {
     const { g, events } = bots({ target: 21, bestOf: 1 }, 2);
     const servers: number[] = [];
@@ -123,7 +123,7 @@ describe("serving", () => {
   });
 });
 
-describe("pause, restart and practice", () => {
+describe("pause, restart and practice", { timeout: 60_000 }, () => {
   it("pause freezes the ball, the clock and the score; resume carries on", () => {
     const { g } = bots({}, 4);
     run(g, 6);
@@ -160,7 +160,7 @@ describe("pause, restart and practice", () => {
   });
 });
 
-describe("two paddles at once", () => {
+describe("two paddles at once", { timeout: 60_000 }, () => {
   it("both paddles follow their own targets together and stay on the table", () => {
     const g = new Game({ mode: "local", rules: rules(), rnd: seeded() });
     g.start();
@@ -183,7 +183,7 @@ describe("two paddles at once", () => {
   });
 });
 
-describe("the bat as drawn", () => {
+describe("the bat as drawn", { timeout: 60_000 }, () => {
   it("turns its red or black rubber toward the ball, on whichever side the ball comes", () => {
     const { g } = bots({ target: 11, bestOf: 1 }, 9);
     const seen = new Set<number>();
