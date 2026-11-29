@@ -1,12 +1,9 @@
 import type { ComponentType, ReactNode } from "react";
 import type { GameProps } from "./types.ts";
 import {
-  CardsIcon,
   CheckIcon,
   ClockIcon,
   GamesIcon,
-  GlossaryIcon,
-  MistakeIcon,
   NoteIcon,
   PracticeIcon,
   SparkIcon,
@@ -15,7 +12,7 @@ import {
 
 /**
  * The two kinds of mini game. Brain Gym games are built from the student's own questions,
- * cards and glossary and count toward study time and streak. Break Room games are pure fun
+ * cards and glossary. Break Room games are pure fun
  * that never touch the question bank and never count toward the streak.
  */
 export type GameGroup = "brain" | "break";
@@ -28,10 +25,8 @@ export interface GameManifest {
   /** One line shown on the tile. */
   help: string;
   icon: ReactNode;
-  /** `soon` tiles are dimmed and not clickable. Set `ready` only when the game really plays. */
-  status: "soon" | "ready";
-  /** Required when `status` is `ready`: loads the game screen as its own chunk. */
-  load?: () => Promise<{ default: ComponentType<GameProps> }>;
+  /** Loads the game screen as its own chunk. */
+  load: () => Promise<{ default: ComponentType<GameProps> }>;
 }
 
 export const GROUPS: Record<
@@ -52,23 +47,14 @@ export const GROUPS: Record<
   },
 };
 
-/** Add a game by adding one entry here (see docs/GAMES.md). Break Room is complete with Mini racing as its last game; Streak run, Weak spot boss, True or false blitz and Fill the gap are ready; the other Brain Gym games are still Coming soon. */
+/** Add a game by adding one entry here (see docs/GAMES.md). Only games that really play are listed. */
 export const GAMES: readonly GameManifest[] = [
-  {
-    id: "speed",
-    group: "brain",
-    title: "Speed round",
-    help: "Answer as many as you can in 60 seconds.",
-    icon: <ClockIcon />,
-    status: "soon",
-  },
   {
     id: "streak",
     group: "brain",
     title: "Streak run",
     help: "Keep going until your first wrong answer. Beat your best.",
     icon: <SparkIcon />,
-    status: "ready",
     load: () => import("./brain/Streak.tsx"),
   },
   {
@@ -77,16 +63,7 @@ export const GAMES: readonly GameManifest[] = [
     title: "Weak spot boss",
     help: "Defeat your weakest topic in a short fight.",
     icon: <PracticeIcon />,
-    status: "ready",
     load: () => import("./brain/Boss.tsx"),
-  },
-  {
-    id: "match",
-    group: "brain",
-    title: "Match pairs",
-    help: "Match terms to their meanings against the clock.",
-    icon: <CardsIcon />,
-    status: "soon",
   },
   {
     id: "blitz",
@@ -94,7 +71,6 @@ export const GAMES: readonly GameManifest[] = [
     title: "True or false blitz",
     help: "Swipe true or false on quick statements.",
     icon: <CheckIcon />,
-    status: "ready",
     load: () => import("./brain/Blitz.tsx"),
   },
   {
@@ -103,24 +79,7 @@ export const GAMES: readonly GameManifest[] = [
     title: "Fill the gap",
     help: "Finish the sentence from your own explanations.",
     icon: <NoteIcon />,
-    status: "ready",
     load: () => import("./brain/Gap.tsx"),
-  },
-  {
-    id: "scramble",
-    group: "brain",
-    title: "Word scramble",
-    help: "Unscramble the terms in your glossary.",
-    icon: <GlossaryIcon />,
-    status: "soon",
-  },
-  {
-    id: "daily",
-    group: "brain",
-    title: "Daily five",
-    help: "Five fresh questions a day, one try each.",
-    icon: <MistakeIcon />,
-    status: "soon",
   },
   {
     id: "tictactoe",
@@ -128,7 +87,6 @@ export const GAMES: readonly GameManifest[] = [
     title: "Tic-tac-toe",
     help: "Three in a row against a bot, or pass the phone to a friend.",
     icon: <CheckIcon />,
-    status: "ready",
     load: () => import("./tictactoe/TicTacToe.tsx"),
   },
   {
@@ -137,7 +95,6 @@ export const GAMES: readonly GameManifest[] = [
     title: "Mini table tennis",
     help: "Drag your paddle and rally against the computer.",
     icon: <ClockIcon />,
-    status: "ready",
     load: () => import("./pingpong/PingPong.tsx"),
   },
   {
@@ -146,7 +103,6 @@ export const GAMES: readonly GameManifest[] = [
     title: "Mini cricket",
     help: "Time your swing and score runs off six balls.",
     icon: <PracticeIcon />,
-    status: "ready",
     load: () => import("./cricket/Cricket.tsx"),
   },
   {
@@ -155,7 +111,6 @@ export const GAMES: readonly GameManifest[] = [
     title: "Penalty shootout",
     help: "Aim, shoot and beat the keeper in five kicks.",
     icon: <SparkIcon />,
-    status: "ready",
     load: () => import("./penalty/Penalty.tsx"),
   },
   {
@@ -164,7 +119,6 @@ export const GAMES: readonly GameManifest[] = [
     title: "Mini racing",
     help: "Steer through traffic, use nitro and last as long as you can.",
     icon: <GamesIcon />,
-    status: "ready",
     load: () => import("./racing/Racing.tsx"),
   },
 ];

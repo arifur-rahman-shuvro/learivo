@@ -25,28 +25,24 @@ describe("Mini games", () => {
   });
 
   it.each([
-    ["brain", "Brain Gym", "Speed round"],
+    ["brain", "Brain Gym", "Streak run"],
     ["break", "Break Room", "Tic-tac-toe"],
-  ] as const)(
-    "%s page lists only its own games, Coming soon ones are not clickable",
-    (g, title, sample) => {
-      window.location.hash = `#/games/${g}`;
-      const go = vi.fn();
-      render(<GamesScreen onNavigate={go} />);
-      expect(screen.getByRole("heading", { level: 1, name: title })).toBeTruthy();
-      expect(screen.getByText(sample)).toBeTruthy();
-      const own = GAMES.filter((x) => x.group === g);
-      expect(own.length).toBeGreaterThanOrEqual(5);
-      for (const x of own) expect(screen.getByText(x.title)).toBeTruthy();
-      for (const x of GAMES.filter((y) => y.group !== g))
-        expect(screen.queryByText(x.title)).toBeNull();
-      const soon = own.filter((x) => x.status === "soon");
-      expect(screen.queryAllByText("Coming soon")).toHaveLength(soon.length);
-      expect(screen.getAllByRole("button")).toHaveLength(1 + (own.length - soon.length)); // Back and ready games
-      fireEvent.click(screen.getByRole("button", { name: /Mini games/ }));
-      expect(go).toHaveBeenCalledWith("#/games");
-    },
-  );
+  ] as const)("%s page lists only its own games, and every one opens", (g, title, sample) => {
+    window.location.hash = `#/games/${g}`;
+    const go = vi.fn();
+    render(<GamesScreen onNavigate={go} />);
+    expect(screen.getByRole("heading", { level: 1, name: title })).toBeTruthy();
+    expect(screen.getByText(sample)).toBeTruthy();
+    const own = GAMES.filter((x) => x.group === g);
+    expect(own.length).toBeGreaterThanOrEqual(4);
+    for (const x of own) expect(screen.getByText(x.title)).toBeTruthy();
+    for (const x of GAMES.filter((y) => y.group !== g))
+      expect(screen.queryByText(x.title)).toBeNull();
+    expect(screen.queryByText(/coming soon|dimmed/i)).toBeNull();
+    expect(screen.getAllByRole("button")).toHaveLength(1 + own.length); // Back and every game
+    fireEvent.click(screen.getByRole("button", { name: /Mini games/ }));
+    expect(go).toHaveBeenCalledWith("#/games");
+  });
 
   it("opens a ready game from its tile and Back returns to the list", async () => {
     window.location.hash = "#/games/break";
