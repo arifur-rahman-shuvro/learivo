@@ -19,11 +19,13 @@ import {
 } from "./config.ts";
 import {
   clamp,
+  clampX,
   movePaddle,
   newWorld,
   nextBounce,
   other,
   reachedPaddle,
+  sideOfBat,
   returnShot,
   serveShot,
   speedOf,
@@ -121,6 +123,17 @@ export interface Effect {
   smash: boolean;
 }
 
+export interface BatView {
+  x: number;
+  /** Along the table from the end line toward the net (m). */
+  d: number;
+  /** Forward speed (m/s) and sideways speed (m/s). */
+  vd: number;
+  vx: number;
+  /** +1 shows the red rubber, -1 the black, and 0 is the bat turning edge-on. */
+  flip: number;
+}
+
 export interface View {
   phase: Phase;
   ball: {
@@ -135,6 +148,7 @@ export interface View {
     visible: boolean;
   };
   paddles: [number, number];
+  bats: [BatView, BatView];
   score: Score;
   server: Player;
   /** A person serving has to tap: who that is, while the game waits for them. */
@@ -193,6 +207,12 @@ export class Game {
     matchWon: null,
   };
   private combo: [number, number] = [0, 0];
+  /** Which rubber faces the ball: +1 the red forehand side, -1 the black backhand side, per player. */
+  private face: [number, number] = [1, 1];
+  /** The bat's face as drawn: it turns through 0 when the player changes sides. */
+  private flip: [number, number] = [1, 1];
+  /** A computer player's stroke shows as a short swing; seconds left. */
+  private bump: [number, number] = [0, 0];
   private trail: { x: number; y: number; z: number }[] = [];
   private effects: {
     kind: Effect["kind"];
@@ -269,6 +289,9 @@ export class Game {
     this.winner = null;
     this.rally = 0;
     this.combo = [0, 0];
+    this.face = [1, 1];
+    this.flip = [1, 1];
+    this.bump = [0, 0];
     this.trail = [];
     this.effects = [];
     this.marker = null;
@@ -300,7 +323,15 @@ export class Game {
   /** Where the finger or the keyboard wants this player's paddle. Ignored for computer players. */
   setTarget(p: Player, x: number) {
     if (this.bots[p]) return;
-    this.world.paddles[p].target = x;
+    this.world.paddles[p].target = clampX(x);
+  }
+  /** Where along the table the player wants the bat (m from the end line, toward the net). */
+  setDepth(p: Player, d: number) {
+    if (this.bots[p]) return;
+    this.world.paddles[p].targetD = clamp(d, -PADDLE.backReach, PADDLE.forwardReach);
+  }
+  nudgeDepth(p: Player, dd: number) {
+    this.setDepth(p, this.world.paddles[p].targetD + dd);
   }
   /** Nudges the target by `dx` (keyboard play). */
   nudge(p: Player, dx: number) {
@@ -346,7 +377,25 @@ export class Game {
     }
   }
 
+  /** Turns each bat's face toward the ball it is about to hit, and winds down the computer's swing. */
+  private bats(dt: number) {
+    const b = this.world.ball;
+    for (const p of [0, 1] as const) {
+      const paddle = this.world.paddles[p];
+      if (this.phase === "rally" && this.judge.hitter === other(p)) {
+        const off = b.x - paddle.x;
+        if (Math.abs(off) > 0.02) this.face[p] = off > 0 ? 1 : -1;
+      }
+      const to = this.face[p];
+      const step = dt / 0.14;
+      this.flip[p] = clamp(this.flip[p] + Math.sign(to - this.flip[p]) * step * 2, -1, 1);
+      if (Math.abs(this.flip[p] - to) < step * 2) this.flip[p] = to;
+      this.bump[p] = Math.max(0, this.bump[p] - dt);
+    }
+  }
+
   private tick(dt: number) {
+    this.bats(dt);
     this.clock += dt;
     this.phaseT += dt;
     this.stepCount++;
@@ -487,7 +536,10 @@ export class Game {
 
   private rallyStep(dt: number) {
     const b = this.world.ball;
-    const prevY = b.y;
+    const prevRel: [number, number] = [
+      sideOfBat(0, b.y, this.world.paddles[0]),
+      sideOfBat(1, b.y, this.world.paddles[1]),
+    ];
     this.ev.length = 0;
     movePaddle(this.world.paddles[0], dt);
     movePaddle(this.world.paddles[1], dt);
@@ -517,11 +569,16 @@ export class Game {
     }
     for (const p of [0, 1] as const) {
       if (!this.judge.canHit(p)) continue;
-      const r = reachedPaddle({ y: prevY }, b, p, this.world.paddles[p]);
+      const r = reachedPaddle(prevRel[p], b, p, this.world.paddles[p]);
       if (!r) continue;
       b.x = r.x;
       b.z = r.z;
       const bot = this.bots[p];
+      if (bot) {
+        // A computer player has no finger: its stroke is chosen, and shown as a short swing.
+        this.world.paddles[p].vd = bot.stroke(b.z);
+        this.bump[p] = 0.22;
+      }
       const hit = returnShot(b, p, this.world.paddles[p], {
         rally: this.rally,
         scale: this.speedScale,
@@ -588,6 +645,19 @@ export class Game {
     this.emit({ type: "point", winner: v.winner, rally, reason: v.reason });
   }
 
+  private batView(p: Player): BatView {
+    const paddle = this.world.paddles[p];
+    // A computer player's swing: a quick push forward and back over the stroke.
+    const swing = this.bump[p] > 0 ? Math.sin((1 - this.bump[p] / 0.22) * Math.PI) * 0.3 : 0;
+    return {
+      x: paddle.x,
+      d: paddle.d + swing,
+      vd: this.bots[p] ? (this.bump[p] > 0 ? 3 : 0) : paddle.vd,
+      vx: paddle.vx,
+      flip: this.flip[p],
+    };
+  }
+
   /** Where everything is right now, for the renderer. */
   view(): View {
     const b = this.world.ball;
@@ -612,6 +682,7 @@ export class Game {
         visible: phase !== "idle" && phase !== "restarting",
       },
       paddles: [this.world.paddles[0].x, this.world.paddles[1].x],
+      bats: [this.batView(0), this.batView(1)],
       score: this.score,
       server,
       serveWait: phase === "serve" && !this.bots[server] ? server : null,

@@ -31,6 +31,11 @@ export interface Ball {
 export interface Paddle {
   x: number;
   vx: number;
+  /** How far the bat is along the table from the end line toward the net (m); negative is the backswing. */
+  d: number;
+  /** Forward speed of the bat (m/s, toward the net is positive). */
+  vd: number;
+  targetD: number;
   /** Where the finger (or the computer) wants the paddle. */
   target: number;
   maxSpeed: number;
@@ -71,9 +76,15 @@ export const newBall = (): Ball => ({
 export const newPaddle = (maxSpeed: number = PADDLE.maxSpeed): Paddle => ({
   x: TABLE.w / 2,
   vx: 0,
+  d: 0,
+  vd: 0,
+  targetD: 0,
   target: TABLE.w / 2,
   maxSpeed,
 });
+
+/** Where the bat is along the table (y), which depends on how far it has swung forward or back. */
+export const batY = (p: Player, paddle: Paddle) => PADDLE_Y[p] + forward(p) * paddle.d;
 export const newWorld = (): World => ({ ball: newBall(), paddles: [newPaddle(), newPaddle()] });
 
 /** One physics step of the ball. Pushes what happened (bounces, net, floor) onto `ev`. */
@@ -146,6 +157,12 @@ export function movePaddle(p: Paddle, dt: number) {
   const before = p.x;
   p.x = clampX(p.x + want * dt);
   p.vx = (p.x - before) / dt;
+  // Along the table the bat follows quickly, so a quick finger gives a real stroke.
+  const targetD = clamp(p.targetD, -PADDLE.backReach, PADDLE.forwardReach);
+  const wantD = clamp((targetD - p.d) * PADDLE.followD, -PADDLE.maxSpeedD, PADDLE.maxSpeedD);
+  const beforeD = p.d;
+  p.d = clamp(p.d + wantD * dt, -PADDLE.backReach, PADDLE.forwardReach);
+  p.vd = (p.d - beforeD) / dt;
 }
 
 /** What the planner learned from flying a shot forward. */
@@ -313,11 +330,14 @@ export function returnShot(b: Ball, p: Player, paddle: Paddle, o: HitOpts): Hit 
   const u = clamp((b.x - paddle.x) / PADDLE.halfW, -1, 1);
   const vIn = Math.hypot(b.vx, b.vy);
   const sp = clamp((vIn - SHOT.ballSlow) / (SHOT.ballFast - SHOT.ballSlow), 0, 1);
+  // The stroke: how fast the bat goes forward (a backward-moving bat is negative) and sideways.
   const pv = clamp(paddle.vx / PADDLE.maxSpeed, -1, 1);
+  const swing = clamp(paddle.vd / PADDLE.maxSpeedD, -1, 1);
   const power = clamp(
     SHOT.base +
       SHOT.fromBall * sp +
-      SHOT.fromPaddle * Math.abs(pv) +
+      SHOT.fromSwing * Math.max(0, swing) +
+      SHOT.fromSweep * Math.abs(pv) +
       Math.min(SHOT.rallyCap, o.rally * SHOT.rallyGain) +
       (o.bonus ?? 0),
     0,
@@ -333,22 +353,22 @@ export function returnShot(b: Ball, p: Player, paddle: Paddle, o: HitOpts): Hit 
     SHOT.sideMargin,
     TABLE.w - SHOT.sideMargin,
   );
-  const top = clamp((power - SHOT.spinPivot) * SHOT.spinGain, -1, 1);
-  const side = clamp(pv * SHOT.sideGain, -1, 1);
+  // A ball struck high is hit flat; otherwise the swing speed decides topspin or backspin.
+  const flat = b.z > SHOT.flatHeight ? SHOT.flatSpin : 1;
+  const top = clamp((swing - SHOT.topPivot) * SHOT.topGain * flat, -1, 1);
+  const side = clamp(pv * SHOT.sweepSpin + u * Math.abs(swing) * SHOT.edgeSpin, -1, 1);
   const z = clamp(b.z, 0.04, 0.45);
-  const plan = planShot({
-    x: b.x,
-    y: PADDLE_Y[p],
-    z,
-    p,
-    speed,
-    aimX,
-    targetY,
-    top,
-    side,
-    bounces: 1,
-  });
-  b.y = PADDLE_Y[p];
+  const y0 = batY(p, paddle);
+  const shot = (v: number) =>
+    planShot({ x: b.x, y: y0, z, p, speed: v, aimX, targetY, top, side, bounces: 1 });
+  let plan = shot(speed);
+  // A player who cannot get a fast ball to stay on the table, from a low contact, eases off to keep it in.
+  // Only an all-out smash is left to fly long.
+  for (let k = 0; k < SHOT.easeSteps.length && !plan.legal && power < SHOT.noEase; k++) {
+    const eased = shot(speed * SHOT.easeSteps[k]!);
+    if (eased.legal) plan = eased;
+  }
+  b.y = y0;
   b.z = z;
   b.vx = plan.vx;
   b.vy = plan.vy;
@@ -395,16 +415,19 @@ export function serveShot(b: Ball, p: Player, paddle: Paddle, scale: number): Pl
     TABLE.w - SHOT.sideMargin,
   );
   const dir = forward(p);
+  const swing = clamp(paddle.vd / PADDLE.maxSpeedD, -1, 1);
+  const top = clamp((swing - SHOT.topPivot) * SHOT.serveTop, -SHOT.serveTopMax, SHOT.serveTopMax);
+  const y0 = b.y; // the serve is struck where the ball was tossed
   const plan = planShot({
     x: b.x,
-    y: PADDLE_Y[p],
+    y: y0,
     z: b.z,
     p,
     speed: SERVE.speed * scale,
     aimX,
     targetY: TABLE.netY + dir * SERVE.secondDepth,
     firstY: p === 0 ? TABLE.l - SERVE.firstDepth : SERVE.firstDepth,
-    top: 0,
+    top,
     side: clamp(pv * 0.5, -1, 1),
     bounces: 2,
   });
@@ -412,23 +435,31 @@ export function serveShot(b: Ball, p: Player, paddle: Paddle, scale: number): Pl
   b.vy = plan.vy;
   b.vz = plan.vz;
   b.side = clamp(pv * 0.5, -1, 1);
-  b.top = 0;
+  b.top = top;
   return plan;
 }
 
-/** If the ball just crossed player `p`'s paddle plane within reach of the paddle, where and how high. */
+/**
+ * Where the ball is relative to the bat along the table: negative while it has yet to reach the bat,
+ * zero or positive once it has passed it (toward the player's end). Works for a bat that is moving.
+ */
+export const sideOfBat = (p: Player, y: number, paddle: Paddle) =>
+  -forward(p) * (y - batY(p, paddle));
+
+/**
+ * If the ball met player `p`'s bat since `prevRel` (its `sideOfBat` before this step) and it is within the
+ * blade, where and how high. The bat can be swinging, so the ball is found against the bat's own position.
+ */
 export function reachedPaddle(
-  prev: { y: number },
+  prevRel: number,
   b: Ball,
   p: Player,
   paddle: Paddle,
 ): { x: number; z: number } | null {
-  const plane = PADDLE_Y[p];
-  const dir = p === 0 ? 1 : -1;
-  if (!(dir * (prev.y - plane) < 0 && dir * (b.y - plane) >= 0)) return null;
-  const f = (plane - prev.y) / (b.y - prev.y || 1);
-  const x = b.x - (1 - f) * b.vx * P.step;
-  const z = b.z - (1 - f) * b.vz * P.step;
+  const rel = sideOfBat(p, b.y, paddle);
+  if (!(prevRel < 0 && rel >= 0)) return null;
+  const x = b.x;
+  const z = b.z;
   if (Math.abs(x - paddle.x) > PADDLE.halfW + BALL_R) return null;
   if (z < PADDLE.reachDown || z > PADDLE.reachUp) return null;
   return { x, z };

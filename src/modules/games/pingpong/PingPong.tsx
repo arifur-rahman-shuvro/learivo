@@ -497,12 +497,17 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
       const k = keys.current;
       if (game.phase !== "paused") {
         const step = KEY_SPEED * dt;
+        const stepD = KEY_SPEED * 1.4 * dt;
         if (k.has("ArrowLeft")) game.nudge(0, -step);
         if (k.has("ArrowRight")) game.nudge(0, step);
         if (mode === "local") {
           if (k.has("a")) game.nudge(1, -step);
           if (k.has("d")) game.nudge(1, step);
+          if (k.has("w")) game.nudgeDepth(1, stepD);
+          if (k.has("s")) game.nudgeDepth(1, -stepD);
         }
+        if (k.has("ArrowUp")) game.nudgeDepth(0, stepD);
+        if (k.has("ArrowDown")) game.nudgeDepth(0, -stepD);
       }
       game.advance(dt);
       let v = game.view();
@@ -554,7 +559,7 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
         else game.pause();
         return;
       }
-      if (["ArrowLeft", "ArrowRight", "a", "d"].includes(key)) {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s"].includes(key)) {
         e.preventDefault();
         keys.current.add(key);
       }
@@ -642,6 +647,7 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
     game.serve(touches.current.playerAt(ny));
     if (t) {
       game.setTarget(t.player, t.x);
+      game.setDepth(t.player, t.d);
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {
@@ -650,11 +656,17 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
     }
   }
   function onMove(e: PointerEvent<HTMLDivElement>) {
-    const t = touches.current.move(e.pointerId, point(e).nx);
-    if (t && game.phase !== "paused") game.setTarget(t.player, t.x);
+    const { nx, ny } = point(e);
+    const t = touches.current.move(e.pointerId, nx, ny);
+    if (t && game.phase !== "paused") {
+      game.setTarget(t.player, t.x);
+      if (t.d !== undefined) game.setDepth(t.player, t.d);
+    }
   }
   function onUp(e: PointerEvent<HTMLDivElement>) {
-    touches.current.up(e.pointerId);
+    const p = touches.current.up(e.pointerId);
+    // A lifted finger lets the bat settle back to its ready position.
+    if (p !== null) game.setDepth(p, 0);
   }
 
   const [n0, n1] = names(mode);

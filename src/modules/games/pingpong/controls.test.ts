@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TABLE } from "./config.ts";
+import { PADDLE, TABLE } from "./config.ts";
 import { Touches } from "./controls.ts";
 
 describe("two players on one screen", () => {
@@ -84,5 +84,25 @@ describe("where the paddle goes", () => {
     expect(t.aim(0.6) - TABLE.w / 2).toBeCloseTo(base * 1.5, 9);
     t.sensitivity = 0.7;
     expect(t.aim(0.6) - TABLE.w / 2).toBeCloseTo(base * 0.7, 9);
+  });
+});
+
+describe("the stroke", () => {
+  it("sliding toward the net is the forward stroke and sliding back is the backswing, for both players", () => {
+    const t = new Touches("split");
+    const f = PADDLE.forwardReach;
+    const b = PADDLE.backReach;
+    expect(t.depth(0, 0.5)).toBeCloseTo(f, 9);
+    expect(t.depth(0, 1)).toBeCloseTo(-b, 9);
+    expect(t.depth(1, 0.5)).toBeCloseTo(f, 9);
+    expect(t.depth(1, 0)).toBeCloseTo(-b, 9);
+    expect(t.depth(0, 0.8)).toBeLessThan(t.depth(0, 0.6));
+    expect(t.depth(0, 0.1)).toBeCloseTo(f, 9);
+  });
+  it("a finger gives the bat depth as well as position", () => {
+    const t = new Touches("split");
+    expect(t.down(1, 0.5, 0.95)?.d).toBeLessThan(0);
+    expect(t.move(1, 0.5, 0.55)?.d).toBeGreaterThan(0.3);
+    expect(t.move(1, 0.5)?.d).toBeUndefined();
   });
 });

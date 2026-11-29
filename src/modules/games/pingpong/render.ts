@@ -1,15 +1,15 @@
 import { BALL_R, BALL_VISUAL, PADDLE, PADDLE_Y, TABLE, type Theme } from "./config.ts";
-import type { View } from "./game.ts";
+import type { BatView, View } from "./game.ts";
 import type { Quality } from "./storage.ts";
 
 /*
  * Draws one frame from a `View`. It only reads the view: no rules live here. The picture is a fixed
- * 360 x 640 canvas that the page scales to fit. The camera looks straight down at the table, so height
+ * 360 x 690 canvas that the page scales to fit. The camera looks straight down at the table, so height
  * cannot be seen directly; it is shown the way a top-down game shows it: the ball lifts off its shadow,
  * grows a little as it rises, and a faint line ties it to the shadow, which stays on the table.
  */
 export const W = 360;
-export const H = 640;
+export const H = 690;
 /** Pixels per metre. */
 export const S = 300 / TABLE.w;
 export const TX = (W - TABLE.w * S) / 2;
@@ -107,37 +107,96 @@ function drawNet(ctx: CanvasRenderingContext2D, t: Theme, high: boolean) {
   }
 }
 
-function drawPaddle(
+/**
+ * A real bat seen from above and behind the net side: a round blade with red rubber on one face and black
+ * on the other, a wooden handle toward the player, and a rim in the player's colour. `flip` turns the
+ * bat over (it goes edge-on at 0), the blade leans into a sideways sweep, and a fast stroke leaves a
+ * streak behind it.
+ */
+function drawBat(
   ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  color: string,
-  top: boolean,
+  bat: BatView,
+  p: 0 | 1,
+  rim: string,
   high: boolean,
 ) {
-  const w = PADDLE.halfW * 2 * S;
-  const h = 11;
-  const cx = px(x);
-  const cy = py(y);
+  const x = px(bat.x);
+  const y = py(PADDLE_Y[p] + (p === 0 ? -bat.d : bat.d));
+  const away = p === 0 ? 1 : -1; // screen direction away from the net
+  const rx = PADDLE.halfW * S;
+  const ry = rx * 0.66;
+  const turn = Math.max(0.1, Math.abs(bat.flip));
+  const red = bat.flip >= 0;
+  const lean = Math.max(-1, Math.min(1, bat.vx / PADDLE.maxSpeed)) * 0.4;
+  const speed = Math.abs(bat.vd);
+
+  // A streak behind a fast stroke.
+  if (speed > 1.2) {
+    const n = 4;
+    for (let i = n; i >= 1; i--) {
+      ctx.globalAlpha = (0.16 * (n - i + 1)) / n;
+      ctx.fillStyle = red ? "#e63946" : "#222";
+      ctx.beginPath();
+      ctx.ellipse(x, y + away * i * Math.min(10, speed * 2.2), rx * turn, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(lean);
   if (high) {
-    ctx.fillStyle = "rgba(0,0,0,0.3)";
-    roundRect(ctx, cx - w / 2 + 2, cy - h / 2 + 5, w, h, h / 2);
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath();
+    ctx.ellipse(3, 6, rx * turn, ry, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  // The handle points away from the net.
-  ctx.fillStyle = "#c9a36a";
-  roundRect(ctx, cx - 5, top ? cy - h / 2 - 15 : cy + h / 2 - 2, 10, 17, 4);
+  // The handle: wood, a darker grip band, and a dot in the player's colour.
+  const hy = away * (ry * 0.8);
+  ctx.fillStyle = "#c79a5b";
+  roundRect(ctx, -5, away > 0 ? hy : hy - 24, 10, 24, 4);
   ctx.fill();
-  // The blade: a coloured rubber with a dark edge, like a real bat.
-  ctx.fillStyle = "#1c1c22";
-  roundRect(ctx, cx - w / 2 - 1.5, cy - h / 2 - 1.5, w + 3, h + 3, (h + 3) / 2);
+  ctx.fillStyle = "#8a5a2b";
+  roundRect(ctx, -5, away > 0 ? hy + 9 : hy - 24 + 3, 10, 12, 3);
   ctx.fill();
-  ctx.fillStyle = color;
-  roundRect(ctx, cx - w / 2, cy - h / 2, w, h, h / 2);
+  ctx.fillStyle = rim;
+  ctx.beginPath();
+  ctx.arc(0, away > 0 ? hy + 21 : hy - 21, 2.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,0.35)";
-  roundRect(ctx, cx - w / 2 + 6, cy - h / 2 + 2, w - 12, 2.5, 1.2);
+  // The blade: wooden edge, a sponge layer, then the rubber.
+  ctx.fillStyle = "#d9b27a";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx * turn + 2.5, ry + 2.5, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.fillStyle = red ? "#8f1d28" : "#0d0d10";
+  ctx.beginPath();
+  ctx.ellipse(0, 1.5, rx * turn, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const g = ctx.createRadialGradient(-rx * 0.3 * turn, -ry * 0.35, 2, 0, 0, rx);
+  g.addColorStop(0, red ? "#ff6b6b" : "#4a4a55");
+  g.addColorStop(1, red ? "#c1121f" : "#15151a");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx * turn, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // The pimples of the rubber: a faint grid.
+  if (turn > 0.5) {
+    ctx.fillStyle = "rgba(255,255,255,0.10)";
+    for (let gx = -rx * 0.7; gx <= rx * 0.7; gx += 7) {
+      for (let gy = -ry * 0.7; gy <= ry * 0.7; gy += 7) {
+        if ((gx / (rx * 0.75)) ** 2 + (gy / (ry * 0.75)) ** 2 < 1) {
+          ctx.beginPath();
+          ctx.arc(gx * turn, gy, 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+  ctx.restore();
 }
 
 function drawMachine(ctx: CanvasRenderingContext2D, x: number, t: Theme) {
@@ -175,6 +234,15 @@ function drawMarker(ctx: CanvasRenderingContext2D, v: View, t: Theme) {
   ctx.lineTo(x, y + 5);
   ctx.stroke();
   ctx.globalAlpha = 1;
+}
+
+/** How far the ball's marking has turned, advanced by the spin each frame. */
+const spin = { top: 0, side: 0, last: 0 };
+function advanceSpin(v: View, clock: number) {
+  const dt = Math.min(0.05, Math.max(0, (clock - spin.last) / 1000));
+  spin.last = clock;
+  spin.top += v.ball.top * dt * 18;
+  spin.side += v.ball.side * dt * 18;
 }
 
 function drawBall(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boolean) {
@@ -237,6 +305,21 @@ function drawBall(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boolea
   ctx.beginPath();
   ctx.arc(bx - r * 0.3 * grow, by - r * 0.35 * grow, r * 0.28 * grow, 0, Math.PI * 2);
   ctx.fill();
+  // The ball's own marking rolls with its spin: forward over topspin, sideways around with sidespin.
+  const spun = Math.min(1, (Math.abs(b.top) + Math.abs(b.side)) * 3);
+  if (spun > 0.05) {
+    const rr = r * grow * 0.62;
+    for (const k of [0, Math.PI]) {
+      const a = spin.top + k;
+      const c = spin.side + k;
+      const vis = Math.max(0, Math.cos(a) * Math.cos(c));
+      if (vis < 0.05) continue;
+      ctx.fillStyle = `rgba(30,30,40,${(0.25 + 0.6 * vis) * spun})`;
+      ctx.beginPath();
+      ctx.arc(bx + Math.sin(c) * rr, by + Math.sin(a) * rr * 0.9, r * grow * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   // A curve mark when the ball has side spin.
   if (Math.abs(b.side) > 0.35) {
     ctx.strokeStyle = "rgba(255,255,255,0.9)";
@@ -363,16 +446,17 @@ export function draw(
   ctx.fillRect(0, 0, W, H);
   const smash = high ? v.effects.find((f) => f.kind === "hit" && f.smash && f.age < 0.18) : null;
   if (smash) ctx.translate(Math.sin(clock * 0.15) * 2.5, Math.cos(clock * 0.19) * 2);
+  advanceSpin(v, clock);
   drawTable(ctx, v, t, high);
   drawMarker(ctx, v, t);
   // The ball passes under the net only visually; the net is drawn over the shadow, under the ball.
   const lifted = v.ball.z > TABLE.netH * 0.5;
   if (!lifted) drawNet(ctx, t, high);
   if (v.mode === "practice") drawMachine(ctx, v.paddles[1], t);
-  else drawPaddle(ctx, v.paddles[1], PADDLE_Y[1], t.p1, true, high);
+  else drawBat(ctx, v.bats[1], 1, t.p1, high);
   drawBall(ctx, v, t, high);
   if (lifted) drawNet(ctx, t, high);
-  drawPaddle(ctx, v.paddles[0], PADDLE_Y[0], t.p0, false, high);
+  drawBat(ctx, v.bats[0], 0, t.p0, high);
   if (high) drawEffects(ctx, v, t);
   drawServePrompt(ctx, v, t);
   drawRally(ctx, v, t);

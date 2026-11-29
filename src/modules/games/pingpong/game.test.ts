@@ -181,3 +181,38 @@ describe("two paddles at once", () => {
     expect(g.world.paddles[1].target).not.toBe(0);
   });
 });
+
+describe("the bat as drawn", () => {
+  it("turns its red or black rubber toward the ball, on whichever side the ball comes", () => {
+    const { g } = bots({ target: 11, bestOf: 1 }, 9);
+    const seen = new Set<number>();
+    run(g, 200, () => {
+      const f = g.view().bats[0].flip;
+      if (f === 1 || f === -1) seen.add(f);
+      expect(Math.abs(f)).toBeLessThanOrEqual(1);
+    });
+    expect([...seen].sort()).toEqual([-1, 1]);
+  });
+  it("a person's bat swings along the table when the finger slides toward the net", () => {
+    const g = new Game({ mode: "local", rules: rules(), rnd: seeded() });
+    g.start();
+    g.setDepth(0, 0.5);
+    run(g, 0.1);
+    const v = g.view().bats[0];
+    expect(v.d).toBeGreaterThan(0.2);
+    expect(v.vd).toBeGreaterThan(0);
+    g.setDepth(0, -9);
+    run(g, 1);
+    expect(g.view().bats[0].d).toBeCloseTo(-0.18, 2);
+  });
+  it("a computer player's stroke shows as a short swing that dies away", () => {
+    const g = new Game({ mode: "ai", rules: rules(), level: "normal", rnd: seeded() });
+    g.start();
+    let swung = false;
+    run(g, 120, () => {
+      if (g.view().serveWait === 0) g.serve(0);
+      if (g.view().bats[1].vd > 0) swung = true;
+    });
+    expect(swung).toBe(true);
+  });
+});
