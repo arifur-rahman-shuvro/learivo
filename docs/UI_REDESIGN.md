@@ -34,7 +34,7 @@ Bottom navigation (5): **Home, Questions, Practice, Review, Progress.**
 | Review (hub) | Big tiles: Due now, Mistakes, Flashcards, Notes, Bookmarks, Glossary, each with a count. Each opens its own page (`#/review/flashcards`, and so on) |
 | Progress     | Today's Insights, with **Study time** merged in from the Study stats. Focus timer is one tap away                                                   |
 | Focus timer  | Still `#/study`; reached from Home, Practice, the floating pill and the command palette (it is no longer in the bottom bar)                         |
-| Mini games   | New `#/games` hub. Every game card says **Coming soon**; nothing fake is playable                                                                   |
+| Mini games   | New `#/games` hub. Lists only games that really play (the original Coming soon cards were removed 2026-11-30)                                       |
 
 ## 4. Flashcards, rebuilt
 
@@ -48,7 +48,7 @@ Bottom navigation (5): **Home, Questions, Practice, Review, Progress.**
 - **Tile counts everywhere** (due, mistakes, notes) so the student sees what needs attention without opening anything.
 - **Back button and breadcrumb-free pages:** every sub-page has Back to its hub.
 - **Questions "More" menu** and a sticky search so the list is the star.
-- **Mini games hub** designed now (names, one-line idea, Coming soon), so adding a real game later is one new file.
+- **Mini games hub** designed now (names and a one-line idea), so adding a real game later is one new file.
 - **Empty states with one clear button** (not a paragraph of help).
 - **Skeleton and quick transitions** only where they stop layout jumps; no decoration.
 

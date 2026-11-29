@@ -11,8 +11,7 @@ const ORDER: GameGroup[] = ["brain", "break"];
 
 /** One lazy component per playable game, made once so a re-render never reloads or resets it. */
 const screens = new Map<string, ComponentType<GameProps>>();
-function screenFor(g: GameManifest): ComponentType<GameProps> | null {
-  if (g.status !== "ready" || !g.load) return null;
+function screenFor(g: GameManifest): ComponentType<GameProps> {
   let c = screens.get(g.id);
   if (!c) {
     c = lazy(g.load);
@@ -23,7 +22,7 @@ function screenFor(g: GameManifest): ComponentType<GameProps> | null {
 
 /**
  * "#/games" is the hub with two big choices. "#/games/brain" and "#/games/break" list the games of
- * that kind. Every game is Coming soon: nothing here pretends to be playable.
+ * that kind.
  */
 export default function GamesScreen({ onNavigate }: { onNavigate: (route: string) => void }) {
   // Games use the whole screen: no tab bar or top bar on a phone, so nothing pulls the student away.
@@ -60,16 +59,10 @@ export default function GamesScreen({ onNavigate }: { onNavigate: (route: string
               icon={g.icon}
               title={g.title}
               help={g.help}
-              soon={g.status === "soon"}
               onClick={() => onNavigate(`#/games/${group}/${g.id}`)}
             />
           ))}
         </TileGrid>
-        {gamesIn(group).some((g) => g.status === "soon") && (
-          <p className="m-0 text-center text-sm text-muted">
-            The dimmed ones are on the way. Tell us which one you want first.
-          </p>
-        )}
       </div>
     );
   }

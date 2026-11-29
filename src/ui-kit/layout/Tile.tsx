@@ -9,7 +9,6 @@ export function Tile({
   help,
   count,
   countLabel,
-  soon,
   badge,
   tone = "plain",
   stack,
@@ -22,9 +21,7 @@ export function Tile({
   count?: number;
   /** Words for screen readers, for example "due". */
   countLabel?: string;
-  /** Not playable yet: shown dimmed with a Coming soon label and not clickable. */
-  soon?: boolean;
-  /** A small label such as "Soon" on a tile that still opens. */
+  /** A small label on a tile, such as "New". */
   badge?: string;
   tone?: "plain" | "accent";
   /** Icon on top and text below, for two tiles side by side on a phone. */
@@ -43,9 +40,9 @@ export function Tile({
         >
           {icon}
         </span>
-        {soon || badge ? (
+        {badge ? (
           <span className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold text-muted">
-            {badge ?? "Soon"}
+            {badge}
           </span>
         ) : count ? (
           <span className="rounded-full bg-accent px-2.5 py-0.5 text-sm font-bold text-on-accent">
@@ -74,9 +71,9 @@ export function Tile({
         <span className="text-base font-semibold leading-snug">{title}</span>
         {help && <span className="text-sm leading-snug text-muted">{help}</span>}
       </span>
-      {soon || badge ? (
+      {badge ? (
         <span className="shrink-0 rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-muted">
-          {badge ?? "Coming soon"}
+          {badge}
         </span>
       ) : count ? (
         <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-sm font-bold text-on-accent">
@@ -91,13 +88,6 @@ export function Tile({
   const shared = stack
     ? "lv-card flex min-h-[8rem] w-full flex-col justify-between gap-3 p-3.5 text-left"
     : "lv-card flex min-h-[4.5rem] w-full items-center gap-3 p-3.5 text-left";
-  if (soon) {
-    return (
-      <div aria-disabled="true" className={cx(shared, "opacity-70")}>
-        {body}
-      </div>
-    );
-  }
   return (
     <button type="button" onClick={onClick} className={cx(shared, "lv-card-interactive")}>
       {body}
