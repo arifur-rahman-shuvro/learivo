@@ -52,7 +52,7 @@ export const GROUPS: Record<
   },
 };
 
-/** Add a game by adding one entry here (see docs/GAMES.md). Every game is Coming soon for now. */
+/** Add a game by adding one entry here (see docs/GAMES.md). Break Room is complete with Mini racing as its last game; Brain Gym games are still Coming soon. */
 export const GAMES: readonly GameManifest[] = [
   {
     id: "speed",
@@ -155,36 +155,13 @@ export const GAMES: readonly GameManifest[] = [
     load: () => import("./penalty/Penalty.tsx"),
   },
   {
-    id: "hoops",
+    id: "racing",
     group: "break",
-    title: "Basket shots",
-    help: "Flick the ball into the hoop before time runs out.",
+    title: "Mini racing",
+    help: "Steer through traffic, use nitro and last as long as you can.",
     icon: <GamesIcon />,
-    status: "soon",
-  },
-  {
-    id: "snake",
-    group: "break",
-    title: "Snake",
-    help: "The classic. Eat, grow, do not bite yourself.",
-    icon: <MistakeIcon />,
-    status: "soon",
-  },
-  {
-    id: "memory",
-    group: "break",
-    title: "Memory match",
-    help: "Flip cards and find the pairs.",
-    icon: <CardsIcon />,
-    status: "soon",
-  },
-  {
-    id: "calm",
-    group: "break",
-    title: "Breathing break",
-    help: "One calm minute: follow the circle and breathe.",
-    icon: <StudyIcon />,
-    status: "soon",
+    status: "ready",
+    load: () => import("./racing/Racing.tsx"),
   },
 ];
 

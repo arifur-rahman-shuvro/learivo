@@ -28,7 +28,7 @@ describe("Mini games", () => {
     ["brain", "Brain Gym", "Speed round"],
     ["break", "Break Room", "Tic-tac-toe"],
   ] as const)(
-    "%s page lists only its own games, all Coming soon and not clickable",
+    "%s page lists only its own games, Coming soon ones are not clickable",
     (g, title, sample) => {
       window.location.hash = `#/games/${g}`;
       const go = vi.fn();
@@ -36,12 +36,12 @@ describe("Mini games", () => {
       expect(screen.getByRole("heading", { level: 1, name: title })).toBeTruthy();
       expect(screen.getByText(sample)).toBeTruthy();
       const own = GAMES.filter((x) => x.group === g);
-      expect(own.length).toBeGreaterThanOrEqual(6);
+      expect(own.length).toBeGreaterThanOrEqual(5);
       for (const x of own) expect(screen.getByText(x.title)).toBeTruthy();
       for (const x of GAMES.filter((y) => y.group !== g))
         expect(screen.queryByText(x.title)).toBeNull();
       const soon = own.filter((x) => x.status === "soon");
-      expect(screen.getAllByText("Coming soon")).toHaveLength(soon.length);
+      expect(screen.queryAllByText("Coming soon")).toHaveLength(soon.length);
       expect(screen.getAllByRole("button")).toHaveLength(1 + (own.length - soon.length)); // Back and ready games
       fireEvent.click(screen.getByRole("button", { name: /Mini games/ }));
       expect(go).toHaveBeenCalledWith("#/games");
