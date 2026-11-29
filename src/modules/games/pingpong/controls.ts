@@ -1,5 +1,5 @@
 import { PADDLE, TABLE, type Player } from "./config.ts";
-import { clampX } from "./physics.ts";
+import { clamp, clampX } from "./physics.ts";
 
 export type Layout = "single" | "split";
 
@@ -33,19 +33,32 @@ export class Touches {
     return this.held[p] !== null;
   }
 
-  /** A finger lands. Returns the player it drives and the x to aim for, or null if it was ignored. */
-  down(id: number, nx: number, ny: number): { player: Player; x: number } | null {
+  /**
+   * How far along the table the bat goes for a finger at `ny` (0 top to 1 bottom of the picture): at the
+   * net side of the player's half the bat is fully forward, at the far edge it is drawn all the way
+   * back. Sliding the finger toward the net is the forward stroke, so a quick slide is a hard shot.
+   */
+  depth(player: Player, ny: number): number {
+    const t = clamp(player === 0 ? (ny - 0.5) / 0.5 : (0.5 - ny) / 0.5, 0, 1);
+    return PADDLE.forwardReach - t * (PADDLE.forwardReach + PADDLE.backReach);
+  }
+
+  /** A finger lands. Returns the player it drives, the x to aim for and the bat depth, or null if it was ignored. */
+  down(id: number, nx: number, ny: number): { player: Player; x: number; d: number } | null {
     if (this.owner.has(id)) return null;
     const player = this.playerAt(ny);
     if (this.held[player] !== null) return null;
     this.owner.set(id, player);
     this.held[player] = id;
-    return { player, x: this.aim(nx) };
+    return { player, x: this.aim(nx), d: this.depth(player, ny) };
   }
 
-  move(id: number, nx: number): { player: Player; x: number } | null {
+  move(id: number, nx: number, ny?: number): { player: Player; x: number; d?: number } | null {
     const player = this.owner.get(id);
-    return player === undefined ? null : { player, x: this.aim(nx) };
+    if (player === undefined) return null;
+    return ny === undefined
+      ? { player, x: this.aim(nx) }
+      : { player, x: this.aim(nx), d: this.depth(player, ny) };
   }
 
   /** The finger lifted or the touch was cancelled. Returns the player it was driving. */

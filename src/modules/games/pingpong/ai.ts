@@ -55,6 +55,16 @@ export class AiPlayer {
     return clamp(this.cfg.drive + gauss(this.rnd) * this.cfg.wobble, -0.4, 0.5);
   }
 
+  /**
+   * How the bat moves through this ball (forward speed, m/s): a low ball is sometimes pushed with a slow
+   * stroke (backspin), otherwise driven with a forward swing. Better levels drive harder.
+   */
+  stroke(z: number): number {
+    const push = z < 0.09 && this.rnd() < this.cfg.push;
+    const swing = push ? 0.06 : 0.42 + this.cfg.drive * 2 + gauss(this.rnd) * this.cfg.wobble;
+    return clamp(swing, -0.2, 1) * PADDLE.maxSpeedD;
+  }
+
   /** Returns the x the paddle should head for. */
   update(w: World, c: AiContext): number {
     const mid = TABLE.w / 2;

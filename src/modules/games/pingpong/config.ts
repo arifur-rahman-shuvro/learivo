@@ -39,6 +39,13 @@ export const PADDLE = {
   maxSpeed: 3.2,
   /** How quickly the paddle follows the finger (per second); higher is snappier. */
   follow: 26,
+  /** The bat also moves along the table: back for the backswing, forward for the stroke (metres from the end line). */
+  backReach: 0.18,
+  forwardReach: 0.5,
+  /** Fastest forward or backward stroke, metres per second. */
+  maxSpeedD: 5,
+  /** How quickly the bat follows the finger along the table (per second); a stroke needs to be snappy. */
+  followD: 34,
 } as const;
 export const PADDLE_Y: Record<Player, number> = {
   0: TABLE.l + PADDLE.inset,
@@ -71,9 +78,9 @@ export const PHYSICS = {
   spinDecay: 0.15,
   bounceSpinKeep: 0.6,
   /** Topspin speeds the ball up off the table (and backspin slows it) by this much at full spin. */
-  bounceTopKick: 0.2,
+  bounceTopKick: 0.3,
   /** Sidespin kicks the ball sideways off the table by this many m/s at full spin. */
-  bounceSideKick: 0.5,
+  bounceSideKick: 0.8,
   /** A ball that skims the top of the net by less than this just clips the cord and carries on. */
   cordBand: 0.022,
   /** The ball is lost when it falls this far below the table top. */
@@ -91,25 +98,41 @@ export const SHOT = {
   depthMin: 0.28,
   depthMax: 1.43,
   /** Power starts here, then adds the incoming ball's speed and the paddle's own speed. */
-  base: 0.3,
+  base: 0.22,
   fromBall: 0.35,
-  fromPaddle: 0.45,
+  /** Pace from the stroke: the forward swing counts most, the sideways sweep a little. */
+  fromSwing: 0.5,
+  fromSweep: 0.2,
   /** Rally length adds a little power (up to rallyCap), so long rallies speed up. */
   rallyGain: 0.012,
   rallyCap: 0.4,
   /** Ball speeds (m/s) that count as the slowest and fastest incoming ball. */
   ballSlow: 2.0,
   ballFast: 5.2,
+  /** When a shot cannot be kept on the table the player eases off by these shares; a shot above noEase power never does. */
+  easeSteps: [0.9, 0.8, 0.7, 0.6, 0.5],
+  noEase: 0.9,
   /** Where on the paddle the ball lands sets the angle: share of the half table width at the paddle's edge. */
   angleFromOffset: 0.62,
   angleFromSpeed: 0.22,
   /** The ball never aims closer than this to a side line (m). */
   sideMargin: 0.07,
-  /** Spin from power: topspin above `spinPivot`, backspin below it. */
-  spinPivot: 0.4,
-  spinGain: 2.5,
-  /** Sidespin from the paddle's sideways speed (1 = the fastest paddle). */
-  sideGain: 0.85,
+  /**
+   * Spin from the stroke, like a real bat: a fast forward swing brushes the ball up and over (topspin);
+   * a slow or backward-moving bat slides under it (backspin, a push or chop). The pivot is the swing
+   * speed (0 to 1) that gives no spin at all.
+   */
+  topPivot: 0.35,
+  topGain: 1.8,
+  /** A ball hit this high (m above the table) is struck flat and fast (a smash): less spin. */
+  flatHeight: 0.22,
+  flatSpin: 0.6,
+  /** Sidespin from sweeping the bat sideways, and from catching the ball off-centre in a swing. */
+  sweepSpin: 1.1,
+  edgeSpin: 0.3,
+  /** Serve spin from the toss-strike stroke. */
+  serveTop: 1.0,
+  serveTopMax: 0.7,
   /** A hit this close to the paddle middle (share of half width) is a perfect hit; this much power is a smash. */
   perfectZone: 0.25,
   smashPower: 0.82,
@@ -174,6 +197,8 @@ export interface AiCfg {
   /** Extra power it puts into its shots (0 to 0.5), and how much that power wobbles. */
   drive: number;
   wobble: number;
+  /** How often it pushes a low ball with a slow stroke (backspin) instead of driving it (0 to 1). */
+  push: number;
 }
 
 export const LEVELS: Record<Level, AiCfg> = {
@@ -187,6 +212,7 @@ export const LEVELS: Record<Level, AiCfg> = {
     placement: 0,
     drive: 0,
     wobble: 0.1,
+    push: 0.1,
   },
   normal: {
     label: "Normal",
@@ -198,6 +224,7 @@ export const LEVELS: Record<Level, AiCfg> = {
     placement: 0.35,
     drive: 0.04,
     wobble: 0.1,
+    push: 0.2,
   },
   hard: {
     label: "Hard",
@@ -209,6 +236,7 @@ export const LEVELS: Record<Level, AiCfg> = {
     placement: 0.75,
     drive: 0.07,
     wobble: 0.08,
+    push: 0.3,
   },
   expert: {
     label: "Expert",
@@ -220,6 +248,7 @@ export const LEVELS: Record<Level, AiCfg> = {
     placement: 1,
     drive: 0.1,
     wobble: 0.06,
+    push: 0.3,
   },
 };
 /** The practice ball machine: always gets the ball back, gently, to somewhere near the middle. */
@@ -233,6 +262,7 @@ export const MACHINE: AiCfg = {
   placement: 0,
   drive: -0.12,
   wobble: 0.05,
+  push: 0,
 };
 export const LEVEL_ORDER: readonly Level[] = ["easy", "normal", "hard", "expert"];
 
