@@ -88,7 +88,7 @@ export default function PingPong({ onExit, onFinish }: GameProps) {
       <PageHeader title="Mini table tennis" onBack={onExit} backLabel="Break Room" />
       <div className="pp-hero" aria-hidden>
         <div className="pp-hero-table">
-          <div className="pp-hero-net" />
+          <div className="pp-hero-mid" />
           <div className="pp-hero-paddle pp-hero-top" />
           <div className="pp-hero-paddle pp-hero-bottom" />
           <div className="pp-hero-ball" />
@@ -175,9 +175,9 @@ export default function PingPong({ onExit, onFinish }: GameProps) {
             side, then on your opponent&apos;s side.
           </li>
           <li>
-            A return must bounce once on your side and go over the net. Let it bounce twice, hit it
-            out or into the net, and your opponent scores. A serve that touches the net but lands
-            right is a let and is served again.
+            There is no net. A return must bounce once on your side and then bounce on your
+            opponent&apos;s side. Let it bounce twice, hit it out, or bounce it on your own side,
+            and your opponent scores.
           </li>
           <li>
             The ball has height: watch its shadow on the table. Hit with the middle of the paddle
@@ -403,7 +403,6 @@ const HOLD_TO_SERVE = 0.9;
 const REASONS: Record<Reason, string> = {
   serve: "Serve fault",
   out: "Out",
-  net: "Into the net",
   ownHalf: "Bounced on own side",
   doubleBounce: "Second bounce",
   missed: "Missed",
@@ -449,10 +448,6 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
               break;
             case "bounce":
               sound.play("bounce");
-              break;
-            case "net":
-            case "let":
-              sound.play("net");
               break;
             case "hit":
               sound.play(e.hit.smash ? "smash" : e.hit.perfect ? "perfect" : "hit");
@@ -680,19 +675,17 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
   const theme = THEMES[settings.theme]!;
 
   const banner =
-    phase === "let"
-      ? "Let: serve again"
-      : phase === "point" && mode === "practice" && view.reason
-        ? REASONS[view.reason]
-        : phase === "point" && view.pointWinner !== null
-          ? `Point: ${view.pointWinner === 0 ? n0 : n1}. ${REASONS[view.reason ?? "missed"]}`
-          : phase === "setComplete"
-            ? `Game to ${view.pointWinner === 0 ? n0 : n1}`
-            : view.matchPoint !== null && phase !== "matchComplete"
-              ? `Match point: ${view.matchPoint === 0 ? n0 : n1}`
-              : view.deuce && phase !== "matchComplete"
-                ? "Deuce"
-                : "";
+    phase === "point" && mode === "practice" && view.reason
+      ? REASONS[view.reason]
+      : phase === "point" && view.pointWinner !== null
+        ? `Point: ${view.pointWinner === 0 ? n0 : n1}. ${REASONS[view.reason ?? "missed"]}`
+        : phase === "setComplete"
+          ? `Game to ${view.pointWinner === 0 ? n0 : n1}`
+          : view.matchPoint !== null && phase !== "matchComplete"
+            ? `Match point: ${view.matchPoint === 0 ? n0 : n1}`
+            : view.deuce && phase !== "matchComplete"
+              ? "Deuce"
+              : "";
 
   const hud = (p: 0 | 1, flip: boolean) => (
     <div className={`pp-hud lv-card ${flip ? "pp-flip" : ""}`} data-testid={`hud-${p}`}>

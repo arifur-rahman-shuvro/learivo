@@ -88,7 +88,7 @@ describe("where the paddle goes", () => {
 });
 
 describe("the stroke", () => {
-  it("the bat follows the finger anywhere on its own half, up to just short of the net, for both players", () => {
+  it("the bat follows the finger anywhere on its own half, up to just short of the middle line, for both players", () => {
     const t = new Touches("split");
     const f = PADDLE.forwardReach;
     const b = PADDLE.backReach;
@@ -102,9 +102,9 @@ describe("the stroke", () => {
     expect(t.depth(1, -0.6)).toBeCloseTo(-b, 9);
     expect(t.depth(0, 0.9)).toBeGreaterThan(t.depth(0, 1));
     expect(t.depth(1, 0.1)).toBeGreaterThan(t.depth(1, 0));
-    // The bat can get close to the net: more than a metre from its own end line.
+    // The bat can get close to the middle line: more than a metre from its own end line.
     expect(f).toBeGreaterThan(1.2);
-    expect(PADDLE_Y[0] - f).toBeGreaterThan(TABLE.netY);
+    expect(PADDLE_Y[0] - f).toBeGreaterThan(TABLE.midY);
   });
   it("a finger gives the bat depth as well as position", () => {
     const t = new Touches("split");

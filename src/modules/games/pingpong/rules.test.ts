@@ -25,24 +25,12 @@ describe("serve", () => {
     r.bounce(0);
     expect(r.bounce(0)).toEqual({ kind: "point", winner: 1, reason: "serve" });
   });
-  it("touching the net and still landing right is a let", () => {
+  it("a serve lost off the table is a fault, and there is no let", () => {
+    expect(served().floor()).toEqual({ kind: "point", winner: 1, reason: "serve" });
     const r = served();
     r.bounce(0);
-    expect(r.net("cord")).toBeNull();
-    expect(r.bounce(1)).toEqual({ kind: "let" });
-  });
-  it("a serve that touches the net and does not land right is a fault, not a let", () => {
-    const r = served();
-    r.bounce(0);
-    r.net("cord");
-    expect(r.bounce(0)).toEqual({ kind: "point", winner: 1, reason: "serve" });
-  });
-  it("stopped by the net is a fault; lost off the table is a fault", () => {
-    const a = served();
-    a.bounce(0);
-    expect(a.net("block")).toEqual({ kind: "point", winner: 1, reason: "net" });
-    const b = served();
-    expect(b.floor()).toEqual({ kind: "point", winner: 1, reason: "serve" });
+    expect(r.bounce(1)).toBeNull();
+    expect(r.stage).toBe("rally");
   });
   it("the receiver cannot hit before the ball has bounced on their side", () => {
     const r = served();
@@ -85,18 +73,11 @@ describe("rally", () => {
   it("a ball that never touches the table is out and the hitter loses", () => {
     expect(rally().floor()).toEqual({ kind: "point", winner: 0, reason: "out" });
   });
-  it("hitting into the net loses the point; a cord in a rally carries on", () => {
-    const a = rally();
-    expect(a.net("cord")).toBeNull();
-    expect(a.bounce(0)).toBeNull();
-    expect(rally().net("block")).toEqual({ kind: "point", winner: 0, reason: "net" });
-  });
   it("the point is decided exactly once", () => {
     const r = rally();
     expect(r.floor()).not.toBeNull();
     expect(r.floor()).toBeNull();
     expect(r.bounce(0)).toBeNull();
-    expect(r.net("block")).toBeNull();
     expect(r.canHit(0)).toBe(false);
   });
 });

@@ -19,13 +19,13 @@
   border-radius: 0.5rem;
   background: #1b3a8a;
 }
-.pp-hero-net {
+.pp-hero-mid {
   position: absolute;
   left: -0.4rem;
   right: -0.4rem;
   top: 50%;
   height: 3px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.35);
 }
 .pp-hero-paddle {
   position: absolute;

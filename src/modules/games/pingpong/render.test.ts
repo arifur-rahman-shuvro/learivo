@@ -18,8 +18,8 @@ describe("the camera", () => {
     const left = project(0, 1).x;
     const right = W - project(TABLE.w, 1).x;
     expect(left).toBeCloseTo(right, 6);
-    const net = project(0.7, TABLE.netY).y;
-    expect(net - project(0.7, 0).y).toBeCloseTo(project(0.7, TABLE.l).y - net, 6);
+    const mid = project(0.7, TABLE.midY).y;
+    expect(mid - project(0.7, 0).y).toBeCloseTo(project(0.7, TABLE.l).y - mid, 6);
   });
   it("keeps the whole table, and a bat swung back behind either end, on the picture", () => {
     for (const y of [-0.32, 0, TABLE.l, TABLE.l + 0.32]) {

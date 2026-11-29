@@ -141,7 +141,7 @@ describe("pause, restart and practice", { timeout: 60_000 }, () => {
     g.advance(60);
     expect(g.phase).toBe("countdown");
   });
-  it("practice keeps no score and a let or fault just serves another ball", () => {
+  it("practice keeps no score and a fault just serves another ball", () => {
     const events: GameEvent[] = [];
     const g = new Game({
       mode: "practice",
@@ -194,7 +194,7 @@ describe("the bat as drawn", { timeout: 60_000 }, () => {
     });
     expect([...seen].sort()).toEqual([-1, 1]);
   });
-  it("a person's bat swings along the table when the finger slides toward the net", () => {
+  it("a person's bat swings along the table when the finger slides toward the middle", () => {
     const g = new Game({ mode: "local", rules: rules(), rnd: seeded() });
     g.start();
     g.setDepth(0, 0.5);
@@ -217,7 +217,7 @@ describe("the bat as drawn", { timeout: 60_000 }, () => {
     run(g, 1.5);
     expect(g.view().bats[0].swoosh).toHaveLength(0);
   });
-  it("a person can bring the bat right up to the net", () => {
+  it("a person can bring the bat right up to the middle line", () => {
     const g = new Game({ mode: "local", rules: rules(), rnd: seeded() });
     g.start();
     g.setDepth(0, 9);
@@ -225,8 +225,8 @@ describe("the bat as drawn", { timeout: 60_000 }, () => {
     run(g, 1.5);
     for (const p of [0, 1] as const) {
       const y = batY(p, g.world.paddles[p]);
-      expect(Math.abs(y - TABLE.netY)).toBeLessThan(0.25);
-      expect(Math.abs(y - TABLE.netY)).toBeGreaterThan(0.1);
+      expect(Math.abs(y - TABLE.midY)).toBeLessThan(0.25);
+      expect(Math.abs(y - TABLE.midY)).toBeGreaterThan(0.1);
     }
   });
   it("a computer player's stroke shows as a short swing that dies away", () => {

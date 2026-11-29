@@ -11,8 +11,8 @@ import {
 
 /*
  * The ball is simulated in 3D: x across the table, y along it, z up. The table top is z = 0. Gravity, air
- * drag, a bounce that keeps some energy, spin that curves the flight and changes the bounce, and a net
- * with a real height. Everything is a pure function of its inputs, so tests can check the physics
+ * drag, a bounce that keeps some energy, spin that curves the flight and changes the bounce, and
+ * a real height. Everything is a pure function of its inputs, so tests can check the physics
  * without a screen or a clock.
  */
 export interface Ball {
@@ -31,9 +31,9 @@ export interface Ball {
 export interface Paddle {
   x: number;
   vx: number;
-  /** How far the bat is along the table from the end line toward the net (m); negative is the backswing. */
+  /** How far the bat is along the table from the end line toward the middle line (m); negative is the backswing. */
   d: number;
-  /** Forward speed of the bat (m/s, toward the net is positive). */
+  /** Forward speed of the bat (m/s, toward the middle line is positive). */
   vd: number;
   targetD: number;
   /** Where the finger (or the computer) wants the paddle. */
@@ -47,17 +47,13 @@ export interface World {
 }
 
 export type BallEvent =
-  | { type: "bounce"; x: number; y: number; side: Player; speed: number }
-  /** Every crossing of the net plane, with how far the ball's underside passed above the net top (m). */
-  | { type: "cross"; x: number; clearance: number }
-  | { type: "net"; kind: "cord" | "block"; x: number; z: number }
-  | { type: "floor" };
+  { type: "bounce"; x: number; y: number; side: Player; speed: number } | { type: "floor" };
 
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 export const clampX = (x: number) => clamp(x, 0, TABLE.w);
 export const other = (p: Player): Player => (p === 0 ? 1 : 0);
-/** The half of the table a y position is on: player 0's (below the net) or player 1's. */
-export const halfOf = (y: number): Player => (y > TABLE.netY ? 0 : 1);
+/** The half of the table a y position is on: player 0's (below the middle line) or player 1's. */
+export const halfOf = (y: number): Player => (y > TABLE.midY ? 0 : 1);
 /** The direction player `p`'s shots travel along y. */
 export const forward = (p: Player) => (p === 0 ? -1 : 1);
 export const onTable = (x: number, y: number) => x >= 0 && x <= TABLE.w && y >= 0 && y <= TABLE.l;
@@ -87,11 +83,8 @@ export const newPaddle = (maxSpeed: number = PADDLE.maxSpeed): Paddle => ({
 export const batY = (p: Player, paddle: Paddle) => PADDLE_Y[p] + forward(p) * paddle.d;
 export const newWorld = (): World => ({ ball: newBall(), paddles: [newPaddle(), newPaddle()] });
 
-/** One physics step of the ball. Pushes what happened (bounces, net, floor) onto `ev`. */
+/** One physics step of the ball. Pushes what happened (bounces, floor) onto `ev`. */
 export function stepBall(b: Ball, dt: number, ev: BallEvent[]) {
-  const px = b.x;
-  const py = b.y;
-  const pz = b.z;
   const vh = Math.hypot(b.vx, b.vy);
   const ax =
     -P.drag * b.vx + clamp(P.sideCurve * b.side * Math.abs(b.vy), -P.maxSideAccel, P.maxSideAccel);
@@ -107,35 +100,6 @@ export function stepBall(b: Ball, dt: number, ev: BallEvent[]) {
   const decay = Math.exp(-P.spinDecay * dt);
   b.top *= decay;
   b.side *= decay;
-
-  // The net: found by where the ball crosses its plane, so a fast ball cannot skip over it.
-  if ((py - TABLE.netY) * (b.y - TABLE.netY) < 0) {
-    const f = (TABLE.netY - py) / (b.y - py);
-    const xc = px + f * (b.x - px);
-    const zc = pz + f * (b.z - pz);
-    const clearance = zc - BALL_R - TABLE.netH;
-    const atNet = xc > -TABLE.postOut && xc < TABLE.w + TABLE.postOut;
-    ev.push({ type: "cross", x: xc, clearance: atNet ? clearance : 1 });
-    if (atNet && clearance < 0) {
-      if (clearance > -P.cordBand) {
-        // Clips the top of the net: slows, pops up a little and carries on.
-        b.vy *= 0.55;
-        b.vx *= 0.8;
-        b.vz = Math.max(b.vz, 0.9);
-        ev.push({ type: "net", kind: "cord", x: xc, z: zc });
-      } else {
-        // Hits the net and drops back on the side it came from.
-        const dir = Math.sign(b.vy);
-        b.y = TABLE.netY - dir * (BALL_R + 0.004);
-        b.vy = -dir * Math.abs(b.vy) * 0.25;
-        b.vx *= 0.3;
-        b.vz = Math.min(b.vz, 0) * 0.2;
-        b.top = 0;
-        b.side = 0;
-        ev.push({ type: "net", kind: "block", x: xc, z: zc });
-      }
-    }
-  }
 
   // The table: only a ball coming down onto the playing surface, inside its edges, bounces.
   if (b.vz < 0 && b.z - BALL_R <= 0 && b.z > -0.1 && onTable(b.x, b.y)) {
@@ -170,27 +134,21 @@ export function movePaddle(p: Paddle, dt: number) {
 /** What the planner learned from flying a shot forward. */
 interface Flight {
   bounces: { x: number; y: number; side: Player }[];
-  net: "none" | "cord" | "block";
-  clearance: number;
 }
 
-/** Flies a copy of the ball until it has bounced `count` times, hit the net, or been lost. */
+/** Flies a copy of the ball until it has bounced `count` times or been lost. */
 export function flight(from: Ball, count: number): Flight {
   const b = { ...from };
   const ev: BallEvent[] = [];
-  const out: Flight = { bounces: [], net: "none", clearance: Infinity };
+  const out: Flight = { bounces: [] };
   for (let t = 0; t < P.maxFlight; t += P.step) {
     ev.length = 0;
     stepBall(b, P.step, ev);
     for (const e of ev) {
       if (e.type === "bounce") out.bounces.push({ x: e.x, y: e.y, side: e.side });
-      else if (e.type === "cross") out.clearance = Math.min(out.clearance, e.clearance);
-      else if (e.type === "net") {
-        if (e.kind === "block") out.net = "block";
-        else if (out.net === "none") out.net = "cord";
-      } else if (e.type === "floor") return out;
+      else if (e.type === "floor") return out;
     }
-    if (out.net === "block" || out.bounces.length >= count) return out;
+    if (out.bounces.length >= count) return out;
   }
   return out;
 }
@@ -202,7 +160,7 @@ export function nextBounce(b: Ball): { x: number; y: number; side: Player } | nu
 
 /**
  * Where the ball would cross a paddle's plane after bouncing on that player's own half, and the height
- * and time at which it does. Null if it never gets there (it would be out, or hit the net).
+ * and time at which it does. Null if it never gets there (it would be out).
  */
 export function arrival(
   b: Ball,
@@ -220,7 +178,7 @@ export function arrival(
     stepBall(c, P.step, ev);
     for (const e of ev) {
       if (e.type === "bounce" && e.side === p) bounced = true;
-      if (e.type === "floor" || (e.type === "net" && e.kind === "block")) return null;
+      if (e.type === "floor") return null;
     }
     if (dir * (py - plane) < 0 && dir * (c.y - plane) >= 0) {
       const f = (plane - py) / (c.y - py || 1);
@@ -252,7 +210,7 @@ export interface Planned {
   vz: number;
   landX: number;
   landY: number;
-  /** The ball clears the net and bounces where the rules need it to. */
+  /** The ball bounces where the rules need it to. */
   legal: boolean;
 }
 
@@ -274,14 +232,12 @@ function tryPlan(i: PlanIn, aimX: number): Planned {
       i.bounces === 1
         ? first.side === other_
         : first.side === i.p && last.side === other_ && f.bounces.length === 2;
-    const clear = f.net !== "block" && f.clearance >= SHOT.netMargin;
     let err = Math.abs(last.y - i.targetY);
     if (i.bounces === 2 && i.firstY !== undefined) err += 0.4 * Math.abs(first.y - i.firstY);
     if (!sidesOk) err += 3;
-    if (!clear) err += 2 + Math.max(0, SHOT.netMargin - f.clearance) * 6;
     if (err < bestErr) {
       bestErr = err;
-      best = { vx, vy, vz, landX: last.x, landY: last.y, legal: sidesOk && clear };
+      best = { vx, vy, vz, landX: last.x, landY: last.y, legal: sidesOk };
     }
   };
   for (let vz = SHOT.vzMin; vz <= SHOT.vzMax + 1e-9; vz += SHOT.vzCoarse) tryVz(vz);
@@ -292,7 +248,7 @@ function tryPlan(i: PlanIn, aimX: number): Planned {
 }
 
 /**
- * Finds the launch height that sends the ball over the net to the wanted depth, for a given sideways
+ * Finds the launch height that sends the ball to the wanted depth, for a given sideways
  * aim, speed and spin. The sideways curve of spin is only partly corrected, so spin shots really curve.
  */
 export function planShot(i: PlanIn): Planned {
@@ -314,7 +270,7 @@ export interface Hit {
   speed: number;
   top: number;
   side: number;
-  /** The planner found a shot that clears the net and lands on the other half. */
+  /** The planner found a shot that lands on the other half. */
   legal: boolean;
 }
 
@@ -347,7 +303,7 @@ export function returnShot(b: Ball, p: Player, paddle: Paddle, o: HitOpts): Hit 
   );
   const speed = (SHOT.speedMin + (SHOT.speedMax - SHOT.speedMin) * power) * o.scale;
   const depth = SHOT.depthMin + (SHOT.depthMax - SHOT.depthMin) * power;
-  const targetY = TABLE.netY + forward(p) * depth;
+  const targetY = TABLE.midY + forward(p) * depth;
   const half = TABLE.w / 2;
   const off = clamp((o.aimOffset ?? u * SHOT.angleFromOffset) + pv * SHOT.angleFromSpeed, -1, 1);
   const aimX = clamp(
@@ -402,7 +358,7 @@ export function toss(b: Ball, p: Player, x: number) {
   b.side = 0;
 }
 
-/** The server strikes the falling ball so that it bounces on the server's half, clears the net and bounces on the other. */
+/** The server strikes the falling ball so that it bounces on the server's half, bounces on the other. */
 export function serveShot(b: Ball, p: Player, paddle: Paddle, scale: number): Planned {
   const half = TABLE.w / 2;
   const pv = clamp(paddle.vx / PADDLE.maxSpeed, -1, 1);
@@ -427,7 +383,7 @@ export function serveShot(b: Ball, p: Player, paddle: Paddle, scale: number): Pl
     p,
     speed: SERVE.speed * scale,
     aimX,
-    targetY: TABLE.netY + dir * SERVE.secondDepth,
+    targetY: TABLE.midY + dir * SERVE.secondDepth,
     firstY: p === 0 ? TABLE.l - SERVE.firstDepth : SERVE.firstDepth,
     top,
     side: clamp(pv * 0.5, -1, 1),

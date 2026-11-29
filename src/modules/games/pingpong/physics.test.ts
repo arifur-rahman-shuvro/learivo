@@ -52,14 +52,12 @@ describe("the ball in three dimensions", () => {
     expect(heights[0]!).toBeLessThan(0.4);
     expect(heights[1]!).toBeLessThan(heights[0]!);
   });
-  it("a ball well above the net goes over it; one below the net height is stopped", () => {
-    const high = ball({ x: 0.7, y: TABLE.netY + 0.3, z: 0.4, vy: -2 });
-    expect(fly(high, 0.5).some((e) => e.type === "net")).toBe(false);
-    expect(high.y).toBeLessThan(TABLE.netY);
-    const low = ball({ x: 0.7, y: TABLE.netY + 0.3, z: 0.04, vy: -2 });
-    const ev = fly(low, 0.5);
-    expect(ev.find((e) => e.type === "net")).toMatchObject({ kind: "block" });
-    expect(low.y).toBeGreaterThan(TABLE.netY);
+  it("there is no net: a low ball crosses the middle line without being stopped", () => {
+    const low = ball({ x: 0.7, y: TABLE.midY + 0.3, z: 0.04, vy: -2 });
+    const ev = fly(low, 0.3);
+    expect(ev.every((e) => e.type === "bounce" || e.type === "floor")).toBe(true);
+    expect(low.y).toBeLessThan(TABLE.midY);
+    expect(low.vy).toBeLessThan(-1.5);
   });
   it("gives the same flight at any frame rate", () => {
     const a = ball({ x: 0.6, y: 2.2, z: 0.3, vx: 0.4, vy: -2.5, vz: 0.5, top: 0.5, side: 0.4 });
@@ -257,8 +255,8 @@ describe("the bat", () => {
     }
     expect(paddle.d).toBeCloseTo(PADDLE.forwardReach, 3);
     // All the way up to just short of the net, and it gets there smoothly (not in one jump).
-    expect(batY(0, paddle)).toBeGreaterThan(TABLE.netY);
-    expect(batY(0, paddle)).toBeLessThan(TABLE.netY + 0.25);
+    expect(batY(0, paddle)).toBeGreaterThan(TABLE.midY);
+    expect(batY(0, paddle)).toBeLessThan(TABLE.midY + 0.25);
     expect(peak).toBeLessThanOrEqual(PADDLE.maxSpeedD + 1e-9);
     expect(peak).toBeGreaterThan(2);
     paddle.targetD = -5;
