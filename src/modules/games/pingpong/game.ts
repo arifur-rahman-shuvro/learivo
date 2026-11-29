@@ -9,7 +9,6 @@ import {
   PRACTICE,
   SERVE,
   SHOT,
-  TABLE,
   type Level,
   type Mode,
   type Player,
@@ -45,7 +44,7 @@ import { awardPoint, isDeuce, matchPointFor, newScore, serverFor, type Score } f
  * steps, so the same inputs always give the same game. A renderer asks `view()` what to draw.
  *
  *   idle -> countdown -> serve -> toss -> rally -> point -> (serve | setComplete -> countdown | matchComplete)
- *   a let: rally -> let -> serve;   any playing phase <-> paused;   any phase -> restarting -> countdown
+ *   any playing phase <-> paused;   any phase -> restarting -> countdown
  */
 export type Phase =
   | "idle"
@@ -54,7 +53,6 @@ export type Phase =
   | "toss"
   | "rally"
   | "point"
-  | "let"
   | "paused"
   | "setComplete"
   | "matchComplete"
@@ -65,10 +63,8 @@ export type GameEvent =
   | { type: "toss"; server: Player }
   | { type: "hit"; hit: Hit; rally: number; combo: number }
   | { type: "bounce"; side: Player; speed: number }
-  | { type: "net"; kind: "cord" | "block" }
   | { type: "milestone"; rally: number }
   | { type: "point"; winner: Player | null; rally: number; reason: Reason }
-  | { type: "let" }
   | { type: "setEnd"; winner: Player }
   | { type: "matchEnd"; winner: Player }
   | { type: "matchPoint"; player: Player }
@@ -87,7 +83,6 @@ export interface Stats {
   players: [PlayerStats, PlayerStats];
   longestRally: number;
   rallies: number;
-  lets: number;
   /** Seconds of play (the clock does not run while paused). */
   seconds: number;
 }
@@ -113,7 +108,7 @@ export interface GameOptions {
 }
 
 export interface Effect {
-  kind: "hit" | "bounce" | "net";
+  kind: "hit" | "bounce";
   x: number;
   y: number;
   z: number;
@@ -167,7 +162,7 @@ export interface View {
   effects: Effect[];
   /** Who won the last point (null in practice, or when none was played). */
   pointWinner: Player | null;
-  /** Why the last point ended, and whether it was a let. */
+  /** Why the last point ended. */
   reason: Reason | null;
   matchPoint: Player | null;
   deuce: boolean;
@@ -255,7 +250,7 @@ export class Game {
   }
 
   private freshStats(): Stats {
-    return { players: [blank(), blank()], longestRally: 0, rallies: 0, lets: 0, seconds: 0 };
+    return { players: [blank(), blank()], longestRally: 0, rallies: 0, seconds: 0 };
   }
   private applyBotSpeeds() {
     for (const p of [0, 1] as const) {
@@ -472,10 +467,6 @@ export class Game {
           } else this.beginServe();
         }
         break;
-      case "let":
-        this.moveOnly(dt);
-        if (this.phaseT >= FLOW.letHold) this.beginServe();
-        break;
       case "setComplete":
         this.moveOnly(dt);
         if (this.phaseT >= FLOW.setHold) this.beginCountdown();
@@ -578,10 +569,6 @@ export class Game {
         this.marker = null;
         this.emit({ type: "bounce", side: e.side, speed: e.speed });
         v = this.judge.bounce(e.side);
-      } else if (e.type === "net") {
-        this.effects.push({ kind: "net", x: e.x, y: TABLE.netY, z: e.z, at: this.clock });
-        this.emit({ type: "net", kind: e.kind });
-        v = this.judge.net(e.kind);
       } else if (e.type === "floor") {
         v = this.judge.floor();
       }
@@ -645,13 +632,6 @@ export class Game {
 
   /** The rules have decided. Exactly one verdict is acted on per rally (the judge goes quiet after it). */
   private resolve(v: Exclude<Verdict, null>) {
-    if (v.kind === "let") {
-      this.stats.lets++;
-      this.reason = null;
-      this.go("let");
-      this.emit({ type: "let" });
-      return;
-    }
     this.stats.rallies++;
     const rally = this.rally;
     this.reason = v.reason;

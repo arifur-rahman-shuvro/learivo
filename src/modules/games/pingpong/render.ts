@@ -6,7 +6,7 @@ import type { Quality } from "./storage.ts";
  * Draws one frame from a `View`. It only reads the view: no rules live here. The picture is a fixed
  * 360 x 740 canvas that the page scales to fit.
  *
- * The camera looks straight down at the table, so the two halves are mirror images of each other. A
+ * The camera looks straight down at the table, so the two halves are mirror images of each other. There is no net. A
  * ball's height shows as a shadow that stays on the table while the ball lifts off it and grows.
  */
 export const W = 360;
@@ -63,13 +63,13 @@ function poly(ctx: CanvasRenderingContext2D, pts: Pt[]) {
 const corner = (x: number, y: number) => project(x, y);
 
 function drawTable(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boolean) {
-  const { w, l, netY } = TABLE;
+  const { w, l, midY } = TABLE;
   const a = corner(0, 0);
   const b = corner(w, 0);
   const c = corner(w, l);
   const d = corner(0, l);
-  const m0 = corner(0, netY);
-  const m1 = corner(w, netY);
+  const m0 = corner(0, midY);
+  const m1 = corner(w, midY);
   if (high) {
     // The same soft shadow all round, so both ends look alike.
     ctx.save();
@@ -107,25 +107,20 @@ function drawTable(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boole
   ctx.globalAlpha = 1;
 }
 
-/** The net seen from straight above: a thin band across the middle with a post at each end. It is the same on both sides. */
-function drawNet(ctx: CanvasRenderingContext2D, t: Theme) {
-  const { w, netY, postOut } = TABLE;
-  const l = project(-postOut, netY);
-  const r = project(w + postOut, netY);
-  ctx.fillStyle = "rgba(255,255,255,0.2)";
-  ctx.fillRect(l.x, l.y - 3, r.x - l.x, 6);
-  ctx.strokeStyle = "rgba(255,255,255,0.95)";
-  ctx.lineWidth = 2;
+/** A faint line across the middle shows where the two halves meet (there is no net). */
+function drawMiddle(ctx: CanvasRenderingContext2D, t: Theme) {
+  const l = project(0, TABLE.midY);
+  const r = project(TABLE.w, TABLE.midY);
+  ctx.strokeStyle = t.line;
+  ctx.globalAlpha = 0.28;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 6]);
   ctx.beginPath();
-  ctx.moveTo(l.x, l.y);
-  ctx.lineTo(r.x, r.y);
+  ctx.moveTo(l.x + 3, l.y);
+  ctx.lineTo(r.x - 3, r.y);
   ctx.stroke();
-  ctx.fillStyle = t.line;
-  for (const p of [l, r]) {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
 }
 
 /**
@@ -414,15 +409,15 @@ function drawEffects(ctx: CanvasRenderingContext2D, v: View, t: Theme) {
     const p = project(f.x, f.y, Math.max(0, f.z));
     const s = p.k / K_NEAR;
     ctx.globalAlpha = 1 - k;
-    if (f.kind === "bounce" || f.kind === "net") {
-      ctx.strokeStyle = f.kind === "net" ? "#ffd23f" : t.line;
+    if (f.kind === "bounce") {
+      ctx.strokeStyle = t.line;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      const rad = (3 + (f.kind === "net" ? 12 : 9) * k) * s;
+      const rad = (3 + 9 * k) * s;
       ctx.ellipse(p.x, p.y, rad * (1 + Math.abs(f.side) * 0.8), rad * 0.7, 0, 0, Math.PI * 2);
       ctx.stroke();
       // The spin kicks the ball off the table: an arrow shows which way it was thrown sideways.
-      if (f.kind === "bounce" && Math.abs(f.side) > 0.2) {
+      if (Math.abs(f.side) > 0.2) {
         const len = f.side * 34 * s * (0.4 + k);
         ctx.strokeStyle = "#ffd23f";
         ctx.lineWidth = 2.5;
@@ -556,8 +551,7 @@ export function draw(
   advanceSpin(v, clock);
   drawTable(ctx, v, t, high);
   drawMarker(ctx, v, t);
-  // Seen from straight above, the net is under everything that flies over it.
-  drawNet(ctx, t);
+  drawMiddle(ctx, t);
   if (v.mode === "practice") drawMachine(ctx, v.bats[1].x, t);
   else drawBat(ctx, v.bats[1], 1, t.p1, high);
   drawBall(ctx, v, t, high);

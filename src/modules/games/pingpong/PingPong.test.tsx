@@ -271,11 +271,13 @@ describe("two players on one phone", () => {
     setup({ mode: "local", target: 5, bestOf: 1 });
     start();
     down(7, 0.97, 0.1); // player 2 parks a thumb in the corner and never returns a ball
-    down(1, 0.5, 0.9); // player 1 sweeps the paddle side to side
+    // Player 1 waits on the side the other player's serve from that corner goes to.
+    down(1, 0.5, 1.02);
+    // Player 1 sweeps across the table, so some of the other player's serves get returned.
     until(
       () => screen.queryByTestId("result") !== null,
       900000,
-      (i) => move(1, i % 12 < 6 ? 0.1 : 0.9),
+      (i) => move(1, 0.5 + 0.45 * Math.sin(i / 3), 1.02),
     );
     expect(text("winner")).toMatch(/Player [12] wins!/);
     const rec = JSON.parse(window.localStorage.getItem("learivo.pingpong.stats")!);

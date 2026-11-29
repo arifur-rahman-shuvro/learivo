@@ -3,17 +3,7 @@
  * (or blocks it) every call quietly does nothing, and the game plays on.
  */
 export type SoundName =
-  | "click"
-  | "tick"
-  | "go"
-  | "hit"
-  | "perfect"
-  | "smash"
-  | "bounce"
-  | "net"
-  | "point"
-  | "lose"
-  | "win";
+  "click" | "tick" | "go" | "hit" | "perfect" | "smash" | "bounce" | "point" | "lose" | "win";
 
 type Ctor = typeof AudioContext;
 
@@ -125,10 +115,6 @@ export class Sound {
       case "bounce":
         this.click(0.5, 1400);
         this.tone(260, 0.05, "sine", 0.1, 190);
-        break;
-      case "net":
-        this.click(0.45, 4200);
-        this.tone(1400, 0.04, "square", 0.05, 900);
         break;
       case "point":
         this.tone(520, 0.12, "triangle", 0.16);

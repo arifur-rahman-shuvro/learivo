@@ -3,8 +3,8 @@
  *
  * The table is seen from above, in metres, with the official singles proportions: x runs across the
  * 1.525 m width, y runs along the 2.74 m length, z is the height above the table top. Player 0 stands
- * at the bottom (large y), player 1 at the top (y near 0), the net is at y = 1.37. The ball is simulated
- * in 3D (x, y, z) and drawn on the table plane with a shadow, so bounce, net clearance and serves behave
+ * at the bottom (large y), player 1 at the top (y near 0), the middle line is at y = 1.37. The ball is simulated
+ * in 3D (x, y, z) and drawn on the table plane with a shadow, so bounce, spin and serves behave
  * like the real sport. Nothing here touches the screen, so all of it can be unit tested.
  */
 export type Player = 0 | 1;
@@ -17,11 +17,8 @@ export type PracticeSpeed = "slow" | "normal" | "fast";
 export const TABLE = {
   w: 1.525,
   l: 2.74,
-  /** The net crosses the middle of the length. */
-  netY: 1.37,
-  netH: 0.1525,
-  /** The net posts stand this far outside the table's sides; a ball passing outside misses the net. */
-  postOut: 0.1525,
+  /** The middle of the length: where the two halves meet. There is no net. */
+  midY: 1.37,
 } as const;
 
 /** The ball is 40 mm across; the drawing makes it larger so it can be seen (BALL_VISUAL). */
@@ -41,7 +38,7 @@ export const PADDLE = {
   follow: 22,
   /** The bat also moves along the table: back for the backswing, forward for the stroke (metres from the end line). */
   backReach: 0.18,
-  /** Up to just short of the net: the bat can go anywhere on its own half. */
+  /** Up to just short of the middle line: the bat can go anywhere on its own half. */
   forwardReach: 1.33,
   /** Fastest forward or backward stroke, metres per second. */
   maxSpeedD: 6.5,
@@ -82,8 +79,6 @@ export const PHYSICS = {
   bounceTopKick: 0.55,
   /** Sidespin kicks the ball sideways off the table by this many m/s at full spin. */
   bounceSideKick: 1.5,
-  /** A ball that skims the top of the net by less than this just clips the cord and carries on. */
-  cordBand: 0.022,
   /** The ball is lost when it falls this far below the table top. */
   floor: -0.8,
   /** The ball never takes longer than this to settle (seconds) or the point is decided. */
@@ -95,7 +90,7 @@ export const SHOT = {
   /** Speed along the table (m/s) at power 0 and at power 1. */
   speedMin: 2.0,
   speedMax: 5.2,
-  /** How far past the net the ball lands (m) at power 0 and 1: a full-power smash lands past the end line. */
+  /** How far past the middle line the ball lands (m) at power 0 and 1: a full-power smash lands past the end line. */
   depthMin: 0.28,
   depthMax: 1.43,
   /** Power starts here, then adds the incoming ball's speed and the paddle's own speed. */
@@ -139,8 +134,6 @@ export const SHOT = {
   smashPower: 0.82,
   /** Share of a sideways landing error the planner corrects (the rest is the curve of the spin). */
   curveFix: 0.6,
-  /** The ball should clear the net by at least this much (m) for a shot to count as clearing it. */
-  netMargin: 0.035,
   /** Candidate launch heights tried by the planner (m/s). */
   vzMin: -0.5,
   vzMax: 3.2,
@@ -171,7 +164,6 @@ export const FLOW = {
   /** A computer server waits this long before tossing. */
   serveDelay: 0.9,
   pointHold: 1.25,
-  letHold: 0.9,
   setHold: 1.9,
   restart: 0.35,
   /** The first moments after Resume are slow to give the fingers time to find the paddles. */
