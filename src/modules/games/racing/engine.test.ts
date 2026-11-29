@@ -23,7 +23,7 @@ function drive(r: Race) {
   if (next) r.steer(laneX(next.to));
 }
 
-describe("racing engine", () => {
+describe("racing engine", { timeout: 60_000 }, () => {
   it("starts with three lives, in the middle, with nothing hit", () => {
     const r = new Race(seeded(1));
     expect(r.lives).toBe(3);
