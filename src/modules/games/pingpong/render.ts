@@ -4,31 +4,23 @@ import type { Quality } from "./storage.ts";
 
 /*
  * Draws one frame from a `View`. It only reads the view: no rules live here. The picture is a fixed
- * 360 x 730 canvas that the page scales to fit.
+ * 360 x 740 canvas that the page scales to fit.
  *
- * The camera sits above and behind the near end, looking down the table, so the far end is a little
- * narrower than the near end and a ball's height lifts it up the screen (a shadow stays on the table).
- * That slight slant is what makes the net read as an object standing on the table.
+ * The camera looks straight down at the table, so the two halves are mirror images of each other. A
+ * ball's height shows as a shadow that stays on the table while the ball lifts off it and grows.
  */
 export const W = 360;
-export const H = 730;
+export const H = 740;
 
-/** The near end of the table is this wide on screen, the far end this share of it, and the whole length this tall. */
-const NEAR_W = 332;
-const FAR_RATIO = 0.8;
-const SCREEN_LEN = 525;
-/** Screen y of the near end line. */
-const Y_NEAR = 565;
-/** Distance of the camera from the near end (m), from the far/near width ratio. */
-const D = (FAR_RATIO * TABLE.l) / (1 - FAR_RATIO);
-const F = (NEAR_W * D) / TABLE.w;
-/** Pixels per metre across the table at a given distance along it (y metres from the far end). */
-const kAt = (y: number) => F / (D + TABLE.l - y);
-const K_NEAR = kAt(TABLE.l);
-const K_FAR = kAt(0);
-const HC = SCREEN_LEN / (K_NEAR - K_FAR);
-/** How far up the screen a metre of height lifts something, compared with a metre across the table. */
-const LIFT = 0.95;
+/** Pixels per metre, the same across and along the table: the camera looks straight down. */
+const K = 191;
+/** Screen y of the far end line. */
+const Y_TOP = (H - TABLE.l * K) / 2;
+/** The tallest a ball's lift is drawn: a metre of height shifts it this share of a metre up the screen. */
+const LIFT = 0.6;
+/** Kept for sizes that were written against the near end: with a straight-down camera it is the same everywhere. */
+const K_NEAR = K;
+const SCREEN_LEN = TABLE.l * K;
 
 export interface Pt {
   x: number;
@@ -38,13 +30,11 @@ export interface Pt {
 }
 /** Table position (x across, y along, z up; metres) to a point on the picture. */
 export function project(x: number, y: number, z = 0): Pt {
-  const k = kAt(y);
-  return { x: W / 2 + (x - TABLE.w / 2) * k, y: Y_NEAR + (k - K_NEAR) * HC - z * LIFT * k, k };
+  return { x: W / 2 + (x - TABLE.w / 2) * K, y: Y_TOP + y * K - z * LIFT * K, k: K };
 }
 /** A point on the picture to the table position under it (at table height). The inverse of `project`. */
 export function unproject(cx: number, cy: number): { x: number; y: number } {
-  const k = K_NEAR + (cy - Y_NEAR) / HC;
-  return { x: TABLE.w / 2 + (cx - W / 2) / k, y: TABLE.l + D - F / k };
+  return { x: TABLE.w / 2 + (cx - W / 2) / K, y: (cy - Y_TOP) / K };
 }
 
 function roundRect(
@@ -81,27 +71,17 @@ function drawTable(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boole
   const m0 = corner(0, netY);
   const m1 = corner(w, netY);
   if (high) {
+    // The same soft shadow all round, so both ends look alike.
     ctx.save();
-    ctx.fillStyle = "rgba(0,0,0,0.32)";
-    poly(ctx, [
-      { ...a, x: a.x - 6, y: a.y + 12 },
-      { ...b, x: b.x + 6, y: b.y + 12 },
-      { ...c, x: c.x + 12, y: c.y + 22 },
-      { ...d, x: d.x - 12, y: d.y + 22 },
-    ]);
+    ctx.shadowColor = "rgba(0,0,0,0.5)";
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = t.table;
+    poly(ctx, [a, b, c, d]);
     ctx.fill();
     ctx.restore();
   }
-  // The thickness of the table seen at the near edge.
-  ctx.fillStyle = "rgba(0,0,0,0.45)";
-  poly(ctx, [d, c, { ...c, y: c.y + 9 }, { ...d, y: d.y + 9 }]);
-  ctx.fill();
   ctx.fillStyle = t.table;
   poly(ctx, [a, b, c, d]);
-  ctx.fill();
-  // The near half is a shade darker so the two ends are easy to tell apart.
-  ctx.fillStyle = t.tableAlt;
-  poly(ctx, [m0, m1, c, d]);
   ctx.fill();
   if (v.phase === "point" && v.pointWinner !== null) {
     ctx.globalAlpha = Math.max(0, 0.3 - v.phaseTime * 0.22);
@@ -114,8 +94,7 @@ function drawTable(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boole
   ctx.strokeStyle = t.line;
   ctx.lineWidth = 3;
   const e = 0.012;
-  const pts = [corner(e, e), corner(w - e, e), corner(w - e, l - e), corner(e, l - e)];
-  poly(ctx, pts);
+  poly(ctx, [corner(e, e), corner(w - e, e), corner(w - e, l - e), corner(e, l - e)]);
   ctx.stroke();
   ctx.globalAlpha = 0.45;
   ctx.lineWidth = 1.5;
@@ -128,62 +107,23 @@ function drawTable(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boole
   ctx.globalAlpha = 1;
 }
 
-/** The net: two posts, a mesh with a white tape on top, and its shadow on the table. */
-function drawNet(ctx: CanvasRenderingContext2D, t: Theme, high: boolean) {
-  const { w, netY, netH, postOut } = TABLE;
-  const x0 = -postOut;
-  const x1 = w + postOut;
-  const g0 = project(x0, netY, 0);
-  const g1 = project(x1, netY, 0);
-  const t0 = project(x0, netY, netH);
-  const t1 = project(x1, netY, netH);
-  if (high) {
-    ctx.fillStyle = "rgba(0,0,0,0.3)";
-    const s0 = project(0, netY + 0.05, 0);
-    const s1 = project(w, netY + 0.05, 0);
-    const n0 = project(0, netY, 0);
-    const n1 = project(w, netY, 0);
-    poly(ctx, [n0, n1, s1, s0]);
-    ctx.fill();
-  }
-  // The mesh.
+/** The net seen from straight above: a thin band across the middle with a post at each end. It is the same on both sides. */
+function drawNet(ctx: CanvasRenderingContext2D, t: Theme) {
+  const { w, netY, postOut } = TABLE;
+  const l = project(-postOut, netY);
+  const r = project(w + postOut, netY);
   ctx.fillStyle = "rgba(255,255,255,0.2)";
-  poly(ctx, [g0, g1, t1, t0]);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.35)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  const cols = 22;
-  for (let i = 1; i < cols; i++) {
-    const f = i / cols;
-    ctx.moveTo(g0.x + (g1.x - g0.x) * f, g0.y + (g1.y - g0.y) * f);
-    ctx.lineTo(t0.x + (t1.x - t0.x) * f, t0.y + (t1.y - t0.y) * f);
-  }
-  for (let j = 1; j < 4; j++) {
-    const f = j / 4;
-    ctx.moveTo(g0.x + (t0.x - g0.x) * f, g0.y + (t0.y - g0.y) * f);
-    ctx.lineTo(g1.x + (t1.x - g1.x) * f, g1.y + (t1.y - g1.y) * f);
-  }
-  ctx.stroke();
-  // The white tape along the top, and the posts.
+  ctx.fillRect(l.x, l.y - 3, r.x - l.x, 6);
   ctx.strokeStyle = "rgba(255,255,255,0.95)";
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(t0.x, t0.y);
-  ctx.lineTo(t1.x, t1.y);
-  ctx.stroke();
-  ctx.strokeStyle = "#cfd3da";
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.moveTo(g0.x, g0.y);
-  ctx.lineTo(t0.x, t0.y);
-  ctx.moveTo(g1.x, g1.y);
-  ctx.lineTo(t1.x, t1.y);
+  ctx.moveTo(l.x, l.y);
+  ctx.lineTo(r.x, r.y);
   ctx.stroke();
   ctx.fillStyle = t.line;
-  for (const p of [t0, t1]) {
+  for (const p of [l, r]) {
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -616,13 +556,11 @@ export function draw(
   advanceSpin(v, clock);
   drawTable(ctx, v, t, high);
   drawMarker(ctx, v, t);
-  // Back to front: the far bat and a ball on the far side, then the net, then the near ball and bat.
-  const far = v.ball.y < TABLE.netY;
+  // Seen from straight above, the net is under everything that flies over it.
+  drawNet(ctx, t);
   if (v.mode === "practice") drawMachine(ctx, v.bats[1].x, t);
   else drawBat(ctx, v.bats[1], 1, t.p1, high);
-  if (far) drawBall(ctx, v, t, high);
-  drawNet(ctx, t, high);
-  if (!far) drawBall(ctx, v, t, high);
+  drawBall(ctx, v, t, high);
   drawBat(ctx, v.bats[0], 0, t.p0, high);
   drawEffects(ctx, v, t);
   drawServePrompt(ctx, v, t);
