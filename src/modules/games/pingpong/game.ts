@@ -121,6 +121,9 @@ export interface Effect {
   player: Player | null;
   perfect: boolean;
   smash: boolean;
+  /** The spin the shot was given (-1 to 1): top is topspin when positive; side is to the right when positive. */
+  top: number;
+  side: number;
 }
 
 export interface BatView {
@@ -132,6 +135,8 @@ export interface BatView {
   vx: number;
   /** +1 shows the red rubber, -1 the black, and 0 is the bat turning edge-on. */
   flip: number;
+  /** Recent positions of a fast-moving bat, oldest first, with their age in seconds. */
+  swoosh: { x: number; d: number; age: number }[];
 }
 
 export interface View {
@@ -211,6 +216,9 @@ export class Game {
   private face: [number, number] = [1, 1];
   /** The bat's face as drawn: it turns through 0 when the player changes sides. */
   private flip: [number, number] = [1, 1];
+  /** Where each bat has just been, while it moves fast: drawn as the swoosh of the swing. */
+  private swoosh: [{ x: number; d: number; at: number }[], { x: number; d: number; at: number }[]] =
+    [[], []];
   /** A computer player's stroke shows as a short swing; seconds left. */
   private bump: [number, number] = [0, 0];
   private trail: { x: number; y: number; z: number }[] = [];
@@ -221,6 +229,7 @@ export class Game {
     z: number;
     at: number;
     hit?: Hit;
+    spin?: { top: number; side: number };
   }[] = [];
   private marker: { x: number; y: number } | null = null;
   private stepCount = 0;
@@ -292,6 +301,7 @@ export class Game {
     this.face = [1, 1];
     this.flip = [1, 1];
     this.bump = [0, 0];
+    this.swoosh = [[], []];
     this.trail = [];
     this.effects = [];
     this.marker = null;
@@ -391,6 +401,12 @@ export class Game {
       this.flip[p] = clamp(this.flip[p] + Math.sign(to - this.flip[p]) * step * 2, -1, 1);
       if (Math.abs(this.flip[p] - to) < step * 2) this.flip[p] = to;
       this.bump[p] = Math.max(0, this.bump[p] - dt);
+      const trail = this.swoosh[p];
+      const bat = this.batView(p);
+      if (this.stepCount % 2 === 0 && (Math.abs(bat.vd) > 0.8 || Math.abs(bat.vx) > 1.1)) {
+        trail.push({ x: bat.x, d: bat.d, at: this.clock });
+      }
+      while (trail.length > 0 && this.clock - trail[0]!.at > 0.2) trail.shift();
     }
   }
 
@@ -551,7 +567,14 @@ export class Game {
     for (const e of this.ev) {
       let v: Verdict = null;
       if (e.type === "bounce") {
-        this.effects.push({ kind: "bounce", x: e.x, y: e.y, z: 0, at: this.clock });
+        this.effects.push({
+          kind: "bounce",
+          x: e.x,
+          y: e.y,
+          z: 0,
+          at: this.clock,
+          spin: { top: b.top, side: b.side },
+        });
         this.marker = null;
         this.emit({ type: "bounce", side: e.side, speed: e.speed });
         v = this.judge.bounce(e.side);
@@ -579,11 +602,15 @@ export class Game {
         this.world.paddles[p].vd = bot.stroke(b.z);
         this.bump[p] = 0.22;
       }
-      const hit = returnShot(b, p, this.world.paddles[p], {
-        rally: this.rally,
-        scale: this.speedScale,
-        bonus: bot?.bonus(),
-      });
+      const opts = { rally: this.rally, scale: this.speedScale, bonus: bot?.bonus() };
+      const before = { ...b };
+      let hit = returnShot(b, p, this.world.paddles[p], opts);
+      if (bot && !hit.legal) {
+        // The computer sees that stroke would miss the table and plays a safer, plain one instead.
+        Object.assign(b, before);
+        this.world.paddles[p].vd = 0.4 * PADDLE.maxSpeedD;
+        hit = returnShot(b, p, this.world.paddles[p], { ...opts, bonus: 0 });
+      }
       this.judge.hit(p);
       this.hitId++;
       this.hitAt = this.clock;
@@ -655,6 +682,7 @@ export class Game {
       vd: this.bots[p] ? (this.bump[p] > 0 ? 3 : 0) : paddle.vd,
       vx: paddle.vx,
       flip: this.flip[p],
+      swoosh: this.swoosh[p].map((s) => ({ x: s.x, d: s.d, age: this.clock - s.at })),
     };
   }
 
@@ -701,6 +729,8 @@ export class Game {
           player: f.hit?.player ?? null,
           perfect: f.hit?.perfect ?? false,
           smash: f.hit?.smash ?? false,
+          top: f.hit?.top ?? f.spin?.top ?? 0,
+          side: f.hit?.side ?? f.spin?.side ?? 0,
         })),
       pointWinner: this.pointWinner,
       reason: this.reason,

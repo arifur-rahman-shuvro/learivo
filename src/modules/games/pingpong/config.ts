@@ -36,16 +36,17 @@ export const PADDLE = {
   reachUp: 0.55,
   reachDown: -0.1,
   /** Fastest a paddle can travel sideways (finger or computer), metres per second. */
-  maxSpeed: 3.2,
+  maxSpeed: 4.5,
   /** How quickly the paddle follows the finger (per second); higher is snappier. */
-  follow: 26,
+  follow: 22,
   /** The bat also moves along the table: back for the backswing, forward for the stroke (metres from the end line). */
   backReach: 0.18,
-  forwardReach: 0.5,
+  /** Up to just short of the net: the bat can go anywhere on its own half. */
+  forwardReach: 1.33,
   /** Fastest forward or backward stroke, metres per second. */
-  maxSpeedD: 5,
+  maxSpeedD: 6.5,
   /** How quickly the bat follows the finger along the table (per second); a stroke needs to be snappy. */
-  followD: 34,
+  followD: 22,
 } as const;
 export const PADDLE_Y: Record<Player, number> = {
   0: TABLE.l + PADDLE.inset,
@@ -70,17 +71,17 @@ export const PHYSICS = {
   /** Horizontal speed lost on a table bounce. */
   bounceFriction: 0.07,
   /** Magnus effect: sideways and up/down acceleration from spin, per m/s of ball speed. */
-  sideCurve: 0.35,
-  topDip: 0.28,
-  maxSideAccel: 1.0,
-  maxTopAccel: 1.0,
+  sideCurve: 0.55,
+  topDip: 0.4,
+  maxSideAccel: 1.6,
+  maxTopAccel: 1.4,
   /** Spin fades by this share per second, and is mostly lost on a table bounce. */
   spinDecay: 0.15,
   bounceSpinKeep: 0.6,
   /** Topspin speeds the ball up off the table (and backspin slows it) by this much at full spin. */
-  bounceTopKick: 0.3,
+  bounceTopKick: 0.55,
   /** Sidespin kicks the ball sideways off the table by this many m/s at full spin. */
-  bounceSideKick: 0.8,
+  bounceSideKick: 1.5,
   /** A ball that skims the top of the net by less than this just clips the cord and carries on. */
   cordBand: 0.022,
   /** The ball is lost when it falls this far below the table top. */

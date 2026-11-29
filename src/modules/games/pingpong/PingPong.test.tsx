@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TABLE } from "./config.ts";
+import { project } from "./render.ts";
 import PingPong from "./PingPong.tsx";
 
 /*
@@ -28,7 +29,11 @@ function tapServe() {
   const w = stage().dataset.wait;
   if (w === "0" || w === "1") {
     const ny = w === "0" ? 0.9 : 0.1;
-    fireEvent.pointerDown(stage(), { pointerId: 99, clientX: cx(0.5), clientY: ny * 640 });
+    fireEvent.pointerDown(stage(), {
+      pointerId: 99,
+      clientX: at(0.5, ny).x,
+      clientY: at(0.5, ny).y,
+    });
     fireEvent.pointerUp(stage(), { pointerId: 99 });
   }
 }
@@ -48,20 +53,21 @@ const start = () => {
     left: 0,
     top: 0,
     width: 360,
-    height: 640,
+    height: 700,
     right: 360,
-    bottom: 640,
+    bottom: 700,
     x: 0,
     y: 0,
     toJSON: () => ({}),
   });
 };
-/** Table x (0..1) to a clientX on the 360 px wide picture (the table is 300 px wide, 30 px in). */
-const cx = (tx: number) => 30 + tx * 300;
+/** A place on the table (x and y as fractions of its width and length) to where it is on the 360 px wide picture. */
+const at = (tx: number, ny: number) => project(tx * TABLE.w, ny * TABLE.l);
+const cx = (tx: number) => at(tx, 0.75).x;
 const down = (id: number, tx: number, ny: number) =>
-  fireEvent.pointerDown(stage(), { pointerId: id, clientX: cx(tx), clientY: ny * 640 });
-const move = (id: number, tx: number) =>
-  fireEvent.pointerMove(stage(), { pointerId: id, clientX: cx(tx), clientY: 320 });
+  fireEvent.pointerDown(stage(), { pointerId: id, clientX: at(tx, ny).x, clientY: at(tx, ny).y });
+const move = (id: number, tx: number, ny = 0.75) =>
+  fireEvent.pointerMove(stage(), { pointerId: id, clientX: at(tx, ny).x, clientY: at(tx, ny).y });
 
 beforeEach(() => {
   vi.useFakeTimers();

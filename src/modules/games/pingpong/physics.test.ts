@@ -228,15 +228,37 @@ describe("the bat", () => {
       }
     }
   });
+  it("spin changes where the ball goes after the bounce by a lot, enough to see", () => {
+    const off = (side: number, top: number) => {
+      const b = ball({ x: 0.76, y: 1.7, z: 0.25, vy: 1.2, vz: -0.2, side, top });
+      const ev: BallEvent[] = [];
+      for (let i = 0; i < 400; i++) {
+        ev.length = 0;
+        stepBall(b, P.step, ev);
+        if (ev.some((e) => e.type === "bounce")) return { vx: b.vx, vy: b.vy, vz: b.vz };
+      }
+      return { vx: 0, vy: 0, vz: 0 };
+    };
+    const plain = off(0, 0);
+    expect(off(1, 0).vx - plain.vx).toBeGreaterThan(1);
+    expect(off(-1, 0).vx - plain.vx).toBeLessThan(-1);
+    // Topspin shoots on, backspin brakes hard; backspin also lifts a little more.
+    expect(off(0, 1).vy / plain.vy).toBeGreaterThan(1.25);
+    expect(off(0, -1).vy / plain.vy).toBeLessThan(0.7);
+    expect(off(0, -1).vz).toBeGreaterThan(off(0, 1).vz);
+  });
   it("moves along the table, quickly but within its limits", () => {
     const paddle = newPaddle();
     paddle.targetD = 5;
     let peak = 0;
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 240; i++) {
       movePaddle(paddle, P.step);
       peak = Math.max(peak, paddle.vd);
     }
     expect(paddle.d).toBeCloseTo(PADDLE.forwardReach, 3);
+    // All the way up to just short of the net, and it gets there smoothly (not in one jump).
+    expect(batY(0, paddle)).toBeGreaterThan(TABLE.netY);
+    expect(batY(0, paddle)).toBeLessThan(TABLE.netY + 0.25);
     expect(peak).toBeLessThanOrEqual(PADDLE.maxSpeedD + 1e-9);
     expect(peak).toBeGreaterThan(2);
     paddle.targetD = -5;
