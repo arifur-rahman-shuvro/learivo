@@ -346,10 +346,10 @@ describe("Add questions hub", () => {
   it("loads the next page when the end of the list scrolls into view", async () => {
     const repo = new MemoryRepo();
     await repo.create(Array.from({ length: 60 }, (_, i) => tf(`Question number ${i}`)));
-    let fire: (() => void) | null = null;
+    const seen: { fire: (() => void) | null } = { fire: null };
     class FakeObserver {
       constructor(cb: (e: { isIntersecting: boolean }[]) => void) {
-        fire = () => cb([{ isIntersecting: true }]);
+        seen.fire = () => cb([{ isIntersecting: true }]);
       }
       observe() {}
       disconnect() {}
@@ -358,7 +358,9 @@ describe("Add questions hub", () => {
     try {
       renderScreen(repo);
       await screen.findByText("Show more (10 left)", { exact: false });
-      fire!();
+      // the observer is made by an effect that can run a moment after the button shows
+      await waitFor(() => expect(seen.fire).not.toBeNull());
+      seen.fire!();
       await waitFor(() => expect(screen.queryByText(/Show more/)).toBeNull());
       expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(60);
     } finally {
