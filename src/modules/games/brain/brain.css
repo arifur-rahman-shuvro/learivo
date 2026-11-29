@@ -1,0 +1,57 @@
+/* Brain Gym rounds. Colours come from the app's own tokens, so every theme works. */
+.bg-wrap {
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding-bottom: 2rem;
+}
+.bg-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.bg-prompt {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.bg-options {
+  display: grid;
+  gap: 0.5rem;
+}
+.bg-option {
+  min-height: 2.75rem;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--color-line, #cbd5e1);
+  border-radius: 0.8rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.bg-option:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.bg-option[aria-disabled="true"] {
+  cursor: default;
+}
+.bg-option[data-state="right"] {
+  border-color: #15803d;
+  background: rgba(21, 128, 61, 0.16);
+}
+.bg-option[data-state="wrong"] {
+  border-color: #b91c1c;
+  background: rgba(185, 28, 28, 0.14);
+}
+.bg-choices {
+  display: grid;
+  gap: 0.5rem;
+}
+.bg-choices button {
+  min-height: 3rem;
+  text-align: left;
+}

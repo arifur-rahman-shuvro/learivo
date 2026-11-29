@@ -13,7 +13,7 @@ This file is the single source of truth for the Mini games area. It is written s
 | Route                | `#/games` (hub), `#/games/brain`, `#/games/break`                                                                                               |
 | Module registration  | `src/shell/navigation/registry.ts` (`id: "games"`, `navParent: "home"`, not in the bottom bar; reached from the Home tile and the feature list) |
 
-A game with `status: "soon"` shows a dimmed tile that says **Coming soon** and cannot be tapped. Nothing fake is playable. A game is only `ready` when it really plays and has tests. **Ready today: all five Break Room games** (Tic-tac-toe, Mini table tennis, Mini cricket, Penalty shootout, Mini racing in `src/modules/games/racing/`); every Brain Gym game is still Coming soon. Tic-tac-toe is the working example to copy: `rules.ts` (pure rules and the bot, no React), `rules.test.ts`, `TicTacToe.tsx` (the screen) and `TicTacToe.test.tsx`.
+A game with `status: "soon"` shows a dimmed tile that says **Coming soon** and cannot be tapped. Nothing fake is playable. A game is only `ready` when it really plays and has tests. **Ready today: all five Break Room games** (Tic-tac-toe, Mini table tennis, Mini cricket, Penalty shootout, Mini racing in `src/modules/games/racing/`); four Brain Gym games are ready (Streak run, Weak spot boss, True or false blitz, Fill the gap in `src/modules/games/brain/`); Speed round, Match pairs, Word scramble and Daily five are still Coming soon. Tic-tac-toe is the working example to copy: `rules.ts` (pure rules and the bot, no React), `rules.test.ts`, `TicTacToe.tsx` (the screen) and `TicTacToe.test.tsx`.
 
 ## 2. The two groups
 
@@ -52,16 +52,16 @@ Every game below has a one-line idea, the data it needs and a rough size (S = a 
 
 ### Brain Gym (study)
 
-| Id         | Name                | Idea                                                                   | Data needed            | Size         |
-| ---------- | ------------------- | ---------------------------------------------------------------------- | ---------------------- | ------------ |
-| `speed`    | Speed round         | 60 seconds, as many answers as possible, score = right answers         | questions              | S, **first** |
-| `streak`   | Streak run          | Questions until the first mistake; best streak is saved                | questions              | S, **first** |
-| `boss`     | Weak spot boss      | The weakest topic has a health bar; each right answer hurts it         | questions, weak topics | M            |
-| `match`    | Match pairs         | Match terms to meanings (glossary or flashcards) against the clock     | glossary / cards       | S, **first** |
-| `blitz`    | True or false blitz | Swipe or tap true/false on statements made from true/false questions   | T/F questions          | S            |
-| `gap`      | Fill the gap        | A sentence from an explanation with one key term hidden, pick the term | explanations, glossary | M            |
-| `scramble` | Word scramble       | Unscramble a glossary term, with its meaning as the hint               | glossary               | S            |
-| `daily`    | Daily five          | Five questions a day, one try each, same for the whole day             | questions              | M            |
+| Id         | Name                | Idea                                                                                                                                                                                                                                                | Data needed            | Size         |
+| ---------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------ |
+| `speed`    | Speed round         | 60 seconds, as many answers as possible, score = right answers                                                                                                                                                                                      | questions              | S, **first** |
+| `streak`   | Streak run          | **Ready.** Single-answer questions in random order until the first wrong answer (or the whole bank is cleared); best streak kept on the phone                                                                                                       | questions              | S, **first** |
+| `boss`     | Weak spot boss      | **Ready.** Pick a boss from your weakest topics (needs 3+ past answers; topics with no history come next; the whole bank if no topic has 4 questions). 10 health, 3 hearts; each right answer hits 1, and after three right in a row every hit is 2 | questions, weak topics | M            |
+| `match`    | Match pairs         | Match terms to meanings (glossary or flashcards) against the clock                                                                                                                                                                                  | glossary / cards       | S, **first** |
+| `blitz`    | True or false blitz | **Ready.** Up to 15 statements: each statement of a true or false question, plus a true and a false claim made from each single-answer question. No timer; the reason shows after each tap                                                          | T/F questions          | S            |
+| `gap`      | Fill the gap        | **Ready.** Up to 10 sentences with one word hidden: from fill in the blank questions, and from explanations that mention a glossary term. Choose from 3 to 4 words taken from your own answers and terms                                            | explanations, glossary | M            |
+| `scramble` | Word scramble       | Unscramble a glossary term, with its meaning as the hint                                                                                                                                                                                            | glossary               | S            |
+| `daily`    | Daily five          | Five questions a day, one try each, same for the whole day                                                                                                                                                                                          | questions              | M            |
 
 More ideas, not yet in the list: Odd one out (three terms from one topic and one from another), Order the steps (put a process in order), Elimination duel (remove wrong options before answering), Flash sprint (race through due flashcards), Mnemonic maker (the student writes a mnemonic, saved to Notes).
 
@@ -127,3 +127,12 @@ Built from the owner's PDF briefs (2026-11-28). The first version was a flat 2D 
 - **Every tuning number is in `pingpong/config.ts`.** Change there, not in the engine.
 - **Intentional simplifications:** no doubles, no end change between games, spin comes from how the bat moves (no separate spin control), no arm or body is drawn, the bat is seen from above as a flat blade, the table edge is not collision-simulated. AI, practice and statistics were "later options" in the brief; they are kept from the first version.
 - **Not built (kept out on purpose):** online play, accounts, leaderboards, coins, cosmetics, tournaments, replay.
+
+## 10. Brain Gym games: design decisions
+
+Built 2026-11-29 (owner asked for Streak run, Weak spot boss, True or false blitz and Fill the gap).
+
+- **One shared screen, four games.** `brain/items.ts` turns the student's own questions and glossary into `Item`s (a prompt, options, the right index, the explanation) and has no React. `brain/run.ts` is the round's rules (streak, boss, counted round) as pure functions. `brain/Round.tsx` shows one item at a time with instant feedback and the explanation; `Streak.tsx`, `Boss.tsx`, `Blitz.tsx` and `Gap.tsx` only choose the items and the rules. `Gate.tsx` loads the data (`useBrainData`) and shows loading, an error with Try again, "Not enough to play yet" with what is missing, and a short how-to with Start.
+- **Data.** Only single best answer and single choice questions are used as multiple choice. Fill in the blank questions and explanations with glossary terms make gaps. Past results for the boss come from `attempts.facts` through `byArea` (subject and chapter).
+- **Not counted as study yet.** A finished round calls `onFinish` and keeps a best score on the phone (`learivo.brain.<game>`), but it does not write attempts, study time or the streak, so Insights and Progress are never changed by a game. Counting rounds as study (see section 7) is a later, separate decision.
+- **No pressure.** No timers; wrong answers just show the right one and why.

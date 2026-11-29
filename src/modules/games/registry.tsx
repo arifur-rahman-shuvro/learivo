@@ -52,7 +52,7 @@ export const GROUPS: Record<
   },
 };
 
-/** Add a game by adding one entry here (see docs/GAMES.md). Break Room is complete with Mini racing as its last game; Brain Gym games are still Coming soon. */
+/** Add a game by adding one entry here (see docs/GAMES.md). Break Room is complete with Mini racing as its last game; Streak run, Weak spot boss, True or false blitz and Fill the gap are ready; the other Brain Gym games are still Coming soon. */
 export const GAMES: readonly GameManifest[] = [
   {
     id: "speed",
@@ -68,7 +68,8 @@ export const GAMES: readonly GameManifest[] = [
     title: "Streak run",
     help: "Keep going until your first wrong answer. Beat your best.",
     icon: <SparkIcon />,
-    status: "soon",
+    status: "ready",
+    load: () => import("./brain/Streak.tsx"),
   },
   {
     id: "boss",
@@ -76,7 +77,8 @@ export const GAMES: readonly GameManifest[] = [
     title: "Weak spot boss",
     help: "Defeat your weakest topic in a short fight.",
     icon: <PracticeIcon />,
-    status: "soon",
+    status: "ready",
+    load: () => import("./brain/Boss.tsx"),
   },
   {
     id: "match",
@@ -92,7 +94,8 @@ export const GAMES: readonly GameManifest[] = [
     title: "True or false blitz",
     help: "Swipe true or false on quick statements.",
     icon: <CheckIcon />,
-    status: "soon",
+    status: "ready",
+    load: () => import("./brain/Blitz.tsx"),
   },
   {
     id: "gap",
@@ -100,7 +103,8 @@ export const GAMES: readonly GameManifest[] = [
     title: "Fill the gap",
     help: "Finish the sentence from your own explanations.",
     icon: <NoteIcon />,
-    status: "soon",
+    status: "ready",
+    load: () => import("./brain/Gap.tsx"),
   },
   {
     id: "scramble",
