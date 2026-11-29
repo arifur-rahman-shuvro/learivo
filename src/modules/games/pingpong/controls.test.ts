@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PADDLE, TABLE } from "./config.ts";
+import { PADDLE, PADDLE_Y, TABLE } from "./config.ts";
 import { Touches } from "./controls.ts";
 
 describe("two players on one screen", () => {
@@ -88,21 +88,28 @@ describe("where the paddle goes", () => {
 });
 
 describe("the stroke", () => {
-  it("sliding toward the net is the forward stroke and sliding back is the backswing, for both players", () => {
+  it("the bat follows the finger anywhere on its own half, up to just short of the net, for both players", () => {
     const t = new Touches("split");
     const f = PADDLE.forwardReach;
     const b = PADDLE.backReach;
+    const end0 = PADDLE_Y[0] / TABLE.l; // the bat's own end line as a fraction of the table
+    const end1 = PADDLE_Y[1] / TABLE.l;
+    expect(t.depth(0, end0)).toBeCloseTo(0, 9);
+    expect(t.depth(1, end1)).toBeCloseTo(0, 9);
     expect(t.depth(0, 0.5)).toBeCloseTo(f, 9);
-    expect(t.depth(0, 1)).toBeCloseTo(-b, 9);
     expect(t.depth(1, 0.5)).toBeCloseTo(f, 9);
-    expect(t.depth(1, 0)).toBeCloseTo(-b, 9);
-    expect(t.depth(0, 0.8)).toBeLessThan(t.depth(0, 0.6));
-    expect(t.depth(0, 0.1)).toBeCloseTo(f, 9);
+    expect(t.depth(0, 1.6)).toBeCloseTo(-b, 9);
+    expect(t.depth(1, -0.6)).toBeCloseTo(-b, 9);
+    expect(t.depth(0, 0.9)).toBeGreaterThan(t.depth(0, 1));
+    expect(t.depth(1, 0.1)).toBeGreaterThan(t.depth(1, 0));
+    // The bat can get close to the net: more than a metre from its own end line.
+    expect(f).toBeGreaterThan(1.2);
+    expect(PADDLE_Y[0] - f).toBeGreaterThan(TABLE.netY);
   });
   it("a finger gives the bat depth as well as position", () => {
     const t = new Touches("split");
-    expect(t.down(1, 0.5, 0.95)?.d).toBeLessThan(0);
-    expect(t.move(1, 0.5, 0.55)?.d).toBeGreaterThan(0.3);
+    expect(t.down(1, 0.5, 1.1)?.d).toBeLessThan(0);
+    expect(t.move(1, 0.5, 0.6)?.d).toBeGreaterThan(1);
     expect(t.move(1, 0.5)?.d).toBeUndefined();
   });
 });

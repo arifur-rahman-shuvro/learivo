@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_RULES, type Rules } from "./config.ts";
+import { DEFAULT_RULES, TABLE, type Rules } from "./config.ts";
+import { batY } from "./physics.ts";
 import { Game, type GameEvent } from "./game.ts";
 
 const DT = 1 / 120;
@@ -204,6 +205,29 @@ describe("the bat as drawn", () => {
     g.setDepth(0, -9);
     run(g, 1);
     expect(g.view().bats[0].d).toBeCloseTo(-0.18, 2);
+  });
+  it("a fast stroke leaves a swoosh that fades, and a still bat leaves none", () => {
+    const g = new Game({ mode: "local", rules: rules(), rnd: seeded() });
+    g.start();
+    run(g, 0.5);
+    expect(g.view().bats[0].swoosh).toHaveLength(0);
+    g.setDepth(0, 1.2);
+    run(g, 0.12);
+    expect(g.view().bats[0].swoosh.length).toBeGreaterThan(1);
+    run(g, 1.5);
+    expect(g.view().bats[0].swoosh).toHaveLength(0);
+  });
+  it("a person can bring the bat right up to the net", () => {
+    const g = new Game({ mode: "local", rules: rules(), rnd: seeded() });
+    g.start();
+    g.setDepth(0, 9);
+    g.setDepth(1, 9);
+    run(g, 1.5);
+    for (const p of [0, 1] as const) {
+      const y = batY(p, g.world.paddles[p]);
+      expect(Math.abs(y - TABLE.netY)).toBeLessThan(0.25);
+      expect(Math.abs(y - TABLE.netY)).toBeGreaterThan(0.1);
+    }
   });
   it("a computer player's stroke shows as a short swing that dies away", () => {
     const g = new Game({ mode: "ai", rules: rules(), level: "normal", rnd: seeded() });

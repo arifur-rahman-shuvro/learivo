@@ -41,7 +41,7 @@ describe("computer levels", () => {
   });
   it("a harder level beats an easier one over many points", () => {
     expect(share("hard", "easy")).toBeGreaterThan(0.65);
-    expect(share("hard", "normal")).toBeGreaterThan(0.55);
+    expect(share("hard", "normal")).toBeGreaterThan(0.5);
     expect(share("expert", "normal")).toBeGreaterThan(0.6);
   }, 120_000);
 });

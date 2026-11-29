@@ -8,6 +8,7 @@ import {
   LEVEL_ORDER,
   TARGETS,
   THEMES,
+  TABLE,
   THEME_ORDER,
   type Level,
   type Mode,
@@ -18,7 +19,7 @@ import {
 import { KEY_SPEED, Touches } from "./controls.ts";
 import { Game, type GameEvent, type View } from "./game.ts";
 import type { Reason } from "./rules.ts";
-import { H, W, draw, tableX } from "./render.ts";
+import { H, W, draw, unproject } from "./render.ts";
 import {
   loadRecord,
   loadSettings,
@@ -632,10 +633,12 @@ function Match({ settings, sound, change, onMenu, onAgain, onExit, onFinish }: M
 
   function point(e: PointerEvent<HTMLDivElement>) {
     const r = e.currentTarget.getBoundingClientRect();
-    return {
-      nx: tableX(((e.clientX - r.left) / r.width) * W),
-      ny: (e.clientY - r.top) / r.height,
-    };
+    // The finger's place on the picture, then the spot on the table under it: that is where the bat goes.
+    const at = unproject(
+      ((e.clientX - r.left) / r.width) * W,
+      ((e.clientY - r.top) / r.height) * H,
+    );
+    return { nx: at.x / TABLE.w, ny: at.y / TABLE.l };
   }
   function onDown(e: PointerEvent<HTMLDivElement>) {
     if ((e.target as HTMLElement).closest("button")) return;

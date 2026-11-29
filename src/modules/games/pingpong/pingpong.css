@@ -114,9 +114,9 @@
 /* The stage keeps the picture's 360:600 shape and never grows taller than the screen. */
 .pp-stage {
   position: relative;
-  width: min(100%, calc((100dvh - 13rem) * 0.52));
+  width: min(100%, calc((100dvh - 13rem) * 0.514));
   margin: 0 auto;
-  aspect-ratio: 360 / 690;
+  aspect-ratio: 360 / 700;
   overflow: hidden;
   border-radius: 1rem;
   background: #0d1426;

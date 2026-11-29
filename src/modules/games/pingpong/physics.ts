@@ -144,6 +144,8 @@ export function stepBall(b: Ball, dt: number, ev: BallEvent[]) {
     const kick = clamp(1 + P.bounceTopKick * b.top, 0.6, 1.4);
     b.vy *= (1 - P.bounceFriction) * kick;
     b.vx = b.vx * (1 - P.bounceFriction) + P.bounceSideKick * b.side;
+    // Backspin lifts the ball off the table a little, topspin keeps it low.
+    b.vz *= clamp(1 - 0.25 * b.top, 0.8, 1.2);
     b.top *= P.bounceSpinKeep;
     b.side *= P.bounceSpinKeep;
     ev.push({ type: "bounce", x: b.x, y: b.y, side: halfOf(b.y), speed: speedOf(b) });

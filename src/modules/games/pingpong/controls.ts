@@ -1,4 +1,4 @@
-import { PADDLE, TABLE, type Player } from "./config.ts";
+import { PADDLE, PADDLE_Y, TABLE, type Player } from "./config.ts";
 import { clamp, clampX } from "./physics.ts";
 
 export type Layout = "single" | "split";
@@ -34,13 +34,15 @@ export class Touches {
   }
 
   /**
-   * How far along the table the bat goes for a finger at `ny` (0 top to 1 bottom of the picture): at the
-   * net side of the player's half the bat is fully forward, at the far edge it is drawn all the way
-   * back. Sliding the finger toward the net is the forward stroke, so a quick slide is a hard shot.
+   * Where along the table the bat goes for a finger at `ny` (0 the far end of the table, 1 the near end):
+   * the bat follows the finger, anywhere on the player's own half up to just short of the net, and a
+   * little behind the end line for the backswing. Sliding the finger toward the net is the forward
+   * stroke, so a quick slide is a hard shot.
    */
   depth(player: Player, ny: number): number {
-    const t = clamp(player === 0 ? (ny - 0.5) / 0.5 : (0.5 - ny) / 0.5, 0, 1);
-    return PADDLE.forwardReach - t * (PADDLE.forwardReach + PADDLE.backReach);
+    const y = ny * TABLE.l;
+    const d = player === 0 ? PADDLE_Y[0] - y : y - PADDLE_Y[1];
+    return clamp(d, -PADDLE.backReach, PADDLE.forwardReach);
   }
 
   /** A finger lands. Returns the player it drives, the x to aim for and the bat depth, or null if it was ignored. */

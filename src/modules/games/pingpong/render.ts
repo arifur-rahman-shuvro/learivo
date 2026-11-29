@@ -1,29 +1,51 @@
-import { BALL_R, BALL_VISUAL, PADDLE, PADDLE_Y, TABLE, type Theme } from "./config.ts";
+import { BALL_R, BALL_VISUAL, PADDLE, PADDLE_Y, TABLE, type Player, type Theme } from "./config.ts";
 import type { BatView, View } from "./game.ts";
 import type { Quality } from "./storage.ts";
 
 /*
  * Draws one frame from a `View`. It only reads the view: no rules live here. The picture is a fixed
- * 360 x 690 canvas that the page scales to fit. The camera looks straight down at the table, so height
- * cannot be seen directly; it is shown the way a top-down game shows it: the ball lifts off its shadow,
- * grows a little as it rises, and a faint line ties it to the shadow, which stays on the table.
+ * 360 x 700 canvas that the page scales to fit.
+ *
+ * The camera sits above and behind the near end, looking down the table, so the far end is a little
+ * narrower than the near end and a ball's height lifts it up the screen (a shadow stays on the table).
+ * That slight slant is what makes the net read as an object standing on the table.
  */
 export const W = 360;
-export const H = 690;
-/** Pixels per metre. */
-export const S = 300 / TABLE.w;
-export const TX = (W - TABLE.w * S) / 2;
-export const TY = (H - TABLE.l * S) / 2;
-export const TW = TABLE.w * S;
-export const TH = TABLE.l * S;
-/** How far up the screen one metre of height lifts the ball (a low camera tilt, not a full 1:1). */
-const LIFT = 0.75 * S;
+export const H = 700;
 
-const px = (x: number) => TX + x * S;
-const py = (y: number) => TY + y * S;
+/** The near end of the table is this wide on screen, the far end this share of it, and the whole length this tall. */
+const NEAR_W = 332;
+const FAR_RATIO = 0.8;
+const SCREEN_LEN = 540;
+/** Screen y of the near end line. */
+const Y_NEAR = 585;
+/** Distance of the camera from the near end (m), from the far/near width ratio. */
+const D = (FAR_RATIO * TABLE.l) / (1 - FAR_RATIO);
+const F = (NEAR_W * D) / TABLE.w;
+/** Pixels per metre across the table at a given distance along it (y metres from the far end). */
+const kAt = (y: number) => F / (D + TABLE.l - y);
+const K_NEAR = kAt(TABLE.l);
+const K_FAR = kAt(0);
+const HC = SCREEN_LEN / (K_NEAR - K_FAR);
+/** How far up the screen a metre of height lifts something, compared with a metre across the table. */
+const LIFT = 0.95;
 
-/** Canvas position (0..W) -> table x as a fraction of the table width. Used by the touch layer. */
-export const tableX = (cx: number) => (cx - TX) / TW;
+export interface Pt {
+  x: number;
+  y: number;
+  /** Pixels per metre at this depth. */
+  k: number;
+}
+/** Table position (x across, y along, z up; metres) to a point on the picture. */
+export function project(x: number, y: number, z = 0): Pt {
+  const k = kAt(y);
+  return { x: W / 2 + (x - TABLE.w / 2) * k, y: Y_NEAR + (k - K_NEAR) * HC - z * LIFT * k, k };
+}
+/** A point on the picture to the table position under it (at table height). The inverse of `project`. */
+export function unproject(cx: number, cy: number): { x: number; y: number } {
+  const k = K_NEAR + (cy - Y_NEAR) / HC;
+  return { x: TABLE.w / 2 + (cx - W / 2) / k, y: TABLE.l + D - F / k };
+}
 
 function roundRect(
   ctx: CanvasRenderingContext2D,
@@ -42,127 +64,197 @@ function roundRect(
   ctx.closePath();
 }
 
+function poly(ctx: CanvasRenderingContext2D, pts: Pt[]) {
+  ctx.beginPath();
+  pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+  ctx.closePath();
+}
+
+const corner = (x: number, y: number) => project(x, y);
+
 function drawTable(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boolean) {
-  const mid = py(TABLE.netY);
-  ctx.save();
+  const { w, l, netY } = TABLE;
+  const a = corner(0, 0);
+  const b = corner(w, 0);
+  const c = corner(w, l);
+  const d = corner(0, l);
+  const m0 = corner(0, netY);
+  const m1 = corner(w, netY);
   if (high) {
-    ctx.shadowColor = "rgba(0,0,0,0.5)";
-    ctx.shadowBlur = 20;
-    ctx.shadowOffsetY = 8;
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.32)";
+    poly(ctx, [
+      { ...a, x: a.x - 6, y: a.y + 12 },
+      { ...b, x: b.x + 6, y: b.y + 12 },
+      { ...c, x: c.x + 12, y: c.y + 22 },
+      { ...d, x: d.x - 12, y: d.y + 22 },
+    ]);
+    ctx.fill();
+    ctx.restore();
   }
-  roundRect(ctx, TX, TY, TW, TH, 6);
-  ctx.fillStyle = t.table;
+  // The thickness of the table seen at the near edge.
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  poly(ctx, [d, c, { ...c, y: c.y + 9 }, { ...d, y: d.y + 9 }]);
   ctx.fill();
-  ctx.restore();
-  ctx.save();
-  roundRect(ctx, TX, TY, TW, TH, 6);
-  ctx.clip();
-  // The lower half is a shade darker so the two ends are easy to tell apart.
+  ctx.fillStyle = t.table;
+  poly(ctx, [a, b, c, d]);
+  ctx.fill();
+  // The near half is a shade darker so the two ends are easy to tell apart.
   ctx.fillStyle = t.tableAlt;
-  ctx.fillRect(TX, mid, TW, TH / 2);
+  poly(ctx, [m0, m1, c, d]);
+  ctx.fill();
   if (v.phase === "point" && v.pointWinner !== null) {
     ctx.globalAlpha = Math.max(0, 0.3 - v.phaseTime * 0.22);
     ctx.fillStyle = v.pointWinner === 0 ? t.p0 : t.p1;
-    if (v.pointWinner === 0) ctx.fillRect(TX, mid, TW, TH / 2);
-    else ctx.fillRect(TX, TY, TW, TH / 2);
+    poly(ctx, v.pointWinner === 0 ? [m0, m1, c, d] : [a, b, m1, m0]);
+    ctx.fill();
     ctx.globalAlpha = 1;
   }
-  ctx.restore();
-
-  // White edge lines and the centre line (the centre line only matters for doubles, so it is faint).
+  // White edge lines and the centre line (it only matters for doubles, so it is faint).
   ctx.strokeStyle = t.line;
   ctx.lineWidth = 3;
-  ctx.strokeRect(TX + 1.5, TY + 1.5, TW - 3, TH - 3);
-  ctx.globalAlpha = 0.5;
+  const e = 0.012;
+  const pts = [corner(e, e), corner(w - e, e), corner(w - e, l - e), corner(e, l - e)];
+  poly(ctx, pts);
+  ctx.stroke();
+  ctx.globalAlpha = 0.45;
   ctx.lineWidth = 1.5;
+  const t0 = corner(w / 2, e);
+  const t1 = corner(w / 2, l - e);
   ctx.beginPath();
-  ctx.moveTo(px(TABLE.w / 2), TY + 3);
-  ctx.lineTo(px(TABLE.w / 2), TY + TH - 3);
+  ctx.moveTo(t0.x, t0.y);
+  ctx.lineTo(t1.x, t1.y);
   ctx.stroke();
   ctx.globalAlpha = 1;
 }
 
+/** The net: two posts, a mesh with a white tape on top, and its shadow on the table. */
 function drawNet(ctx: CanvasRenderingContext2D, t: Theme, high: boolean) {
-  const ny = py(TABLE.netY);
-  const x0 = TX - TABLE.postOut * S;
-  const x1 = TX + TW + TABLE.postOut * S;
+  const { w, netY, netH, postOut } = TABLE;
+  const x0 = -postOut;
+  const x1 = w + postOut;
+  const g0 = project(x0, netY, 0);
+  const g1 = project(x1, netY, 0);
+  const t0 = project(x0, netY, netH);
+  const t1 = project(x1, netY, netH);
   if (high) {
-    ctx.fillStyle = "rgba(0,0,0,0.28)";
-    ctx.fillRect(x0, ny + 1, x1 - x0, 7);
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    const s0 = project(0, netY + 0.05, 0);
+    const s1 = project(w, netY + 0.05, 0);
+    const n0 = project(0, netY, 0);
+    const n1 = project(w, netY, 0);
+    poly(ctx, [n0, n1, s1, s0]);
+    ctx.fill();
   }
-  // The mesh seen from above: a thin band with a bright top tape.
-  ctx.fillStyle = "rgba(255,255,255,0.22)";
-  ctx.fillRect(x0, ny - 3, x1 - x0, 6);
-  ctx.strokeStyle = "rgba(255,255,255,0.9)";
-  ctx.lineWidth = 2;
+  // The mesh.
+  ctx.fillStyle = "rgba(255,255,255,0.2)";
+  poly(ctx, [g0, g1, t1, t0]);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(x0, ny - 1);
-  ctx.lineTo(x1, ny - 1);
+  const cols = 22;
+  for (let i = 1; i < cols; i++) {
+    const f = i / cols;
+    ctx.moveTo(g0.x + (g1.x - g0.x) * f, g0.y + (g1.y - g0.y) * f);
+    ctx.lineTo(t0.x + (t1.x - t0.x) * f, t0.y + (t1.y - t0.y) * f);
+  }
+  for (let j = 1; j < 4; j++) {
+    const f = j / 4;
+    ctx.moveTo(g0.x + (t0.x - g0.x) * f, g0.y + (t0.y - g0.y) * f);
+    ctx.lineTo(g1.x + (t1.x - g1.x) * f, g1.y + (t1.y - g1.y) * f);
+  }
+  ctx.stroke();
+  // The white tape along the top, and the posts.
+  ctx.strokeStyle = "rgba(255,255,255,0.95)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(t0.x, t0.y);
+  ctx.lineTo(t1.x, t1.y);
+  ctx.stroke();
+  ctx.strokeStyle = "#cfd3da";
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(g0.x, g0.y);
+  ctx.lineTo(t0.x, t0.y);
+  ctx.moveTo(g1.x, g1.y);
+  ctx.lineTo(t1.x, t1.y);
   ctx.stroke();
   ctx.fillStyle = t.line;
-  for (const x of [x0, x1]) {
+  for (const p of [t0, t1]) {
     ctx.beginPath();
-    ctx.arc(x, ny, 4, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
     ctx.fill();
   }
 }
 
 /**
- * A real bat seen from above and behind the net side: a round blade with red rubber on one face and black
- * on the other, a wooden handle toward the player, and a rim in the player's colour. `flip` turns the
- * bat over (it goes edge-on at 0), the blade leans into a sideways sweep, and a fast stroke leaves a
- * streak behind it.
+ * A real bat seen from above and behind: a round blade with red rubber on one face and black on the other,
+ * a wooden handle toward the player, and a rim in the player's colour. `flip` turns the bat over (it goes
+ * edge-on at 0), the blade leans into a sideways sweep, and a fast stroke leaves a tapered swoosh.
  */
+function batPos(p: Player, x: number, d: number, z = 0.1) {
+  return project(x, PADDLE_Y[p] + (p === 0 ? -d : d), z);
+}
+
+function drawSwoosh(ctx: CanvasRenderingContext2D, bat: BatView, p: Player, red: boolean) {
+  const pts = bat.swoosh;
+  if (pts.length < 2) return;
+  for (let i = 1; i < pts.length; i++) {
+    const a = batPos(p, pts[i - 1]!.x, pts[i - 1]!.d);
+    const b = batPos(p, pts[i]!.x, pts[i]!.d);
+    const life = 1 - Math.min(1, pts[i]!.age / 0.2);
+    ctx.strokeStyle = red ? `rgba(255,90,90,${0.55 * life})` : `rgba(235,235,245,${0.5 * life})`;
+    ctx.lineWidth = Math.max(1.5, PADDLE.halfW * 2 * b.k * 0.5 * life);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  ctx.lineCap = "butt";
+}
+
 function drawBat(
   ctx: CanvasRenderingContext2D,
   bat: BatView,
-  p: 0 | 1,
+  p: Player,
   rim: string,
   high: boolean,
 ) {
-  const x = px(bat.x);
-  const y = py(PADDLE_Y[p] + (p === 0 ? -bat.d : bat.d));
-  const away = p === 0 ? 1 : -1; // screen direction away from the net
-  const rx = PADDLE.halfW * S;
-  const ry = rx * 0.66;
-  const turn = Math.max(0.1, Math.abs(bat.flip));
   const red = bat.flip >= 0;
-  const lean = Math.max(-1, Math.min(1, bat.vx / PADDLE.maxSpeed)) * 0.4;
-  const speed = Math.abs(bat.vd);
+  drawSwoosh(ctx, bat, p, red);
+  const c = batPos(p, bat.x, bat.d);
+  const ground = batPos(p, bat.x, bat.d, 0);
+  const away = p === 0 ? 1 : -1; // screen direction away from the net
+  const rx = PADDLE.halfW * c.k;
+  // A forward stroke closes the blade over the ball and a slow one opens it, so the blade looks flatter or fuller.
+  const stroke = Math.max(-1, Math.min(1, bat.vd / PADDLE.maxSpeedD));
+  const ry = rx * (0.66 - 0.1 * Math.max(0, stroke) + 0.08 * Math.max(0, -stroke));
+  const turn = Math.max(0.1, Math.abs(bat.flip));
+  const lean = Math.max(-1, Math.min(1, bat.vx / PADDLE.maxSpeed)) * 0.45;
 
-  // A streak behind a fast stroke.
-  if (speed > 1.2) {
-    const n = 4;
-    for (let i = n; i >= 1; i--) {
-      ctx.globalAlpha = (0.16 * (n - i + 1)) / n;
-      ctx.fillStyle = red ? "#e63946" : "#222";
-      ctx.beginPath();
-      ctx.ellipse(x, y + away * i * Math.min(10, speed * 2.2), rx * turn, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(lean);
   if (high) {
-    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath();
-    ctx.ellipse(3, 6, rx * turn, ry, 0, 0, Math.PI * 2);
+    ctx.ellipse(ground.x + 2, ground.y + 3, rx * turn, ry * 0.9, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  ctx.rotate(lean);
   // The handle: wood, a darker grip band, and a dot in the player's colour.
+  const hl = rx * 0.9;
   const hy = away * (ry * 0.8);
   ctx.fillStyle = "#c79a5b";
-  roundRect(ctx, -5, away > 0 ? hy : hy - 24, 10, 24, 4);
+  roundRect(ctx, -rx * 0.18, away > 0 ? hy : hy - hl, rx * 0.36, hl, 4);
   ctx.fill();
   ctx.fillStyle = "#8a5a2b";
-  roundRect(ctx, -5, away > 0 ? hy + 9 : hy - 24 + 3, 10, 12, 3);
+  roundRect(ctx, -rx * 0.18, away > 0 ? hy + hl * 0.4 : hy - hl * 0.95, rx * 0.36, hl * 0.5, 3);
   ctx.fill();
   ctx.fillStyle = rim;
   ctx.beginPath();
-  ctx.arc(0, away > 0 ? hy + 21 : hy - 21, 2.5, 0, Math.PI * 2);
+  ctx.arc(0, away > 0 ? hy + hl * 0.88 : hy - hl * 0.88, 2.6, 0, Math.PI * 2);
   ctx.fill();
   // The blade: wooden edge, a sponge layer, then the rubber.
   ctx.fillStyle = "#d9b27a";
@@ -183,8 +275,8 @@ function drawBat(
   ctx.beginPath();
   ctx.ellipse(0, 0, rx * turn, ry, 0, 0, Math.PI * 2);
   ctx.fill();
-  // The pimples of the rubber: a faint grid.
   if (turn > 0.5) {
+    // The pimples of the rubber: a faint grid.
     ctx.fillStyle = "rgba(255,255,255,0.10)";
     for (let gx = -rx * 0.7; gx <= rx * 0.7; gx += 7) {
       for (let gy = -ry * 0.7; gy <= ry * 0.7; gy += 7) {
@@ -201,37 +293,39 @@ function drawBat(
 
 function drawMachine(ctx: CanvasRenderingContext2D, x: number, t: Theme) {
   // Practice: a ball machine sits where the opponent would.
-  const cx = px(x);
-  const cy = py(PADDLE_Y[1]) - 6;
+  const c = project(x, PADDLE_Y[1], 0.1);
+  const k = c.k / K_NEAR;
+  const rail0 = project(0.06, PADDLE_Y[1], 0.02);
+  const rail1 = project(TABLE.w - 0.06, PADDLE_Y[1], 0.02);
   ctx.fillStyle = "rgba(255,255,255,0.16)";
-  roundRect(ctx, TX + 4, cy - 4, TW - 8, 12, 5);
+  roundRect(ctx, rail0.x, rail0.y - 4, rail1.x - rail0.x, 10, 5);
   ctx.fill();
   ctx.fillStyle = t.p1;
-  roundRect(ctx, cx - 17, cy - 12, 34, 22, 6);
+  roundRect(ctx, c.x - 17 * k, c.y - 14 * k, 34 * k, 22 * k, 6);
   ctx.fill();
   ctx.fillStyle = "#1c1c22";
   ctx.beginPath();
-  ctx.arc(cx, cy + 2, 6, 0, Math.PI * 2);
+  ctx.arc(c.x, c.y + 2 * k, 6 * k, 0, Math.PI * 2);
   ctx.fill();
 }
 
 function drawMarker(ctx: CanvasRenderingContext2D, v: View, t: Theme) {
   if (!v.marker) return;
-  const x = px(v.marker.x);
-  const y = py(v.marker.y);
+  const p = project(v.marker.x, v.marker.y, 0);
+  const rx = 0.05 * p.k;
   ctx.strokeStyle = t.ball;
   ctx.globalAlpha = 0.85;
   ctx.lineWidth = 2;
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
-  ctx.arc(x, y, 11, 0, Math.PI * 2);
+  ctx.ellipse(p.x, p.y, rx, rx * 0.7, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.beginPath();
-  ctx.moveTo(x - 5, y);
-  ctx.lineTo(x + 5, y);
-  ctx.moveTo(x, y - 5);
-  ctx.lineTo(x, y + 5);
+  ctx.moveTo(p.x - 5, p.y);
+  ctx.lineTo(p.x + 5, p.y);
+  ctx.moveTo(p.x, p.y - 4);
+  ctx.lineTo(p.x, p.y + 4);
   ctx.stroke();
   ctx.globalAlpha = 1;
 }
@@ -241,31 +335,31 @@ const spin = { top: 0, side: 0, last: 0 };
 function advanceSpin(v: View, clock: number) {
   const dt = Math.min(0.05, Math.max(0, (clock - spin.last) / 1000));
   spin.last = clock;
-  spin.top += v.ball.top * dt * 18;
-  spin.side += v.ball.side * dt * 18;
+  spin.top += v.ball.top * dt * 22;
+  spin.side += v.ball.side * dt * 22;
 }
 
 function drawBall(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boolean) {
   if (!v.ball.visible) return;
   const b = v.ball;
   const z = Math.max(0, b.z);
-  const sx = px(b.x);
-  const sy = py(b.y);
-  const r = BALL_R * S * BALL_VISUAL;
-  const lift = z * LIFT;
+  const c = project(b.x, b.y, z);
+  const g0 = project(b.x, b.y, 0);
+  const r = BALL_R * BALL_VISUAL * c.k;
   const grow = 1 + 0.35 * Math.min(1, z / 0.5);
-  const bx = sx;
-  const by = sy - lift;
+  const bx = c.x;
+  const by = c.y;
 
   // The trail follows the lifted ball.
   const n = v.trail.length;
   for (let i = 0; i < n; i++) {
-    const p = v.trail[i]!;
+    const q = v.trail[i]!;
+    const pq = project(q.x, q.y, Math.max(0, q.z));
     const k = (i + 1) / n;
     ctx.globalAlpha = k * (0.12 + 0.35 * v.speed);
     ctx.fillStyle = t.ball;
     ctx.beginPath();
-    ctx.arc(px(p.x), py(p.y) - Math.max(0, p.z) * LIFT, r * (0.3 + 0.55 * k), 0, Math.PI * 2);
+    ctx.arc(pq.x, pq.y, r * (0.3 + 0.55 * k), 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -274,13 +368,13 @@ function drawBall(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boolea
   const sr = r * (1 + z * 1.4);
   ctx.fillStyle = `rgba(0,0,0,${Math.max(0.12, 0.42 - z * 0.7)})`;
   ctx.beginPath();
-  ctx.ellipse(sx + 1.5, sy + 2, sr, sr * 0.7, 0, 0, Math.PI * 2);
+  ctx.ellipse(g0.x + 1.5, g0.y + 2, sr, sr * 0.7, 0, 0, Math.PI * 2);
   ctx.fill();
-  if (lift > 3) {
+  if (c.y < g0.y - 3) {
     ctx.strokeStyle = "rgba(255,255,255,0.16)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(sx, sy);
+    ctx.moveTo(g0.x, g0.y);
     ctx.lineTo(bx, by + r * grow);
     ctx.stroke();
   }
@@ -300,7 +394,6 @@ function drawBall(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boolea
   ctx.strokeStyle = "rgba(0,0,0,0.35)";
   ctx.lineWidth = 1.2;
   ctx.stroke();
-  // A highlight that sits higher as the ball does.
   ctx.fillStyle = "rgba(255,255,255,0.7)";
   ctx.beginPath();
   ctx.arc(bx - r * 0.3 * grow, by - r * 0.35 * grow, r * 0.28 * grow, 0, Math.PI * 2);
@@ -308,15 +401,15 @@ function drawBall(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boolea
   // The ball's own marking rolls with its spin: forward over topspin, sideways around with sidespin.
   const spun = Math.min(1, (Math.abs(b.top) + Math.abs(b.side)) * 3);
   if (spun > 0.05) {
-    const rr = r * grow * 0.62;
+    const rr = r * grow * 0.66;
     for (const k of [0, Math.PI]) {
       const a = spin.top + k;
-      const c = spin.side + k;
-      const vis = Math.max(0, Math.cos(a) * Math.cos(c));
+      const cc = spin.side + k;
+      const vis = Math.max(0, Math.cos(a) * Math.cos(cc));
       if (vis < 0.05) continue;
-      ctx.fillStyle = `rgba(30,30,40,${(0.25 + 0.6 * vis) * spun})`;
+      ctx.fillStyle = `rgba(30,30,40,${(0.3 + 0.6 * vis) * spun})`;
       ctx.beginPath();
-      ctx.arc(bx + Math.sin(c) * rr, by + Math.sin(a) * rr * 0.9, r * grow * 0.2, 0, Math.PI * 2);
+      ctx.arc(bx + Math.sin(cc) * rr, by + Math.sin(a) * rr * 0.9, r * grow * 0.26, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -331,34 +424,72 @@ function drawBall(ctx: CanvasRenderingContext2D, v: View, t: Theme, high: boolea
   }
 }
 
+/** The name of the spin a shot was given, or null when it was too light to matter. */
+export function spinName(top: number, side: number): string | null {
+  if (Math.abs(side) > 0.45 && Math.abs(side) >= Math.abs(top) * 0.8) {
+    return side > 0 ? "Sidespin \u2192" : "\u2190 Sidespin";
+  }
+  if (top > 0.45) return "Topspin";
+  if (top < -0.45) return "Backspin";
+  return null;
+}
+
 function drawEffects(ctx: CanvasRenderingContext2D, v: View, t: Theme) {
   for (const f of v.effects) {
     const k = Math.min(1, f.age / 0.55);
-    const x = px(f.x);
-    const y = py(f.y) - Math.max(0, f.z) * LIFT;
+    const p = project(f.x, f.y, Math.max(0, f.z));
+    const s = p.k / K_NEAR;
     ctx.globalAlpha = 1 - k;
     if (f.kind === "bounce" || f.kind === "net") {
       ctx.strokeStyle = f.kind === "net" ? "#ffd23f" : t.line;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x, y, 3 + (f.kind === "net" ? 12 : 9) * k, 0, Math.PI * 2);
+      const rad = (3 + (f.kind === "net" ? 12 : 9) * k) * s;
+      ctx.ellipse(p.x, p.y, rad * (1 + Math.abs(f.side) * 0.8), rad * 0.7, 0, 0, Math.PI * 2);
       ctx.stroke();
+      // The spin kicks the ball off the table: an arrow shows which way it was thrown sideways.
+      if (f.kind === "bounce" && Math.abs(f.side) > 0.2) {
+        const len = f.side * 34 * s * (0.4 + k);
+        ctx.strokeStyle = "#ffd23f";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + len, p.y);
+        ctx.lineTo(p.x + len - Math.sign(len) * 6, p.y - 4);
+        ctx.moveTo(p.x + len, p.y);
+        ctx.lineTo(p.x + len - Math.sign(len) * 6, p.y + 4);
+        ctx.stroke();
+      }
       continue;
     }
     const color = f.player === 1 ? t.p1 : t.p0;
     ctx.strokeStyle = f.perfect ? "#ffd23f" : color;
     ctx.lineWidth = f.smash ? 4 : 3;
     ctx.beginPath();
-    ctx.arc(x, y, 8 + (f.smash ? 40 : 28) * k, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, (8 + (f.smash ? 40 : 28) * k) * s, 0, Math.PI * 2);
     ctx.stroke();
     if (f.perfect) {
       ctx.beginPath();
       for (let i = 0; i < 8; i++) {
         const a = (i * Math.PI) / 4;
-        ctx.moveTo(x + Math.cos(a) * (10 + 10 * k), y + Math.sin(a) * (10 + 10 * k));
-        ctx.lineTo(x + Math.cos(a) * (18 + 22 * k), y + Math.sin(a) * (18 + 22 * k));
+        ctx.moveTo(p.x + Math.cos(a) * (10 + 10 * k) * s, p.y + Math.sin(a) * (10 + 10 * k) * s);
+        ctx.lineTo(p.x + Math.cos(a) * (18 + 22 * k) * s, p.y + Math.sin(a) * (18 + 22 * k) * s);
       }
       ctx.stroke();
+    }
+    // The spin of the shot, named, floating up from where the bat met the ball.
+    const name = spinName(f.top, f.side);
+    if (name) {
+      ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
+      ctx.font = "800 14px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const ty = p.y - 22 * s - k * 26;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(0,0,0,0.55)";
+      ctx.strokeText(name, p.x, ty);
+      ctx.fillStyle = "#ffd23f";
+      ctx.fillText(name, p.x, ty);
     }
   }
   ctx.globalAlpha = 1;
@@ -368,8 +499,9 @@ function drawCount(ctx: CanvasRenderingContext2D, v: View, t: Theme) {
   if (v.phase !== "countdown" || v.count <= 0) return;
   const stepT = (v.phaseTime % 0.8) / 0.8;
   const s = 1.5 - 0.5 * Math.min(1, stepT * 3);
+  const c = project(TABLE.w / 2, TABLE.l / 2, 0);
   ctx.save();
-  ctx.translate(W / 2, TY + TH / 2);
+  ctx.translate(c.x, c.y);
   ctx.scale(s, s);
   ctx.globalAlpha = 1 - stepT * stepT * 0.6;
   ctx.font = "900 120px system-ui, sans-serif";
@@ -387,19 +519,18 @@ function drawServePrompt(ctx: CanvasRenderingContext2D, v: View, t: Theme) {
   if (v.serveWait === null) return;
   // A pulsing ring on the ball, and a hint in the server's half.
   const pulse = 0.5 + 0.5 * Math.sin(v.phaseTime * 6);
-  const x = px(v.ball.x);
-  const y = py(v.ball.y) - v.ball.z * LIFT;
+  const c = project(v.ball.x, v.ball.y, v.ball.z);
   ctx.strokeStyle = t.ball;
   ctx.globalAlpha = 0.4 + 0.5 * pulse;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(x, y, 13 + 5 * pulse, 0, Math.PI * 2);
+  ctx.arc(c.x, c.y, (13 + 5 * pulse) * (c.k / K_NEAR), 0, Math.PI * 2);
   ctx.stroke();
   ctx.globalAlpha = 1;
   const own = v.serveWait === 0;
-  const ty = own ? py(TABLE.l * 0.74) : py(TABLE.l * 0.26);
+  const tp = project(TABLE.w / 2, own ? TABLE.l * 0.74 : TABLE.l * 0.26, 0);
   ctx.save();
-  ctx.translate(W / 2, ty);
+  ctx.translate(tp.x, tp.y);
   if (!own) ctx.rotate(Math.PI);
   ctx.font = "800 20px system-ui, sans-serif";
   ctx.textAlign = "center";
@@ -413,23 +544,25 @@ function drawServePrompt(ctx: CanvasRenderingContext2D, v: View, t: Theme) {
 
 function drawRally(ctx: CanvasRenderingContext2D, v: View, t: Theme) {
   if (v.phase === "rally" && v.rally >= 4) {
+    const c = project(TABLE.w / 2, TABLE.l * 0.27, 0);
     ctx.save();
     ctx.globalAlpha = 0.25;
     ctx.font = "900 84px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = t.line;
-    ctx.fillText(String(v.rally), W / 2, TY + TH * 0.27);
+    ctx.fillText(String(v.rally), c.x, c.y);
     ctx.restore();
   }
-  const bh = TH * 0.4;
-  const bx = TX + TW + 12;
+  const mid = project(TABLE.w, TABLE.l / 2, 0).y;
+  const bh = SCREEN_LEN * 0.4;
+  const bx = W - 9;
   ctx.fillStyle = "rgba(255,255,255,0.12)";
-  roundRect(ctx, bx, TY + TH / 2 - bh / 2, 4, bh, 2);
+  roundRect(ctx, bx, mid - bh / 2, 4, bh, 2);
   ctx.fill();
   const fill = bh * v.speed;
   ctx.fillStyle = v.speed > 0.8 ? "#ff6b6b" : t.ball;
-  roundRect(ctx, bx, TY + TH / 2 + bh / 2 - fill, 4, Math.max(2, fill), 2);
+  roundRect(ctx, bx, mid + bh / 2 - fill, 4, Math.max(2, fill), 2);
   ctx.fill();
 }
 
@@ -449,15 +582,15 @@ export function draw(
   advanceSpin(v, clock);
   drawTable(ctx, v, t, high);
   drawMarker(ctx, v, t);
-  // The ball passes under the net only visually; the net is drawn over the shadow, under the ball.
-  const lifted = v.ball.z > TABLE.netH * 0.5;
-  if (!lifted) drawNet(ctx, t, high);
-  if (v.mode === "practice") drawMachine(ctx, v.paddles[1], t);
+  // Back to front: the far bat and a ball on the far side, then the net, then the near ball and bat.
+  const far = v.ball.y < TABLE.netY;
+  if (v.mode === "practice") drawMachine(ctx, v.bats[1].x, t);
   else drawBat(ctx, v.bats[1], 1, t.p1, high);
-  drawBall(ctx, v, t, high);
-  if (lifted) drawNet(ctx, t, high);
+  if (far) drawBall(ctx, v, t, high);
+  drawNet(ctx, t, high);
+  if (!far) drawBall(ctx, v, t, high);
   drawBat(ctx, v.bats[0], 0, t.p0, high);
-  if (high) drawEffects(ctx, v, t);
+  drawEffects(ctx, v, t);
   drawServePrompt(ctx, v, t);
   drawRally(ctx, v, t);
   drawCount(ctx, v, t);
