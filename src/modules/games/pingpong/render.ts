@@ -4,21 +4,21 @@ import type { Quality } from "./storage.ts";
 
 /*
  * Draws one frame from a `View`. It only reads the view: no rules live here. The picture is a fixed
- * 360 x 700 canvas that the page scales to fit.
+ * 360 x 730 canvas that the page scales to fit.
  *
  * The camera sits above and behind the near end, looking down the table, so the far end is a little
  * narrower than the near end and a ball's height lifts it up the screen (a shadow stays on the table).
  * That slight slant is what makes the net read as an object standing on the table.
  */
 export const W = 360;
-export const H = 700;
+export const H = 730;
 
 /** The near end of the table is this wide on screen, the far end this share of it, and the whole length this tall. */
 const NEAR_W = 332;
 const FAR_RATIO = 0.8;
-const SCREEN_LEN = 540;
+const SCREEN_LEN = 525;
 /** Screen y of the near end line. */
-const Y_NEAR = 585;
+const Y_NEAR = 565;
 /** Distance of the camera from the near end (m), from the far/near width ratio. */
 const D = (FAR_RATIO * TABLE.l) / (1 - FAR_RATIO);
 const F = (NEAR_W * D) / TABLE.w;
@@ -226,67 +226,101 @@ function drawBat(
   drawSwoosh(ctx, bat, p, red);
   const c = batPos(p, bat.x, bat.d);
   const ground = batPos(p, bat.x, bat.d, 0);
-  const away = p === 0 ? 1 : -1; // screen direction away from the net
-  const rx = PADDLE.halfW * c.k;
-  // A forward stroke closes the blade over the ball and a slow one opens it, so the blade looks flatter or fuller.
+  const a = p === 0 ? 1 : -1; // screen direction away from the net (the way the handle points)
+  const R = PADDLE.halfW * c.k;
+  // A forward stroke closes the blade over the ball and a slow one opens it, so it looks a little flatter or fuller.
   const stroke = Math.max(-1, Math.min(1, bat.vd / PADDLE.maxSpeedD));
-  const ry = rx * (0.66 - 0.1 * Math.max(0, stroke) + 0.08 * Math.max(0, -stroke));
-  const turn = Math.max(0.1, Math.abs(bat.flip));
-  const lean = Math.max(-1, Math.min(1, bat.vx / PADDLE.maxSpeed)) * 0.45;
+  const ry = R * (0.88 - 0.06 * Math.max(0, stroke) + 0.05 * Math.max(0, -stroke));
+  const turn = Math.max(0.12, Math.abs(bat.flip));
+  const rx = R * turn;
+  const lean = Math.max(-1, Math.min(1, bat.vx / PADDLE.maxSpeed)) * 0.4;
+  const hl = R * 0.95; // handle length beyond the blade
 
   if (high) {
     ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath();
-    ctx.ellipse(ground.x + 2, ground.y + 3, rx * turn, ry * 0.9, 0, 0, Math.PI * 2);
+    ctx.ellipse(ground.x + 2, ground.y + 4, rx, ry * 0.95, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.save();
   ctx.translate(c.x, c.y);
   ctx.rotate(lean);
-  // The handle: wood, a darker grip band, and a dot in the player's colour.
-  const hl = rx * 0.9;
-  const hy = away * (ry * 0.8);
-  ctx.fillStyle = "#c79a5b";
-  roundRect(ctx, -rx * 0.18, away > 0 ? hy : hy - hl, rx * 0.36, hl, 4);
+
+  // The handle: a flared wooden grip with a throat that runs into the blade.
+  const y0 = a * ry * 0.82; // where the throat meets the blade
+  const y1 = a * (ry + hl); // the end of the handle
+  const wThroat = R * 0.3;
+  const wMid = R * 0.2;
+  const wEnd = R * 0.31;
+  const grad = ctx.createLinearGradient(-wEnd, 0, wEnd, 0);
+  grad.addColorStop(0, "#c8975a");
+  grad.addColorStop(0.45, "#f0cf98");
+  grad.addColorStop(1, "#b07d44");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(-wThroat, y0);
+  ctx.quadraticCurveTo(-wMid, y0 + (y1 - y0) * 0.45, -wMid, y0 + (y1 - y0) * 0.62);
+  ctx.quadraticCurveTo(-wMid, y0 + (y1 - y0) * 0.9, -wEnd, y1);
+  ctx.lineTo(wEnd, y1);
+  ctx.quadraticCurveTo(wMid, y0 + (y1 - y0) * 0.9, wMid, y0 + (y1 - y0) * 0.62);
+  ctx.quadraticCurveTo(wMid, y0 + (y1 - y0) * 0.45, wThroat, y0);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#8a5a2b";
-  roundRect(ctx, -rx * 0.18, away > 0 ? hy + hl * 0.4 : hy - hl * 0.95, rx * 0.36, hl * 0.5, 3);
+  ctx.strokeStyle = "rgba(70,40,10,0.55)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  // Grip grooves and the end cap.
+  ctx.strokeStyle = "rgba(90,55,20,0.45)";
+  for (const f of [0.55, 0.68, 0.81]) {
+    const gy = y0 + (y1 - y0) * f;
+    ctx.beginPath();
+    ctx.moveTo(-wMid * 0.95, gy);
+    ctx.lineTo(wMid * 0.95, gy);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#6b4423";
+  roundRect(ctx, -wEnd, a > 0 ? y1 - 3.5 : y1, wEnd * 2, 3.5, 1.5);
   ctx.fill();
+
+  // The blade: a wooden rim wrapped in edge tape in the player's colour, a sponge layer, then the rubber.
   ctx.fillStyle = rim;
   ctx.beginPath();
-  ctx.arc(0, away > 0 ? hy + hl * 0.88 : hy - hl * 0.88, 2.6, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, rx + 3.4, ry + 3.4, 0, 0, Math.PI * 2);
   ctx.fill();
-  // The blade: wooden edge, a sponge layer, then the rubber.
-  ctx.fillStyle = "#d9b27a";
+  ctx.fillStyle = "#e2bb83";
   ctx.beginPath();
-  ctx.ellipse(0, 0, rx * turn + 2.5, ry + 2.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, rx + 1.8, ry + 1.8, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
-  ctx.fillStyle = red ? "#8f1d28" : "#0d0d10";
+  // The sponge shows as a thin band under the rubber, on the side nearest the player.
+  ctx.fillStyle = red ? "#f2a0a0" : "#2a2a2f";
   ctx.beginPath();
-  ctx.ellipse(0, 1.5, rx * turn, ry, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 1.6 * a, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
-  const g = ctx.createRadialGradient(-rx * 0.3 * turn, -ry * 0.35, 2, 0, 0, rx);
-  g.addColorStop(0, red ? "#ff6b6b" : "#4a4a55");
-  g.addColorStop(1, red ? "#c1121f" : "#15151a");
+  const g = ctx.createRadialGradient(-rx * 0.3, -ry * 0.35, 2, 0, 0, Math.max(rx, 4));
+  g.addColorStop(0, red ? "#ff5a5a" : "#4b4b57");
+  g.addColorStop(0.65, red ? "#d11a28" : "#1c1c22");
+  g.addColorStop(1, red ? "#9b1220" : "#0c0c0f");
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.ellipse(0, 0, rx * turn, ry, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
-  if (turn > 0.5) {
-    // The pimples of the rubber: a faint grid.
-    ctx.fillStyle = "rgba(255,255,255,0.10)";
-    for (let gx = -rx * 0.7; gx <= rx * 0.7; gx += 7) {
-      for (let gy = -ry * 0.7; gy <= ry * 0.7; gy += 7) {
-        if ((gx / (rx * 0.75)) ** 2 + (gy / (ry * 0.75)) ** 2 < 1) {
+  if (rx > R * 0.5) {
+    // The pimples of the rubber, and a soft sheen along the top.
+    ctx.fillStyle = red ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.09)";
+    for (let gx = -rx * 0.8; gx <= rx * 0.8; gx += 6) {
+      for (let gy = -ry * 0.8; gy <= ry * 0.8; gy += 6) {
+        if ((gx / (rx * 0.85)) ** 2 + (gy / (ry * 0.85)) ** 2 < 1) {
           ctx.beginPath();
-          ctx.arc(gx * turn, gy, 0.9, 0, Math.PI * 2);
+          ctx.arc(gx, gy, 0.8, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx * 0.82, ry * 0.82, 0, Math.PI * 1.15, Math.PI * 1.7);
+    ctx.stroke();
   }
   ctx.restore();
 }
