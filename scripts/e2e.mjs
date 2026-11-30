@@ -180,6 +180,23 @@ try {
   await page.getByLabel("Search glossary").fill("zzz");
   if (await page.getByText("Ischaemia").count()) throw new Error("Glossary search did not filter");
 
+  step = "Brain Gym: a Streak run from your own questions";
+  await page.goto(`${BASE}#/games/brain/streak`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("group", { name: "Answers" }).getByRole("button").first().click();
+  await page.getByTestId("verdict").waitFor();
+  await page.getByRole("button", { name: /^(Next|See result)$/ }).click();
+  step = "Mini racing starts and pauses";
+  await page.goto(`${BASE}#/games/break/racing`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.waitForTimeout(1200);
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByTestId("pause").waitFor();
+  step = "the games list has no Coming soon tile";
+  await page.goto(`${BASE}#/games/brain`, { waitUntil: "networkidle" });
+  await expectText("Streak run");
+  if (await page.getByText(/coming soon/i).count()) throw new Error("A Coming soon tile is back");
+
   step = "offline: download a copy, then edit and add with no connection";
   const ctx2 = await browser.newContext({ viewport: { width: 390, height: 800 } });
   const off = await ctx2.newPage();
@@ -283,5 +300,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  "End-to-end flows passed: add, edit, practice, results, insights, archive, restore, import, exam, flashcard, note, glossary, offline edit and sync",
+  "End-to-end flows passed: add, edit, practice, results, insights, archive, restore, import, exam, flashcard, note, glossary, games, offline edit and sync",
 );

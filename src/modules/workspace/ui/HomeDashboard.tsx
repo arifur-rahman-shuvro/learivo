@@ -44,7 +44,7 @@ import PractiseArea from "./PractiseArea.tsx";
 import CustomizeDialog from "./CustomizeDialog.tsx";
 import { useInsightsData } from "./useInsightsData.ts";
 import { useWorkspace } from "./workspace.tsx";
-import { BackupNudge, Tile as Stat, ExamLine, WeekPlan } from "./HomeParts.tsx";
+import { BackupNudge, GettingStarted, Tile as Stat, ExamLine, WeekPlan } from "./HomeParts.tsx";
 import { weekPlan } from "../domain/weekPlan.ts";
 
 /** Home for a student who has questions: today's focus, goal, streak and weak areas. */
@@ -504,6 +504,25 @@ export default function HomeDashboard({ onNavigate }: { onNavigate: (route: stri
           </Button>
         </div>
       </header>
+      <GettingStarted
+        steps={[
+          { title: "Add your questions", done: total > 0 },
+          {
+            title: "Finish your first practice",
+            done: seen > 0,
+            action: { label: "Practise", run: () => onNavigate("#/practice") },
+          },
+          ...(shown.includes("exam")
+            ? [
+                {
+                  title: "Set your exam date",
+                  done: Boolean(exam.date),
+                  action: { label: "Set date", run: () => setExamEditing(true) },
+                },
+              ]
+            : []),
+        ]}
+      />
       <BackupNudge total={total} />
       <div className="grid gap-5 lg:grid-cols-2">
         {shown.map((id) =>

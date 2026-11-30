@@ -175,7 +175,7 @@ export default function TicTacToe({ onExit, onFinish }: GameProps) {
               aria-disabled={!usable}
               onClick={() => tap(i)}
               className={`grid aspect-square place-items-center rounded-control border-2 text-5xl font-bold transition-colors ${
-                inLine ? "border-accent bg-surface-2" : "border-line bg-surface"
+                inLine ? "border-accent bg-surface-2" : "border-line bg-surface-1"
               } ${c === "X" ? "text-accent" : "text-fg"} ${usable ? "lv-card-interactive" : ""}`}
             >
               {c}

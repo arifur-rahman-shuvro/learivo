@@ -370,7 +370,7 @@ export default function Results({ attemptId, onClose, onStarted }: Props) {
                               className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
                                 i.mistakeReason === r.id
                                   ? "border-[var(--lv-accent)] bg-[var(--lv-accent)] text-white"
-                                  : "border-line bg-surface hover:bg-surface-2"
+                                  : "border-line bg-surface-1 hover:bg-surface-2"
                               }`}
                             >
                               {r.label}
