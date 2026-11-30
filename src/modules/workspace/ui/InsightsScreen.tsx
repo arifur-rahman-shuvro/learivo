@@ -324,7 +324,7 @@ export default function InsightsScreen({ onNavigate }: { onNavigate: (route: str
             <section aria-label="Focus time" className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="m-0 text-lg font-semibold">Focus timer</h2>
-                <Button variant="secondary" onClick={() => onNavigate("#/study")}>
+                <Button variant="secondary" onClick={() => onNavigate("#/focus")}>
                   Open focus timer
                 </Button>
               </div>

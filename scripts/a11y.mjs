@@ -140,6 +140,8 @@ try {
       "games/break/penalty",
       "games/break/cricket",
       "games/break/pingpong",
+      "study",
+      "focus",
       "games/brain/streak",
       "games/brain/boss",
       "games/brain/blitz",
@@ -157,7 +159,7 @@ try {
       await checkScreen(page, `${theme}/${mode} ${route}`);
     }
     // Study: a running timer, the stats and history views, and the settings dialog.
-    await page.evaluate(() => (location.hash = "#/study"));
+    await page.evaluate(() => (location.hash = "#/focus"));
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await page.getByRole("timer").waitFor();
     await page.waitForTimeout(900); // let tab and dialog animations finish

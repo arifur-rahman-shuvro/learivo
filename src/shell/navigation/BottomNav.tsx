@@ -3,13 +3,13 @@ import {
   HomeIcon,
   InsightsIcon,
   PracticeIcon,
-  QuestionsIcon,
   ReviewIcon,
+  StudyIcon,
 } from "../../ui-kit/icons/icons.tsx";
 
 const items: Array<{ id: string; label: string; icon: ReactNode }> = [
   { id: "home", label: "Home", icon: <HomeIcon /> },
-  { id: "questions", label: "Questions", icon: <QuestionsIcon /> },
+  { id: "study", label: "Study", icon: <StudyIcon /> },
   { id: "practice", label: "Practice", icon: <PracticeIcon /> },
   { id: "review", label: "Review", icon: <ReviewIcon /> },
   { id: "insights", label: "Progress", icon: <InsightsIcon /> },

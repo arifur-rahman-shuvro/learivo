@@ -516,7 +516,7 @@ export default function PracticeHome({
               icon={<StudyIcon />}
               title="Focus timer"
               help="Pomodoro, stopwatch and your study time."
-              onClick={() => onNavigate("#/study")}
+              onClick={() => onNavigate("#/focus")}
             />
           </TileGrid>
         </section>
