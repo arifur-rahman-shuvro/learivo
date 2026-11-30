@@ -61,7 +61,7 @@ export default function FeaturesDialog({
                   <button
                     type="button"
                     onClick={() => go(f)}
-                    className="flex h-full w-full items-start gap-3 rounded-control border border-line bg-surface p-3 text-left hover:bg-surface-2 focus-visible:bg-surface-2"
+                    className="flex h-full w-full items-start gap-3 rounded-control border border-line bg-surface-1 p-3 text-left hover:bg-surface-2 focus-visible:bg-surface-2"
                   >
                     <span
                       aria-hidden="true"

@@ -260,7 +260,7 @@ export function ImportDialog({
                   setError(undefined);
                 }}
                 className={`rounded-control px-3 py-2 text-sm font-semibold ${
-                  source === k ? "bg-surface shadow-sm" : "text-muted"
+                  source === k ? "bg-surface-1 shadow-sm" : "text-muted"
                 }`}
               >
                 {label}
@@ -395,7 +395,7 @@ export function ImportDialog({
                 Give this to your AI chat before your request, so the answer imports without
                 changes.
               </p>
-              <pre className="m-0 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-control border border-line bg-surface p-2 font-mono text-xs">
+              <pre className="m-0 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-control border border-line bg-surface-1 p-2 font-mono text-xs">
                 {CHAT_PROMPT}
               </pre>
               <div className="flex flex-wrap gap-2">

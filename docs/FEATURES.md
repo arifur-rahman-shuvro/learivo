@@ -111,3 +111,9 @@ The **Focus timer** (route `#/study`, reached from Home, Practice, the floating 
 - **Review hub:** six big tiles with live counts (Due now, Mistakes, Flashcards, Notes, Bookmarks, Glossary). Each opens its own page (`#/review/notes` and so on) with a Back button; the phone's Back button returns to the hub.
 - **Flashcards:** a deck page (search, All or Due filter, tap a row to edit) with one **Study** button. Study mode is full screen: a large card that turns over, four ratings (Again, Hard, Good, Easy, each with its next interval), a progress bar, keyboard (Space turns, 1 to 4 rate, Escape leaves) and a session summary.
 - **Mini games:** two groups. Break Room is complete with five playable games: **Tic-tac-toe, Penalty shootout, Mini cricket, Mini table tennis (hybrid top-down, no net) and Mini racing (top-down traffic dodger with nitro)**. Brain Gym has four playable games built from your own questions: **Streak run, Weak spot boss, True or false blitz and Fill the gap** (best scores kept on the phone, not counted as study).
+
+## Getting started and polish (2026-11-30)
+
+- Home shows a **Getting started** list (add questions, finish a first practice, set an exam date) with a button for each open step, a progress bar and Hide this; it disappears when every step is done. Stored only as a hide flag on the phone (`learivo.gettingStarted.hidden`).
+- The backup reminder wraps cleanly on a phone; question rows show three lines of the question.
+- Fixed: toasts, the Guide and Features dialog items, Results cards and a few tiles had no background (they used a colour class that does not exist). A test now fails if any colour class names a colour missing from `theme.css`.

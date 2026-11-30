@@ -45,7 +45,7 @@ export default function ToastHost() {
       {toast && (
         <p
           key={toast.id}
-          className={`${leaving ? "lv-toast-out pointer-events-none" : "lv-toast-in pointer-events-auto"} m-0 flex max-w-md items-center gap-3 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-semibold shadow-lg`}
+          className={`${leaving ? "lv-toast-out pointer-events-none" : "lv-toast-in pointer-events-auto"} m-0 flex max-w-md items-center gap-3 rounded-control border border-line bg-surface-1 px-4 py-2.5 text-sm font-semibold shadow-lg`}
         >
           <span>{toast.message}</span>
           {toast.action && (

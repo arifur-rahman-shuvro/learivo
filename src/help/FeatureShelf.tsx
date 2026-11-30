@@ -34,7 +34,7 @@ export default function FeatureShelf({
               type="button"
               title={f.description}
               onClick={() => openFeature(f, onNavigate)}
-              className="flex h-full w-full flex-col items-center gap-1.5 rounded-control border border-line bg-surface px-1 py-2.5 text-center hover:bg-surface-2 focus-visible:bg-surface-2"
+              className="flex h-full w-full flex-col items-center gap-1.5 rounded-control border border-line bg-surface-1 px-1 py-2.5 text-center hover:bg-surface-2 focus-visible:bg-surface-2"
             >
               <span
                 aria-hidden="true"

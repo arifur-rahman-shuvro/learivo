@@ -56,7 +56,7 @@ function useProgress() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="rounded-control border border-line bg-surface p-3">
+    <details className="rounded-control border border-line bg-surface-1 p-3">
       <summary className="cursor-pointer font-semibold">{title}</summary>
       <div className="mt-2 flex flex-col gap-2 text-sm text-muted">{children}</div>
     </details>
@@ -163,7 +163,7 @@ export default function GuideDialog({ onNavigate }: { onNavigate: (route: string
             {steps.map((s) => (
               <li
                 key={s.id}
-                className="flex items-start gap-3 rounded-control border border-line bg-surface p-3"
+                className="flex items-start gap-3 rounded-control border border-line bg-surface-1 p-3"
               >
                 <span
                   aria-hidden="true"

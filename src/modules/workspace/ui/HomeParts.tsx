@@ -5,6 +5,73 @@ import type { PlanDay } from "../domain/weekPlan.ts";
 import { openBackup } from "../../../core/dialogs/backup.ts";
 import { shouldRemindBackup, snoozeBackupReminder } from "../../../core/backupReminder.ts";
 
+export interface Step {
+  title: string;
+  done: boolean;
+  /** What the button does for a step that is not done yet. */
+  action?: { label: string; run: () => void };
+}
+const HIDE_KEY = "learivo.gettingStarted.hidden";
+const hidden0 = () => {
+  try {
+    return window.localStorage.getItem(HIDE_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+/** A short list of first steps. Goes away when every step is done or the student hides it. */
+export function GettingStarted({ steps }: { steps: Step[] }) {
+  const [hidden, setHidden] = useState(hidden0);
+  const done = steps.filter((s) => s.done).length;
+  if (hidden || done === steps.length) return null;
+  return (
+    <section aria-labelledby="start-title" className="lv-card flex flex-col gap-3 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="start-title" className="m-0 text-lg font-bold">
+          Getting started
+        </h2>
+        <span className="text-sm text-muted tabular-nums" data-testid="start-count">
+          {done} of {steps.length} done
+        </span>
+      </div>
+      <ProgressBar value={(done / steps.length) * 100} label="Getting started progress" />
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {steps.map((s) => (
+          <li key={s.title} className="flex items-center justify-between gap-3 text-sm">
+            <span className={s.done ? "text-muted line-through" : "font-semibold"}>
+              <span aria-hidden="true">{s.done ? "✓ " : "○ "}</span>
+              {s.title}
+              {s.done && <span className="sr-only"> (done)</span>}
+            </span>
+            {!s.done && s.action && (
+              <Button size="sm" variant="secondary" onClick={s.action.run}>
+                {s.action.label}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            try {
+              window.localStorage.setItem(HIDE_KEY, "1");
+            } catch {
+              /* a convenience only */
+            }
+            setHidden(true);
+          }}
+        >
+          Hide this
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 /** A quiet reminder to save a backup file when it has been a while. */
 export function BackupNudge({ total }: { total: number }) {
   const [hidden, setHidden] = useState(false);
@@ -12,7 +79,7 @@ export function BackupNudge({ total }: { total: number }) {
   return (
     <section
       aria-label="Backup reminder"
-      className="lv-card flex flex-wrap items-center justify-between gap-3 p-4"
+      className="lv-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="m-0 min-w-0 flex-1 text-sm">
         <span className="font-semibold">Save a backup.</span> You have not saved one in a while, and
