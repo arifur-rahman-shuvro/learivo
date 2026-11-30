@@ -36,6 +36,25 @@ describe("AppShell", () => {
     expect(screen.getByRole("button", { name: "Home" }).getAttribute("aria-current")).toBe("page");
     const nav = screen.getByRole("navigation", { name: "Primary" });
     expect(nav.querySelectorAll("button").length).toBe(5);
+    expect([...nav.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+      "Home",
+      "Study",
+      "Practice",
+      "Review",
+      "Progress",
+    ]);
+  });
+
+  it("keeps Study lit on the Questions and Focus timer screens, which belong to it", async () => {
+    window.location.hash = "#/questions";
+    renderShell();
+    await screen.findByRole("navigation", { name: "Primary" });
+    expect(screen.getByRole("button", { name: "Study" }).getAttribute("aria-current")).toBe("page");
+    cleanup();
+    window.location.hash = "#/focus";
+    renderShell();
+    await screen.findByRole("navigation", { name: "Primary" });
+    expect(screen.getByRole("button", { name: "Study" }).getAttribute("aria-current")).toBe("page");
   });
 
   it("follows the URL hash", async () => {

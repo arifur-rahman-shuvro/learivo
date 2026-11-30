@@ -284,7 +284,7 @@ describe("Insights", () => {
     fireEvent.click(await screen.findByRole("tab", { name: "Study time" }));
     expect(await screen.findByRole("heading", { name: "Focus timer" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open focus timer" }));
-    expect(nav).toHaveBeenCalledWith("#/study");
+    expect(nav).toHaveBeenCalledWith("#/focus");
   });
 
   it("starts a practice session from a weak area", async () => {

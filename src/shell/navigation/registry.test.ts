@@ -7,15 +7,17 @@ describe("module registry", () => {
     expect(new Set(MODULES.map((m) => m.route)).size).toBe(MODULES.length);
   });
 
-  it("shows the five main modules in order, and keeps Focus timer and Mini games reachable", () => {
+  it("shows the five main modules in order, and keeps Questions, Focus timer and Mini games reachable", () => {
     expect(visibleModules().map((m) => m.id)).toEqual([
       "home",
-      "questions",
+      "study",
       "practice",
       "review",
       "insights",
     ]);
     expect(moduleForHash("#/study").id).toBe("study");
+    expect(moduleForHash("#/focus").navParent).toBe("study");
+    expect(moduleForHash("#/questions").navParent).toBe("study");
     expect(moduleForHash("#/games").id).toBe("games");
     expect(moduleForHash("#/games").navParent).toBe("home");
   });

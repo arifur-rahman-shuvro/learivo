@@ -24,7 +24,7 @@ The app grew screen by screen. Today (screenshots taken 2026-11-27, 390 px wide)
 
 ## 3. New information architecture
 
-Bottom navigation (5): **Home, Questions, Practice, Review, Progress.**
+Bottom navigation (5): **Home, Study, Practice, Review, Progress.** (Study replaced Questions on 2026-11-30; Questions and the Focus timer open from the Study hub.)
 
 | Area         | What it holds                                                                                                                                       |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -148,6 +148,8 @@ try {
         "games/break/penalty",
         "games/break/cricket",
         "games/break/pingpong",
+        "study",
+        "focus",
         "games/brain/streak",
         "games/brain/boss",
         "games/brain/blitz",

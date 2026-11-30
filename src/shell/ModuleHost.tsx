@@ -18,6 +18,7 @@ const PracticeScreen = lazy(() => import("../modules/practice/ui/PracticeScreen.
 const QuestionsScreen = lazy(() => import("../modules/question-bank/ui/QuestionsScreen.tsx"));
 const ReviewScreen = lazy(() => import("../modules/workspace/ui/ReviewScreen.tsx"));
 const StudyScreen = lazy(() => import("../modules/focus/ui/StudyScreen.tsx"));
+const StudyHub = lazy(() => import("../modules/workspace/ui/StudyHub.tsx"));
 const GamesScreen = lazy(() => import("../modules/games/GamesScreen.tsx"));
 const InsightsScreen = lazy(() => import("../modules/workspace/ui/InsightsScreen.tsx"));
 
@@ -59,6 +60,8 @@ export default function ModuleHost({
                   ) : module === "practice" ? (
                     <PracticeScreen onNavigate={onNavigate} />
                   ) : module === "study" ? (
+                    <StudyHub onNavigate={onNavigate} />
+                  ) : module === "focus" ? (
                     <StudyScreen />
                   ) : module === "games" ? (
                     <GamesScreen onNavigate={onNavigate} />
@@ -70,7 +73,7 @@ export default function ModuleHost({
                 </div>
               </ErrorBoundary>
             </Suspense>
-            {module !== "study" && <FocusPill onOpen={() => onNavigate("#/study")} />}
+            {module !== "focus" && <FocusPill onOpen={() => onNavigate("#/focus")} />}
           </FocusProvider>
         </WorkspaceProvider>
       </PracticeProvider>

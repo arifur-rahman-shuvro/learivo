@@ -1,7 +1,7 @@
 /** Module registry: the app shell reads this list, so adding a feature means adding a manifest. */
 
 export type ModuleId =
-  "home" | "questions" | "practice" | "study" | "review" | "insights" | "games";
+  "home" | "questions" | "practice" | "study" | "focus" | "review" | "insights" | "games";
 
 export interface ModuleManifest {
   id: ModuleId;
@@ -23,11 +23,31 @@ export interface ModuleManifest {
 export const MODULES: readonly ModuleManifest[] = [
   { id: "home", label: "Home", route: "#/home", primary: true, nav: true, builtInPhase: 4 },
   {
+    id: "study",
+    keywords: "study hub questions add notes flashcards glossary tools",
+    label: "Study",
+    route: "#/study",
+    primary: true,
+    nav: true,
+    builtInPhase: 7,
+  },
+  {
+    id: "focus",
+    keywords: "study pomodoro stopwatch time timer",
+    label: "Focus timer",
+    route: "#/focus",
+    primary: true,
+    nav: false,
+    navParent: "study",
+    builtInPhase: 7,
+  },
+  {
     id: "questions",
     label: "Questions",
     route: "#/questions",
     primary: true,
-    nav: true,
+    nav: false,
+    navParent: "study",
     builtInPhase: 4,
   },
   {
@@ -47,16 +67,6 @@ export const MODULES: readonly ModuleManifest[] = [
     primary: true,
     nav: true,
     builtInPhase: 6,
-  },
-  {
-    id: "study",
-    keywords: "study pomodoro stopwatch time",
-    label: "Focus timer",
-    route: "#/study",
-    primary: true,
-    nav: false,
-    navParent: "practice",
-    builtInPhase: 7,
   },
   {
     id: "games",

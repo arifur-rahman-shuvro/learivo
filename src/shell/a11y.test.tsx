@@ -32,6 +32,7 @@ afterEach(() => {
 describe("accessibility of the main screens", () => {
   for (const [name, hash, ready] of [
     ["Home", "#/home", /Today|Your question bank starts here/],
+    ["Study", "#/study", /Study/],
     ["Questions", "#/questions", /Questions/],
     ["Practice", "#/practice", /Quick start/],
     ["Review", "#/review", /Review/],

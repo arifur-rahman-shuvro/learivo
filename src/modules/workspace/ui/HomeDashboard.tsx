@@ -220,8 +220,8 @@ export default function HomeDashboard({ onNavigate }: { onNavigate: (route: stri
           <Tile
             stack
             icon={<StudyIcon />}
-            title="Focus timer"
-            help="Pomodoro and study time"
+            title="Study"
+            help="Questions, add, timer, notes"
             onClick={() => onNavigate("#/study")}
           />
           <Tile
