@@ -1,7 +1,7 @@
 /** Module registry: the app shell reads this list, so adding a feature means adding a manifest. */
 
 export type ModuleId =
-  "home" | "questions" | "practice" | "study" | "focus" | "review" | "insights" | "games";
+  "home" | "questions" | "practice" | "study" | "focus" | "pdf" | "review" | "insights" | "games";
 
 export interface ModuleManifest {
   id: ModuleId;
@@ -36,6 +36,16 @@ export const MODULES: readonly ModuleManifest[] = [
     keywords: "study pomodoro stopwatch time timer",
     label: "Focus timer",
     route: "#/focus",
+    primary: true,
+    nav: false,
+    navParent: "study",
+    builtInPhase: 7,
+  },
+  {
+    id: "pdf",
+    keywords: "pdf reader book read ebook highlight lecture notes",
+    label: "PDF reader",
+    route: "#/pdf",
     primary: true,
     nav: false,
     navParent: "study",

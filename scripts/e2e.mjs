@@ -3,6 +3,7 @@
 // Flows: add questions, edit one, search, practice a session to the result, archive.
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 const PORT = 4183;
 const BASE = `http://localhost:${PORT}/e2e/index.html`;
@@ -197,6 +198,115 @@ try {
   await expectText("Streak run");
   if (await page.getByText(/coming soon/i).count()) throw new Error("A Coming soon tile is back");
 
+  step = "PDF reader: open the Study tile, add a real PDF";
+  await page.goto(`${BASE}#/study`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /PDF reader/ }).click();
+  await expectText("No PDFs yet");
+  await page.getByTestId("pdf-file").setInputFiles("e2e/fixtures/sample.pdf");
+  await page.getByRole("group", { name: "Page 1" }).waitFor();
+  const inked = async (n) =>
+    page.waitForFunction((k) => {
+      const c = document.querySelector(`[data-page="${k}"] canvas`);
+      if (!c || !c.width) return false;
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      for (let i = 0; i < d.length; i += 4) if (d[i] < 120) return true;
+      return false;
+    }, n);
+  await inked(1);
+  await page.getByText("Cardiac cycle - part 1").first().waitFor({ state: "attached" });
+  await expectText("1 / 8", "body");
+
+  step = "PDF reader: no automatic accessibility problems";
+  await page.addScriptTag({ content: readFileSync("node_modules/axe-core/axe.min.js", "utf8") });
+  const axeProblems = async (label) => {
+    const found = await page.evaluate(async () => {
+      const r = await window.axe.run(document.body);
+      return r.violations.map(
+        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
+      );
+    });
+    if (found.length) throw new Error(`${label}: ${found.join("; ")}`);
+  };
+  await axeProblems("reader");
+  await page.getByRole("button", { name: /Contents, pages/ }).click();
+  await page.getByRole("radio", { name: /Pages/ }).click();
+  await page.waitForTimeout(400);
+  await axeProblems("pages panel");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+
+  step = "PDF reader: scroll, jump with contents, search";
+  await page.getByLabel("Go to page").fill("5");
+  await expectText("5 / 8", "body");
+  await inked(5);
+  await page.getByRole("button", { name: /Contents, pages/ }).click();
+  await page.getByRole("button", { name: /Renal function/ }).click();
+  await expectText("3 / 8", "body");
+  await page.getByRole("button", { name: "Search in this book" }).click();
+  await page.getByRole("searchbox", { name: "Search in this book" }).fill("glucose");
+  await page.keyboard.press("Enter");
+  await expectText("Match 1 of", "body");
+  if (!(await page.locator(".pdf-mark-active").count())) {
+    await page.waitForSelector(".pdf-mark-active");
+  }
+  await page.getByRole("button", { name: "Close search" }).click();
+
+  step = "PDF reader: highlight, flashcard, night mode";
+  await page.getByLabel("Go to page").fill("1");
+  await inked(1);
+  const select = (word) =>
+    page.evaluate((w) => {
+      const spans = [...document.querySelectorAll(".textLayer span")];
+      const el = spans.find((s) => s.textContent.includes(w));
+      const r = document.createRange();
+      r.selectNodeContents(el.firstChild);
+      const s = getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    }, word);
+  await select("Mitochondria");
+  await page.getByRole("toolbar", { name: "Selected text" }).waitFor();
+  await page.getByRole("button", { name: "Highlight: yellow" }).click();
+  await page.waitForSelector("[data-highlight]");
+  await select("Mitochondria");
+  await page.getByRole("button", { name: "Flashcard", exact: true }).click();
+  await page.getByLabel(/Back \(the answer\)/).fill("Makes the energy");
+  await page.getByRole("button", { name: "Save flashcard" }).click();
+  await expectText("Flashcard saved", "body");
+  await page.getByRole("button", { name: "Display" }).click();
+  await page
+    .getByRole("radio", { name: "Night" })
+    .check({ force: true })
+    .catch(async () => {
+      await page.getByText("Night", { exact: true }).click();
+    });
+  await page.keyboard.press("Escape");
+  const filter = await page.locator("[data-page='1'] canvas").evaluate((c) => c.style.filter);
+  if (!filter.includes("invert")) throw new Error("Night mode did not change the page");
+  await page.getByLabel("Go to page").fill("4");
+  await expectText("4 / 8", "body");
+  await page.waitForTimeout(1000);
+
+  step = "PDF reader: reload returns to the same page with the highlight";
+  await page.reload({ waitUntil: "networkidle" });
+  await expectText("4 / 8", "body");
+  await page.getByLabel("Go to page").fill("1");
+  await page.waitForSelector("[data-highlight]");
+  await page.getByRole("button", { name: "Back to your PDFs" }).click();
+  await expectText("sample");
+  await expectText("1 highlight", "main");
+
+  step = "PDF reader: a locked PDF asks for its password";
+  await page.getByTestId("pdf-file").setInputFiles("e2e/fixtures/locked.pdf");
+  await page.getByLabel("Password").fill("wrong");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await expectText("That password is not right.", "body");
+  await page.getByLabel("Password").fill("secret");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("group", { name: "Page 1" }).waitFor();
+  await inked(1);
+  await page.goto(`${BASE}#/study`, { waitUntil: "networkidle" });
+
   step = "offline: download a copy, then edit and add with no connection";
   const ctx2 = await browser.newContext({ viewport: { width: 390, height: 800 } });
   const off = await ctx2.newPage();
@@ -300,5 +410,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  "End-to-end flows passed: add, edit, practice, results, insights, archive, restore, import, exam, flashcard, note, glossary, games, offline edit and sync",
+  "End-to-end flows passed: add, edit, practice, results, insights, archive, restore, import, exam, flashcard, note, glossary, games, PDF reader, offline edit and sync",
 );

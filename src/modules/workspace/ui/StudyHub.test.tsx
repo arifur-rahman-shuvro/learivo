@@ -46,19 +46,21 @@ async function open(n = 2) {
 }
 
 describe("Study hub", () => {
-  it("has the three main tools first, as big buttons, and shows the question count", async () => {
+  it("has the main tools first, as big buttons, and shows the question count", async () => {
     await open(2);
     const main = screen.getByRole("region", { name: "Main tools" });
     const names = [...main.querySelectorAll("button")].map((b) => b.textContent);
     expect(names[0]).toMatch(/^Questions/);
     expect(names[1]).toMatch(/^Add questions/);
-    expect(names[2]).toMatch(/^Focus timer/);
+    expect(names[2]).toMatch(/^PDF reader/);
+    expect(names[3]).toMatch(/^Focus timer/);
     await waitFor(() => expect(main.querySelector("button")!.textContent).toMatch(/2.*questions/));
   });
 
   it.each([
     ["Questions", "#/questions"],
     ["Add questions", "#/questions"],
+    ["PDF reader", "#/pdf"],
     ["Focus timer", "#/focus"],
     ["Flashcards", "#/review"],
     ["Notes", "#/review"],

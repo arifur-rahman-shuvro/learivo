@@ -1,0 +1,96 @@
+/* PDF reader: pages, selectable text, highlights and search marks. */
+.pdf-scroller {
+  isolation: isolate;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.pdf-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  min-width: 100%;
+  padding: 12px 8px;
+  box-sizing: border-box;
+}
+.pdf-page {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.3);
+}
+.pdf-page.pdf-sepia {
+  background: #f1e4c8;
+}
+.pdf-page.pdf-night {
+  background: #1b1b1b;
+}
+.pdf-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pdf-hl,
+.pdf-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.pdf-night .pdf-hl,
+.pdf-night .pdf-marks {
+  mix-blend-mode: screen;
+}
+.pdf-hl > div,
+.pdf-marks > div {
+  position: absolute;
+  border-radius: 2px;
+}
+.pdf-mark {
+  background: rgb(255 170 0 / 0.5);
+}
+.pdf-mark-active {
+  background: rgb(255 90 0 / 0.6);
+  outline: 2px solid rgb(255 90 0);
+}
+.textLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+}
+.textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+}
+.textLayer ::selection {
+  background: rgb(0 90 255 / 0.3);
+}
+.textLayer br::selection {
+  background: transparent;
+}
+.textLayer .endOfContent {
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  display: block;
+  cursor: default;
+  user-select: none;
+}
+.textLayer .endOfContent.active {
+  top: 0;
+}

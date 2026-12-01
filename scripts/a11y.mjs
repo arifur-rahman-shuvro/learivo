@@ -142,6 +142,7 @@ try {
       "games/break/pingpong",
       "study",
       "focus",
+      "pdf",
       "games/brain/streak",
       "games/brain/boss",
       "games/brain/blitz",
