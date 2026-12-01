@@ -523,7 +523,13 @@ export class OfflineAwareRepo implements QuestionRepo {
       }
       await this.remote.update(op.id, input);
     } else if (op.kind === "organize") {
-      await this.replayOrganize(op);
+      const notice = await this.replayOrganize(op);
+      if (notice) {
+        // Not applied, and not silent: the student sees what was left alone and why.
+        this.failed.push({ summary: summarise(op), message: notice });
+        report.failed += 1;
+        return;
+      }
     } else {
       const a = op.action;
       const real = (id: string) => this.idMap[id] ?? id;
@@ -541,8 +547,12 @@ export class OfflineAwareRepo implements QuestionRepo {
     report.sent += 1;
   }
 
-  /** Sends one change to subjects, tags or collections, swapping ids made here for the real ones. */
-  private async replayOrganize(op: OrganizeOp) {
+  /**
+   * Sends one change to subjects, tags or collections, swapping ids made here for the real ones.
+   * Returns a plain-words notice when the change was left alone because the account moved on:
+   * the item was deleted elsewhere, or renamed there to something else. Nothing is overwritten.
+   */
+  private async replayOrganize(op: OrganizeOp): Promise<string | undefined> {
     const real = (id: string) => this.idMap[id] ?? id;
     const r = this.remote;
     const id = real(op.id);
@@ -570,6 +580,30 @@ export class OfflineAwareRepo implements QuestionRepo {
       return;
     }
     const into = op.into ? real(op.into) : "";
+    const w = { node: "subject", tag: "tag", collection: "collection" }[op.what];
+    const items: { id: string; name: string }[] =
+      op.what === "node"
+        ? await r.taxonomy()
+        : op.what === "tag"
+          ? await r.tags()
+          : await r.collections();
+    const now = items.find((x) => x.id === id);
+    const shown = op.label || name;
+    if (!now) {
+      // Deleting something already gone is the result the student wanted anyway.
+      if (op.act === "delete") return undefined;
+      return `The ${w} "${shown}" was deleted on another device, so this change was not applied.`;
+    }
+    if (op.act === "rename") {
+      if (now.name === name) return undefined; // already the same
+      // The account's name differs from the one this edit started from: someone renamed it there.
+      if (op.label && now.name !== op.label) {
+        return `The ${w} was renamed to "${now.name}" on another device. Your name "${name}" was not applied; rename it again if you still want it.`;
+      }
+    }
+    if (op.act === "merge" && !items.some((x) => x.id === into)) {
+      return `The ${w} to merge "${shown}" into was deleted on another device, so nothing was merged or removed.`;
+    }
     if (op.what === "node") {
       if (op.act === "rename") await r.renameNode(id, name);
       else if (op.act === "color") await r.setNodeColor(id, op.color ?? null);
