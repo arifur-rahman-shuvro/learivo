@@ -266,8 +266,31 @@ try {
     }, word);
   await select("Mitochondria");
   await page.getByRole("toolbar", { name: "Selected text" }).waitFor();
+  const slim = await page.evaluate(() => {
+    const sel = document.querySelector(".pdf-sel")?.getBoundingClientRect();
+    const span = [...document.querySelectorAll(".textLayer span")].find((x) =>
+      x.textContent.includes("Mitochondria"),
+    );
+    return { sel: sel?.height ?? 0, span: span.getBoundingClientRect().height };
+  });
+  if (!(slim.sel > 0 && slim.sel < slim.span))
+    throw new Error(`Selection is not slimmer than the text box: ${JSON.stringify(slim)}`);
   await page.getByRole("button", { name: "Highlight: yellow" }).click();
   await page.waitForSelector("[data-highlight]");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.waitForFunction(() => !document.querySelector("[data-highlight]"));
+  await select("Mitochondria");
+  await page.getByRole("button", { name: "Highlight: yellow" }).click();
+  await page.waitForSelector("[data-highlight]");
+  await page.evaluate(() => getSelection().removeAllRanges());
+  const hl = await page.locator("[data-highlight]").first().boundingBox();
+  await page.mouse.click(hl.x + hl.width / 2, hl.y + hl.height / 2);
+  await page.getByRole("toolbar", { name: "Highlight" }).waitFor();
+  await page
+    .getByRole("button", { name: "Undo" })
+    .waitFor({ state: "detached", timeout: 15000 })
+    .catch(() => undefined);
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await select("Mitochondria");
   await page.getByRole("button", { name: "Flashcard", exact: true }).click();
   await page.getByLabel(/Back \(the answer\)/).fill("Makes the energy");

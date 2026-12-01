@@ -12,6 +12,7 @@ import {
   type HighlightColor,
   type ReaderState,
   type ReaderTheme,
+  type Rect,
 } from "../domain/model.ts";
 import {
   fitScale,
@@ -28,7 +29,7 @@ import { usePdf } from "./context.tsx";
 import { PageView } from "./PageView.tsx";
 import { Bookmarks, ColorDots, Contents, Highlights, Pages } from "./ReaderPanels.tsx";
 import { SaveDialog, type SaveKind } from "./SaveDialog.tsx";
-import { toPageRects } from "./marks.ts";
+import { tighten, toPageRects } from "./marks.ts";
 import { useReadingTime } from "./useReadingTime.ts";
 import "./pdf.css";
 
@@ -66,6 +67,10 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
   const [bookmarks, setBookmarks] = useState<Bookmark[]>(book.bookmarks);
   const [highlights, setHighlights] = useState<Highlight[]>(book.highlights);
   const [selection, setSelection] = useState<string | null>(null);
+  const [selBoxes, setSelBoxes] = useState<Rect[]>([]);
+  const [picked, setPicked] = useState<string | null>(null);
+  /** Which end of the screen the floating tools sit at: away from the text being worked on. */
+  const [toolsLow, setToolsLow] = useState(false);
   const [save, setSave] = useState<{ kind: SaveKind; text: string; page: number } | null>(null);
   const [failedPages, setFailedPages] = useState(0);
 
@@ -277,10 +282,32 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
       const sc = scroller.current;
       if (!s || s.isCollapsed || !sc || !s.anchorNode || !sc.contains(s.anchorNode)) {
         setSelection(null);
+        setSelBoxes([]);
         return;
       }
       const text = squash(s.toString());
       setSelection(text === "" ? null : text);
+      setPicked(null);
+      const first = s.getRangeAt(0).getBoundingClientRect?.();
+      if (first) setToolsLow(first.top < window.innerHeight / 2);
+      // Our own slim selection stripes, drawn in the scroller's own coordinates so they scroll with it.
+      const box = sc.getBoundingClientRect();
+      const raw =
+        typeof s.getRangeAt(0).getClientRects === "function"
+          ? [...s.getRangeAt(0).getClientRects()]
+          : [];
+      setSelBoxes(
+        tighten(
+          raw
+            .filter((r) => r.width >= 1 && r.height >= 1)
+            .map((r) => ({
+              x: r.left - box.left + sc.scrollLeft,
+              y: r.top - box.top + sc.scrollTop,
+              w: r.width,
+              h: r.height,
+            })),
+        ),
+      );
     };
     document.addEventListener("selectionchange", onSel);
     return () => document.removeEventListener("selectionchange", onSel);
@@ -348,6 +375,33 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
     setHighlights(next);
     persistMarks({ highlights: next });
     s.removeAllRanges();
+    showToast("Highlighted", {
+      label: "Undo",
+      run: () => {
+        const back = latest.current.highlights.filter((x) => x.id !== h.id);
+        setHighlights(back);
+        persistMarks({ highlights: back });
+      },
+    });
+  }
+  /** The highlight under a tap, if any (a little slack, since marker strokes are slim). */
+  function highlightAt(e: React.MouseEvent): Highlight | undefined {
+    const el = (e.target as Element).closest<HTMLElement>("[data-page]");
+    if (!el) return undefined;
+    const box = el.getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0) return undefined;
+    const fx = (e.clientX - box.left) / box.width;
+    const fy = (e.clientY - box.top) / box.height;
+    const n = Number(el.dataset.page);
+    const pad = 0.006;
+    return highlights.find(
+      (h) =>
+        h.page === n &&
+        h.rects.some(
+          (r) =>
+            fx >= r.x - pad && fx <= r.x + r.w + pad && fy >= r.y - pad && fy <= r.y + r.h + pad,
+        ),
+    );
   }
   function changeHighlight(id: string, patch: Partial<Pick<Highlight, "note" | "color">>) {
     const next = highlights.map((h) => (h.id === id ? { ...h, ...patch } : h));
@@ -600,10 +654,26 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
           tabIndex={0}
           className="pdf-scroller relative min-h-0 flex-1 overflow-auto"
           onScroll={onScroll}
-          onClick={() => {
-            if (!document.getSelection()?.toString()) setChrome((c) => !c);
+          onClick={(e) => {
+            if (document.getSelection()?.toString()) return;
+            const hit = highlightAt(e);
+            if (hit) {
+              setPicked(hit.id);
+              setToolsLow(e.clientY < window.innerHeight / 2);
+            } else {
+              setPicked(null);
+              setChrome((c) => !c);
+            }
           }}
         >
+          {selBoxes.map((r, i) => (
+            <div
+              key={i}
+              className="pdf-sel"
+              aria-hidden
+              style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
+            />
+          ))}
           <div className="pdf-column" style={{ gap: 12 }}>
             {topSpace > 0 && <div style={{ height: topSpace }} aria-hidden />}
             {pageNodes}
@@ -641,7 +711,7 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
           role="toolbar"
           aria-label="Selected text"
           className="absolute inset-x-2 z-10 flex flex-wrap items-center justify-center gap-1 rounded-card border border-line bg-surface-1 p-1 shadow-lg"
-          style={{ bottom: chrome ? 76 : 12 }}
+          style={toolsLow ? { bottom: chrome ? 76 : 12 } : { top: chrome ? 64 : 12 }}
         >
           <ColorDots label="Highlight" onPick={highlightSelection} />
           <Button variant="secondary" size="sm" onClick={copySelection}>
@@ -652,6 +722,42 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
           </Button>
           <Button variant="secondary" size="sm" onClick={() => startSave("term")}>
             Glossary
+          </Button>
+        </div>
+      )}
+
+      {picked && !selection && highlights.some((h) => h.id === picked) && (
+        <div
+          role="toolbar"
+          aria-label="Highlight"
+          className="absolute inset-x-2 z-10 flex flex-wrap items-center justify-center gap-1 rounded-card border border-line bg-surface-1 p-1 shadow-lg"
+          style={toolsLow ? { bottom: chrome ? 76 : 12 } : { top: chrome ? 64 : 12 }}
+        >
+          <ColorDots
+            label="Change colour"
+            value={highlights.find((h) => h.id === picked)?.color}
+            onPick={(c) => changeHighlight(picked, { color: c })}
+          />
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => (setPicked(null), setPanel("highlights"))}
+          >
+            Note
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => {
+              removeHighlight(picked);
+              setPicked(null);
+              showToast("Highlight removed");
+            }}
+          >
+            Remove highlight
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setPicked(null)}>
+            Close
           </Button>
         </div>
       )}
