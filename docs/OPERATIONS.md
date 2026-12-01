@@ -16,7 +16,7 @@ Written from what is built, not from plans. Anything not yet proven is marked **
 
 **If the account itself is damaged.** Supabase keeps its own database backups, depending on the plan: check Dashboard > Database > Backups. **Not verified:** a timed restore drill from those backups, and the recovery time.
 
-**Recovery targets (stated 2026-12-01, not yet proven).** RPO (most data that can be lost): up to 7 days, the gap between weekly database dumps (`backup.yml`); less for a student who keeps a recent backup file; Supabase's own backups depend on the plan and have not been checked. RTO (time to recover): not measured, because no restore drill has been run. Do not promise a recovery time until one is. PDFs added to the PDF reader and other device-only data are not in any account backup.
+**Recovery targets (stated 2026-12-01, not yet proven).** RPO (most data that can be lost): up to 7 days, the gap between weekly database dumps (`backup.yml`); less for a student who keeps a recent backup file; Supabase's own backups depend on the plan and have not been checked. RTO (time to recover): a restore into a fresh database passed on 2026-12-01 and took a few minutes of machine time; add the time to find and prepare the backup and have students sign in again, so promise hours, not minutes. PDFs added to the PDF reader and other device-only data are not in any account backup.
 
 **Reminder.** The app reminds the student when the last backup is old.
 
@@ -112,7 +112,7 @@ Account > Change email. The student enters the new address and their password (c
 1. Site: Cloudflare Pages > the learivo project > Deployments > pick the last deployment that worked > Rollback. Takes about a minute. Students get the older version after their next reload (the service worker checks for updates).
 2. Code: `git revert <commit>` and push; CI deploys the revert.
 3. Database: migrations are not undone automatically. Write a new migration that reverses the change, apply it, and run the SQL checks and advisors. Take a backup before any risky migration.
-4. Data lost by a mistake: restore a student's backup file (section 1), or the Supabase database backup (plan dependent, drill not yet done).
+4. Data lost by a mistake: restore a student's backup file (section 1), or the Supabase database backup (plan dependent; the weekly-dump restore drill passed on 2026-12-01).
 
 ## 8. Decisions recorded 2026-11-22
 
