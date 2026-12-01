@@ -18,7 +18,7 @@ import {
   PAGE_GAP,
 } from "./layout.ts";
 import { findAll, hitsOnPage, snippet } from "./search.ts";
-import { toPageRects } from "../ui/marks.ts";
+import { tighten, toPageRects } from "../ui/marks.ts";
 
 describe("model helpers", () => {
   it("clamps zoom and page numbers", () => {
@@ -116,6 +116,19 @@ describe("search helpers", () => {
       [new DOMRect(200, 400, 100, 20), new DOMRect(200, 400, 100, 20), new DOMRect(0, 0, 0.5, 5)],
       page,
     );
-    expect(out).toEqual([{ x: 0.25, y: 0.25, w: 0.25, h: 0.025 }]);
+    expect(out).toHaveLength(1);
+    expect(out[0]!.x).toBe(0.25);
+    expect(out[0]!.h).toBeCloseTo(0.0175);
+  });
+  it("slims boxes to the letters and joins neighbours on one line", () => {
+    const out = tighten([
+      { x: 0.1, y: 0.2, w: 0.1, h: 0.02 },
+      { x: 0.205, y: 0.2, w: 0.1, h: 0.02 },
+      { x: 0.1, y: 0.3, w: 0.1, h: 0.02 },
+    ]);
+    expect(out).toHaveLength(2);
+    expect(out[0]!.w).toBeCloseTo(0.205);
+    expect(out[0]!.h).toBeLessThan(0.02);
+    expect(out[0]!.y).toBeGreaterThan(0.2);
   });
 });

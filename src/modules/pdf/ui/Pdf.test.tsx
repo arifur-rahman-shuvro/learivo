@@ -335,6 +335,48 @@ describe("PDF reader", () => {
     await waitFor(async () => expect((await store.list())[0]!.highlights).toEqual([]));
   });
 
+  it("tapping a highlight offers to remove it", async () => {
+    const { store } = await openBook({
+      highlights: [
+        {
+          id: "h1",
+          page: 1,
+          rects: [{ x: 0.1, y: 0.1, w: 0.3, h: 0.02 }],
+          text: "Some text",
+          color: "yellow",
+          note: "",
+          createdAt: "2026-01-01T00:00:00Z",
+        },
+      ],
+    });
+    const page = await screen.findByRole("group", { name: "Page 1" });
+    page.getBoundingClientRect = () => new DOMRect(0, 0, 1000, 1000);
+    fireEvent.click(page, { clientX: 200, clientY: 110 });
+    fireEvent.click(await screen.findByRole("button", { name: "Remove highlight" }));
+    await waitFor(async () => expect((await store.list())[0]!.highlights).toEqual([]));
+    expect(screen.getByLabelText("Go to page")).toBeTruthy();
+  });
+
+  it("a tap away from highlights still hides the bars", async () => {
+    await openBook({
+      highlights: [
+        {
+          id: "h1",
+          page: 1,
+          rects: [{ x: 0.1, y: 0.1, w: 0.3, h: 0.02 }],
+          text: "t",
+          color: "pink",
+          note: "",
+          createdAt: "2026-01-01T00:00:00Z",
+        },
+      ],
+    });
+    const page = await screen.findByRole("group", { name: "Page 1" });
+    page.getBoundingClientRect = () => new DOMRect(0, 0, 1000, 1000);
+    fireEvent.click(page, { clientX: 800, clientY: 800 });
+    expect(screen.queryByLabelText("Go to page")).toBeNull();
+  });
+
   it("hides the bars when the page is tapped", async () => {
     await openBook();
     await screen.findByRole("group", { name: "Page 1" });

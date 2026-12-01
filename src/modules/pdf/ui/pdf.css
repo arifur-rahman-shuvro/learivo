@@ -78,6 +78,13 @@
   transform-origin: 0 0;
 }
 .textLayer ::selection {
+  background: transparent;
+}
+.pdf-sel {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 2px;
   background: rgb(0 90 255 / 0.3);
 }
 .textLayer br::selection {
@@ -92,5 +99,32 @@
   user-select: none;
 }
 .textLayer .endOfContent.active {
+  top: 0;
+}
+
+/* pdf.js sizes and places each piece of text through these variables; without these rules the
+   invisible text is the wrong size, so selection looked fat and did not line up with the page. */
+.textLayer {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent {
+  display: contents;
+}
+.textLayer :is(span, br) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.textLayer.selecting .endOfContent {
   top: 0;
 }

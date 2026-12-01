@@ -11,6 +11,8 @@ Study > **PDF reader** (`#/pdf`, reader `#/pdf/<id>`). Built on pdf.js (`pdfjs-d
 - **Security rules** (`public/_headers`) are unchanged: worker and scripts from this site only. Verified against the real policy in a built copy.
 - **Offline:** the service worker precaches the engine and worker with the rest of the app.
 
+- **Selection:** pdf.js positions invisible text through CSS variables, so the reader ships those rules (`ui/pdf.css`); the selection and saved highlights are slimmed to the letters (`marks.ts` `tighten`).
+
 ## Known limits
 
 - JPEG 2000 images and PDFs that need non-embedded or CJK fonts may draw imperfectly (wasm and font data files are not shipped).
