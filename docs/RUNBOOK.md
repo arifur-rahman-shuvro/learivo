@@ -36,6 +36,10 @@ You need a computer with PostgreSQL 17 tools. Restoring replaces data, so do it 
 4. Run the checks in `supabase/tests` (`rls_*.sql`) against it, then sign in and look at Questions.
 5. Update the two `VITE_SUPABASE_*` values in Cloudflare Pages and redeploy.
 
+## Restore drill on the staging project
+
+A manual workflow, **Restore drill (staging only)** (`.github/workflows/restore-drill.yml`), restores the newest real backup into the staging project and runs the security checks. It refuses to run against production. One-time set-up by the owner: in the staging project (Supabase dashboard > Connect > **Session pooler**) copy the connection string, replace the password placeholder with the staging database password, and save it in GitHub > repository Settings > Secrets and variables > Actions > **New repository secret** named `STAGING_DB_URL`. Never paste it in chat. Then Actions > Restore drill > Run workflow. The result (row counts, number of tables with security on, policies) appears in the run summary. A drill has **not** been run yet; until one passes, recovery from a real backup is unproven.
+
 ## Drill result (local, not on the real project)
 
 A database with 50,000 questions, 8,000 sessions and 200,000 answers was dumped (0.8 s, 14 MB) and restored into an empty database (4.6 s). Row counts matched exactly, all 15 tables kept forced row-level security, all 53 policies, 43 indexes, 10 triggers and 6 functions came back, a signed-out visitor still could not read, and one student still could not see another's rows. The real backup job and a restore from a real Supabase backup have **not** been run.

@@ -1,0 +1,71 @@
+name: Restore drill (staging only)
+
+# Proves the weekly backup can really be restored. It takes the newest encrypted backup, rebuilds
+# the tables from supabase/migrations in the STAGING project, restores the data into it and runs the
+# row-level-security checks. It never touches production: it refuses to run unless the connection
+# string is the staging project, and the staging project must have no app tables yet.
+# Needs two repository secrets: BACKUP_PASSPHRASE (already set for the backup) and STAGING_DB_URL
+# (the staging project's Session pooler connection string; see docs/RUNBOOK.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  STAGING_REF: jnksqmxftjvxueharyhm
+  PRODUCTION_REF: vmtbqoqyplsfmxyjcoiy
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ secrets.STAGING_DB_URL }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Safety checks (staging only)
+        run: |
+          [ -n "$DB_URL" ] || { echo "::error::Secret STAGING_DB_URL is not set."; exit 1; }
+          [ -n "$PASSPHRASE" ] || { echo "::error::Secret BACKUP_PASSPHRASE is not set."; exit 1; }
+          case "$DB_URL" in *"$PRODUCTION_REF"*) echo "::error::That is the PRODUCTION database. Refusing."; exit 1;; esac
+          case "$DB_URL" in *"$STAGING_REF"*) ;; *) echo "::error::The connection string is not the staging project. Refusing."; exit 1;; esac
+          tables=$(docker run --rm -e DB_URL postgres:17 sh -c 'psql "$DB_URL" -Atc "select count(*) from pg_tables where schemaname = '"'"'public'"'"'"')
+          [ "$tables" = "0" ] || { echo "::error::Staging already has $tables tables in public. Use an empty staging project."; exit 1; }
+      - name: Download the newest backup
+        run: |
+          run_id=$(gh run list --workflow backup.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          [ -n "$run_id" ] || { echo "::error::No successful backup run found."; exit 1; }
+          gh run download "$run_id" --name learivo-backup --dir backup
+          ls -l backup
+          echo "BACKUP_RUN=$run_id" >> "$GITHUB_ENV"
+      - name: Decrypt
+        run: |
+          f=$(ls backup/learivo-*.dump.gpg | tail -1)
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" --decrypt -o learivo.dump "$f"
+          test -s learivo.dump
+      - name: Rebuild the tables from the migrations
+        run: |
+          for f in supabase/migrations/*.sql; do
+            echo "== $f"
+            docker run --rm -e DB_URL -v "$PWD:/w" postgres:17 sh -c "psql \"\$DB_URL\" -v ON_ERROR_STOP=1 -q -f /w/$f"
+          done
+      - name: Restore the data
+        run: |
+          docker run --rm -e DB_URL -e PGOPTIONS='-c session_replication_role=replica' -v "$PWD:/w" postgres:17 \
+            sh -c 'pg_restore --no-owner --data-only --exit-on-error -d "$DB_URL" /w/learivo.dump'
+      - name: Row counts and security checks
+        run: |
+          {
+            echo "### Restore drill"
+            echo "Backup run: $BACKUP_RUN, staging project: $STAGING_REF"
+            echo '```'
+            docker run --rm -e DB_URL postgres:17 sh -c 'psql "$DB_URL" -c "select relname as table, n_live_tup as approx_rows from pg_stat_user_tables where schemaname = '"'"'public'"'"' order by 1" -c "select count(*) as users from auth.users" -c "select count(*) as tables_with_rls from pg_tables where schemaname = '"'"'public'"'"' and rowsecurity" -c "select count(*) as policies from pg_policies where schemaname = '"'"'public'"'"'"'
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in supabase/tests/rls_*_check.sql; do
+            echo "== $f"
+            docker run --rm -e DB_URL -v "$PWD:/w" postgres:17 sh -c "psql \"\$DB_URL\" -v ON_ERROR_STOP=1 -q -f /w/$f"
+          done
