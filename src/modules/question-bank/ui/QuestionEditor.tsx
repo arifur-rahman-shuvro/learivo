@@ -20,27 +20,36 @@ import {
   type QuestionVersion,
   type TaxonomyNode,
 } from "../data/repo.ts";
+import { useOptionalUser } from "../../../auth/AuthProvider.tsx";
 import { AnswerEditor } from "./AnswerEditor.tsx";
 import { QuestionPreview } from "./QuestionPreview.tsx";
 import { errorText, useBank, useLoad } from "./bank.tsx";
 
-const DRAFT_KEY = "learivo:draft:new-question";
+/** Drafts are kept per signed-in person, so on a shared phone nobody reads another's unsaved question. */
+const LEGACY_DRAFT_KEY = "learivo:draft:new-question";
+const draftKey = (userId: string | undefined) => `${LEGACY_DRAFT_KEY}:${userId ?? "local"}`;
 type Tab = "edit" | "preview" | "history";
 
 const KIND_LABEL = ["Subject", "Chapter", "Topic", "Subtopic"];
 
-function loadDraft(): QuestionInput | null {
+function loadDraft(key: string): QuestionInput | null {
   try {
-    const raw = window.localStorage.getItem(DRAFT_KEY);
+    // A draft saved before drafts were kept per person belongs to the first person who opens it.
+    const old = window.localStorage.getItem(LEGACY_DRAFT_KEY);
+    if (old !== null) {
+      window.localStorage.removeItem(LEGACY_DRAFT_KEY);
+      if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, old);
+    }
+    const raw = window.localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as QuestionInput) : null;
   } catch {
     return null;
   }
 }
-function saveDraft(q: QuestionInput | null) {
+function saveDraft(key: string, q: QuestionInput | null) {
   try {
-    if (q) window.localStorage.setItem(DRAFT_KEY, JSON.stringify(q));
-    else window.localStorage.removeItem(DRAFT_KEY);
+    if (q) window.localStorage.setItem(key, JSON.stringify(q));
+    else window.localStorage.removeItem(key);
   } catch {
     /* storage can be unavailable; drafts are a convenience only */
   }
@@ -77,6 +86,7 @@ interface Props {
 }
 
 export function QuestionEditor({ id, onClose, onManage }: Props) {
+  const dKey = draftKey(useOptionalUser()?.id);
   const { repo, refresh } = useBank();
   const taxonomy = useLoad((r) => r.taxonomy());
   const tagsLoad = useLoad((r) => r.tags());
@@ -98,7 +108,7 @@ export function QuestionEditor({ id, onClose, onManage }: Props) {
   useEffect(() => {
     let alive = true;
     if (id === null) {
-      const saved = loadDraft();
+      const saved = loadDraft(dKey);
       setDraft(saved ?? blankQuestion());
       setRestoredDraft(Boolean(saved));
       setOriginal(null);
@@ -119,12 +129,12 @@ export function QuestionEditor({ id, onClose, onManage }: Props) {
     return () => {
       alive = false;
     };
-  }, [id, repo]);
+  }, [id, repo, dKey]);
 
   // Keep an unsaved new question as a draft.
   useEffect(() => {
-    if (id === null && draft) saveDraft(draft.stem.trim() === "" ? null : draft);
-  }, [id, draft]);
+    if (id === null && draft) saveDraft(dKey, draft.stem.trim() === "" ? null : draft);
+  }, [id, draft, dKey]);
 
   // A reworded copy of an existing question, found while typing.
   useEffect(() => {
@@ -228,7 +238,7 @@ export function QuestionEditor({ id, onClose, onManage }: Props) {
     try {
       if (id === null) await repo.create([result.value]);
       else await repo.update(id, result.value);
-      saveDraft(null);
+      saveDraft(dKey, null);
       refresh();
       if (addAnother && id === null) {
         setDraft(blankQuestion(draft.qtype));
@@ -377,7 +387,7 @@ export function QuestionEditor({ id, onClose, onManage }: Props) {
                 onClick={() => {
                   setDraft(blankQuestion());
                   setRestoredDraft(false);
-                  saveDraft(null);
+                  saveDraft(dKey, null);
                 }}
               >
                 Start over
