@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  BookIcon,
   BookmarkIcon,
   CardsIcon,
   ClockIcon,
@@ -83,6 +84,12 @@ export default function StudyHub({ onNavigate }: { onNavigate: (route: string) =
           title="Add questions"
           help="Write one, paste a list, import or use AI"
           onClick={go("#/questions", { kind: "open", target: "hub" })}
+        />
+        <Tile
+          icon={<BookIcon />}
+          title="PDF reader"
+          help="Read your books, highlight and make flashcards"
+          onClick={go("#/pdf")}
         />
         <Tile icon={<ClockIcon />} title="Focus timer" help={timerHelp} onClick={go("#/focus")} />
       </section>

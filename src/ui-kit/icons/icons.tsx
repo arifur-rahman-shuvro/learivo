@@ -150,3 +150,10 @@ export const ClockIcon = (p: IconProps) => (
     <path d="M12 7v5l3 2" />
   </Icon>
 );
+export const BookIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 3.5h9.5a2.5 2.5 0 0 1 2.5 2.5v14H8.5A2.5 2.5 0 0 1 6 17.5z" />
+    <path d="M6 17.5A2.5 2.5 0 0 0 8.5 20H18" />
+    <path d="M9.5 8h5M9.5 11.5h5" />
+  </Icon>
+);

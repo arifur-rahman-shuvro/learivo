@@ -18,6 +18,7 @@ const PracticeScreen = lazy(() => import("../modules/practice/ui/PracticeScreen.
 const QuestionsScreen = lazy(() => import("../modules/question-bank/ui/QuestionsScreen.tsx"));
 const ReviewScreen = lazy(() => import("../modules/workspace/ui/ReviewScreen.tsx"));
 const StudyScreen = lazy(() => import("../modules/focus/ui/StudyScreen.tsx"));
+const PdfScreen = lazy(() => import("../modules/pdf/ui/PdfScreen.tsx"));
 const StudyHub = lazy(() => import("../modules/workspace/ui/StudyHub.tsx"));
 const GamesScreen = lazy(() => import("../modules/games/GamesScreen.tsx"));
 const InsightsScreen = lazy(() => import("../modules/workspace/ui/InsightsScreen.tsx"));
@@ -63,6 +64,8 @@ export default function ModuleHost({
                     <StudyHub onNavigate={onNavigate} />
                   ) : module === "focus" ? (
                     <StudyScreen />
+                  ) : module === "pdf" ? (
+                    <PdfScreen userId={userId} onNavigate={onNavigate} />
                   ) : module === "games" ? (
                     <GamesScreen onNavigate={onNavigate} />
                   ) : module === "review" ? (
