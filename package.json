@@ -63,7 +63,8 @@
   "pnpm": {
     "overrides": {
       "minimatch@>=7.0.0 <11.0.1": "^11.0.1",
-      "@napi-rs/canvas": "-"
+      "@napi-rs/canvas": "-",
+      "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0"
     }
   }
 }
