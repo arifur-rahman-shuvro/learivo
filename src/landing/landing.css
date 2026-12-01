@@ -349,6 +349,12 @@ html {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
+@media (max-width: 359px) {
+  /* At 320 px (a 400% zoom) six columns would make the numbers too small to tap. */
+  .lp-nav-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 @media (min-width: 640px) {
   .lp-nav-grid {
     grid-template-columns: repeat(10, minmax(0, 1fr));

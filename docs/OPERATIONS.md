@@ -16,6 +16,8 @@ Written from what is built, not from plans. Anything not yet proven is marked **
 
 **If the account itself is damaged.** Supabase keeps its own database backups, depending on the plan: check Dashboard > Database > Backups. **Not verified:** a timed restore drill from those backups, and the recovery time.
 
+**Recovery targets (stated 2026-12-01, not yet proven).** RPO (most data that can be lost): up to 7 days, the gap between weekly database dumps (`backup.yml`); less for a student who keeps a recent backup file; Supabase's own backups depend on the plan and have not been checked. RTO (time to recover): not measured, because no restore drill has been run. Do not promise a recovery time until one is. PDFs added to the PDF reader and other device-only data are not in any account backup.
+
 **Reminder.** The app reminds the student when the last backup is old.
 
 ## 1b. Forgot password

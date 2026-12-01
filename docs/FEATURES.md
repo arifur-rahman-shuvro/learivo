@@ -100,6 +100,7 @@ A large **PDF reader** button in Study opens `#/pdf`. Full design and limits: `d
 - **Find and navigate:** search the whole book with highlighted matches, Previous, Next and a list; Contents (chapters), page thumbnails, bookmarks.
 - **Highlights:** select text (slim marker-style stripe, one per line), pick a colour (yellow, green, blue, pink); an **Undo** button appears right after; tap any highlight to change its colour, add a note or **Remove highlight**; the Highlights list can also jump, edit notes or delete.
 - **Study from reading:** selected text becomes a **flashcard** or **glossary term** with the book and page saved on it.
+- **Keyboard and screen reader:** the page area is a keyboard region (arrows, Page Up and Down scroll; + and − zoom, 0 fits width, / searches, Home and End jump); the current page is announced once scrolling settles. A PDF with no real text (a scan) is not accessible and the reader does not claim it is.
 - **Stored only on the phone** (IndexedDB, per signed-in user): not synced, not in backups. Works offline.
 
 ## Study: Focus Timer and Study Time dashboard

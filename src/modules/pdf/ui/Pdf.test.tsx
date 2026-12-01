@@ -377,6 +377,40 @@ describe("PDF reader", () => {
     expect(screen.queryByLabelText("Go to page")).toBeNull();
   });
 
+  it("tells a screen reader the page once scrolling settles, not on every flip", async () => {
+    await openBook();
+    await screen.findByRole("group", { name: "Page 1" });
+    fireEvent.change(screen.getByLabelText("Go to page"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("Go to page"), { target: { value: "4" } });
+    expect(document.querySelector("[aria-live]")).toBeNull();
+    await waitFor(
+      () =>
+        expect(screen.getAllByRole("status").some((n) => n.textContent === "Page 4 of 6")).toBe(
+          true,
+        ),
+      {
+        timeout: 3000,
+      },
+    );
+  });
+
+  it("works from the keyboard: + and - zoom, 0 fits, / opens search, End jumps to the last page", async () => {
+    await openBook();
+    await screen.findByRole("group", { name: "Page 1" });
+    const region = screen.getByRole("region", { name: "Pages of Book a" });
+    fireEvent.keyDown(region, { key: "+" });
+    fireEvent.keyDown(region, { key: "+" });
+    fireEvent.click(screen.getByRole("button", { name: "Display" }));
+    expect(await screen.findByText("Zoom: 156%")).toBeTruthy();
+    fireEvent.keyDown(region, { key: "0" });
+    expect(screen.getByText("Zoom: 100%")).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("dialog", { name: "Display" }), { key: "Escape" });
+    fireEvent.keyDown(region, { key: "End" });
+    await screen.findByText("6 / 6");
+    fireEvent.keyDown(region, { key: "/" });
+    expect(await screen.findByRole("searchbox", { name: "Search in this book" })).toBeTruthy();
+  });
+
   it("hides the bars when the page is tapped", async () => {
     await openBook();
     await screen.findByRole("group", { name: "Page 1" });
