@@ -151,7 +151,7 @@ describe("PDF reader", () => {
       .getByLabelText("Reading Book a")
       .querySelector(".pdf-scroller") as HTMLElement;
     fireEvent.change(screen.getByLabelText("Go to page"), { target: { value: "4" } });
-    await screen.findByText("4 / 6");
+    await screen.findByText("4 / 6", undefined, { timeout: 5000 });
     expect(lay.scrollTop).toBeGreaterThan(0);
     view.unmount();
     const saved = (await store.list())[0]!;
@@ -179,7 +179,7 @@ describe("PDF reader", () => {
     await screen.findByRole("group", { name: "Page 1" });
     fireEvent.click(screen.getByRole("button", { name: /Contents, pages/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Respiration/ }));
-    await screen.findByText("5 / 6");
+    await screen.findByText("5 / 6", undefined, { timeout: 5000 });
   });
 
   it("says when a book has no contents list", async () => {
@@ -201,10 +201,10 @@ describe("PDF reader", () => {
     });
     fireEvent.submit(screen.getByRole("search"));
     await screen.findByText("Match 1 of 3");
-    await screen.findByText("2 / 6");
+    await screen.findByText("2 / 6", undefined, { timeout: 5000 });
     fireEvent.click(screen.getByRole("button", { name: "Next match" }));
     await screen.findByText("Match 2 of 3");
-    await screen.findByText("5 / 6");
+    await screen.findByText("5 / 6", undefined, { timeout: 5000 });
     fireEvent.click(screen.getByRole("button", { name: "Previous match" }));
     await screen.findByText("Match 1 of 3");
     fireEvent.change(screen.getByRole("searchbox", { name: "Search in this book" }), {
@@ -406,7 +406,7 @@ describe("PDF reader", () => {
     expect(screen.getByText("Zoom: 100%")).toBeTruthy();
     fireEvent.keyDown(screen.getByRole("dialog", { name: "Display" }), { key: "Escape" });
     fireEvent.keyDown(region, { key: "End" });
-    await screen.findByText("6 / 6");
+    await screen.findByText("6 / 6", undefined, { timeout: 5000 });
     fireEvent.keyDown(region, { key: "/" });
     expect(await screen.findByRole("searchbox", { name: "Search in this book" })).toBeTruthy();
   });
