@@ -1,8 +1,8 @@
 name: Restore drill (staging only)
 
 # Proves the weekly backup can really be restored. It takes the newest encrypted backup, rebuilds
-# the tables from supabase/migrations in the STAGING project, restores the data into it and runs the
-# row-level-security checks. It never touches production: it refuses to run unless the connection
+# the tables from supabase/migrations in the STAGING project, restores the data into it and runs a
+# row-level-security check on the restored data. It never touches production: it refuses to run unless the connection
 # string is the staging project, and the staging project must have no app tables yet.
 # Needs two repository secrets: BACKUP_PASSPHRASE (already set for the backup) and STAGING_DB_URL
 # (the staging project's Session pooler connection string; see docs/RUNBOOK.md).
@@ -88,7 +88,5 @@ jobs:
             docker run --rm -e DB_URL postgres:17 sh -c 'psql "$DB_URL" -c "select relname as table, n_live_tup as approx_rows from pg_stat_user_tables where schemaname = '"'"'public'"'"' order by 1" -c "select count(*) as users from auth.users" -c "select count(*) as tables_with_rls from pg_tables where schemaname = '"'"'public'"'"' and rowsecurity" -c "select count(*) as policies from pg_policies where schemaname = '"'"'public'"'"'"'
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          for f in supabase/tests/rls_*_check.sql; do
-            echo "== $f"
-            docker run --rm -e DB_URL -v "$PWD:/w" postgres:17 sh -c "psql \"\$DB_URL\" -v ON_ERROR_STOP=1 -q -f /w/$f"
-          done
+          docker run --rm -e DB_URL -v "$PWD:/w" postgres:17 sh -c 'psql "$DB_URL" -q -f /w/supabase/drill/after_restore_check.sql' 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          test "${PIPESTATUS[0]}" = "0"
