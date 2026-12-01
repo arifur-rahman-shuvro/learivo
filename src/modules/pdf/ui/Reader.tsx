@@ -73,6 +73,8 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
   const [toolsLow, setToolsLow] = useState(false);
   const [save, setSave] = useState<{ kind: SaveKind; text: string; page: number } | null>(null);
   const [failedPages, setFailedPages] = useState(0);
+  /** What a screen reader is told about the page: only after scrolling settles, never on every page flip. */
+  const [spoken, setSpoken] = useState("");
 
   const scroller = useRef<HTMLDivElement>(null);
   const pos = useRef({ page: book.state.page, offset: book.state.offset });
@@ -160,7 +162,17 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
     if (!el || sizes.length === 0) return;
     const [a, b] = pagesNear(layout.tops, layout.heights, el.scrollTop, vh, vh * 1.5);
     setRange((r) => (r[0] === a && r[1] === b ? r : [a, b]));
-    const p = positionAt(layout.tops, layout.heights, el.scrollTop);
+    let p = positionAt(layout.tops, layout.heights, el.scrollTop);
+    // At the very bottom the last page counts, even when it is too short to reach the top of the screen.
+    if (
+      el.scrollHeight > el.clientHeight &&
+      el.scrollTop + el.clientHeight >= el.scrollHeight - 2
+    ) {
+      p = {
+        page: sizes.length,
+        offset: Math.max(p.offset, p.page === sizes.length ? p.offset : 0),
+      };
+    }
     pos.current = p;
     setPage((old) => (old === p.page ? old : p.page));
   }, [layout, sizes.length, vh]);
@@ -250,6 +262,28 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
       el.removeEventListener("touchend", up);
     };
   }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "ready") return;
+    const t = setTimeout(() => setSpoken(`Page ${page} of ${doc?.pages ?? book.pages}`), 700);
+    return () => clearTimeout(t);
+  }, [page, phase, doc, book.pages]);
+
+  // ---- keyboard ---------------------------------------------------------------------------------
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "+" || e.key === "=") setZoom((z) => clampZoom(z * 1.25));
+    else if (e.key === "-") setZoom((z) => clampZoom(z / 1.25));
+    else if (e.key === "0") setZoom(1);
+    else if (e.key === "/") {
+      e.preventDefault();
+      setChrome(true);
+      setSearching(true);
+    } else if (e.key === "Home") goTo(1);
+    else if (e.key === "End") goTo(sizes.length);
+    else return;
+    if (e.key === "Home" || e.key === "End") e.preventDefault();
+  }
 
   // ---- keep the screen on --------------------------------------------------------------------
   useEffect(() => {
@@ -605,6 +639,9 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
             </Button>
           </div>
         ))}
+      <p role="status" className="sr-only">
+        {spoken}
+      </p>
       {chrome && searching && asked.length >= 2 && (
         <div
           className={`flex items-center gap-2 border-b border-line px-3 py-1 text-sm ${bar}`}
@@ -652,6 +689,7 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
           role="region"
           aria-label={`Pages of ${book.title}`}
           tabIndex={0}
+          onKeyDown={onKeyDown}
           className="pdf-scroller relative min-h-0 flex-1 overflow-auto"
           onScroll={onScroll}
           onClick={(e) => {
@@ -764,7 +802,7 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
 
       {chrome && phase === "ready" && total > 0 && (
         <div className={`flex items-center gap-2 border-t border-line px-3 py-2 ${bar}`}>
-          <span className="w-20 shrink-0 text-sm font-semibold tabular-nums" aria-live="polite">
+          <span className="w-20 shrink-0 text-sm font-semibold tabular-nums">
             {page} / {total}
           </span>
           <input
@@ -875,7 +913,10 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
             />
             Keep the screen on while reading
           </label>
-          <p className="text-sm text-muted">Tap a page to hide or show the bars. Pinch to zoom.</p>
+          <p className="text-sm text-muted">
+            Tap a page to hide or show the bars. Pinch to zoom. With a keyboard: arrow keys, Page Up
+            and Page Down scroll; + and − zoom, 0 fits the width, / searches, Home and End jump.
+          </p>
         </div>
       </Dialog>
 

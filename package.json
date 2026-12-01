@@ -20,6 +20,7 @@
     "e2e": "node scripts/e2e.mjs",
     "design": "node scripts/design.mjs",
     "envcheck": "node scripts/envcheck.mjs",
+    "bundle": "node scripts/bundlesize.mjs",
     "livecheck": "node scripts/livecheck.mjs",
     "paper": "node --experimental-strip-types scripts/paper.mjs"
   },

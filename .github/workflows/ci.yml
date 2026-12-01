@@ -33,6 +33,7 @@ jobs:
       - run: pnpm coverage
       - run: pnpm build
       - run: pnpm envcheck
+      - run: pnpm bundle
       - name: Phone-width smoke test
         run: |
           npx playwright install --with-deps chromium

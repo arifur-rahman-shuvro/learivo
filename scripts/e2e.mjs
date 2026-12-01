@@ -306,6 +306,17 @@ try {
   await page.keyboard.press("Escape");
   const filter = await page.locator("[data-page='1'] canvas").evaluate((c) => c.style.filter);
   if (!filter.includes("invert")) throw new Error("Night mode did not change the page");
+  await page.waitForTimeout(700); // let the closing dialog finish fading
+  await axeProblems("night reader");
+  await select("Line 2");
+  await page.getByRole("toolbar", { name: "Selected text" }).waitFor();
+  await axeProblems("selection toolbar");
+  await page.evaluate(() => getSelection().removeAllRanges());
+  await page.getByRole("region", { name: /Pages of/ }).focus();
+  await page.keyboard.press("End");
+  await expectText("8 / 8", "body");
+  await page.keyboard.press("Home");
+  await expectText("1 / 8", "body");
   await page.getByLabel("Go to page").fill("4");
   await expectText("4 / 8", "body");
   await page.waitForTimeout(1000);
@@ -329,6 +340,24 @@ try {
   await page.getByRole("group", { name: "Page 1" }).waitFor();
   await inked(1);
   await page.goto(`${BASE}#/study`, { waitUntil: "networkidle" });
+
+  step = "keyboard: a dialog opens, keeps focus inside, closes with Escape and gives focus back";
+  await page.goto(`${BASE}#/home`, { waitUntil: "networkidle" });
+  const opener = page.getByRole("button", { name: "Search and commands" });
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  const palette = page.getByRole("dialog", { name: "Search and commands" });
+  await palette.waitFor();
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Tab");
+    const inside = await page.evaluate(() => !!document.activeElement?.closest("[role=dialog]"));
+    if (!inside) throw new Error("Focus escaped the dialog while it was open");
+  }
+  await page.keyboard.press("Escape");
+  await palette.waitFor({ state: "hidden" });
+  const back = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
+  if (back !== "Search and commands")
+    throw new Error(`Focus was not given back (it is on ${back})`);
 
   step = "offline: download a copy, then edit and add with no connection";
   const ctx2 = await browser.newContext({ viewport: { width: 390, height: 800 } });

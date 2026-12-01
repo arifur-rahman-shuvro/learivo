@@ -34,6 +34,10 @@ const combos = [
   ["forest", "dark"],
   ["space", "dark"],
   ["amoled", "dark"],
+  // 320 px is what a 400% zoom of a 1280 px window leaves (WCAG 1.4.10 reflow); the last one also
+  // asks the browser for reduced motion.
+  ["default", "light", 320],
+  ["amoled", "dark", 320, true],
 ];
 const user = {
   id: "11111111-1111-1111-1111-111111111111",
@@ -53,10 +57,15 @@ const session = {
   user,
 };
 const problems = [];
+let reduceMotion = false;
 const browser = await chromium.launch();
 try {
-  for (const [theme, mode] of combos) {
-    const ctx = await browser.newContext({ viewport: { width: 360, height: 800 } });
+  for (const [theme, mode, width = 360, reduce = false] of combos) {
+    reduceMotion = reduce;
+    const ctx = await browser.newContext({
+      viewport: { width, height: 800 },
+      reducedMotion: reduce ? "reduce" : "no-preference",
+    });
     await ctx.addInitScript(
       ([t, m]) => {
         localStorage.setItem("learivo.theme", t);
@@ -189,7 +198,13 @@ async function checkScreen(page, label) {
     if ((await page.evaluate(() => typeof window.axe)) === "undefined")
       await page.addScriptTag({ content: axeSource });
     const found = await page.evaluate(async () => {
-      const r = await window.axe.run(document.body, { rules: { region: { enabled: false } } });
+      const r = await window.axe.run(document.body, {
+        runOnly: {
+          type: "tag",
+          values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
+        },
+        rules: { region: { enabled: false } },
+      });
       return r.violations.map(
         (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
       );
@@ -209,6 +224,21 @@ async function checkScreen(page, label) {
         ),
     );
     for (const s of small) problems.push(`${label}: tap target under 40px: ${s}`);
+    if (reduceMotion) {
+      // With reduced motion asked for, nothing on a still screen may keep moving for more than a blink.
+      const moving = await page.evaluate(() =>
+        document
+          .getAnimations()
+          .filter(
+            (a) => a.playState === "running" && Number(a.effect?.getComputedTiming().duration) > 50,
+          )
+          .map(
+            (a) =>
+              `${a.effect?.target?.tagName?.toLowerCase()}.${String(a.effect?.target?.className).slice(0, 40)}`,
+          ),
+      );
+      for (const m of moving) problems.push(`${label}: still animating with reduced motion: ${m}`);
+    }
     const over = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -221,5 +251,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `Accessibility passed: landing, sign-in and 6 signed-in screens in ${combos.length} theme/mode combinations at 360 px`,
+  `Accessibility passed: landing, sign-in and 6 signed-in screens in ${combos.length} theme/mode/width combinations (360 px, and 320 px with reduced motion)`,
 );
