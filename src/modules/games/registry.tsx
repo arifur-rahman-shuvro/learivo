@@ -7,7 +7,7 @@ import {
   NoteIcon,
   PracticeIcon,
   SparkIcon,
-  StudyIcon,
+  StopwatchIcon,
 } from "../../ui-kit/index.ts";
 
 /**
@@ -37,7 +37,7 @@ export const GROUPS: Record<
     title: "Brain Gym",
     help: "Train what you are learning, as quick games built from your own questions.",
     page: "Quick games built from your own questions, cards and glossary.",
-    icon: <StudyIcon />,
+    icon: <StopwatchIcon />,
   },
   break: {
     title: "Break Room",

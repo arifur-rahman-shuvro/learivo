@@ -10,7 +10,7 @@ import {
   PracticeIcon,
   ListSkeleton,
   ExamsScene,
-  StudyIcon,
+  StopwatchIcon,
   Tile,
   TileGrid,
 } from "../../../ui-kit/index.ts";
@@ -513,7 +513,7 @@ export default function PracticeHome({
           <h2 className="m-0 text-xl font-semibold">More ways to study</h2>
           <TileGrid>
             <Tile
-              icon={<StudyIcon />}
+              icon={<StopwatchIcon />}
               title="Focus timer"
               help="Pomodoro, stopwatch and your study time."
               onClick={() => onNavigate("#/focus")}

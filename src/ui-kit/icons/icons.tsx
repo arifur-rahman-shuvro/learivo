@@ -54,10 +54,18 @@ export const InsightsIcon = (p: IconProps) => (
     <path d="M5 20V10M12 20V4M19 20v-7" />
   </Icon>
 );
-export const StudyIcon = (p: IconProps) => (
+export const StopwatchIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="12" cy="13" r="7.5" />
     <path d="M12 9.5V13l2.5 1.5M9.5 3h5" />
+  </Icon>
+);
+/** A graduation cap: studying. */
+export const StudyIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2.5 9.5 12 5l9.5 4.5L12 14z" />
+    <path d="M6.5 11.8V16c0 1.2 2.5 2.5 5.5 2.5s5.500-1.300 5.500-2.500v-4.200" />
+    <path d="M21.500 9.500V15" />
   </Icon>
 );
 export const SettingsIcon = (p: IconProps) => (
