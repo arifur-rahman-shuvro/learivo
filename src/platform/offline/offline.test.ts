@@ -577,6 +577,61 @@ describe("offline edits", () => {
     expect(report.sent + report.failed).toBe(2);
   });
 
+  it("does not overwrite a name changed elsewhere, and says so", async () => {
+    const { bank, net, repo } = await setup();
+    net.online = false;
+    const core = (await repo.tags()).find((t) => t.name === "core")!;
+    await repo.renameTag(core.id, "mine");
+    await bank.renameTag(core.id, "theirs"); // renamed on another device meanwhile
+    net.online = true;
+    const report = await repo.flushEdits();
+    expect(report).toMatchObject({ failed: 1, sent: 0 });
+    expect((await bank.tags()).map((t) => t.name)).toEqual(["theirs"]);
+    const failed = (await repo.status()).failed;
+    expect(failed[0]?.message).toContain('renamed to "theirs"');
+    expect(failed[0]?.message).toContain('"mine"');
+  });
+
+  it("applies a rename when the account still has the name it started from", async () => {
+    const { bank, net, repo } = await setup();
+    net.online = false;
+    const core = (await repo.tags()).find((t) => t.name === "core")!;
+    await repo.renameTag(core.id, "first");
+    await repo.renameTag(core.id, "second");
+    net.online = true;
+    expect(await repo.flushEdits()).toMatchObject({ failed: 0, sent: 2 });
+    expect((await bank.tags()).map((t) => t.name)).toEqual(["second"]);
+  });
+
+  it("says when a renamed, coloured or merged item was deleted elsewhere", async () => {
+    const { bank, net, repo } = await setup();
+    net.online = false;
+    const anat = (await repo.taxonomy()).find((n) => n.name === "Anatomy")!;
+    const core = (await repo.tags()).find((t) => t.name === "core")!;
+    const other = await repo.addTag("other");
+    await repo.setNodeColor(anat.id, "teal");
+    await repo.mergeTags(core.id, other.id);
+    await bank.deleteNode(anat.id);
+    await bank.deleteTag(core.id);
+    net.online = true;
+    const report = await repo.flushEdits();
+    expect(report.failed).toBe(2);
+    const messages = (await repo.status()).failed.map((f) => f.message).join("\n");
+    expect(messages).toContain('The subject "Anatomy" was deleted on another device');
+    expect(messages).toContain('The tag "core" was deleted on another device');
+    expect((await bank.tags()).map((t) => t.name)).toEqual(["other"]);
+  });
+
+  it("deleting something already deleted elsewhere is simply done", async () => {
+    const { bank, net, repo } = await setup();
+    net.online = false;
+    const core = (await repo.tags()).find((t) => t.name === "core")!;
+    await repo.deleteTag(core.id);
+    await bank.deleteTag(core.id);
+    net.online = true;
+    expect(await repo.flushEdits()).toMatchObject({ failed: 0, sent: 1 });
+  });
+
   it("survives closing the app: a new session picks the waiting changes up", async () => {
     const { bank, net, make, repo } = await setup();
     net.online = false;
