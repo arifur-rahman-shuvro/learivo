@@ -32,7 +32,7 @@ You need a computer with PostgreSQL 17 tools. Restoring replaces data, so do it 
 
 1. Decrypt: `gpg --output learivo.dump --decrypt learivo-DATE.dump.gpg`
 2. In the new project's SQL editor run the migration files in `supabase/migrations` in order (they create the tables and protections).
-3. Restore the data only: `pg_restore --no-owner --data-only --disable-triggers -d "NEW_CONNECTION_STRING" learivo.dump`
+3. Restore the data only, and only the app's tables plus the accounts (`auth.users`, `auth.identities`): Supabase's own auth bookkeeping cannot be written, so students sign in again. The first real drill (2026-12-01) showed that a plain `pg_restore --disable-triggers` does not work on Supabase (not a superuser, and the signup trigger duplicates profiles). Use the steps in `.github/workflows/restore-drill.yml`: `pg_restore -l` the dump, keep the `TABLE DATA public`, `auth users`, `auth identities` and `SEQUENCE SET public` lines, write them to a SQL file with `pg_restore -L ... -f`, then run it with `psql` after `set session_replication_role = replica;`.
 4. Run the checks in `supabase/tests` (`rls_*.sql`) against it, then sign in and look at Questions.
 5. Update the two `VITE_SUPABASE_*` values in Cloudflare Pages and redeploy.
 

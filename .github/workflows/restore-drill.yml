@@ -43,6 +43,7 @@ jobs:
             for r in select tablename from pg_tables where schemaname = 'public' loop execute format('drop table if exists public.%I cascade', r.tablename); end loop;
             for r in select p.oid::regprocedure as f from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind in ('f','p') and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') loop execute format('drop function if exists %s cascade', r.f); end loop;
             for r in select t.typname from pg_type t join pg_namespace n on n.oid = t.typnamespace where n.nspname = 'public' and t.typtype = 'e' loop execute format('drop type if exists public.%I cascade', r.typname); end loop;
+            drop schema if exists private cascade;
           end $$;
           truncate auth.users cascade;
           SQL
@@ -71,7 +72,11 @@ jobs:
         run: |
           # One session with row-level triggers and foreign-key checks off, as a restore needs: the
           # signup trigger must not create profiles that the backup is about to bring back.
-          docker run --rm -v "$PWD:/w" postgres:17 pg_restore --no-owner --data-only -f /w/data.sql /w/learivo.dump
+          # Only the app's own data and the sign-in accounts. Supabase's other auth bookkeeping
+          # (migration list, sessions) is not ours to write; people simply sign in again.
+          docker run --rm -v "$PWD:/w" postgres:17 pg_restore -l /w/learivo.dump > all.list
+          grep -E "TABLE DATA (public |auth (users|identities) )|SEQUENCE SET public " all.list > use.list
+          docker run --rm -v "$PWD:/w" postgres:17 pg_restore --no-owner --data-only -L /w/use.list -f /w/data.sql /w/learivo.dump
           { echo "set session_replication_role = replica;"; cat data.sql; } > restore.sql
           docker run --rm -e DB_URL -v "$PWD:/w" postgres:17 sh -c 'psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f /w/restore.sql'
       - name: Row counts and security checks
