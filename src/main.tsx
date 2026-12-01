@@ -10,6 +10,7 @@ import { ThemeProvider } from "./ui-kit/themes/ThemeProvider.tsx";
 import { registerServiceWorker } from "./platform/pwa/pwa.ts";
 import { startMonitoring } from "./core/monitoring.ts";
 import { installGlobalErrorHandlers } from "./core/globalErrors.ts";
+import { installStaleAppReload } from "./core/staleApp.ts";
 import { ErrorBoundary } from "./ui-kit/index.ts";
 import { trackOrigins } from "./motion/index.ts";
 
@@ -17,6 +18,7 @@ trackOrigins();
 registerServiceWorker();
 void startMonitoring();
 installGlobalErrorHandlers();
+installStaleAppReload();
 const authClient = createSupabaseAuth();
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");

@@ -129,3 +129,4 @@ The **Focus timer** (route `#/study`, reached from Home, Practice, the floating 
 - Home shows a **Getting started** list (add questions, finish a first practice, set an exam date) with a button for each open step, a progress bar and Hide this; it disappears when every step is done. Stored only as a hide flag on the phone (`learivo.gettingStarted.hidden`).
 - The backup reminder wraps cleanly on a phone; question rows show three lines of the question.
 - Fixed: toasts, the Guide and Features dialog items, Results cards and a few tiles had no background (they used a colour class that does not exist). A test now fails if any colour class names a colour missing from `theme.css`.
+- **Resilience:** database requests time out after 30 seconds (shown as a dropped connection, nothing lost); a tab left open across a new release reloads once to pick up the new version.
