@@ -1,7 +1,7 @@
 // Opens the built app in a real browser at phone width, in every theme and mode, and runs the
 // accessibility checks including colour contrast (which jsdom cannot do), plus a tap-target
 // size check. Only the sign-in screen is reachable without an account. Run after `pnpm build`.
-import { engine, reply } from "./browser.mjs";
+import { BROWSER, engine, reply } from "./browser.mjs";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
@@ -82,6 +82,14 @@ try {
       }),
     );
     const page = await ctx.newPage();
+    if (BROWSER !== "chromium") {
+      // Other engines: say what the page complained about, so a failure can be traced.
+      page.on("console", (m) => m.type() === "error" && console.log(`[page error] ${m.text()}`));
+      page.on("pageerror", (e) => console.log(`[page exception] ${e.message}`));
+      page.on("requestfailed", (r) =>
+        console.log(`[request failed] ${r.url()} ${r.failure()?.errorText}`),
+      );
+    }
     await page.goto(`http://localhost:${PORT}/`, { waitUntil: "networkidle" });
     // A new visitor meets the introduction first. Its question is answered, so the open answer is checked too.
     await page
@@ -136,7 +144,13 @@ try {
       .getByRole("button", { name: /^sign in$/i })
       .first()
       .click();
-    await page.getByRole("navigation", { name: "Primary" }).waitFor();
+    await page
+      .getByRole("navigation", { name: "Primary" })
+      .waitFor()
+      .catch(async (e) => {
+        const seen = await page.evaluate(() => document.body.innerText.slice(0, 400));
+        throw new Error(`${e.message}\nScreen said: ${seen}`);
+      });
     for (const route of [
       "home",
       "questions",

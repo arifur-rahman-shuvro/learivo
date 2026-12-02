@@ -303,7 +303,11 @@ try {
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await select("Mitochondria");
   await page.getByRole("button", { name: "Flashcard", exact: true }).click();
-  await page.getByLabel(/Back \(the answer\)/).fill("Makes the energy");
+  const backBox = page.getByLabel(/Back \(the answer\)/);
+  await backBox.fill("Makes the energy");
+  const typed = await backBox.inputValue();
+  if (typed !== "Makes the energy")
+    throw new Error(`The back of the card did not keep its text: "${typed}"`);
   await page.getByRole("button", { name: "Save flashcard" }).click();
   await expectText("Flashcard saved", "body");
   await page.getByRole("button", { name: "Display" }).click();
