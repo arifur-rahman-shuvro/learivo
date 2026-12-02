@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button, Dialog } from "../../../ui-kit/index.ts";
 import { LIMITS } from "../../workspace/domain/cards.ts";
 import { showToast } from "../../../core/toast.ts";
@@ -25,11 +25,6 @@ export function SaveDialog({
   const [second, setSecond] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    console.log("[dbg] SaveDialog mounted");
-    return () => console.log("[dbg] SaveDialog unmounted");
-  }, []);
 
   async function save() {
     setBusy(true);
@@ -80,10 +75,7 @@ export function SaveDialog({
             className="lv-input min-h-28 font-normal"
             value={second}
             maxLength={card ? LIMITS.back : LIMITS.definition}
-            onChange={(e) => {
-              console.log(`[dbg] back onChange ${e.target.value}`);
-              setSecond(e.target.value);
-            }}
+            onChange={(e) => setSecond(e.target.value)}
           />
         </label>
         <p className="text-sm text-muted">The page you are on is saved with it: {source}.</p>

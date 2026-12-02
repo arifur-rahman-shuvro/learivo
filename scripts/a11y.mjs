@@ -86,6 +86,12 @@ try {
       // Other engines: say what the page complained about, so a failure can be traced.
       page.on("console", (m) => m.type() === "error" && console.log(`[page error] ${m.text()}`));
       page.on("pageerror", (e) => console.log(`[page exception] ${e.message}`));
+      page.on(
+        "response",
+        (r) =>
+          r.status() >= 400 &&
+          console.log(`[http ${r.status()}] ${r.request().method()} ${r.url()}`),
+      );
       page.on("requestfailed", (r) =>
         console.log(`[request failed] ${r.url()} ${r.failure()?.errorText}`),
       );

@@ -23,7 +23,6 @@ for (let i = 0; ; i++) {
 const problems = [];
 const browser = await engine.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
-page.on("console", (m) => m.text().startsWith("[dbg]") && console.log(m.text()));
 page.setDefaultTimeout(8000);
 page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
 let step = "start";
@@ -305,7 +304,8 @@ try {
   await select("Mitochondria");
   await page.getByRole("button", { name: "Flashcard", exact: true }).click();
   const backBox = page.getByLabel(/Back \(the answer\)/);
-  await backBox.fill("Makes the energy");
+  await backBox.click();
+  await page.keyboard.type("Makes the energy"); // real key presses, like a person typing
   const typed = await backBox.inputValue();
   if (typed !== "Makes the energy")
     throw new Error(`The back of the card did not keep its text: "${typed}"`);
