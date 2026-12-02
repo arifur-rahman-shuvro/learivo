@@ -23,6 +23,7 @@ for (let i = 0; ; i++) {
 const problems = [];
 const browser = await engine.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+page.on("console", (m) => m.text().startsWith("[dbg]") && console.log(m.text()));
 page.setDefaultTimeout(8000);
 page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
 let step = "start";
