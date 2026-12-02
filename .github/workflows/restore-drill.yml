@@ -1,6 +1,6 @@
 name: Restore drill (staging only)
 
-# Proves the weekly backup can really be restored. It takes the newest encrypted backup, rebuilds
+# Proves the daily backup can really be restored. It takes the newest encrypted backup, rebuilds
 # the tables from supabase/migrations in the STAGING project, restores the data into it and runs a
 # row-level-security check on the restored data. It never touches production: it refuses to run unless the connection
 # string is the staging project, and the staging project must have no app tables yet.

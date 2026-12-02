@@ -17,7 +17,7 @@ Also done along the way: Sentry turned on, and the first real restore drill (wee
 
 ## Passed with evidence
 
-- 1,174 unit and component tests, end-to-end run, accessibility run, 9-device smoke run, type check, lint, format, bundle budget, security-header check, dependency audit, database security checks, grants check: all green in CI on the last merge, and the live site check passed after deploy.
+- 1,178 unit and component tests, end-to-end run, accessibility run, 9-device smoke run, type check, lint, format, bundle budget, security-header check, dependency audit, database security checks, grants check: all green in CI on the last merge, and the live site check passed after deploy.
 - Production database: 0 tables without row security, 69 policies all tied to the signed-in person, no access for visitors.
 - Backup restore into a fresh database, then a check that each student sees only their own rows.
 - `main` branch protection read back from GitHub: `frontend` and `database` required, force pushes blocked.
@@ -28,12 +28,12 @@ Also done along the way: Sentry turned on, and the first real restore drill (wee
 
 ## Not done, or only partly done
 
-- **Safari/iPhone and Firefox:** not tested; only Chromium could run here.
+- **iPhone:** the checks now also run in real Firefox and WebKit (Safari's engine) in CI and pass, but not on a real iPhone: touch, the iOS keyboard, home-screen install and notifications are untested.
 - **WCAG 2.2 AA compliance:** not claimed. Automated tools find only part of it; no full manual audit, no NVDA or VoiceOver run. Scanned PDFs without text stay inaccessible. Some games need touch or timing.
 - **Sentry:** switched on, but a real event and an alert rule have not been confirmed in the Sentry dashboard (owner step). No source-map upload (needs a secret token).
 - **Leaked-password protection:** off; needs a paid Supabase plan. Accepted risk (passwords need at least 8 characters).
 - **Rate limiting on sign-in:** Supabase dashboard setting, not reviewed.
-- **Recovery:** up to 7 days of data could be lost (weekly backup) for anyone without their own backup file; recovery takes hours, not minutes. Rollback of a bad release is documented but never practised.
+- **Recovery:** up to 7 days of data could be lost (weekly backup; changed to daily on 2026-12-02, so up to 1 day once the daily runs are confirmed) for anyone without their own backup file; recovery takes hours, not minutes. Rollback of a bad release is documented but never practised.
 - **Performance:** lab numbers only (Lighthouse about 86 to 87 on a slow-phone profile; first screen about 2.9 s). No real-phone numbers, no load test, no Lighthouse gate in CI. Signed-in screens not measured.
 - **Staging site:** a staging database exists (used by the restore drill) but there is no staging copy of the app. The staging database holds a copy of real student data from the backup.
 - **Offline conflicts:** tested by unit tests, not on two real devices; colour changes are checked only for deletion.

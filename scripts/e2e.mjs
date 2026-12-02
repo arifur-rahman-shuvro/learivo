@@ -1,7 +1,7 @@
 // Browser end-to-end flows on the real screens. Uses e2e/main.tsx (in-memory data, a built-in
 // signed-in student) served by the Vite dev server, so no account or network is needed.
 // Flows: add questions, edit one, search, practice a session to the result, archive.
-import { chromium } from "playwright";
+import { engine } from "./browser.mjs";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 
@@ -21,7 +21,7 @@ for (let i = 0; ; i++) {
 }
 
 const problems = [];
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
 page.setDefaultTimeout(8000);
 page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
@@ -36,7 +36,17 @@ const expectText = async (text, scope = "main") => {
       () => true,
       () => false,
     );
-  if (!ok) throw new Error(`Expected to see ${text}`);
+  if (!ok) {
+    // Show what the screen said in dialogs, alerts and toasts: the cause is usually there.
+    const live = await page
+      .evaluate(() =>
+        [...document.querySelectorAll('[role="dialog"], [role="alert"], [role="status"]')]
+          .map((e) => `${e.getAttribute("role")}: ${e.textContent.trim().slice(0, 700)}`)
+          .join(" | "),
+      )
+      .catch(() => "");
+    throw new Error(`Expected to see ${text}${live ? ` (on screen: ${live})` : ""}`);
+  }
 };
 
 try {
@@ -82,7 +92,7 @@ try {
   await expectText("Percentage");
   const result = await page.locator("main").innerText();
   if (!/Score\s+3 \/ 3/.test(result) || !/Percentage\s+100%/.test(result)) {
-    throw new Error(`Result screen did not show 3 of 3 correct: ${result.slice(0, 200)}`);
+    throw new Error(`Result screen did not show 3 of 3 correct: ${result.slice(0, 700)}`);
   }
 
   step = "the session shows in Insights";
@@ -149,7 +159,7 @@ try {
   await expectText("Percentage");
   const exam = await page.locator("main").innerText();
   if (!/Score\s+3 \/ 4\s+Percentage\s+75%/.test(exam) || !/Wrong\s+1\b/.test(exam)) {
-    throw new Error(`Exam result was not 3 of 4 with 1 wrong: ${exam.slice(0, 200)}`);
+    throw new Error(`Exam result was not 3 of 4 with 1 wrong: ${exam.slice(0, 700)}`);
   }
   await page.getByRole("button", { name: "Practice missed questions" }).waitFor();
 
@@ -293,7 +303,20 @@ try {
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await select("Mitochondria");
   await page.getByRole("button", { name: "Flashcard", exact: true }).click();
-  await page.getByLabel(/Back \(the answer\)/).fill("Makes the energy");
+  const backBox = page.getByLabel(/Back \(the answer\)/);
+  await backBox.click();
+  await page.keyboard.type("Makes the energy"); // real key presses, like a person typing
+  const typed = await backBox.inputValue();
+  if (typed !== "Makes the energy") {
+    const state = await page.evaluate(() => ({
+      focus: `${document.activeElement?.tagName} ${document.activeElement?.className}`.slice(0, 80),
+      boxes: [...document.querySelectorAll("textarea")].map((t) => t.value),
+      dialogs: document.querySelectorAll('[role="dialog"]').length,
+    }));
+    throw new Error(
+      `The back of the card did not keep its text: "${typed}" (${JSON.stringify(state)})`,
+    );
+  }
   await page.getByRole("button", { name: "Save flashcard" }).click();
   await expectText("Flashcard saved", "body");
   await page.getByRole("button", { name: "Display" }).click();

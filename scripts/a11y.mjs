@@ -1,7 +1,7 @@
 // Opens the built app in a real browser at phone width, in every theme and mode, and runs the
 // accessibility checks including colour contrast (which jsdom cannot do), plus a tap-target
 // size check. Only the sign-in screen is reachable without an account. Run after `pnpm build`.
-import { chromium } from "playwright";
+import { BROWSER, engine, reply } from "./browser.mjs";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
@@ -58,13 +58,15 @@ const session = {
 };
 const problems = [];
 let reduceMotion = false;
-const browser = await chromium.launch();
+const browser = await engine.launch();
 try {
   for (const [theme, mode, width = 360, reduce = false] of combos) {
     reduceMotion = reduce;
     const ctx = await browser.newContext({
       viewport: { width, height: 800 },
       reducedMotion: reduce ? "reduce" : "no-preference",
+      // The app's offline worker would answer some requests itself, and WebKit cannot intercept those.
+      serviceWorkers: "block",
     });
     await ctx.addInitScript(
       ([t, m]) => {
@@ -75,13 +77,27 @@ try {
     );
     // The project settings answer says Google sign-in is on, so its button is on screen and checked too.
     await ctx.route("**/auth/v1/settings", (r) =>
-      r.fulfill({
+      reply(r, {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({ external: { google: true, email: true } }),
       }),
     );
     const page = await ctx.newPage();
+    if (BROWSER !== "chromium") {
+      // Other engines: say what the page complained about, so a failure can be traced.
+      page.on("console", (m) => m.type() === "error" && console.log(`[page error] ${m.text()}`));
+      page.on("pageerror", (e) => console.log(`[page exception] ${e.message}`));
+      page.on(
+        "response",
+        (r) =>
+          r.status() >= 400 &&
+          console.log(`[http ${r.status()}] ${r.request().method()} ${r.url()}`),
+      );
+      page.on("requestfailed", (r) =>
+        console.log(`[request failed] ${r.url()} ${r.failure()?.errorText}`),
+      );
+    }
     await page.goto(`http://localhost:${PORT}/`, { waitUntil: "networkidle" });
     // A new visitor meets the introduction first. Its question is answered, so the open answer is checked too.
     await page
@@ -113,14 +129,14 @@ try {
     // Signed-in screens: the account service is answered by a stand-in (empty account), so the
     // screens render their empty state. Nothing leaves the test browser.
     await ctx.route("**/auth/v1/**", (r) =>
-      r.fulfill({
+      reply(r, {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(r.request().url().includes("/user") ? user : session),
       }),
     );
     await ctx.route("**/rest/v1/**", (r) =>
-      r.fulfill({
+      reply(r, {
         status: 200,
         contentType: "application/json",
         headers: { "content-range": "0-0/0" },
@@ -136,7 +152,13 @@ try {
       .getByRole("button", { name: /^sign in$/i })
       .first()
       .click();
-    await page.getByRole("navigation", { name: "Primary" }).waitFor();
+    await page
+      .getByRole("navigation", { name: "Primary" })
+      .waitFor()
+      .catch(async (e) => {
+        const seen = await page.evaluate(() => document.body.innerText.slice(0, 400));
+        throw new Error(`${e.message}\nScreen said: ${seen}`);
+      });
     for (const route of [
       "home",
       "questions",

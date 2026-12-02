@@ -16,7 +16,7 @@ Written from what is built, not from plans. Anything not yet proven is marked **
 
 **If the account itself is damaged.** Supabase keeps its own database backups, depending on the plan: check Dashboard > Database > Backups. **Not verified:** a timed restore drill from those backups, and the recovery time.
 
-**Recovery targets (stated 2026-12-01, not yet proven).** RPO (most data that can be lost): up to 7 days, the gap between weekly database dumps (`backup.yml`); less for a student who keeps a recent backup file; Supabase's own backups depend on the plan and have not been checked. RTO (time to recover): a restore into a fresh database passed on 2026-12-01 and took a few minutes of machine time; add the time to find and prepare the backup and have students sign in again, so promise hours, not minutes. PDFs added to the PDF reader and other device-only data are not in any account backup.
+**Recovery targets (stated 2026-12-01, not yet proven).** RPO (most data that can be lost): up to 1 day, the gap between daily database dumps (`backup.yml`; changed from weekly on 2026-12-02, first daily runs still to be confirmed in GitHub); less for a student who keeps a recent backup file; Supabase's own backups depend on the plan and have not been checked. RTO (time to recover): a restore into a fresh database passed on 2026-12-01 and took a few minutes of machine time; add the time to find and prepare the backup and have students sign in again, so promise hours, not minutes. PDFs added to the PDF reader and other device-only data are not in any account backup.
 
 **Reminder.** The app reminds the student when the last backup is old.
 
@@ -95,7 +95,7 @@ Account > Change email. The student enters the new address and their password (c
 
 - **Build check** (`pnpm envcheck`, in CI): the built site has the headers file with the CSP, HSTS and nosniff rules, mentions only our own database project, and contains no secret key, token, connection string or AI key. A planted fake key and a wrong project were both caught when tried.
 - **Live site check** (`.github/workflows/live-check.yml`, `scripts/livecheck.mjs`): every 6 hours, and after each successful CI run, GitHub's runner opens the real site and checks it answers, has the security headers, serves the service worker uncached, and that the database sign-in service is up and refuses a signed-out reader. A red run means something is wrong; GitHub emails the repository owner (Settings > Notifications must allow Actions emails).
-- **Weekly database backup** (`backup.yml`): red until the owner adds the two secrets described in RUNBOOK.md. Correction 2026-11-22: it is no longer red. GitHub shows successful runs on 2026-11-21 (manual and scheduled), so the secrets are set.
+- **Daily database backup** (`backup.yml`, daily since 2026-12-02; was weekly): red until the owner adds the two secrets described in RUNBOOK.md. Correction 2026-11-22: it is no longer red. GitHub shows successful runs on 2026-11-21 (manual and scheduled), so the secrets are set.
 - **Crash and failure reports:** go to Sentry only when a DSN is set at build time (it is set since 2026-12-01 through the committed `.env.production`, because a DSN is public; to change project, edit that file). Reported: unexpected screen crashes, unhandled failures, a refused offline change (only its kind), unreadable saved changes, a backup that could not be created, a restore that stopped part way. Never reported: question text, notes, the database's message, the student's identity.
 - **Not monitored:** how long syncs take, how many students have waiting changes (nothing is collected from devices), database size and load (see the Supabase dashboard), email alerts from Sentry (needs a DSN and an alert rule).
 
@@ -112,7 +112,7 @@ Account > Change email. The student enters the new address and their password (c
 1. Site: Cloudflare Pages > the learivo project > Deployments > pick the last deployment that worked > Rollback. Takes about a minute. Students get the older version after their next reload (the service worker checks for updates).
 2. Code: `git revert <commit>` and push; CI deploys the revert.
 3. Database: migrations are not undone automatically. Write a new migration that reverses the change, apply it, and run the SQL checks and advisors. Take a backup before any risky migration.
-4. Data lost by a mistake: restore a student's backup file (section 1), or the Supabase database backup (plan dependent; the weekly-dump restore drill passed on 2026-12-01).
+4. Data lost by a mistake: restore a student's backup file (section 1), or the Supabase database backup (plan dependent; the backup restore drill passed on 2026-12-01).
 
 ## 8. Decisions recorded 2026-11-22
 

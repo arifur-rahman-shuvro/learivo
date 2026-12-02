@@ -2,7 +2,8 @@
 // renders, nothing runs off the side of the screen, and the page logs no errors. Run after
 // `pnpm build`. Every profile runs in Chromium: it copies each device's screen size, pixel density,
 // touch and browser label, but is NOT the real Safari or Firefox engine.
-import { chromium, devices } from "playwright";
+import { devices } from "playwright";
+import { BROWSER, engine, profileFor } from "./browser.mjs";
 import { spawn } from "node:child_process";
 
 const PORT = 4179;
@@ -28,7 +29,7 @@ const problems = [];
 let profiles;
 try {
   await waitForServer();
-  const browser = await chromium.launch();
+  const browser = await engine.launch();
   profiles = [
     ["Pixel 7", devices["Pixel 7"]],
     ["Galaxy S9+", devices["Galaxy S9+"]],
@@ -41,7 +42,7 @@ try {
     ["Desktop 1920x1080", { viewport: { width: 1920, height: 1080 } }],
   ];
   for (const [name, profile] of profiles) {
-    const context = await browser.newContext(profile);
+    const context = await browser.newContext(profileFor(profile));
     const page = await context.newPage();
     page.on("pageerror", (e) => problems.push(`${name}: page error: ${e.message}`));
     page.on("console", (m) => {
@@ -66,4 +67,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`Smoke test passed on ${profiles.length} device profiles`);
+console.log(`Smoke test passed on ${profiles.length} device profiles in ${BROWSER}`);

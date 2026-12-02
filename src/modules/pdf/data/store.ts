@@ -1,4 +1,5 @@
 import type { BookMeta } from "../domain/model.ts";
+import { readBuffer } from "./readBuffer.ts";
 
 /**
  * Where books live. They stay on this device only: PDFs can be hundreds of megabytes, and the
@@ -95,17 +96,26 @@ export class IdbPdfStore implements PdfStore {
   }
 
   async add(meta: BookMeta, data: Blob) {
+    // Kept as plain bytes, not a Blob: Safari (and WebKit private windows) can refuse to store a
+    // Blob in IndexedDB, which made importing fail there. Older saved copies are still Blobs.
+    const bytes = await readBuffer(data);
     const db = await this.open();
     const tx = db.transaction(["meta", "files"], "readwrite");
-    tx.objectStore("files").put(data, meta.id);
+    tx.objectStore("files").put(bytes, meta.id);
     tx.objectStore("meta").put(meta);
     await done(tx);
   }
 
   async data(id: string) {
     const db = await this.open();
-    const blob = await wrap<Blob | undefined>(db.transaction("files").objectStore("files").get(id));
-    return blob ?? null;
+    const stored = await wrap<Blob | ArrayBuffer | undefined>(
+      db.transaction("files").objectStore("files").get(id),
+    );
+    if (!stored) return null;
+    // Newer copies are plain bytes; older ones were saved as a Blob.
+    return Object.prototype.toString.call(stored) === "[object ArrayBuffer]"
+      ? new Blob([stored as ArrayBuffer], { type: "application/pdf" })
+      : (stored as Blob);
   }
 
   async update(id: string, patch: Partial<Omit<BookMeta, "id">>) {

@@ -4,13 +4,13 @@ What is automated, and what only a person with a real phone can check.
 
 ## Automated (every change, in CI)
 
-- `pnpm smoke`: first screen on 9 device profiles (phones, small phone, landscape, tablet, two desktops). All run in Chromium, which copies the screen but is not the real Safari or Firefox.
+- `pnpm smoke`: first screen on 9 device profiles (phones, small phone, landscape, tablet, two desktops). The profiles copy the screen size and touch; the `browsers` CI job runs smoke, `pnpm a11y` and `pnpm e2e` in real Firefox and real WebKit too (Linux builds, not an iPhone).
 - `pnpm a11y`: accessibility rules at phone widths down to 320 px and with reduced motion.
 - `pnpm e2e`: sign-in-free walk through the main screens, the PDF reader and the keyboard.
 
 ## Not covered: needs a real device
 
-Real Safari on iPhone, Firefox, Samsung Internet, a slow or old Android phone, TalkBack, installing the app to the home screen, and real notifications.
+Safari on a real iPhone (touch, keyboard, home-screen install, notifications), Samsung Internet, a slow or old Android phone, TalkBack, installing the app to the home screen, and real notifications.
 
 ## Real Android phone checklist (about 15 minutes)
 

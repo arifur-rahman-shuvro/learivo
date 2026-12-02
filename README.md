@@ -12,7 +12,7 @@ Write or import questions (including with an AI prompt maker), practise and sit 
 
 - Frontend: React 19, TypeScript, Vite, Tailwind CSS v4 on design tokens, installable PWA
 - Database and sign-in: Postgres and Auth on Supabase, with row-level security on every table. The browser talks to Supabase directly. The only server code is one small Edge Function, `supabase/functions/push`, that sends push notifications (see `docs/PUSH.md`)
-- Hosting: Cloudflare Pages. CI and a weekly database backup: GitHub Actions
+- Hosting: Cloudflare Pages. CI and a daily database backup: GitHub Actions
 
 ## Run it
 

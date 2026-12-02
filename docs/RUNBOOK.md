@@ -12,7 +12,7 @@ Plain steps for keeping Learivo safe. Written in Phase 8.
 
 Supabase's own backups depend on the plan, and the plan could not be read from here. As far as I know, the Free plan has no downloadable backups, so check **Supabase dashboard > Database > Backups** and note what it says.
 
-Learivo adds its own weekly encrypted backup, which only starts after you add two secrets:
+Learivo adds its own daily encrypted backup (weekly before 2026-12-02), which only starts after you add two secrets:
 
 1. Open https://github.com/arifur-rahman-shuvro/learivo/settings/secrets/actions in your browser and tap **New repository secret**.
 2. Name `BACKUP_PASSPHRASE`. Value: a long phrase only you know (12 or more random words). Save it in a password manager; without it a backup cannot be opened.
