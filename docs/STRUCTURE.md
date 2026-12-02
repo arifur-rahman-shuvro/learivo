@@ -28,24 +28,25 @@ A folder may only import from layers to its left. `pnpm lint` fails if a lower l
 
 ## "I want to change..."
 
-| Change                                                     | Edit                                                                  |
-| ---------------------------------------------------------- | --------------------------------------------------------------------- |
-| Sidebar, top bar, bottom bar, content width and spacing    | `shell/AppFrame.tsx` (layout only, no data)                           |
-| Which screen shows for a tab, and the providers around it  | `shell/ModuleHost.tsx`                                                |
-| The five tabs, their order and routes                      | `shell/navigation/registry.ts`                                        |
-| Tab bar look and sliding highlight                         | `shell/navigation/BottomNav.tsx`                                      |
-| Loading, sign-in or app, and wiring the services           | `shell/AppShell.tsx`                                                  |
-| Toast look                                                 | `shell/chrome/ToastHost.tsx`                                          |
-| How fast or bouncy anything is                             | `motion/tokens.ts` (single source)                                    |
-| Keyframes, loaders, reduced-motion rules                   | `motion/motion.css`                                                   |
-| Panels growing out of the tapped control                   | `motion/origin.ts`                                                    |
-| Colours, fonts, radius, shadows per theme                  | `ui-kit/themes/<theme>/tokens.ts`                                     |
-| Buttons, cards, inputs, focus ring                         | `styles/components.css`, `styles/base.css`                            |
-| Dialog, Picker, Segmented, Button, Field and so on         | `ui-kit/` (import from `ui-kit/index.ts`)                             |
-| Backup file format and restore                             | `account/backup/backupData.ts`                                        |
-| Empty-state and error pictures                             | `ui-kit/illustrations/Scenes.tsx`                                     |
-| The AI prompt text                                         | `modules/question-bank/domain/promptBuilder.ts`                       |
-| Social preview, app icons, logo files, install screenshots | `scripts/brand.mjs`, `scripts/pwa-shots.mjs` (then commit the images) |
+| Change                                                           | Edit                                                                  |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Sidebar, top bar, bottom bar, content width and spacing          | `shell/AppFrame.tsx` (layout only, no data)                           |
+| Which screen shows for a tab, and the providers around it        | `shell/ModuleHost.tsx`                                                |
+| The five tabs, their order and routes                            | `shell/navigation/registry.ts`                                        |
+| Tab bar look and sliding highlight                               | `shell/navigation/BottomNav.tsx`                                      |
+| Loading, sign-in or app (the gate)                               | `shell/AppShell.tsx`                                                  |
+| The signed-in app and wiring the services (loaded after sign-in) | `shell/SignedInApp.tsx`                                               |
+| Toast look                                                       | `shell/chrome/ToastHost.tsx`                                          |
+| How fast or bouncy anything is                                   | `motion/tokens.ts` (single source)                                    |
+| Keyframes, loaders, reduced-motion rules                         | `motion/motion.css`                                                   |
+| Panels growing out of the tapped control                         | `motion/origin.ts`                                                    |
+| Colours, fonts, radius, shadows per theme                        | `ui-kit/themes/<theme>/tokens.ts`                                     |
+| Buttons, cards, inputs, focus ring                               | `styles/components.css`, `styles/base.css`                            |
+| Dialog, Picker, Segmented, Button, Field and so on               | `ui-kit/` (import from `ui-kit/index.ts`)                             |
+| Backup file format and restore                                   | `account/backup/backupData.ts`                                        |
+| Empty-state and error pictures                                   | `ui-kit/illustrations/Scenes.tsx`                                     |
+| The AI prompt text                                               | `modules/question-bank/domain/promptBuilder.ts`                       |
+| Social preview, app icons, logo files, install screenshots       | `scripts/brand.mjs`, `scripts/pwa-shots.mjs` (then commit the images) |
 
 ## Rules of thumb
 
