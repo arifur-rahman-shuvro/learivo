@@ -36,7 +36,17 @@ const expectText = async (text, scope = "main") => {
       () => true,
       () => false,
     );
-  if (!ok) throw new Error(`Expected to see ${text}`);
+  if (!ok) {
+    // Show what the screen said in dialogs, alerts and toasts: the cause is usually there.
+    const live = await page
+      .evaluate(() =>
+        [...document.querySelectorAll('[role="dialog"], [role="alert"], [role="status"]')]
+          .map((e) => `${e.getAttribute("role")}: ${e.textContent.trim().slice(0, 200)}`)
+          .join(" | "),
+      )
+      .catch(() => "");
+    throw new Error(`Expected to see ${text}${live ? ` (on screen: ${live})` : ""}`);
+  }
 };
 
 try {
