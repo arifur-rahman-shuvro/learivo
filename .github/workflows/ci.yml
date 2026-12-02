@@ -45,6 +45,33 @@ jobs:
           fc-list :lang=bn | grep -q . || sudo apt-get install -y fonts-freefont-ttf
           pnpm paper
 
+  browsers:
+    # Same first-screen, accessibility and walk-through checks in Firefox and in WebKit (the engine
+    # behind Safari on iPhone). Reported separately from `frontend` so a browser-specific problem
+    # is easy to tell apart.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm smoke
+      - run: pnpm a11y
+      - run: pnpm e2e
+
   database:
     runs-on: ubuntu-latest
     services:

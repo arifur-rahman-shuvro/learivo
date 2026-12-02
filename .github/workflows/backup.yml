@@ -1,12 +1,12 @@
-name: Weekly backup
+name: Daily backup
 
-# Saves an encrypted copy of the database every Sunday and keeps it for 30 days.
+# Saves an encrypted copy of the database every day and keeps it for 30 days.
 # It fails (red) until the owner adds two repository secrets (see docs/RUNBOOK.md):
 #   BACKUP_DB_URL     the database connection string (SUPABASE_DB_URL also works)
 #   BACKUP_PASSPHRASE a long passphrase used to encrypt the file
 on:
   schedule:
-    - cron: "0 20 * * 6" # Saturday 20:00 UTC = Sunday 02:00 in Bangladesh
+    - cron: "0 20 * * *" # 20:00 UTC = 02:00 the next morning in Bangladesh
   workflow_dispatch:
 
 permissions:

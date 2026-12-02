@@ -33,7 +33,7 @@ Also done along the way: Sentry turned on, and the first real restore drill (wee
 - **Sentry:** switched on, but a real event and an alert rule have not been confirmed in the Sentry dashboard (owner step). No source-map upload (needs a secret token).
 - **Leaked-password protection:** off; needs a paid Supabase plan. Accepted risk (passwords need at least 8 characters).
 - **Rate limiting on sign-in:** Supabase dashboard setting, not reviewed.
-- **Recovery:** up to 7 days of data could be lost (weekly backup) for anyone without their own backup file; recovery takes hours, not minutes. Rollback of a bad release is documented but never practised.
+- **Recovery:** up to 7 days of data could be lost (weekly backup; changed to daily on 2026-12-02, so up to 1 day once the daily runs are confirmed) for anyone without their own backup file; recovery takes hours, not minutes. Rollback of a bad release is documented but never practised.
 - **Performance:** lab numbers only (Lighthouse about 86 to 87 on a slow-phone profile; first screen about 2.9 s). No real-phone numbers, no load test, no Lighthouse gate in CI. Signed-in screens not measured.
 - **Staging site:** a staging database exists (used by the restore drill) but there is no staging copy of the app. The staging database holds a copy of real student data from the backup.
 - **Offline conflicts:** tested by unit tests, not on two real devices; colour changes are checked only for deletion.

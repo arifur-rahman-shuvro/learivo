@@ -1,7 +1,7 @@
 // Opens the built app in a real browser at phone width, in every theme and mode, and runs the
 // accessibility checks including colour contrast (which jsdom cannot do), plus a tap-target
 // size check. Only the sign-in screen is reachable without an account. Run after `pnpm build`.
-import { chromium } from "playwright";
+import { engine } from "./browser.mjs";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
@@ -58,7 +58,7 @@ const session = {
 };
 const problems = [];
 let reduceMotion = false;
-const browser = await chromium.launch();
+const browser = await engine.launch();
 try {
   for (const [theme, mode, width = 360, reduce = false] of combos) {
     reduceMotion = reduce;

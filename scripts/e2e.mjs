@@ -1,7 +1,7 @@
 // Browser end-to-end flows on the real screens. Uses e2e/main.tsx (in-memory data, a built-in
 // signed-in student) served by the Vite dev server, so no account or network is needed.
 // Flows: add questions, edit one, search, practice a session to the result, archive.
-import { chromium } from "playwright";
+import { engine } from "./browser.mjs";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 
@@ -21,7 +21,7 @@ for (let i = 0; ; i++) {
 }
 
 const problems = [];
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
 page.setDefaultTimeout(8000);
 page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
