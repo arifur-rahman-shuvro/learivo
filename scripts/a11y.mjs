@@ -217,6 +217,15 @@ try {
 async function checkScreen(page, label) {
   {
     await page.evaluate(() => document.fonts.ready);
+    // Colours are only checked once fades and transitions have finished; mid-fade text can read as low contrast.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 20; i++) {
+        const running = document.getAnimations().filter((a) => a.playState === "running");
+        if (!running.length) break;
+        await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+      }
+    });
+    await page.waitForTimeout(150);
     if ((await page.evaluate(() => typeof window.axe)) === "undefined")
       await page.addScriptTag({ content: axeSource });
     const found = await page.evaluate(async () => {
