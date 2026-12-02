@@ -1,7 +1,5 @@
 import type { Session } from "@supabase/supabase-js";
 import { config } from "../core/config.ts";
-import { supabase } from "../core/supabase.ts";
-import { removeThisDeviceForCurrentUser } from "../core/push.ts";
 import type { AuthClient, AuthUser } from "./types.ts";
 
 /** An account made with Google has no password until the student adds one. */
@@ -48,8 +46,60 @@ export function emailChangeMessage(raw: string): string {
   return friendly(raw);
 }
 
+/**
+ * True when nothing suggests this visitor is signed in or coming back from a sign-in link: no saved
+ * session on the device and no sign-in answer in the page address. Such a visitor can be shown the
+ * introduction page without the account library (about 50 KB compressed) being downloaded first.
+ */
+export function isPlainVisitor(
+  storage: Pick<Storage, "length" | "key"> | null = safeStorage(),
+  hash = window.location.hash,
+  search = window.location.search,
+): boolean {
+  if (storage) {
+    try {
+      for (let i = 0; i < storage.length; i++) {
+        if (/^sb-.+-auth-token/.test(storage.key(i) ?? "")) return false;
+      }
+    } catch {
+      return false; // cannot tell: load the library and let it decide
+    }
+  } else {
+    return false;
+  }
+  const raw = `${hash.replace(/^#\/?/, "")}&${search.replace(/^\?/, "")}`;
+  const p = new URLSearchParams(raw);
+  return !["code", "access_token", "refresh_token", "type", "error", "error_code"].some((k) =>
+    p.has(k),
+  );
+}
+
+function safeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 export function createSupabaseAuth(): AuthClient {
   const link = readLink();
+  const listeners = new Set<(user: AuthUser | null) => void>();
+  const recoveryListeners = new Set<() => void>();
+  let attached = false;
+  /** The account library, fetched the first time something needs it. */
+  const load = async () => {
+    const { supabase } = await import("../core/supabase.ts");
+    if (!attached) {
+      attached = true;
+      supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") recoveryListeners.forEach((f) => f());
+        const user = toUser(session);
+        listeners.forEach((f) => f(user));
+      });
+    }
+    return supabase;
+  };
   return {
     startedInRecovery: link.recovery,
     startupNotice: link.expired
@@ -71,6 +121,7 @@ export function createSupabaseAuth(): AuthClient {
       }
     },
     async signInWithGoogle() {
+      const supabase = await load();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: window.location.origin },
@@ -78,12 +129,11 @@ export function createSupabaseAuth(): AuthClient {
       return error ? { ok: false, message: friendly(error.message) } : { ok: true };
     },
     onRecovery(listener) {
-      const { data } = supabase.auth.onAuthStateChange((event) => {
-        if (event === "PASSWORD_RECOVERY") listener();
-      });
-      return () => data.subscription.unsubscribe();
+      recoveryListeners.add(listener);
+      return () => void recoveryListeners.delete(listener);
     },
     async requestPasswordReset(email) {
+      const supabase = await load();
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin,
       });
@@ -96,6 +146,7 @@ export function createSupabaseAuth(): AuthClient {
       return { ok: true };
     },
     async setNewPassword(next) {
+      const supabase = await load();
       const { error } = await supabase.auth.updateUser({ password: next });
       if (!error) return { ok: true };
       const m = error.message.toLowerCase();
@@ -106,14 +157,17 @@ export function createSupabaseAuth(): AuthClient {
       return { ok: false, message: friendly(error.message) };
     },
     async getUser() {
+      if (isPlainVisitor()) return null; // nobody is signed in, so there is nothing to ask the library
+      const supabase = await load();
       const { data } = await supabase.auth.getSession();
       return toUser(data.session);
     },
     onChange(listener) {
-      const { data } = supabase.auth.onAuthStateChange((_e, session) => listener(toUser(session)));
-      return () => data.subscription.unsubscribe();
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
     },
     async signUp(email, password) {
+      const supabase = await load();
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -123,10 +177,12 @@ export function createSupabaseAuth(): AuthClient {
       return { ok: true, needsConfirmation: data.session === null };
     },
     async signIn(email, password) {
+      const supabase = await load();
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       return error ? { ok: false, message: friendly(error.message) } : { ok: true };
     },
     async changePassword(current, next) {
+      const supabase = await load();
       const { data } = await supabase.auth.getSession();
       const email = data.session?.user.email;
       if (!email) return { ok: false, message: "Your session has ended. Sign in again." };
@@ -148,6 +204,7 @@ export function createSupabaseAuth(): AuthClient {
       return { ok: false, message: friendly(error.message) };
     },
     async changeEmail(password, newEmail) {
+      const supabase = await load();
       const { data } = await supabase.auth.getSession();
       const email = data.session?.user.email;
       if (!email) return { ok: false, message: "Your session has ended. Sign in again." };
@@ -174,6 +231,7 @@ export function createSupabaseAuth(): AuthClient {
       return error ? { ok: false, message: emailChangeMessage(error.message) } : { ok: true };
     },
     async deleteAccount(password) {
+      const supabase = await load();
       const { data } = await supabase.auth.getSession();
       const email = data.session?.user.email;
       if (!email) return { ok: false, message: "Your session has ended. Sign in again." };
@@ -201,7 +259,9 @@ export function createSupabaseAuth(): AuthClient {
     },
     async signOut() {
       // This device stops getting this account's notifications (the next person may use it).
+      const { removeThisDeviceForCurrentUser } = await import("../core/push.ts");
       await removeThisDeviceForCurrentUser();
+      const supabase = await load();
       await supabase.auth.signOut();
     },
   };

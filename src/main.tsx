@@ -8,15 +8,21 @@ import { AuthProvider } from "./auth/AuthProvider.tsx";
 import { createSupabaseAuth } from "./auth/supabaseClient.ts";
 import { ThemeProvider } from "./ui-kit/themes/ThemeProvider.tsx";
 import { registerServiceWorker } from "./platform/pwa/pwa.ts";
-import { startMonitoring } from "./core/monitoring.ts";
+import { scheduleMonitoring, hasMonitoring } from "./core/monitoring.ts";
+import { startVitals } from "./core/vitals.ts";
 import { installGlobalErrorHandlers } from "./core/globalErrors.ts";
 import { installStaleAppReload } from "./core/staleApp.ts";
 import { ErrorBoundary } from "./ui-kit/index.ts";
+import { isReturning } from "./shell/returning.ts";
 import { trackOrigins } from "./motion/index.ts";
 
 trackOrigins();
+// Someone who has signed in on this device is about to need the app itself: start fetching it now,
+// alongside the sign-in check, instead of after it.
+if (isReturning()) void import("./shell/SignedInApp.tsx");
 registerServiceWorker();
-void startMonitoring();
+scheduleMonitoring();
+if (hasMonitoring()) startVitals();
 installGlobalErrorHandlers();
 installStaleAppReload();
 const authClient = createSupabaseAuth();
