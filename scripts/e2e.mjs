@@ -307,8 +307,16 @@ try {
   await backBox.click();
   await page.keyboard.type("Makes the energy"); // real key presses, like a person typing
   const typed = await backBox.inputValue();
-  if (typed !== "Makes the energy")
-    throw new Error(`The back of the card did not keep its text: "${typed}"`);
+  if (typed !== "Makes the energy") {
+    const state = await page.evaluate(() => ({
+      focus: `${document.activeElement?.tagName} ${document.activeElement?.className}`.slice(0, 80),
+      boxes: [...document.querySelectorAll("textarea")].map((t) => t.value),
+      dialogs: document.querySelectorAll('[role="dialog"]').length,
+    }));
+    throw new Error(
+      `The back of the card did not keep its text: "${typed}" (${JSON.stringify(state)})`,
+    );
+  }
   await page.getByRole("button", { name: "Save flashcard" }).click();
   await expectText("Flashcard saved", "body");
   await page.getByRole("button", { name: "Display" }).click();

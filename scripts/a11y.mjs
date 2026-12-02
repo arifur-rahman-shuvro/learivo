@@ -65,6 +65,8 @@ try {
     const ctx = await browser.newContext({
       viewport: { width, height: 800 },
       reducedMotion: reduce ? "reduce" : "no-preference",
+      // The app's offline worker would answer some requests itself, and WebKit cannot intercept those.
+      serviceWorkers: "block",
     });
     await ctx.addInitScript(
       ([t, m]) => {
