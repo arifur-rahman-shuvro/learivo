@@ -59,6 +59,14 @@ export function Dialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exiting]);
 
+  // The latest onClose, read when Escape is pressed. Depending on it directly would restart the
+  // effect below on every parent render (callers pass a new function each time), pulling focus out
+  // of whatever the person is typing in and back to the dialog.
+  const onCloseRef = useRef(onClose);
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
@@ -67,7 +75,7 @@ export function Dialog({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== "Tab" || !node) return;
@@ -88,7 +96,7 @@ export function Dialog({
       document.removeEventListener("keydown", onKey);
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!render) return null;
   const panel =
