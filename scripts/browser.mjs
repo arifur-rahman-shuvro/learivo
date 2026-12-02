@@ -14,3 +14,16 @@ export function profileFor(profile = {}) {
   void isMobile;
   return rest;
 }
+
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "*",
+  "access-control-allow-methods": "*",
+  "access-control-expose-headers": "*",
+};
+
+/** Answers a mocked network call. WebKit insists on CORS headers for a cross-origin answer. */
+export function reply(route, init) {
+  if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+  return route.fulfill({ ...init, headers: { ...CORS, ...init.headers } });
+}

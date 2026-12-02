@@ -1,7 +1,7 @@
 // Opens the built app in a real browser at phone width, in every theme and mode, and runs the
 // accessibility checks including colour contrast (which jsdom cannot do), plus a tap-target
 // size check. Only the sign-in screen is reachable without an account. Run after `pnpm build`.
-import { engine } from "./browser.mjs";
+import { engine, reply } from "./browser.mjs";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
@@ -75,7 +75,7 @@ try {
     );
     // The project settings answer says Google sign-in is on, so its button is on screen and checked too.
     await ctx.route("**/auth/v1/settings", (r) =>
-      r.fulfill({
+      reply(r, {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({ external: { google: true, email: true } }),
@@ -113,14 +113,14 @@ try {
     // Signed-in screens: the account service is answered by a stand-in (empty account), so the
     // screens render their empty state. Nothing leaves the test browser.
     await ctx.route("**/auth/v1/**", (r) =>
-      r.fulfill({
+      reply(r, {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(r.request().url().includes("/user") ? user : session),
       }),
     );
     await ctx.route("**/rest/v1/**", (r) =>
-      r.fulfill({
+      reply(r, {
         status: 200,
         contentType: "application/json",
         headers: { "content-range": "0-0/0" },

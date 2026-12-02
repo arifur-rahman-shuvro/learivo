@@ -41,7 +41,7 @@ const expectText = async (text, scope = "main") => {
     const live = await page
       .evaluate(() =>
         [...document.querySelectorAll('[role="dialog"], [role="alert"], [role="status"]')]
-          .map((e) => `${e.getAttribute("role")}: ${e.textContent.trim().slice(0, 200)}`)
+          .map((e) => `${e.getAttribute("role")}: ${e.textContent.trim().slice(0, 700)}`)
           .join(" | "),
       )
       .catch(() => "");
@@ -92,7 +92,7 @@ try {
   await expectText("Percentage");
   const result = await page.locator("main").innerText();
   if (!/Score\s+3 \/ 3/.test(result) || !/Percentage\s+100%/.test(result)) {
-    throw new Error(`Result screen did not show 3 of 3 correct: ${result.slice(0, 200)}`);
+    throw new Error(`Result screen did not show 3 of 3 correct: ${result.slice(0, 700)}`);
   }
 
   step = "the session shows in Insights";
@@ -159,7 +159,7 @@ try {
   await expectText("Percentage");
   const exam = await page.locator("main").innerText();
   if (!/Score\s+3 \/ 4\s+Percentage\s+75%/.test(exam) || !/Wrong\s+1\b/.test(exam)) {
-    throw new Error(`Exam result was not 3 of 4 with 1 wrong: ${exam.slice(0, 200)}`);
+    throw new Error(`Exam result was not 3 of 4 with 1 wrong: ${exam.slice(0, 700)}`);
   }
   await page.getByRole("button", { name: "Practice missed questions" }).waitFor();
 
