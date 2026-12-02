@@ -94,5 +94,16 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/focus_check.sql
       - name: Schema security audit
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/schema_audit_check.sql
+      - name: Grants on a database without Supabase default privileges
+        run: |
+          # Default privileges belong to one database, so a second database starts without them.
+          # The roles already exist from the first step. Migrations that need pg_cron (the push
+          # schedule) cannot run on plain Postgres and are left out, as in the first step.
+          createdb nodefaults
+          grep -v -e "alter default privileges" -e "^create role" supabase/tests/local_stub.sql > /tmp/stub_nodefaults.sql
+          echo "do \$\$ begin if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if; end \$\$;" > /tmp/roles.sql
+          export PGDATABASE=nodefaults
+          psql -v ON_ERROR_STOP=1 -q -f /tmp/roles.sql -f /tmp/stub_nodefaults.sql $(for f in $(grep -L pg_cron supabase/migrations/*.sql); do printf -- '-f %s ' "$f"; done)
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/grants_check.sql
       - name: Answer spec checks
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/answer_spec_check.sql

@@ -41,6 +41,7 @@ Brand images are built from code, not edited by hand: `node scripts/brand.mjs` (
 | `docs/DESIGN_SYSTEM.md` | Themes, tokens, slots, brand and accessibility rules                                      |
 | `docs/OPERATIONS.md`    | Backup and restore, sign-in setup, offline behaviour, security, release and rollback      |
 | `docs/RUNBOOK.md`       | Backup job secrets, restore steps, drill and load-test results                            |
+| `docs/QA.md`            | Device and browser checks: what CI covers and the real-phone checklist                    |
 | `docs/MIGRATIONS.md`    | Every database migration and how to undo it                                               |
 | `docs/reports/`         | The visual asset audit and production blueprint (PDF and Markdown)                        |
 
