@@ -231,7 +231,13 @@ async function tabWalk(page, route) {
       const marked = cs.outlineStyle !== "none" || cs.boxShadow !== "none";
       const name = `${el.tagName.toLowerCase()} ${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 25)}`;
       const r = el.getBoundingClientRect();
-      return { id: name + `@${Math.round(r.x)},${Math.round(r.y)}`, name, marked };
+      const all = [
+        ...document.querySelectorAll(
+          "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])",
+        ),
+      ].filter((e) => e.getClientRects().length > 0);
+      const atEnd = all[all.length - 1] === el;
+      return { id: name + `@${Math.round(r.x)},${Math.round(r.y)}`, name, marked, atEnd };
     });
     if (!info) {
       if (i === 0 && !retried) {
@@ -242,6 +248,7 @@ async function tabWalk(page, route) {
       break; // focus left the page: the walk is over
     }
     if (info.id === last) {
+      if (info.atEnd) break; // some browsers stay on the last control instead of leaving the page
       if (++stuck >= 3) {
         problems.push(`${route}: keyboard trap at ${info.name}`);
         return;
