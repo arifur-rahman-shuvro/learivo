@@ -1,6 +1,7 @@
 // Two devices, one account, the real STAGING project: device A saves a question, device B must see it,
-// B edits it, A must see the edit, A deletes it, B must see it gone. The test account is created for
-// the run and deleted at the end. Never point this at production (the URL is checked).
+// B edits it, A must see the edit, A deletes it, B must see it gone. It uses a fixed test account that
+// exists only on the staging project (staging asks for email confirmation, so one cannot be made per
+// run). The account owns nothing but the one question made here. Never point this at production.
 import { createClient } from "@supabase/supabase-js";
 
 const STAGING = "jnksqmxftjvxueharyhm";
@@ -11,8 +12,8 @@ if (!key) throw new Error("SUPABASE_KEY (the public publishable key of staging) 
 
 const device = () =>
   createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-const email = `sync-${Date.now()}-${Math.floor(Math.random() * 1e6)}@mailinator.com`;
-const password = `Sync-${Math.random().toString(36).slice(2)}-Aa1!`;
+const email = "sync-check@learivo-staging.invalid";
+const password = "staging-sync-check-only-8431";
 const a = device();
 const b = device();
 const must = (r, what) => {
@@ -29,17 +30,11 @@ async function eventually(what, fn) {
   throw new Error(`Device B never saw: ${what}`);
 }
 
-let user = null;
+let rowId = null;
 try {
-  const up = await a.auth.signUp({ email, password });
-  must(up, "sign up");
-  if (!up.data.session) {
-    throw new Error(
-      "Sign-up gave no session: staging asks for email confirmation, so a test account cannot be made. Turn confirmation off on staging only.",
-    );
-  }
-  user = up.data.user;
+  must(await a.auth.signInWithPassword({ email, password }), "device A sign in");
   must(await b.auth.signInWithPassword({ email, password }), "device B sign in");
+  const user = (await a.auth.getUser()).data.user;
 
   const row = must(
     await a
@@ -54,6 +49,7 @@ try {
       .single(),
     "device A save",
   );
+  rowId = row.id;
   const stemOnB = async () =>
     (await b.from("questions").select("stem").eq("id", row.id).maybeSingle()).data?.stem;
   await eventually("the new question", async () => (await stemOnB())?.startsWith("Sync check"));
@@ -76,11 +72,5 @@ try {
   await eventually("the delete", async () => (await stemOnB()) === undefined);
   console.log("Two-device sync passed on staging: save, edit, delete and privacy all agree.");
 } finally {
-  if (user) {
-    const gone = await a.rpc("delete_my_account");
-    if (gone.error)
-      console.error(
-        `Cleanup failed (delete the test account ${email} on staging): ${gone.error.message}`,
-      );
-  }
+  if (rowId) await a.from("questions").delete().eq("id", rowId); // leave nothing behind, even after a failure
 }
