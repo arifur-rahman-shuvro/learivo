@@ -18,7 +18,7 @@ Safari on a real iPhone (touch, keyboard, home-screen install, notifications), S
 2. Menu (three dots) > Add to Home screen > Install. Open it from the icon: it should open full screen with no address bar.
 3. Practise: start a 5-question session, answer all, finish. Check the result screen.
 4. Turn on aeroplane mode. Open Practise again: it should still work. Answer one question, then turn aeroplane mode off and wait a few seconds: the sync dot should clear.
-5. Study > PDF reader: import a small PDF, turn pages, select a line, highlight it, close and reopen.
+5. Study > PDF reader: import a small PDF, turn pages, select a line, highlight it, close and reopen. Then tap the pen icon: choose Highlight and an orange colour and select a line; choose Pen, write a word with your finger, tap Undo, write again, use Eraser on it, close and reopen the book to see the writing kept. If you have a stylus, turn Finger writes off and check the stylus writes while a finger scrolls.
 6. Rotate the phone sideways on the Practise screen: nothing should be cut off.
 7. Settings > Notifications: turn reminders on and allow when asked. Tell me if you get one at the set time.
 8. TalkBack (Settings > Accessibility > TalkBack): swipe through Home and one question. Tell me anything that is read wrongly or skipped.

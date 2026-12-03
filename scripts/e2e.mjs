@@ -349,9 +349,53 @@ try {
   await expectText("4 / 8", "body");
   await page.getByLabel("Go to page").fill("1");
   await page.waitForSelector("[data-highlight]");
+
+  step = "PDF reader: Highlight mode (orange), pen writing kept after reload, eraser";
+  await page.getByRole("button", { name: "Mark up: highlight and write" }).click();
+  await page.getByRole("button", { name: "Highlight", exact: true }).click();
+  await page.getByRole("button", { name: "Highlight colour: orange" }).click();
+  await select("Line 2");
+  await page.waitForFunction(
+    () => document.querySelectorAll("[data-highlight]").length >= 2,
+    null,
+    {
+      timeout: 8000,
+    },
+  );
+  await page.getByRole("button", { name: "Pen", exact: true }).click();
+  await page.getByRole("button", { name: "Pen colour: red" }).click();
+  await page.addScriptTag({ content: readFileSync("node_modules/axe-core/axe.min.js", "utf8") }); // the reload dropped it
+  await axeProblems("mark up tools, pen");
+  const ink = await page.locator("[data-page='1'] .pdf-ink").boundingBox();
+  const y0 = Math.max(ink.y, 0) + 140;
+  await page.mouse.move(ink.x + ink.width * 0.2, y0);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++)
+    await page.mouse.move(ink.x + ink.width * (0.2 + i * 0.05), y0 + Math.sin(i) * 12);
+  await page.mouse.up();
+  await page.waitForSelector("[data-stroke]");
+  await page.waitForTimeout(900);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByLabel("Go to page").fill("1");
+  await page.waitForSelector("[data-stroke]");
+  const kept = await page.locator("[data-highlight]").count();
+  if (kept < 2) throw new Error(`Highlights were not kept after reload (${kept})`);
+  await page.getByRole("button", { name: "Mark up: highlight and write" }).click();
+  await page.getByRole("button", { name: "Eraser", exact: true }).click();
+  // Press the eraser on the first point of the line, which is certainly on it.
+  const start = await page.evaluate(() => {
+    const d = document.querySelector("[data-stroke]").getAttribute("d");
+    const [, x, y] = d.match(/^M ([\d.]+) ([\d.]+)/);
+    const r = document.querySelector("[data-page='1'] .pdf-ink").getBoundingClientRect();
+    return { x: r.left + Number(x), y: r.top + Number(y) };
+  });
+  await page.mouse.click(start.x, start.y);
+  await page.waitForFunction(() => !document.querySelector("[data-stroke]"), null, {
+    timeout: 5000,
+  });
   await page.getByRole("button", { name: "Back to your PDFs" }).click();
   await expectText("sample");
-  await expectText("1 highlight", "main");
+  await expectText("2 highlights", "main");
 
   step = "PDF reader: a locked PDF asks for its password";
   await page.getByTestId("pdf-file").setInputFiles("e2e/fixtures/locked.pdf");

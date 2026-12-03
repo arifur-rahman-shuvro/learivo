@@ -8,7 +8,7 @@ export interface Rect {
   h: number;
 }
 
-export const HIGHLIGHT_COLORS = ["yellow", "green", "blue", "pink"] as const;
+export const HIGHLIGHT_COLORS = ["yellow", "green", "blue", "pink", "orange", "purple"] as const;
 export type HighlightColor = (typeof HIGHLIGHT_COLORS)[number];
 
 export interface Highlight {
@@ -19,6 +19,23 @@ export interface Highlight {
   text: string;
   color: HighlightColor;
   note: string;
+  createdAt: string;
+}
+
+export const PEN_COLORS = ["black", "blue", "red", "green", "purple"] as const;
+export type PenColor = (typeof PEN_COLORS)[number];
+/** Pen thickness as a fraction of the page width, so it scales with zoom. */
+export const PEN_WIDTHS = { thin: 0.0016, medium: 0.003, thick: 0.0065 } as const;
+export type PenWidth = keyof typeof PEN_WIDTHS;
+export const MAX_STROKES = 5000;
+
+/** A freehand pen line on a page. Points are fractions (0 to 1) of the page's width and height. */
+export interface Stroke {
+  id: string;
+  page: number;
+  color: PenColor;
+  width: PenWidth;
+  points: [number, number][];
   createdAt: string;
 }
 
@@ -57,6 +74,8 @@ export interface BookMeta {
   state: ReaderState;
   bookmarks: Bookmark[];
   highlights: Highlight[];
+  /** Pen writing and drawing; missing on books saved before the pen existed. */
+  strokes?: Stroke[];
   /** A small JPEG of page 1 as a data address, or null. */
   cover: string | null;
 }
