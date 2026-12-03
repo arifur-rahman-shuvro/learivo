@@ -63,3 +63,9 @@ Built and checked here (unit and component tests at the time 791; now more than 
 - **Keyboard:** the accessibility run now presses Tab through every signed-in screen (including each game) and fails on a keyboard trap in every browser, and in Chromium also on a screen with fewer than three reachable controls or a control with no visible focus (Firefox and Safari choose for themselves which controls Tab visits). Games already had keyboard controls (arrow keys, A/D, Space, buttons); this checks they stay reachable.
 - **Two devices:** `scripts/sync-check.mjs` and `.github/workflows/sync-check.yml` sign in with a fixed staging-only test account (staging asks for email confirmation, so one cannot be made per run), save a question on device A, check device B sees it, edit on B, delete on A, check a signed-out device cannot read it, then clean up. It runs nightly and on demand, not on pull requests (it needs a live project). Not yet run: the first run on GitHub is the real test; if staging asks for email confirmation the run says so.
 - Already in place and unchanged: 12 sample questions, the Getting started list, empty states with a next action.
+
+## Owner actions, 2026-12-03
+
+- Sentry: the owner reports the real-event check and the alert rule are done (reported by the owner, not checked by the assistant).
+- Making `browsers (firefox)` and `browsers (webkit)` required checks: decided against for now, because a flaky runner would block merges. They still run on every pull request and the assistant reads them before merging.
+- Still open: a real iPhone run of the `docs/QA.md` checklist and a few real-user tests.
