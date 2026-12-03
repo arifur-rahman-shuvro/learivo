@@ -72,6 +72,15 @@ describe("PDF library", () => {
     await screen.findByRole("group", { name: "Page 1" });
   });
 
+  it("warns when a PDF looks like a scan, and keeps it without opening it", async () => {
+    const { store, go } = await setup({ engine: { texts: ["", "", "", "", "", ""] } });
+    await screen.findByText("No PDFs yet");
+    fireEvent.change(screen.getByTestId("pdf-file"), { target: { files: [pdfFile("Scan.pdf")] } });
+    expect((await screen.findByRole("status")).textContent).toMatch(/looks like a scan/);
+    expect(await store.list()).toHaveLength(1);
+    expect(go).not.toHaveBeenCalled();
+  });
+
   it("refuses files that are not PDFs, empty or damaged, and says why", async () => {
     const { store } = await setup({ engine: { damaged: true } });
     await screen.findByText("No PDFs yet");

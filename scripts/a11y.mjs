@@ -189,6 +189,7 @@ try {
       await page.waitForSelector("h1");
       await page.waitForTimeout(600);
       await checkScreen(page, `${theme}/${mode} ${route}`);
+      if (theme === "default" && mode === "light" && width === 360) await tabWalk(page, route);
     }
     // Study: a running timer, the stats and history views, and the settings dialog.
     await page.evaluate(() => (location.hash = "#/focus"));
@@ -212,6 +213,47 @@ try {
 } finally {
   await browser.close();
   stop();
+}
+
+/** Walks the screen with the Tab key: focus must keep moving (no trap) and must show where it is. */
+async function tabWalk(page, route) {
+  await page.evaluate(() => document.activeElement?.blur());
+  const seen = new Set();
+  let stuck = 0;
+  let last = "";
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press("Tab");
+    const info = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const cs = getComputedStyle(el);
+      const marked = cs.outlineStyle !== "none" || cs.boxShadow !== "none";
+      const name = `${el.tagName.toLowerCase()} ${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 25)}`;
+      const r = el.getBoundingClientRect();
+      const all = [
+        ...document.querySelectorAll(
+          "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])",
+        ),
+      ].filter((e) => e.getClientRects().length > 0);
+      const atEnd = all[all.length - 1] === el;
+      return { id: name + `@${Math.round(r.x)},${Math.round(r.y)}`, name, marked, atEnd };
+    });
+    if (!info) continue; // focus went to the browser or the page itself; the next Tab wraps round
+    if (info.id === last) {
+      if (info.atEnd) break; // some browsers stay on the last control instead of leaving the page
+      if (++stuck >= 3) {
+        problems.push(`${route}: keyboard trap at ${info.name}`);
+        return;
+      }
+    } else stuck = 0;
+    last = info.id;
+    if (!info.marked && BROWSER === "chromium")
+      problems.push(`${route}: no visible focus on ${info.name}`);
+    seen.add(info.id);
+  }
+  // Firefox and Safari decide for themselves which controls Tab visits, so the count is only held to in Chromium.
+  if (seen.size < 3 && BROWSER === "chromium")
+    problems.push(`${route}: Tab reached only ${seen.size} controls`);
 }
 
 async function checkScreen(page, label) {

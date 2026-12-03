@@ -37,6 +37,7 @@ export default function Library({
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
+  const [notes, setNotes] = useState<string[]>([]);
   const [rename, setRename] = useState<BookMeta | null>(null);
   const [name, setName] = useState("");
   const [remove, setRemove] = useState<BookMeta | null>(null);
@@ -51,13 +52,15 @@ export default function Library({
     if (!files || files.length === 0) return;
     setBusy(true);
     setProblems([]);
+    setNotes([]);
     keepStorage();
-    const { added, skipped } = await importBooks([...files], store, engine);
+    const { added, skipped, notes: warned } = await importBooks([...files], store, engine);
     setBusy(false);
     setProblems(skipped);
+    setNotes(warned);
     if (input.current) input.current.value = "";
     await onChanged();
-    if (added.length === 1 && skipped.length === 0) onOpen(added[0]!.id);
+    if (added.length === 1 && skipped.length === 0 && warned.length === 0) onOpen(added[0]!.id);
     else if (added.length > 0) showToast(`${added.length} PDFs added`);
   }
 
@@ -152,6 +155,15 @@ export default function Library({
       {problems.length > 0 && (
         <div role="alert" className="lv-card flex flex-col gap-1 border-danger p-3 text-sm">
           {problems.map((p) => (
+            <p key={p} className="m-0">
+              {p}
+            </p>
+          ))}
+        </div>
+      )}
+      {notes.length > 0 && (
+        <div role="status" className="lv-card flex flex-col gap-1 p-3 text-sm">
+          {notes.map((p) => (
             <p key={p} className="m-0">
               {p}
             </p>
