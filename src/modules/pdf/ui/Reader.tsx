@@ -325,6 +325,7 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
         pendingLeft.current =
           (el.scrollLeft + el.clientWidth / 2) * (s.target / s.zoom) - el.clientWidth / 2;
         setZoom(s.target);
+        setRenderZoom(s.target); // draw sharp straight away: the fingers have already settled it
       }
     };
     el.addEventListener("touchstart", down, { passive: true });

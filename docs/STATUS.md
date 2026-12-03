@@ -10,7 +10,7 @@ Built and in use: the question bank, practice and exams, review (revision, mista
 
 ## How things were checked
 
-- **Run by the assistant, every push:** format, lint, typecheck, unit and component tests (1203), build, environment/header check, end-to-end flows in a real browser against in-memory data, accessibility scan (axe, WCAG 2.1 AA) of the landing, sign-in and signed-in screens (including Study with a running timer, Mini games and each Review page) in six theme/mode combinations at 360 px, a design audit of screens and dialogs, the exam PDF check (including Bangla text), SQL checks for row-level security and answer rules, and a coverage floor.
+- **Run by the assistant, every push:** format, lint, typecheck, unit and component tests (1206), build, environment/header check, end-to-end flows in a real browser against in-memory data, accessibility scan (axe, WCAG 2.1 AA) of the landing, sign-in and signed-in screens (including Study with a running timer, Mini games and each Review page) in six theme/mode combinations at 360 px, a design audit of screens and dialogs, the exam PDF check (including Bangla text), SQL checks for row-level security and answer rules, and a coverage floor.
 - **Reported passed by the owner, not run by the assistant** (no logs or screenshots supplied): offline editing and sync on a real phone, deleting a throwaway account, two accounts that cannot see each other's data, a real AI call with the owner's key, Firefox and Safari, Supabase Site URL and redirect, password-reset email, change email, Google sign-in, Gmail sender, install and offline use on the phone, exam PDF on the phone, a restore drill with the app's backup file, and the introduction page on a phone.
 - **Not verified by anyone:** the AI-decides plan with a real AI (the flow is tested with a fake AI only: plan reading, batching, retry, prompts); a timed restore of the full database from the weekly backup on a computer; many students on one database; 100,000 questions on a low-end phone; two real devices editing offline at the same time; the live site's headers seen from outside GitHub's runner; link previews in WhatsApp or Facebook; the install dialog with screenshots; screen-reader use; a penetration test.
 - **Local measurements** (not the real project): 50,000 questions and 200,000 answers for one student, list and search under 25 ms, a dump and restore of 250,000 rows matching exactly. Details in `RUNBOOK.md`.
@@ -74,3 +74,9 @@ Built and checked here (unit and component tests at the time 791; now more than 
 
 - Dedicated **Highlight** mode with six colours, **Pen** (five colours, three thicknesses), **Eraser** and **Undo** in the PDF reader; writing is saved with the book on the device.
 - Checked: unit tests, and a real Chromium run that selects text in Highlight mode, writes with the mouse, reloads (writing and highlights kept) and erases. A real stylus was not tested: whether a stylus writes while a finger scrolls (Finger writes off) depends on the phone and browser, so please try it. Pressure and palm rejection are not handled yet. Writing is not exported into the PDF file.
+
+## PDF reader speed and scans (2026-12-03)
+
+- Scanned PDFs with JPEG 2000 or JBIG2 pictures came out as blank pages (pdf.js had no wasm decoders). Fixed: the decoders, character maps and fonts are now served from the site, `'wasm-unsafe-eval'` was added to the script policy, and `pnpm pdfdata` (in CI) checks a JPEG 2000 scan draws under the real headers.
+- Drawing is queued, pauses in a fast scroll, pinch no longer re-lays-out on every finger movement, and redraws no longer flash blank. Numbers and limits: `docs/PDF_READER.md`, "Speed".
+- Not checked: a real phone. The numbers come from a slowed desktop Chromium.

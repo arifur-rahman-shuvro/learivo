@@ -63,8 +63,9 @@ describe("security headers", () => {
 
   it("lets only our own scripts run", () => {
     const script = directive("script-src");
-    expect(script).toBe("script-src 'self'");
-    expect(csp).not.toMatch(/unsafe-eval/);
+    // Only our own files, plus WebAssembly (pdf.js decodes JPEG 2000 / JBIG2 scans with it). Never eval of text.
+    expect(script).toBe("script-src 'self' 'wasm-unsafe-eval'");
+    expect(csp).not.toMatch(/'unsafe-eval'/);
     expect(directive("object-src")).toBe("object-src 'none'");
     expect(directive("base-uri")).toBe("base-uri 'self'");
     expect(directive("frame-ancestors")).toBe("frame-ancestors 'none'");

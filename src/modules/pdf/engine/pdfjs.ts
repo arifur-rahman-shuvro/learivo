@@ -33,7 +33,12 @@ export const pdfjsEngine: PdfEngine = {
     const task = pdfjs.getDocument({
       data: new Uint8Array(data),
       password,
-      // No remote fonts or maps: the page's security rules allow files from this site only.
+      // Data files come from this site only (the page's security rules allow nothing else): the
+      // decoders for JPEG 2000 / JBIG2 scans, character maps and standard fonts. See vite.config.ts.
+      wasmUrl: `${import.meta.env.BASE_URL}pdfjs/wasm/`,
+      cMapUrl: `${import.meta.env.BASE_URL}pdfjs/cmaps/`,
+      cMapPacked: true,
+      standardFontDataUrl: `${import.meta.env.BASE_URL}pdfjs/standard_fonts/`,
       useSystemFonts: true,
     });
     let pdf;

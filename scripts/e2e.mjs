@@ -327,8 +327,24 @@ try {
       await page.getByText("Night", { exact: true }).click();
     });
   await page.keyboard.press("Escape");
-  const filter = await page.locator("[data-page='1'] canvas").evaluate((c) => c.style.filter);
-  if (!filter.includes("invert")) throw new Error("Night mode did not change the page");
+  // Night is either a live filter (Safari) or baked into the picture (Chrome, Firefox): the page,
+  // white before, must now be mostly dark.
+  await page
+    .waitForFunction(() => {
+      const c = document.querySelector("[data-page='1'] canvas");
+      if (c.style.filter.includes("invert")) return true;
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      let sum = 0;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4 * 97) {
+        sum += d[i];
+        n++;
+      }
+      return sum / n < 110;
+    })
+    .catch(() => {
+      throw new Error("Night mode did not change the page");
+    });
   await page.waitForTimeout(700); // let the closing dialog finish fading
   await axeProblems("night reader");
   await select("Line 2");

@@ -3,6 +3,9 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { createHash } from "node:crypto";
+import { cpSync, existsSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, normalize, sep } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { themeToCss } from "./src/ui-kit/themes/css.ts";
 import { motionToCss } from "./src/motion/tokens.ts";
@@ -14,6 +17,60 @@ function themeCss(): Plugin {
     name: "learivo-theme-css",
     resolveId: (source) => (source === id ? "\0" + id : null),
     load: (loaded) => (loaded === "\0" + id ? themeToCss() + "\n" + motionToCss() : null),
+  };
+}
+
+/**
+ * pdf.js needs three sets of data files to draw some PDFs: wasm decoders (JPEG 2000 and JBIG2 scans,
+ * colour profiles), character maps and standard fonts. Without them such pages come out blank or with
+ * wrong letters. They are served from this site (the security rules allow nothing else) under /pdfjs/,
+ * straight from the installed pdfjs-dist so the versions always match. The small wasm files are in the
+ * build list, so the offline copy has them; the larger maps and fonts are fetched when a PDF needs them.
+ */
+function pdfjsData(): Plugin {
+  const root = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
+  const wasm = ["jbig2.wasm", "openjpeg.wasm", "qcms_bg.wasm"];
+  const types: Record<string, string> = {
+    ".wasm": "application/wasm",
+    ".bcmap": "application/octet-stream",
+  };
+  return {
+    name: "learivo-pdfjs-data",
+    configureServer(server) {
+      server.middlewares.use("/pdfjs/", (req, res, next) => {
+        const rel = normalize(decodeURIComponent((req.url ?? "").split("?")[0] ?? "")).replace(
+          /^[/\\]+/,
+          "",
+        );
+        const [dir] = rel.split(sep);
+        const file = join(root, rel);
+        if (
+          !["wasm", "cmaps", "standard_fonts"].includes(dir ?? "") ||
+          !file.startsWith(root + sep)
+        )
+          return next();
+        if (!existsSync(file) || !statSync(file).isFile()) return next();
+        const ext = file.slice(file.lastIndexOf("."));
+        res.setHeader("Content-Type", types[ext] ?? "application/octet-stream");
+        res.end(readFileSync(file));
+      });
+    },
+    generateBundle() {
+      for (const name of wasm) {
+        this.emitFile({
+          type: "asset",
+          fileName: `pdfjs/wasm/${name}`,
+          source: readFileSync(join(root, "wasm", name)),
+        });
+      }
+    },
+    writeBundle(options) {
+      const out = options.dir ?? "dist";
+      for (const dir of ["cmaps", "standard_fonts"]) {
+        if (existsSync(join(root, dir)))
+          cpSync(join(root, dir), join(out, "pdfjs", dir), { recursive: true });
+      }
+    },
   };
 }
 
@@ -50,7 +107,7 @@ function assetManifest(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), themeCss(), assetManifest()],
+  plugins: [react(), tailwindcss(), themeCss(), pdfjsData(), assetManifest()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
