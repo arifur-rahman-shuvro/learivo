@@ -143,3 +143,11 @@
 .pdf-ink[data-tool="eraser"] {
   cursor: cell;
 }
+
+/* Keep each page's layout and painting to itself, and skip the blending layer when nothing is on it. */
+.pdf-page {
+  contain: strict;
+}
+.pdf-marks:empty {
+  display: none;
+}

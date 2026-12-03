@@ -33,7 +33,12 @@ export const pdfjsEngine: PdfEngine = {
     const task = pdfjs.getDocument({
       data: new Uint8Array(data),
       password,
-      // No remote fonts or maps: the page's security rules allow files from this site only.
+      // Data files come from this site only (the page's security rules allow nothing else): the
+      // decoders for JPEG 2000 / JBIG2 scans, character maps and standard fonts. See vite.config.ts.
+      wasmUrl: `${import.meta.env.BASE_URL}pdfjs/wasm/`,
+      cMapUrl: `${import.meta.env.BASE_URL}pdfjs/cmaps/`,
+      cMapPacked: true,
+      standardFontDataUrl: `${import.meta.env.BASE_URL}pdfjs/standard_fonts/`,
       useSystemFonts: true,
     });
     let pdf;
@@ -58,19 +63,43 @@ export const pdfjsEngine: PdfEngine = {
       const base = page.getViewport({ scale: 1 });
       return {
         size: { width: base.width, height: base.height },
-        draw(canvas, scale, dpr) {
+        draw(canvas, scale, dpr, opts) {
           const viewport = page.getViewport({ scale });
-          canvas.width = Math.floor(viewport.width * dpr);
-          canvas.height = Math.floor(viewport.height * dpr);
-          const ctx = canvas.getContext("2d");
-          if (!ctx) return job(Promise.resolve(), () => undefined);
-          const task = page.render({
-            canvas,
-            canvasContext: ctx,
-            viewport,
-            transform: dpr === 1 ? undefined : [dpr, 0, 0, dpr, 0, 0],
+          const w = Math.max(1, Math.floor(viewport.width * dpr));
+          const h = Math.max(1, Math.floor(viewport.height * dpr));
+          const transform = dpr === 1 ? undefined : ([dpr, 0, 0, dpr, 0, 0] as number[]);
+          const filter = opts?.filter;
+          if (!filter && !opts?.keepOld) {
+            // A page not yet on screen: draw straight into it, which is the cheapest way.
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d", { alpha: false });
+            if (!ctx) return job(Promise.resolve(), () => undefined);
+            const direct = page.render({ canvas, canvasContext: ctx, viewport, transform });
+            return job(direct.promise, () => direct.cancel());
+          }
+          // Redrawing a page that is showing (zoom, theme), or baking in a colour filter: draw out of
+          // sight and copy the finished picture over in one go, so the page never goes blank.
+          const off = document.createElement("canvas");
+          off.width = w;
+          off.height = h;
+          const octx = off.getContext("2d", { alpha: false });
+          if (!octx) return job(Promise.resolve(), () => undefined);
+          const task = page.render({ canvas: off, canvasContext: octx, viewport, transform });
+          const done = task.promise.then(() => {
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d", { alpha: false });
+            if (ctx) {
+              if (filter) ctx.filter = filter;
+              ctx.drawImage(off, 0, 0);
+            }
+            off.width = off.height = 0; // let go of the memory at once
           });
-          return job(task.promise, () => task.cancel());
+          return job(done, () => {
+            task.cancel();
+            off.width = off.height = 0;
+          });
         },
         text(container, scale) {
           container.replaceChildren();

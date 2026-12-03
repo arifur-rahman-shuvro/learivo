@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from "react";
 import type { Highlight, PenColor, PenWidth, ReaderTheme, Rect, Stroke } from "../domain/model.ts";
 import { InkLayer, type InkTool } from "./InkLayer.tsx";
 import type { DocHandle, Job, PageHandle } from "../engine/types.ts";
+import { rankOf, schedule } from "../engine/renderQueue.ts";
 import { searchRects } from "./marks.ts";
 
 export const HIGHLIGHT_CSS: Record<Highlight["color"], string> = {
@@ -19,8 +20,12 @@ export const THEME_FILTER: Record<ReaderTheme, string> = {
   night: "invert(0.92) hue-rotate(180deg) brightness(0.95)",
 };
 
-/** Cap on canvas pixels so a big zoom cannot run a phone out of memory. */
-const MAX_PIXELS = 12_000_000;
+/** Cap on canvas pixels so a big zoom cannot run a phone out of memory (and stay quick to draw). */
+const MAX_PIXELS = 8_000_000;
+
+/** Night and sepia are baked into the picture where the browser can do it: a live filter on a big canvas slows scrolling. */
+const CAN_BAKE =
+  typeof CanvasRenderingContext2D !== "undefined" && "filter" in CanvasRenderingContext2D.prototype;
 
 interface Props {
   doc: DocHandle;
@@ -77,11 +82,12 @@ export const PageView = memo(function PageView({
   const layer = useRef<HTMLDivElement>(null);
   const marks = useRef<HTMLDivElement>(null);
   const handle = useRef<PageHandle | null>(null);
-  const drawn = useRef<number>(0);
+  const drawn = useRef("");
+  const texted = useRef(0);
   const find = useRef({ query, activeHit });
   find.current = { query, activeHit };
 
-  // Draw when near the screen (and again when the zoom changes); let go of the picture when far away.
+  // Draw when near the screen (and again when the zoom or theme changes); let go of the picture when far away.
   useEffect(() => {
     const c = canvas.current;
     const t = layer.current;
@@ -90,10 +96,15 @@ export const PageView = memo(function PageView({
       c.width = 0;
       c.height = 0;
       t.replaceChildren();
-      drawn.current = 0;
+      drawn.current = "";
+      texted.current = 0;
       return;
     }
-    if (drawn.current === scale) return;
+    const key = `${scale}|${CAN_BAKE ? theme : ""}`;
+    const needDraw = drawn.current !== key;
+    const needText = texted.current !== scale;
+    const keepOld = drawn.current !== ""; // already showing this page: swap, do not blank
+    if (!needDraw && !needText) return;
     let stop = false;
     const jobs: Job[] = [];
     void doc.page(n).then(
@@ -101,22 +112,33 @@ export const PageView = memo(function PageView({
         if (stop) return;
         handle.current = p;
         onSize(n, p.size.width, p.size.height);
-        let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const px = p.size.width * scale * dpr * (p.size.height * scale * dpr);
-        if (px > MAX_PIXELS) dpr *= Math.sqrt(MAX_PIXELS / px);
-        const draw = p.draw(c, scale, dpr);
-        const text = p.text(t, scale);
-        jobs.push(draw, text);
-        void draw.done.then(
-          () => {
-            if (!stop) drawn.current = scale;
-          },
-          () => !stop && onFail(n),
-        );
-        void text.done.then(
-          () => !stop && paintSearch(),
-          () => undefined,
-        );
+        if (needDraw) {
+          let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+          const px = p.size.width * scale * dpr * (p.size.height * scale * dpr);
+          if (px > MAX_PIXELS) dpr *= Math.sqrt(MAX_PIXELS / px);
+          const filter = CAN_BAKE && theme !== "light" ? THEME_FILTER[theme] : undefined;
+          const draw = schedule(rankOf(n), () => p.draw(c, scale, dpr, { filter, keepOld }));
+          jobs.push(draw);
+          void draw.done.then(
+            () => {
+              if (!stop) drawn.current = key;
+            },
+            () => !stop && onFail(n),
+          );
+        }
+        if (needText) {
+          // The words behind the picture are only needed to select and search, so they come after it.
+          const text = schedule(rankOf(n, 5), () => p.text(t, scale));
+          jobs.push(text);
+          void text.done.then(
+            () => {
+              if (stop) return;
+              texted.current = scale;
+              paintSearch();
+            },
+            () => undefined,
+          );
+        }
       },
       () => !stop && onFail(n),
     );
@@ -125,7 +147,7 @@ export const PageView = memo(function PageView({
       jobs.forEach((j) => j.cancel());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc, n, live, scale]);
+  }, [doc, n, live, scale, theme]);
 
   // Search marks: boxes over the words found on this page.
   function paintSearch() {
@@ -160,35 +182,39 @@ export const PageView = memo(function PageView({
       <canvas
         ref={canvas}
         className="pdf-canvas"
-        style={{ filter: THEME_FILTER[theme] }}
+        style={{ filter: CAN_BAKE ? undefined : THEME_FILTER[theme] }}
         aria-hidden
       />
-      <div className="pdf-hl" aria-hidden>
-        {highlights.map((h) =>
-          h.rects.map((r, i) => (
-            <div
-              key={`${h.id}-${i}`}
-              data-highlight={h.id}
-              style={{ ...pos(r), background: HIGHLIGHT_CSS[h.color] }}
-            />
-          )),
-        )}
-      </div>
+      {highlights.length > 0 && (
+        <div className="pdf-hl" aria-hidden>
+          {highlights.map((h) =>
+            h.rects.map((r, i) => (
+              <div
+                key={`${h.id}-${i}`}
+                data-highlight={h.id}
+                style={{ ...pos(r), background: HIGHLIGHT_CSS[h.color] }}
+              />
+            )),
+          )}
+        </div>
+      )}
       <div ref={marks} className="pdf-marks" aria-hidden />
       <div ref={layer} className="textLayer" />
-      <InkLayer
-        page={n}
-        width={width}
-        height={height}
-        theme={theme}
-        strokes={strokes}
-        tool={tool}
-        color={penColor}
-        thickness={penWidth}
-        fingerDraws={fingerDraws}
-        onAdd={onStroke}
-        onErase={onErase}
-      />
+      {(strokes.length > 0 || tool !== null) && (
+        <InkLayer
+          page={n}
+          width={width}
+          height={height}
+          theme={theme}
+          strokes={strokes}
+          tool={tool}
+          color={penColor}
+          thickness={penWidth}
+          fingerDraws={fingerDraws}
+          onAdd={onStroke}
+          onErase={onErase}
+        />
+      )}
     </div>
   );
 });

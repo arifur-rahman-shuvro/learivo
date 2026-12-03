@@ -40,6 +40,7 @@ jobs:
           pnpm smoke
           pnpm a11y
           pnpm e2e
+          pnpm pdfdata
           pnpm design
           command -v pdftotext || sudo apt-get install -y poppler-utils
           fc-list :lang=bn | grep -q . || sudo apt-get install -y fonts-freefont-ttf
@@ -71,6 +72,7 @@ jobs:
       - run: pnpm smoke
       - run: pnpm a11y
       - run: pnpm e2e
+      - run: pnpm pdfdata
 
   database:
     runs-on: ubuntu-latest

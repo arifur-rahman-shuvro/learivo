@@ -277,6 +277,31 @@ describe("PDF reader", () => {
     vi.restoreAllMocks();
   });
 
+  it("only stretches the pages while two fingers move, and lays them out once when they lift", async () => {
+    await openBook();
+    const first = await screen.findByRole("group", { name: "Page 1" });
+    const scroller = screen.getByRole("region", { name: /Pages of/ });
+    const column = scroller.querySelector(".pdf-column") as HTMLElement;
+    const w0 = parseFloat(first.style.width);
+    const two = (a: number) => [
+      { clientX: 100 - a, clientY: 100 },
+      { clientX: 100 + a, clientY: 100 },
+    ];
+    fireEvent.touchStart(scroller, { touches: two(50) });
+    fireEvent.touchMove(scroller, { touches: two(75) });
+    expect(column.style.transform).toBe("scale(1.5)");
+    expect(parseFloat(first.style.width)).toBe(w0); // nothing was laid out again yet
+    fireEvent.touchMove(scroller, { touches: two(100) });
+    fireEvent.touchEnd(scroller, { touches: [] });
+    expect(column.style.transform).toBe("");
+    await waitFor(() =>
+      expect(parseFloat(screen.getByRole("group", { name: "Page 1" }).style.width)).toBeCloseTo(
+        w0 * 2,
+        0,
+      ),
+    );
+  });
+
   it("shows writing saved earlier and leaves the page alone when no tool is chosen", async () => {
     await openBook({
       strokes: [

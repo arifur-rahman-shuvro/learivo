@@ -18,6 +18,8 @@
     "cycles": "madge --circular src",
     "a11y": "node scripts/a11y.mjs",
     "e2e": "node scripts/e2e.mjs",
+    "pdfdata": "node scripts/pdfdata.mjs",
+    "pdfperf": "node scripts/pdfperf.mjs",
     "design": "node scripts/design.mjs",
     "envcheck": "node scripts/envcheck.mjs",
     "bundle": "node scripts/bundlesize.mjs",

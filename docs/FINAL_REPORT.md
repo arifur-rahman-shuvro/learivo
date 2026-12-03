@@ -17,7 +17,7 @@ Also done along the way: Sentry turned on, and the first real restore drill (wee
 
 ## Passed with evidence
 
-- 1,203 unit and component tests, end-to-end run, accessibility run, 9-device smoke run, type check, lint, format, bundle budget, security-header check, dependency audit, database security checks, grants check: all green in CI on the last merge, and the live site check passed after deploy.
+- 1,206 unit and component tests, end-to-end run, accessibility run, 9-device smoke run, type check, lint, format, bundle budget, security-header check, dependency audit, database security checks, grants check: all green in CI on the last merge, and the live site check passed after deploy.
 - Production database: 0 tables without row security, 69 policies all tied to the signed-in person, no access for visitors.
 - Backup restore into a fresh database, then a check that each student sees only their own rows.
 - `main` branch protection read back from GitHub: `frontend` and `database` required, force pushes blocked.
