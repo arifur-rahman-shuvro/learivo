@@ -227,6 +227,8 @@ console.log(
       readingPace: { slowFrames: calmSlow, blockedMs: calmBlock },
       scroll: { slowFrames: slow, worstFrameMs: worst, blockedMs: scrollBlock, ...live },
       pinch: {
+        slowFrames: pinchGaps.filter((g) => g > 50).length,
+        worstFrameMs: Math.round(Math.max(...pinchGaps)),
         fingersMs: pinchMs,
         sharpAfterMs,
         blockedMs: pinchBlock,
