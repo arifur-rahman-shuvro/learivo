@@ -30,6 +30,7 @@ import { hitsOnPage, squash, type Hit } from "../domain/search.ts";
 import { OpenError, type DocHandle } from "../engine/types.ts";
 import { readBuffer } from "../data/readBuffer.ts";
 import { usePdf } from "./context.tsx";
+import { setFocusPage } from "../engine/renderQueue.ts";
 import { MarkupBar, PenIcon, type Tool } from "./MarkupBar.tsx";
 import { PageView } from "./PageView.tsx";
 import { Bookmarks, ColorDots, Contents, Highlights, Pages } from "./ReaderPanels.tsx";
@@ -93,6 +94,9 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
   const [spoken, setSpoken] = useState("");
 
   const scroller = useRef<HTMLDivElement>(null);
+  const column = useRef<HTMLDivElement>(null);
+  /** Where to put the sideways scroll after a zoom, so the zoom stays centred. */
+  const pendingLeft = useRef<number | null>(null);
   const pos = useRef({ page: book.state.page, offset: book.state.offset });
   const restored = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -176,7 +180,7 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
   const refreshRange = useCallback(() => {
     const el = scroller.current;
     if (!el || sizes.length === 0) return;
-    const [a, b] = pagesNear(layout.tops, layout.heights, el.scrollTop, vh, vh * 1.5);
+    const [a, b] = pagesNear(layout.tops, layout.heights, el.scrollTop, vh, vh);
     setRange((r) => (r[0] === a && r[1] === b ? r : [a, b]));
     let p = positionAt(layout.tops, layout.heights, el.scrollTop);
     // At the very bottom the last page counts, even when it is too short to reach the top of the screen.
@@ -201,14 +205,21 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
       ? pos.current
       : { page: clampPage(book.state.page, sizes.length), offset: book.state.offset };
     el.scrollTop = scrollFor(layout.tops, layout.heights, target.page, target.offset);
+    if (pendingLeft.current !== null) {
+      el.scrollLeft = Math.max(0, pendingLeft.current);
+      pendingLeft.current = null;
+    }
     restored.current = true;
     refreshRange();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout]);
 
+  // The page nearest the reader is drawn first.
+  useEffect(() => setFocusPage(page), [page]);
+
   // Draw at the new zoom a moment after the student stops pinching.
   useEffect(() => {
-    const t = setTimeout(() => setRenderZoom(zoom), 180);
+    const t = setTimeout(() => setRenderZoom(zoom), 80);
     return () => clearTimeout(t);
   }, [zoom]);
 
@@ -255,27 +266,52 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    let start: { dist: number; zoom: number } | null = null;
+    let start: { dist: number; zoom: number; target: number } | null = null;
     const dist = (t: TouchList) =>
       Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY);
     const down = (e: TouchEvent) => {
-      if (e.touches.length === 2) start = { dist: dist(e.touches), zoom: latest.current.zoom };
+      if (e.touches.length === 2) {
+        const z = latest.current.zoom;
+        start = { dist: dist(e.touches), zoom: z, target: z };
+      }
     };
+    // While the fingers move, the pages are only stretched on the graphics chip (cheap and smooth);
+    // the real layout and the sharp redraw happen once, when the fingers lift.
     const move = (e: TouchEvent) => {
       if (!start || e.touches.length !== 2) return;
       e.preventDefault();
-      setZoom(clampZoom(start.zoom * (dist(e.touches) / start.dist)));
+      start.target = clampZoom(start.zoom * (dist(e.touches) / start.dist));
+      const col = column.current;
+      if (!col) return;
+      col.style.transformOrigin = `${el.scrollLeft + el.clientWidth / 2 - col.offsetLeft}px ${el.scrollTop - col.offsetTop}px`;
+      col.style.willChange = "transform";
+      col.style.transform = `scale(${start.target / start.zoom})`;
     };
-    const up = () => {
+    const up = (e: TouchEvent) => {
+      if (!start || e.touches.length >= 2) return;
+      const s = start;
       start = null;
+      const col = column.current;
+      if (col) {
+        col.style.transform = "";
+        col.style.transformOrigin = "";
+        col.style.willChange = "";
+      }
+      if (s.target !== s.zoom) {
+        pendingLeft.current =
+          (el.scrollLeft + el.clientWidth / 2) * (s.target / s.zoom) - el.clientWidth / 2;
+        setZoom(s.target);
+      }
     };
     el.addEventListener("touchstart", down, { passive: true });
     el.addEventListener("touchmove", move, { passive: false });
     el.addEventListener("touchend", up, { passive: true });
+    el.addEventListener("touchcancel", up, { passive: true });
     return () => {
       el.removeEventListener("touchstart", down);
       el.removeEventListener("touchmove", move);
       el.removeEventListener("touchend", up);
+      el.removeEventListener("touchcancel", up);
     };
   }, [phase]);
 
@@ -497,6 +533,13 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
     setStrokes(next);
     persistMarks({ strokes: next });
   }
+  const act = useRef({ addStroke, eraseStrokes });
+  act.current = { addStroke, eraseStrokes };
+  // Steady functions, so a page is not redrawn just because the screen around it changed.
+  const onStroke = useCallback((x: Stroke) => act.current.addStroke(x), []);
+  const onErase = useCallback((ids: string[]) => act.current.eraseStrokes(ids), []);
+  const onSize = useCallback(() => undefined, []);
+  const onFail = useCallback(() => setFailedPages((c) => c + 1), []);
   const strokesByPage = useMemo(() => {
     const m = new Map<number, Stroke[]>();
     for (const x of strokes) m.set(x.page, [...(m.get(x.page) ?? []), x]);
@@ -609,12 +652,12 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
           penColor={penColor}
           penWidth={penWidth}
           fingerDraws={fingerDraws}
-          onStroke={addStroke}
-          onErase={eraseStrokes}
+          onStroke={onStroke}
+          onErase={onErase}
           query={asked}
           activeHit={hitHere?.page === n ? hitHere.nth : -1}
-          onSize={() => undefined}
-          onFail={() => setFailedPages((c) => c + 1)}
+          onSize={onSize}
+          onFail={onFail}
         />,
       );
     }
@@ -802,7 +845,7 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
               style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
             />
           ))}
-          <div className="pdf-column" style={{ gap: 12 }}>
+          <div ref={column} className="pdf-column" style={{ gap: 12 }}>
             {topSpace > 0 && <div style={{ height: topSpace }} aria-hidden />}
             {pageNodes}
             {bottomSpace > 0 && <div style={{ height: bottomSpace }} aria-hidden />}

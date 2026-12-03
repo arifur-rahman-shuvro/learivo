@@ -58,19 +58,37 @@ export const pdfjsEngine: PdfEngine = {
       const base = page.getViewport({ scale: 1 });
       return {
         size: { width: base.width, height: base.height },
-        draw(canvas, scale, dpr) {
+        draw(canvas, scale, dpr, filter) {
           const viewport = page.getViewport({ scale });
-          canvas.width = Math.floor(viewport.width * dpr);
-          canvas.height = Math.floor(viewport.height * dpr);
-          const ctx = canvas.getContext("2d");
-          if (!ctx) return job(Promise.resolve(), () => undefined);
+          const w = Math.max(1, Math.floor(viewport.width * dpr));
+          const h = Math.max(1, Math.floor(viewport.height * dpr));
+          // Draw off screen and copy the finished picture over in one go, so the page the student is
+          // looking at never goes blank while it is redrawn (zoom, theme).
+          const off = document.createElement("canvas");
+          off.width = w;
+          off.height = h;
+          const octx = off.getContext("2d", { alpha: false });
+          if (!octx) return job(Promise.resolve(), () => undefined);
           const task = page.render({
-            canvas,
-            canvasContext: ctx,
+            canvas: off,
+            canvasContext: octx,
             viewport,
             transform: dpr === 1 ? undefined : [dpr, 0, 0, dpr, 0, 0],
           });
-          return job(task.promise, () => task.cancel());
+          const done = task.promise.then(() => {
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d", { alpha: false });
+            if (ctx) {
+              if (filter) ctx.filter = filter;
+              ctx.drawImage(off, 0, 0);
+            }
+            off.width = off.height = 0; // let go of the memory at once
+          });
+          return job(done, () => {
+            task.cancel();
+            off.width = off.height = 0;
+          });
         },
         text(container, scale) {
           container.replaceChildren();
