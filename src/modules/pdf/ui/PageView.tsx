@@ -1,10 +1,13 @@
 import { memo, useEffect, useRef } from "react";
-import type { Highlight, ReaderTheme, Rect } from "../domain/model.ts";
+import type { Highlight, PenColor, PenWidth, ReaderTheme, Rect, Stroke } from "../domain/model.ts";
+import { InkLayer, type InkTool } from "./InkLayer.tsx";
 import type { DocHandle, Job, PageHandle } from "../engine/types.ts";
 import { searchRects } from "./marks.ts";
 
 export const HIGHLIGHT_CSS: Record<Highlight["color"], string> = {
   yellow: "rgba(255, 213, 0, 0.45)",
+  orange: "rgba(255, 140, 30, 0.42)",
+  purple: "rgba(160, 90, 230, 0.38)",
   green: "rgba(70, 200, 90, 0.4)",
   blue: "rgba(70, 150, 255, 0.4)",
   pink: "rgba(255, 90, 160, 0.4)",
@@ -30,6 +33,13 @@ interface Props {
   live: boolean;
   theme: ReaderTheme;
   highlights: readonly Highlight[];
+  strokes: readonly Stroke[];
+  tool: InkTool;
+  penColor: PenColor;
+  penWidth: PenWidth;
+  fingerDraws: boolean;
+  onStroke: (s: Stroke) => void;
+  onErase: (ids: string[]) => void;
   query: string;
   /** Which search hit on this page is the current one, or -1. */
   activeHit: number;
@@ -50,6 +60,13 @@ export const PageView = memo(function PageView({
   live,
   theme,
   highlights,
+  strokes,
+  tool,
+  penColor,
+  penWidth,
+  fingerDraws,
+  onStroke,
+  onErase,
   query,
   activeHit,
   onSize,
@@ -159,6 +176,19 @@ export const PageView = memo(function PageView({
       </div>
       <div ref={marks} className="pdf-marks" aria-hidden />
       <div ref={layer} className="textLayer" />
+      <InkLayer
+        page={n}
+        width={width}
+        height={height}
+        theme={theme}
+        strokes={strokes}
+        tool={tool}
+        color={penColor}
+        thickness={penWidth}
+        fingerDraws={fingerDraws}
+        onAdd={onStroke}
+        onErase={onErase}
+      />
     </div>
   );
 });

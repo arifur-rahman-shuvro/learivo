@@ -128,3 +128,18 @@
 .textLayer.selecting .endOfContent {
   top: 0;
 }
+
+/* Pen writing: shown always, takes touches only while a pen or eraser is chosen. */
+.pdf-ink {
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* above the text layer (1), so a pen stroke is not taken as a text selection */
+  pointer-events: none;
+}
+.pdf-ink[data-active] {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+.pdf-ink[data-tool="eraser"] {
+  cursor: cell;
+}

@@ -139,12 +139,164 @@ describe("PDF library", () => {
   });
 });
 
+if (!("PointerEvent" in window)) {
+  class TestPointerEvent extends MouseEvent {
+    pointerType: string;
+    pointerId: number;
+    constructor(
+      type: string,
+      init: MouseEventInit & { pointerType?: string; pointerId?: number } = {},
+    ) {
+      super(type, init);
+      this.pointerType = init.pointerType ?? "mouse";
+      this.pointerId = init.pointerId ?? 1;
+    }
+  }
+  (window as unknown as { PointerEvent: unknown }).PointerEvent = TestPointerEvent;
+}
+
 describe("PDF reader", () => {
   async function openBook(over: Partial<BookMeta> = {}, engine: FakeOptions = {}) {
     window.location.hash = "#/pdf/a";
     const s = await setup({ books: [meta("a", over)], engine });
     return s;
   }
+
+  it("highlights selected text at once in Highlight mode, in the colour chosen", async () => {
+    const { store } = await openBook(
+      {},
+      { texts: ["Mitochondria make energy", "b", "c", "d", "e", "f"] },
+    );
+    await screen.findByRole("group", { name: "Page 1" });
+    const pageBox = {
+      left: 0,
+      top: 0,
+      right: 600,
+      bottom: 800,
+      width: 600,
+      height: 800,
+      x: 0,
+      y: 0,
+    };
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(pageBox as DOMRect);
+    Range.prototype.getClientRects = () =>
+      [
+        { left: 30, top: 40, right: 230, bottom: 60, width: 200, height: 20 },
+      ] as unknown as DOMRectList;
+    fireEvent.click(screen.getByRole("button", { name: "Mark up: highlight and write" }));
+    fireEvent.click(screen.getByRole("button", { name: "Highlight", pressed: false }));
+    fireEvent.click(screen.getByRole("button", { name: "Highlight colour: orange" }));
+    const span = await waitFor(() => document.querySelector(".textLayer span") as HTMLElement);
+    const r = document.createRange();
+    r.selectNodeContents(span.firstChild!);
+    document.getSelection()!.removeAllRanges();
+    document.getSelection()!.addRange(r);
+    document.dispatchEvent(new Event("selectionchange"));
+    await waitFor(async () => expect((await store.list())[0]!.highlights).toHaveLength(1));
+    const h = (await store.list())[0]!.highlights[0]!;
+    expect(h).toMatchObject({ color: "orange", page: 1, text: "Mitochondria make energy" });
+    vi.restoreAllMocks();
+  });
+
+  it("writes with the pen, undoes it, and erases a line", async () => {
+    const { store } = await openBook();
+    await screen.findByRole("group", { name: "Page 1" });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 600,
+      bottom: 800,
+      width: 600,
+      height: 800,
+      x: 0,
+      y: 0,
+    } as DOMRect);
+    fireEvent.click(screen.getByRole("button", { name: "Mark up: highlight and write" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pen", pressed: false }));
+    fireEvent.click(screen.getByRole("button", { name: "Pen colour: red" }));
+    const ink = () => document.querySelector("[data-page='1'] .pdf-ink") as SVGSVGElement;
+    expect(ink().dataset.active).toBeDefined();
+    const draw = (from: [number, number], to: [number, number]) => {
+      fireEvent.pointerDown(ink(), { clientX: from[0], clientY: from[1], pointerType: "pen" });
+      fireEvent.pointerMove(ink(), {
+        clientX: (from[0] + to[0]) / 2,
+        clientY: from[1],
+        pointerType: "pen",
+      });
+      fireEvent.pointerMove(ink(), { clientX: to[0], clientY: to[1], pointerType: "pen" });
+      fireEvent.pointerUp(ink(), { clientX: to[0], clientY: to[1], pointerType: "pen" });
+    };
+    draw([60, 100], [360, 100]);
+    await waitFor(async () => expect((await store.list())[0]!.strokes).toHaveLength(1));
+    expect((await store.list())[0]!.strokes![0]).toMatchObject({
+      page: 1,
+      color: "red",
+      width: "medium",
+    });
+    expect(document.querySelectorAll("[data-stroke]")).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await waitFor(async () => expect((await store.list())[0]!.strokes).toHaveLength(0));
+
+    draw([60, 200], [360, 200]);
+    await waitFor(async () => expect((await store.list())[0]!.strokes).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "Eraser", pressed: false }));
+    fireEvent.pointerDown(ink(), { clientX: 200, clientY: 201, pointerType: "pen" });
+    fireEvent.pointerUp(ink(), { clientX: 200, clientY: 201, pointerType: "pen" });
+    await waitFor(async () => expect((await store.list())[0]!.strokes).toHaveLength(0));
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await waitFor(async () => expect((await store.list())[0]!.strokes).toHaveLength(1));
+    vi.restoreAllMocks();
+  });
+
+  it("lets a finger scroll instead of write when 'Finger writes' is off", async () => {
+    const { store } = await openBook();
+    await screen.findByRole("group", { name: "Page 1" });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 600,
+      bottom: 800,
+      width: 600,
+      height: 800,
+      x: 0,
+      y: 0,
+    } as DOMRect);
+    fireEvent.click(screen.getByRole("button", { name: "Mark up: highlight and write" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pen", pressed: false }));
+    fireEvent.click(screen.getByLabelText("Finger writes"));
+    const ink = document.querySelector("[data-page='1'] .pdf-ink") as SVGSVGElement;
+    fireEvent.pointerDown(ink, { clientX: 60, clientY: 100, pointerType: "touch" });
+    fireEvent.pointerMove(ink, { clientX: 300, clientY: 100, pointerType: "touch" });
+    fireEvent.pointerUp(ink, { clientX: 300, clientY: 100, pointerType: "touch" });
+    fireEvent.pointerDown(ink, { clientX: 60, clientY: 300, pointerType: "pen" });
+    fireEvent.pointerMove(ink, { clientX: 300, clientY: 300, pointerType: "pen" });
+    fireEvent.pointerUp(ink, { clientX: 300, clientY: 300, pointerType: "pen" });
+    await waitFor(async () => expect((await store.list())[0]!.strokes).toHaveLength(1));
+    expect((await store.list())[0]!.strokes![0]!.points[0]![1]).toBeCloseTo(300 / 800, 2);
+    vi.restoreAllMocks();
+  });
+
+  it("shows writing saved earlier and leaves the page alone when no tool is chosen", async () => {
+    await openBook({
+      strokes: [
+        {
+          id: "s1",
+          page: 1,
+          color: "green",
+          width: "thick",
+          createdAt: "2026-01-01T00:00:00Z",
+          points: [
+            [0.1, 0.1],
+            [0.5, 0.1],
+          ],
+        },
+      ],
+    });
+    await screen.findByRole("group", { name: "Page 1" });
+    expect(document.querySelectorAll("[data-stroke='s1']")).toHaveLength(1);
+    expect((document.querySelector(".pdf-ink") as SVGSVGElement).dataset.active).toBeUndefined();
+  });
 
   it("opens a book at the saved page and shows the page count", async () => {
     await openBook({ state: { ...DEFAULT_STATE, page: 1 } });

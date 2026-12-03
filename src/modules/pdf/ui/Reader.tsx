@@ -9,6 +9,10 @@ import {
   type BookMeta,
   type Bookmark,
   type Highlight,
+  type PenColor,
+  type PenWidth,
+  type Stroke,
+  MAX_STROKES,
   type HighlightColor,
   type ReaderState,
   type ReaderTheme,
@@ -26,6 +30,7 @@ import { hitsOnPage, squash, type Hit } from "../domain/search.ts";
 import { OpenError, type DocHandle } from "../engine/types.ts";
 import { readBuffer } from "../data/readBuffer.ts";
 import { usePdf } from "./context.tsx";
+import { MarkupBar, PenIcon, type Tool } from "./MarkupBar.tsx";
 import { PageView } from "./PageView.tsx";
 import { Bookmarks, ColorDots, Contents, Highlights, Pages } from "./ReaderPanels.tsx";
 import { SaveDialog, type SaveKind } from "./SaveDialog.tsx";
@@ -37,6 +42,7 @@ type Phase = "loading" | "password" | "wrong" | "error" | "ready";
 type Tab = "contents" | "pages" | "bookmarks" | "highlights";
 
 const EMPTY: readonly Highlight[] = [];
+const NO_STROKES: readonly Stroke[] = [];
 const THEME_LABEL: Record<ReaderTheme, string> = { light: "Light", sepia: "Sepia", night: "Night" };
 
 function awakePref(): boolean {
@@ -66,6 +72,16 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
   const [awake, setAwake] = useState(awakePref);
   const [bookmarks, setBookmarks] = useState<Bookmark[]>(book.bookmarks);
   const [highlights, setHighlights] = useState<Highlight[]>(book.highlights);
+  const [strokes, setStrokes] = useState<Stroke[]>(book.strokes ?? []);
+  /** What a tap or drag on the page does: read, mark text, write or erase. */
+  const [tool, setTool] = useState<Tool>("read");
+  const [marking, setMarking] = useState(false);
+  const [hlColor, setHlColor] = useState<HighlightColor>("yellow");
+  const [penColor, setPenColor] = useState<PenColor>("blue");
+  const [penWidth, setPenWidth] = useState<PenWidth>("medium");
+  const [fingerDraws, setFingerDraws] = useState(true);
+  /** What Undo takes back, most recent last. */
+  const undo = useRef<({ add: string } | { erased: Stroke[] })[]>([]);
   const [selection, setSelection] = useState<string | null>(null);
   const [selBoxes, setSelBoxes] = useState<Rect[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
@@ -80,8 +96,8 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
   const pos = useRef({ page: book.state.page, offset: book.state.offset });
   const restored = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const latest = useRef({ zoom, theme, bookmarks, highlights });
-  latest.current = { zoom, theme, bookmarks, highlights };
+  const latest = useRef({ zoom, theme, bookmarks, highlights, strokes, hlColor, tool });
+  latest.current = { zoom, theme, bookmarks, highlights, strokes, hlColor, tool };
 
   // ---- opening the file -------------------------------------------------------------------
   const openWith = useCallback(
@@ -347,6 +363,16 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
     return () => document.removeEventListener("selectionchange", onSel);
   }, []);
 
+  // In highlight mode, marking text is the whole job: once the selection settles it is highlighted.
+  useEffect(() => {
+    if (tool !== "highlight" || !selection) return;
+    const t = setTimeout(() => {
+      if (latest.current.tool === "highlight") highlightSelection(latest.current.hlColor);
+    }, 450);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tool, selection]);
+
   // ---- going to a page -----------------------------------------------------------------------
   const goTo = useCallback(
     (n: number, offset = 0) => {
@@ -447,6 +473,35 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
     setHighlights(next);
     persistMarks({ highlights: next });
   }
+  function addStroke(st: Stroke) {
+    if (latest.current.strokes.length >= MAX_STROKES)
+      return showToast("This book has a lot of writing already. Erase some to add more.");
+    const next = [...latest.current.strokes, st];
+    setStrokes(next);
+    undo.current.push({ add: st.id });
+    persistMarks({ strokes: next });
+  }
+  function eraseStrokes(ids: string[]) {
+    const gone = latest.current.strokes.filter((x) => ids.includes(x.id));
+    if (gone.length === 0) return;
+    const next = latest.current.strokes.filter((x) => !ids.includes(x.id));
+    setStrokes(next);
+    undo.current.push({ erased: gone });
+    persistMarks({ strokes: next });
+  }
+  function undoInk() {
+    const last = undo.current.pop();
+    if (!last) return showToast("Nothing to undo");
+    const cur = latest.current.strokes;
+    const next = "add" in last ? cur.filter((x) => x.id !== last.add) : [...cur, ...last.erased];
+    setStrokes(next);
+    persistMarks({ strokes: next });
+  }
+  const strokesByPage = useMemo(() => {
+    const m = new Map<number, Stroke[]>();
+    for (const x of strokes) m.set(x.page, [...(m.get(x.page) ?? []), x]);
+    return m;
+  }, [strokes]);
   const byPage = useMemo(() => {
     const m = new Map<number, Highlight[]>();
     for (const h of highlights) m.set(h.page, [...(m.get(h.page) ?? []), h]);
@@ -549,6 +604,13 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
           live
           theme={theme}
           highlights={byPage.get(n) ?? EMPTY}
+          strokes={strokesByPage.get(n) ?? NO_STROKES}
+          tool={tool === "pen" || tool === "eraser" ? tool : null}
+          penColor={penColor}
+          penWidth={penWidth}
+          fingerDraws={fingerDraws}
+          onStroke={addStroke}
+          onErase={eraseStrokes}
           query={asked}
           activeHit={hitHere?.page === n ? hitHere.nth : -1}
           onSize={() => undefined}
@@ -623,6 +685,18 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
             <Button
               variant="ghost"
               size="sm"
+              onClick={() => {
+                setMarking((m) => !m);
+                setTool("read");
+              }}
+              aria-pressed={marking}
+              aria-label="Mark up: highlight and write"
+            >
+              <PenIcon size={20} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={toggleBookmark}
               aria-pressed={!!bookmarkHere}
               aria-label={bookmarkHere ? "Remove bookmark from this page" : "Bookmark this page"}
@@ -639,6 +713,21 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
             </Button>
           </div>
         ))}
+      {chrome && marking && phase === "ready" && (
+        <MarkupBar
+          tool={tool}
+          onTool={setTool}
+          hlColor={hlColor}
+          onHlColor={setHlColor}
+          penColor={penColor}
+          onPenColor={setPenColor}
+          penWidth={penWidth}
+          onPenWidth={setPenWidth}
+          fingerDraws={fingerDraws}
+          onFingerDraws={setFingerDraws}
+          onUndo={undoInk}
+        />
+      )}
       <p role="status" className="sr-only">
         {spoken}
       </p>
@@ -693,6 +782,7 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
           className="pdf-scroller relative min-h-0 flex-1 overflow-auto"
           onScroll={onScroll}
           onClick={(e) => {
+            if (tool === "pen" || tool === "eraser") return;
             if (document.getSelection()?.toString()) return;
             const hit = highlightAt(e);
             if (hit) {
@@ -700,7 +790,7 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
               setToolsLow(e.clientY < window.innerHeight / 2);
             } else {
               setPicked(null);
-              setChrome((c) => !c);
+              if (tool === "read") setChrome((c) => !c);
             }
           }}
         >
@@ -744,7 +834,7 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
         </div>
       )}
 
-      {selection && phase === "ready" && (
+      {selection && phase === "ready" && tool !== "highlight" && (
         <div
           role="toolbar"
           aria-label="Selected text"

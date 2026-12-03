@@ -6,7 +6,7 @@ Statuses: **VERIFIED** (run, with evidence) · **AUTOMATED TEST PASSED** (a test
 
 ## Phase 1: what already existed (audit)
 
-Checked in the repository, not assumed: strict TypeScript, ESLint, Prettier, circular-dependency check, dependency audit (high), 1,191 unit and component tests with a coverage floor, a real-browser end-to-end run, an axe scan with contrast and tap-size checks, a design audit, SQL checks for every user-owned table, weekly database backup, a live-site check every 6 hours and after each deploy, Sentry wiring that is off until a DSN is set, and an offline-first sync with a conflict screen for questions. Baselines taken on 2026-12-01: first-visit download 121.6 KB script and 11.0 KB style (gzip); PDF reader engine about 134 KB gzip, loaded only when a PDF is opened.
+Checked in the repository, not assumed: strict TypeScript, ESLint, Prettier, circular-dependency check, dependency audit (high), 1,203 unit and component tests with a coverage floor, a real-browser end-to-end run, an axe scan with contrast and tap-size checks, a design audit, SQL checks for every user-owned table, weekly database backup, a live-site check every 6 hours and after each deploy, Sentry wiring that is off until a DSN is set, and an offline-first sync with a conflict screen for questions. Baselines taken on 2026-12-01: first-visit download 121.6 KB script and 11.0 KB style (gzip); PDF reader engine about 134 KB gzip, loaded only when a PDF is opened.
 
 ## Accessibility (WCAG 2.2 AA)
 
