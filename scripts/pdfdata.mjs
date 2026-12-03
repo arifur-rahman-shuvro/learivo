@@ -73,14 +73,17 @@ try {
     "console",
     (m) => /Content Security Policy|CSP/i.test(m.text()) && blocked.push(m.text().slice(0, 200)),
   );
-  // Every file from this site gets the real security headers, as it will on the live site.
-  await ctx.route(`http://localhost:${PORT}/**`, async (r) => {
-    const res = await r.fetch();
-    await r.fulfill({
-      response: res,
-      headers: { ...res.headers(), "content-security-policy": csp },
+  // In Chromium every file from this site gets the real security headers, as on the live site. The
+  // policy is the same in every browser, and WebKit does not take kindly to rewritten responses, so
+  // the other engines only check that the scan draws.
+  if (BROWSER === "chromium")
+    await ctx.route(`http://localhost:${PORT}/**`, async (r) => {
+      const res = await r.fetch();
+      await r.fulfill({
+        response: res,
+        headers: { ...res.headers(), "content-security-policy": csp },
+      });
     });
-  });
   await ctx.route("**/auth/v1/settings", (r) =>
     reply(r, {
       status: 200,
