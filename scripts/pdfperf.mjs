@@ -119,6 +119,7 @@ if (profile) {
   const top = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14);
   console.log(top.map(([k, v]) => `${(v / 1000).toFixed(0).padStart(6)} ms  ${k}`).join("\n"));
 }
+const scrollBlock = Math.round(await longTotal());
 // After the fling: how long until the page on screen is drawn.
 const tSettle = Date.now();
 await page.waitForFunction(() => {
@@ -127,7 +128,7 @@ await page.waitForFunction(() => {
     const r = pg.getBoundingClientRect();
     if (r.bottom > el.top + 100 && r.top < el.bottom - 100) {
       const c = pg.querySelector("canvas");
-      if (!c || c.width === 0) return false;
+      if (!c || c.width < r.width * 1.5) return false; // not yet drawn sharp (a fresh canvas is 300 wide)
     }
   }
   return true;
@@ -156,7 +157,6 @@ const calmSlow = calm.filter((g) => g > 50).length;
 const calmBlock = Math.round(await longTotal());
 const slow = frames.filter((g) => g > 50).length;
 const worst = Math.round(Math.max(...frames));
-const scrollBlock = Math.round(await longTotal());
 await page.waitForTimeout(1500);
 const live = await page.evaluate(() => {
   const cs = [...document.querySelectorAll(".pdf-canvas")].filter((c) => c.width > 0);
