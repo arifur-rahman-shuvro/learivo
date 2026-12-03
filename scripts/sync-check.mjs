@@ -41,9 +41,14 @@ try {
       .from("questions")
       .insert({
         user_id: user.id,
-        qtype: "short_answer",
+        qtype: "sba",
         stem: "Sync check: which organ pumps blood?",
-        answer_spec: { accepted: ["heart"] },
+        answer_spec: {
+          options: [
+            { text: "Heart", correct: true },
+            { text: "Liver", correct: false },
+          ],
+        },
       })
       .select("id,version")
       .single(),
