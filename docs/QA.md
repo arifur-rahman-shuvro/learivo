@@ -6,7 +6,10 @@ What is automated, and what only a person with a real phone can check.
 
 - `pnpm smoke`: first screen on 9 device profiles (phones, small phone, landscape, tablet, two desktops). The profiles copy the screen size and touch; the `browsers` CI job runs smoke, `pnpm a11y` and `pnpm e2e` in real Firefox and real WebKit too (Linux builds, not an iPhone).
 - `pnpm a11y`: accessibility rules at phone widths down to 320 px and with reduced motion.
-- `pnpm e2e`: sign-in-free walk through the main screens, the PDF reader and the keyboard.
+- `pnpm e2e`: sign-in-free walk through the main screens, the PDF reader (highlight, pen, eraser) and the keyboard.
+- `pnpm a11y` also presses Tab through every signed-in screen and fails on a keyboard trap in every browser.
+- `pnpm pdfdata`: a production build under the real security policy draws a JPEG 2000 scan.
+- `sync-check` (nightly, on demand): two devices on the staging project see each other's changes.
 
 ## Not covered: needs a real device
 
@@ -26,4 +29,4 @@ Safari on a real iPhone (touch, keyboard, home-screen install, notifications), S
 
 ## Reporting
 
-Send me the results in plain words. I will turn each problem into a fix and record the outcome in `docs/READINESS.md`.
+Send me the results in plain words. I will turn each problem into a fix and record the outcome in `docs/STATUS.md`.
