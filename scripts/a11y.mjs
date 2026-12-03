@@ -251,7 +251,9 @@ async function tabWalk(page, route) {
       problems.push(`${route}: no visible focus on ${info.name}`);
     seen.add(info.id);
   }
-  if (seen.size < 3) problems.push(`${route}: Tab reached only ${seen.size} controls`);
+  // Firefox and Safari decide for themselves which controls Tab visits, so the count is only held to in Chromium.
+  if (seen.size < 3 && BROWSER === "chromium")
+    problems.push(`${route}: Tab reached only ${seen.size} controls`);
 }
 
 async function checkScreen(page, label) {
