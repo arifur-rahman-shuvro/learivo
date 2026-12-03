@@ -1,7 +1,7 @@
 // Measures how the PDF reader behaves on a mid-range phone: Chromium at phone size with the processor
 // slowed 4x. Reports the time to the first readable page, how choppy scrolling is, and how long a
 // pinch zoom takes to become sharp. Usage: node scripts/pdfperf.mjs path/to/book.pdf
-// (make one with: python3 scripts/make-heavy-pdf.py book.pdf 120). Runs against the dev server, which
+// (make one with: python3 scripts/make-heavy-pdf.py book.pdf 120). Runs against the dev server (React in development mode), which
 // is slower than the real site, so read the numbers as a comparison between two versions.
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
@@ -10,7 +10,11 @@ const file = process.argv[2];
 if (!file) throw new Error("Give the path of a PDF.");
 const PORT = 4187;
 const BASE = `http://localhost:${PORT}/e2e/index.html`;
-const server = spawn("npx", ["vite", "--mode", "production", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
+const server = spawn(
+  process.execPath,
+  ["node_modules/vite/bin/vite.js", "--port", String(PORT), "--strictPort"],
+  { stdio: "ignore" },
+);
 process.on("exit", () => server.kill());
 for (let i = 0; ; i++) {
   try {
@@ -115,6 +119,41 @@ if (profile) {
   const top = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14);
   console.log(top.map(([k, v]) => `${(v / 1000).toFixed(0).padStart(6)} ms  ${k}`).join("\n"));
 }
+// After the fling: how long until the page on screen is drawn.
+const tSettle = Date.now();
+await page.waitForFunction(() => {
+  const el = document.querySelector(".pdf-scroller").getBoundingClientRect();
+  for (const pg of document.querySelectorAll("[data-page]")) {
+    const r = pg.getBoundingClientRect();
+    if (r.bottom > el.top + 100 && r.top < el.bottom - 100) {
+      const c = pg.querySelector("canvas");
+      if (!c || c.width === 0) return false;
+    }
+  }
+  return true;
+});
+const settleMs = Date.now() - tSettle;
+// Reading pace: a steady scroll of about 600 px per second, 5 screens.
+await resetLong();
+const calm = await page.evaluate(
+  () =>
+    new Promise((done) => {
+      const el = document.querySelector(".pdf-scroller");
+      const gaps = [];
+      let last = performance.now();
+      let steps = 0;
+      const tick = (t) => {
+        gaps.push(t - last);
+        last = t;
+        el.scrollTop += 10;
+        if (++steps < 360) requestAnimationFrame(tick);
+        else done(gaps);
+      };
+      requestAnimationFrame(tick);
+    }),
+);
+const calmSlow = calm.filter((g) => g > 50).length;
+const calmBlock = Math.round(await longTotal());
 const slow = frames.filter((g) => g > 50).length;
 const worst = Math.round(Math.max(...frames));
 const scrollBlock = Math.round(await longTotal());
@@ -169,6 +208,8 @@ console.log(
   JSON.stringify(
     {
       openMs,
+      settleAfterFlingMs: settleMs,
+      readingPace: { slowFrames: calmSlow, blockedMs: calmBlock },
       scroll: { slowFrames: slow, worstFrameMs: worst, blockedMs: scrollBlock, ...live },
       pinch: {
         fingersMs: pinchMs,

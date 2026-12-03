@@ -184,32 +184,36 @@ export const PageView = memo(function PageView({
         style={{ filter: CAN_BAKE ? undefined : THEME_FILTER[theme] }}
         aria-hidden
       />
-      <div className="pdf-hl" aria-hidden>
-        {highlights.map((h) =>
-          h.rects.map((r, i) => (
-            <div
-              key={`${h.id}-${i}`}
-              data-highlight={h.id}
-              style={{ ...pos(r), background: HIGHLIGHT_CSS[h.color] }}
-            />
-          )),
-        )}
-      </div>
+      {highlights.length > 0 && (
+        <div className="pdf-hl" aria-hidden>
+          {highlights.map((h) =>
+            h.rects.map((r, i) => (
+              <div
+                key={`${h.id}-${i}`}
+                data-highlight={h.id}
+                style={{ ...pos(r), background: HIGHLIGHT_CSS[h.color] }}
+              />
+            )),
+          )}
+        </div>
+      )}
       <div ref={marks} className="pdf-marks" aria-hidden />
       <div ref={layer} className="textLayer" />
-      <InkLayer
-        page={n}
-        width={width}
-        height={height}
-        theme={theme}
-        strokes={strokes}
-        tool={tool}
-        color={penColor}
-        thickness={penWidth}
-        fingerDraws={fingerDraws}
-        onAdd={onStroke}
-        onErase={onErase}
-      />
+      {(strokes.length > 0 || tool !== null) && (
+        <InkLayer
+          page={n}
+          width={width}
+          height={height}
+          theme={theme}
+          strokes={strokes}
+          tool={tool}
+          color={penColor}
+          thickness={penWidth}
+          fingerDraws={fingerDraws}
+          onAdd={onStroke}
+          onErase={onErase}
+        />
+      )}
     </div>
   );
 });

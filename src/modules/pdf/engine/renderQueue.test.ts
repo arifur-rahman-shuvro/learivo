@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { schedule, setFocusPage, rankOf } from "./renderQueue.ts";
+import { schedule, setFocusPage, setRenderingPaused, rankOf } from "./renderQueue.ts";
 import type { Job } from "./types.ts";
 
 function manual(log: string[], name: string) {
@@ -77,5 +77,20 @@ describe("render queue", () => {
     });
     await ok.done;
     expect(ran).toBe(true);
+  });
+
+  it("starts nothing while paused, then carries on", async () => {
+    setFocusPage(1);
+    setRenderingPaused(true);
+    let started = 0;
+    const job = schedule(rankOf(1), () => {
+      started += 1;
+      return { done: Promise.resolve(), cancel: () => undefined };
+    });
+    await tick();
+    expect(started).toBe(0);
+    setRenderingPaused(false);
+    await job.done;
+    expect(started).toBe(1);
   });
 });

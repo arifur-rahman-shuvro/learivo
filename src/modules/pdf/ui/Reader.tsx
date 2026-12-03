@@ -30,7 +30,7 @@ import { hitsOnPage, squash, type Hit } from "../domain/search.ts";
 import { OpenError, type DocHandle } from "../engine/types.ts";
 import { readBuffer } from "../data/readBuffer.ts";
 import { usePdf } from "./context.tsx";
-import { setFocusPage } from "../engine/renderQueue.ts";
+import { setFocusPage, setRenderingPaused } from "../engine/renderQueue.ts";
 import { MarkupBar, PenIcon, type Tool } from "./MarkupBar.tsx";
 import { PageView } from "./PageView.tsx";
 import { Bookmarks, ColorDots, Contents, Highlights, Pages } from "./ReaderPanels.tsx";
@@ -257,10 +257,31 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
     ),
   );
 
+  // A fast scroll (a fling) only shows pages flying past, so drawing waits until it slows or stops.
+  const lastScroll = useRef({ t: 0, y: 0 });
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const onScroll = useCallback(() => {
+    const el = scroller.current;
+    if (el) {
+      const now = performance.now();
+      const dt = now - lastScroll.current.t;
+      const speed = dt > 0 && dt < 250 ? Math.abs(el.scrollTop - lastScroll.current.y) / dt : 0; // px per ms
+      lastScroll.current = { t: now, y: el.scrollTop };
+      if (speed > 1.2) setRenderingPaused(true);
+      else if (speed < 0.6) setRenderingPaused(false);
+      clearTimeout(settle.current);
+      settle.current = setTimeout(() => setRenderingPaused(false), 120);
+    }
     refreshRange();
     queueSave();
   }, [refreshRange, queueSave]);
+  useEffect(
+    () => () => {
+      clearTimeout(settle.current);
+      setRenderingPaused(false);
+    },
+    [],
+  );
 
   // ---- pinch to zoom ------------------------------------------------------------------------
   useEffect(() => {

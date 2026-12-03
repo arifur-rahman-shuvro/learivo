@@ -19,16 +19,23 @@ const waiting = new Set<Item>();
 let running = 0;
 /** The page the student is on; pages near it are drawn first. */
 let focus = 1;
+/** While the page is flying past (a fast scroll) nothing new starts: drawing then only makes it stutter. */
+let paused = false;
 
 export function setFocusPage(n: number): void {
   focus = n;
+}
+export function setRenderingPaused(on: boolean): void {
+  if (paused === on) return;
+  paused = on;
+  if (!on) pump();
 }
 export function focusPage(): number {
   return focus;
 }
 
 function pump(): void {
-  while (running < LIMIT && waiting.size > 0) {
+  while (!paused && running < LIMIT && waiting.size > 0) {
     let best: Item | undefined;
     let bestRank = Infinity;
     for (const it of waiting) {
