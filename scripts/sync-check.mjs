@@ -11,7 +11,7 @@ if (!key) throw new Error("SUPABASE_KEY (the public publishable key of staging) 
 
 const device = () =>
   createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-const email = `sync-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
+const email = `sync-${Date.now()}-${Math.floor(Math.random() * 1e6)}@mailinator.com`;
 const password = `Sync-${Math.random().toString(36).slice(2)}-Aa1!`;
 const a = device();
 const b = device();
