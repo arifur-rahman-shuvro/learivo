@@ -221,7 +221,6 @@ async function tabWalk(page, route) {
   const seen = new Set();
   let stuck = 0;
   let last = "";
-  let retried = false;
   for (let i = 0; i < 60; i++) {
     await page.keyboard.press("Tab");
     const info = await page.evaluate(() => {
@@ -239,14 +238,7 @@ async function tabWalk(page, route) {
       const atEnd = all[all.length - 1] === el;
       return { id: name + `@${Math.round(r.x)},${Math.round(r.y)}`, name, marked, atEnd };
     });
-    if (!info) {
-      if (i === 0 && !retried) {
-        retried = true; // the first press can land on the browser's own bar
-        i--;
-        continue;
-      }
-      break; // focus left the page: the walk is over
-    }
+    if (!info) continue; // focus went to the browser or the page itself; the next Tab wraps round
     if (info.id === last) {
       if (info.atEnd) break; // some browsers stay on the last control instead of leaving the page
       if (++stuck >= 3) {
