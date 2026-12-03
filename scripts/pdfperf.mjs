@@ -177,13 +177,28 @@ await cdp.send("Input.dispatchTouchEvent", {
   touchPoints: [pt(150, 400, 1), pt(210, 400, 2)],
 });
 const p0 = Date.now();
-for (let i = 1; i <= 20; i++) {
+await page.evaluate(() => {
+  window.__gaps = [];
+  let last = performance.now();
+  const tick = (t) => {
+    window.__gaps.push(t - last);
+    last = t;
+    if (!window.__stopGaps) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+});
+// 60 moves, 12 ms apart (a finger reports about this often), growing to about 3x.
+for (let i = 1; i <= 60; i++) {
   await cdp.send("Input.dispatchTouchEvent", {
     type: "touchMove",
-    touchPoints: [pt(150 - i * 4, 400, 1), pt(210 + i * 4, 400, 2)],
+    touchPoints: [pt(150 - i * 1.4, 400, 1), pt(210 + i * 1.4, 400, 2)],
   });
-  await page.waitForTimeout(16);
+  await page.waitForTimeout(12);
 }
+const pinchGaps = await page.evaluate(() => {
+  window.__stopGaps = true;
+  return window.__gaps;
+});
 await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 const pinchMs = Date.now() - p0;
 await page.waitForFunction(

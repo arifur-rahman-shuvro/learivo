@@ -18,8 +18,16 @@ export interface Job {
 export interface PageHandle {
   size: PageSize;
   /** Draws the page into the canvas at `scale` (CSS pixels per point) and device pixel ratio `dpr`. */
-  /** `filter` is a CSS filter list to bake into the pixels (night or sepia), or undefined to leave them as drawn. */
-  draw(canvas: HTMLCanvasElement, scale: number, dpr: number, filter?: string): Job;
+  /**
+   * `filter` is a CSS filter list to bake into the pixels (night or sepia). `keepOld` says the canvas
+   * already shows this page, so draw out of sight and swap when finished instead of going blank.
+   */
+  draw(
+    canvas: HTMLCanvasElement,
+    scale: number,
+    dpr: number,
+    opts?: { filter?: string; keepOld?: boolean },
+  ): Job;
   /** Fills `container` with selectable (invisible) text over the page. */
   text(container: HTMLElement, scale: number): Job;
   /** The page's plain text, for search. */

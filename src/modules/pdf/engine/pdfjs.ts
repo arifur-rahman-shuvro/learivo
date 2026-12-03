@@ -58,23 +58,29 @@ export const pdfjsEngine: PdfEngine = {
       const base = page.getViewport({ scale: 1 });
       return {
         size: { width: base.width, height: base.height },
-        draw(canvas, scale, dpr, filter) {
+        draw(canvas, scale, dpr, opts) {
           const viewport = page.getViewport({ scale });
           const w = Math.max(1, Math.floor(viewport.width * dpr));
           const h = Math.max(1, Math.floor(viewport.height * dpr));
-          // Draw off screen and copy the finished picture over in one go, so the page the student is
-          // looking at never goes blank while it is redrawn (zoom, theme).
+          const transform = dpr === 1 ? undefined : ([dpr, 0, 0, dpr, 0, 0] as number[]);
+          const filter = opts?.filter;
+          if (!filter && !opts?.keepOld) {
+            // A page not yet on screen: draw straight into it, which is the cheapest way.
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d", { alpha: false });
+            if (!ctx) return job(Promise.resolve(), () => undefined);
+            const direct = page.render({ canvas, canvasContext: ctx, viewport, transform });
+            return job(direct.promise, () => direct.cancel());
+          }
+          // Redrawing a page that is showing (zoom, theme), or baking in a colour filter: draw out of
+          // sight and copy the finished picture over in one go, so the page never goes blank.
           const off = document.createElement("canvas");
           off.width = w;
           off.height = h;
           const octx = off.getContext("2d", { alpha: false });
           if (!octx) return job(Promise.resolve(), () => undefined);
-          const task = page.render({
-            canvas: off,
-            canvasContext: octx,
-            viewport,
-            transform: dpr === 1 ? undefined : [dpr, 0, 0, dpr, 0, 0],
-          });
+          const task = page.render({ canvas: off, canvasContext: octx, viewport, transform });
           const done = task.promise.then(() => {
             canvas.width = w;
             canvas.height = h;

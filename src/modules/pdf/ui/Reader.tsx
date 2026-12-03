@@ -258,17 +258,20 @@ export default function Reader({ book, onExit }: { book: BookMeta; onExit: () =>
   );
 
   // A fast scroll (a fling) only shows pages flying past, so drawing waits until it slows or stops.
-  const lastScroll = useRef({ t: 0, y: 0 });
+  const anchor = useRef({ t: 0, y: 0 });
   const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const onScroll = useCallback(() => {
     const el = scroller.current;
     if (el) {
+      // Speed over a tenth of a second, so one odd frame does not flip drawing on and off.
       const now = performance.now();
-      const dt = now - lastScroll.current.t;
-      const speed = dt > 0 && dt < 250 ? Math.abs(el.scrollTop - lastScroll.current.y) / dt : 0; // px per ms
-      lastScroll.current = { t: now, y: el.scrollTop };
-      if (speed > 1.2) setRenderingPaused(true);
-      else if (speed < 0.6) setRenderingPaused(false);
+      const dt = now - anchor.current.t;
+      if (dt >= 100) {
+        const speed = dt < 400 ? Math.abs(el.scrollTop - anchor.current.y) / dt : 0; // px per ms
+        if (speed > 1.2) setRenderingPaused(true);
+        else if (speed < 0.8) setRenderingPaused(false);
+        anchor.current = { t: now, y: el.scrollTop };
+      }
       clearTimeout(settle.current);
       settle.current = setTimeout(() => setRenderingPaused(false), 120);
     }

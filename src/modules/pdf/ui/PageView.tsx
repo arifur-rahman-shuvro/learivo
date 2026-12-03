@@ -103,6 +103,7 @@ export const PageView = memo(function PageView({
     const key = `${scale}|${CAN_BAKE ? theme : ""}`;
     const needDraw = drawn.current !== key;
     const needText = texted.current !== scale;
+    const keepOld = drawn.current !== ""; // already showing this page: swap, do not blank
     if (!needDraw && !needText) return;
     let stop = false;
     const jobs: Job[] = [];
@@ -116,7 +117,7 @@ export const PageView = memo(function PageView({
           const px = p.size.width * scale * dpr * (p.size.height * scale * dpr);
           if (px > MAX_PIXELS) dpr *= Math.sqrt(MAX_PIXELS / px);
           const filter = CAN_BAKE && theme !== "light" ? THEME_FILTER[theme] : undefined;
-          const draw = schedule(rankOf(n), () => p.draw(c, scale, dpr, filter));
+          const draw = schedule(rankOf(n), () => p.draw(c, scale, dpr, { filter, keepOld }));
           jobs.push(draw);
           void draw.done.then(
             () => {
