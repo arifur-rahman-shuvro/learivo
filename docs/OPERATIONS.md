@@ -66,7 +66,7 @@ Account > Change email. The student enters the new address and their password (c
 
 - Every table has row-level security; every policy is for signed-in students and their own rows only; signed-out visitors have no table access. A CI check (supabase/tests/schema_audit_check.sql) fails the build if that changes.
 - Functions pin their search path. Only `delete_my_account` runs with owner rights and is callable by a student (it re-checks the password in the app first).
-- Page headers: scripts only from this site, no eval, no embedding, HTTPS-only named connections, HSTS, no sniffing. A test checks the header file; the live site's headers were **not verified from the sandbox**.
+- Page headers: scripts only from this site, no eval (WebAssembly is allowed for the PDF decoders), no embedding, HTTPS-only named connections, HSTS, no sniffing. A test checks the header file; the live site's headers were **not verified from the sandbox**.
 - Student text is never rendered as HTML; tests fail the build if code that could do so is added.
 - AI keys stay on the device only and are removed at sign-out. The owner reports a real call with their own key passed (2026-11-21, not run by the assistant); other providers are untested.
 - Dependencies are audited in CI.
@@ -84,9 +84,9 @@ Account > Change email. The student enters the new address and their password (c
 
 ## 5. Release checklist
 
-1. `pnpm format:check`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm envcheck`, `pnpm e2e`, `pnpm a11y`, `pnpm design` and `pnpm paper` all pass locally.
-2. Push; wait for CI (format, lint, audit, typecheck, SQL checks including the schema audit, tests, build, smoke) to be green.
-3. New migration: add it to the CI list and to `docs/MIGRATIONS.md`, apply to production (Supabase), then run the security and performance advisors and read any new warning.
+1. `pnpm format:check`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm envcheck`, `pnpm e2e`, `pnpm a11y`, `pnpm design`, `pnpm paper` and `pnpm pdfdata` all pass locally.
+2. Open a pull request; wait for CI to be green: `frontend` and `database` (required) plus `browsers (firefox)` and `browsers (webkit)` (not required, but read them). Then squash-merge, wait for Cloudflare and the Live site check.
+3. New migration: add it to the first CI list if it can run on plain Postgres, and to `docs/MIGRATIONS.md`, apply to production (Supabase), then run the security and performance advisors and read any new warning.
 4. Open https://learivo.pages.dev on a phone after Cloudflare finishes; sign in; check Home, Study, Practice, Review, Progress.
 5. Download a backup and open it with "Choose backup file" (look for "Checked").
 6. If something is wrong: in Cloudflare Pages > Deployments choose the last good deployment and Rollback. Database changes are not rolled back automatically: write a reverse migration.
@@ -95,7 +95,8 @@ Account > Change email. The student enters the new address and their password (c
 
 - **Build check** (`pnpm envcheck`, in CI): the built site has the headers file with the CSP, HSTS and nosniff rules, mentions only our own database project, and contains no secret key, token, connection string or AI key. A planted fake key and a wrong project were both caught when tried.
 - **Live site check** (`.github/workflows/live-check.yml`, `scripts/livecheck.mjs`): every 6 hours, and after each successful CI run, GitHub's runner opens the real site and checks it answers, has the security headers, serves the service worker uncached, and that the database sign-in service is up and refuses a signed-out reader. A red run means something is wrong; GitHub emails the repository owner (Settings > Notifications must allow Actions emails).
-- **Daily database backup** (`backup.yml`, daily since 2026-12-02; was weekly): red until the owner adds the two secrets described in RUNBOOK.md. Correction 2026-11-22: it is no longer red. GitHub shows successful runs on 2026-11-21 (manual and scheduled), so the secrets are set.
+- **Daily database backup** (`backup.yml`, daily since 2026-12-02; was weekly): the two secrets are set (RUNBOOK.md) and runs have succeeded.
+- **Two-device sync check** (`sync-check.yml`, nightly and on demand): signs in on the staging project with a fixed staging-only test account, saves a question on one device, checks the other sees it, edits, deletes, and checks a signed-out device sees nothing. Red means sync is broken.
 - **Crash and failure reports:** go to Sentry only when a DSN is set at build time (it is set since 2026-12-01 through the committed `.env.production`, because a DSN is public; to change project, edit that file). Reported: unexpected screen crashes, unhandled failures, a refused offline change (only its kind), unreadable saved changes, a backup that could not be created, a restore that stopped part way. Never reported: question text, notes, the database's message, the student's identity.
 - **Not monitored:** how long syncs take, how many students have waiting changes (nothing is collected from devices), database size and load (see the Supabase dashboard), email alerts from Sentry (needs a DSN and an alert rule).
 
@@ -114,9 +115,9 @@ Account > Change email. The student enters the new address and their password (c
 3. Database: migrations are not undone automatically. Write a new migration that reverses the change, apply it, and run the SQL checks and advisors. Take a backup before any risky migration.
 4. Data lost by a mistake: restore a student's backup file (section 1), or the Supabase database backup (plan dependent; the backup restore drill passed on 2026-12-01).
 
-## 8. Decisions recorded 2026-11-22
+## 8. Decisions (2026-11-22, updated 2026-12-03)
 
 - **Leaked-password protection** (Supabase Auth) needs the Pro plan, so it stays off. Sign-up still requires 8 or more characters. Revisit if the project moves to Pro.
-- **Branch protection** on `main` is deliberately not enabled, so the assistant can push after CI is green. A red CI is the signal, and `frontend` and `database` are the check names if it is turned on later.
+- **Branch protection** on `main` is on: `frontend` and `database` are required. The Firefox and WebKit browser checks are deliberately not required (a flaky runner would block merges); they still run on every pull request.
 - **Gmail as the email sender** works, with Supabase's note that Gmail is meant for personal mail and may hurt delivery. Move to Brevo or Resend if students report missing emails.
 - **Introduction page.** A new visitor who is signed out sees the introduction first (`src/landing`). Someone who has signed in on the device, or whose session just ended, goes straight to sign-in, and "About Learivo" on that screen shows the page again. Privacy and Terms pages are at `/privacy.html` and `/terms.html`, written for the Google consent screen.

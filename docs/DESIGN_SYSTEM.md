@@ -75,7 +75,7 @@ Also checked in a real browser by `pnpm a11y` and `pnpm design` (axe, tap target
 - Mark: an L whose upright stroke is a notched bookmark ribbon, with a node dot suggesting a learning path. Code-generated SVG in `src/ui-kit/brand/Logo.tsx` and `public/favicon.svg`.
 - Icons: a small custom stroke icon set in `src/ui-kit/icons/icons.tsx` (stroke width adjustable per theme with `--lv-icon-stroke`).
 - Brand files: `public/favicon.svg`, app icons (`icon-192`, `icon-512`, `icon-maskable-512`, `apple-touch-icon`), `public/brand/` (mark, lockup, 240 px logo), `public/social/og-default.png` and `docs/brand/github-social-preview.png`. They are built by `scripts/brand.mjs`; do not edit them by hand.
-- Art direction for any new picture: flat shapes, 1.75 px round-cap line, theme colours only, no gradients (except the icon tile), no text, people, photos or clinical imagery. See `docs/reports/`.
+- Art direction for any new picture: flat shapes, 1.75 px round-cap line, theme colours only, no gradients (except the icon tile), no text, people, photos or clinical imagery.
 
 ## Persistence
 

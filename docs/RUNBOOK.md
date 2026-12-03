@@ -1,18 +1,18 @@
 # Learivo runbook
 
-Plain steps for keeping Learivo safe. Written in Phase 8.
+Plain steps for keeping Learivo safe. Last checked 2026-12-03.
 
 ## What protects the data
 
 - Each student's rows are protected by row-level security in the database. Another signed-in student and signed-out visitors can read nothing (checked by the SQL files in `supabase/tests`, run on every push).
-- The browser holds only the public project address and the publishable key. No secret is in the repository (scanned in Phase 8).
+- The browser holds only the public project address and the publishable key. No secret is in the repository (source scan and `pnpm envcheck` on every build).
 - A copy of the question bank is kept on the phone for offline use and removed on sign-out.
 
 ## Backups
 
 Supabase's own backups depend on the plan, and the plan could not be read from here. As far as I know, the Free plan has no downloadable backups, so check **Supabase dashboard > Database > Backups** and note what it says.
 
-Learivo adds its own daily encrypted backup (weekly before 2026-12-02), which only starts after you add two secrets:
+Learivo adds its own daily encrypted backup (`.github/workflows/backup.yml`; weekly before 2026-12-02). The two secrets below are already set (runs have succeeded); the steps are kept for setting up again:
 
 1. Open https://github.com/arifur-rahman-shuvro/learivo/settings/secrets/actions in your browser and tap **New repository secret**.
 2. Name `BACKUP_PASSPHRASE`. Value: a long phrase only you know (12 or more random words). Save it in a password manager; without it a backup cannot be opened.
@@ -54,6 +54,6 @@ A database with 50,000 questions, 8,000 sessions and 200,000 answers was dumped 
 
 In the browser, with 20,000 questions the list opens in about 1.5 s and shows 50 at a time. These numbers are from a local database on this machine; real Supabase adds network time.
 
-## Crash reporting (Sentry), optional
+## Crash reporting (Sentry)
 
-Off by default. To turn it on: create a free Sentry account and a "Browser JavaScript" project, copy its DSN (a DSN is public, not a secret), and add it in Cloudflare Pages > learivo > Settings > Variables and Secrets as `VITE_SENTRY_DSN`, then redeploy. Events carry no user, request or breadcrumb data.
+On in production: the DSN is committed in `.env.production` (a DSN is public). Without a DSN it is off. To change project or turn it on elsewhere: create a free Sentry account and a "Browser JavaScript" project, copy its DSN (a DSN is public, not a secret), and add it in Cloudflare Pages > learivo > Settings > Variables and Secrets as `VITE_SENTRY_DSN`, then redeploy. Events carry no user, request or breadcrumb data.
