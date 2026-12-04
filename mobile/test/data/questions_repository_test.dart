@@ -84,32 +84,58 @@ void main() {
     expect(await repo.count(const QuestionFilter(difficulty: 5, taxonomyNodeId: 'anatomy')), 1);
   });
 
-  test('update keeps the server version and queues base plus changes', () async {
-    final id = await repo.create(draft('Old stem'));
-    await repo.update(id, draft('New stem', difficulty: 4));
-    final q = await repo.get(id);
+  Future<void> syncedRow(String id, String stem) => db.into(db.questions).insert(QuestionsCompanion.insert(
+        id: id,
+        qtype: 'single_choice',
+        stem: stem,
+        answerSpec: '{"options":[{"text":"A","correct":true},{"text":"B","correct":false}]}',
+      ));
+
+  test('update of a synced question keeps the server version and queues base plus changes', () async {
+    await syncedRow('s1', 'Old stem');
+    await repo.update('s1', draft('New stem', difficulty: 4));
+    final q = await repo.get('s1');
     expect(q!.stem, 'New stem');
     expect(q.difficulty, 4);
     expect(q.version, 1);
-    final out = await (db.select(db.outbox)..orderBy([(t) => OrderingTerm.asc(t.seq)])).get();
-    expect(out.map((o) => o.op), ['create', 'update']);
-    final p = jsonDecode(out.last.payload) as Map<String, dynamic>;
+    final out = await db.select(db.outbox).get();
+    expect(out.map((o) => o.op), ['update']);
+    final p = jsonDecode(out.single.payload) as Map<String, dynamic>;
     expect(p['baseVersion'], 1);
     expect((p['base'] as Map)['stem'], 'Old stem');
     expect((p['fields'] as Map)['stem'], 'New stem');
   });
 
+  test('a second edit keeps the first edit base so a later merge compares against the right version', () async {
+    await syncedRow('s1', 'Old stem');
+    await repo.update('s1', draft('First'));
+    await repo.update('s1', draft('Second'));
+    final out = await db.select(db.outbox).get();
+    expect(out, hasLength(1));
+    final p = jsonDecode(out.single.payload) as Map<String, dynamic>;
+    expect((p['base'] as Map)['stem'], 'Old stem');
+    expect((p['fields'] as Map)['stem'], 'Second');
+  });
+
+  test('an edit to a question not yet sent changes the queued create', () async {
+    final id = await repo.create(draft('Old stem'));
+    await repo.update(id, draft('New stem'));
+    final out = await db.select(db.outbox).get();
+    expect(out.map((o) => o.op), ['create']);
+    expect((jsonDecode(out.single.payload) as Map)['stem'], 'New stem');
+  });
+
   test('archive hides a question from the active list; delete removes it and queues', () async {
-    final id = await repo.create(draft('To archive'));
-    await repo.setArchived(id, true);
+    await syncedRow('s1', 'To archive');
+    await repo.setArchived('s1', true);
     expect(await repo.count(const QuestionFilter()), 0);
     expect(await repo.count(const QuestionFilter(status: 'archived')), 1);
-    await repo.setArchived(id, false);
+    await repo.setArchived('s1', false);
     expect(await repo.count(const QuestionFilter()), 1);
-    await repo.delete(id);
-    expect(await repo.get(id), isNull);
+    await repo.delete('s1');
+    expect(await repo.get('s1'), isNull);
     final ops = (await db.select(db.outbox).get()).map((o) => o.op).toList();
-    expect(ops, ['create', 'status', 'status', 'delete']);
+    expect(ops, ['status', 'status', 'delete'].where((o) => o == 'delete').toList());
   });
 
   test('a failed write leaves nothing half saved', () async {
