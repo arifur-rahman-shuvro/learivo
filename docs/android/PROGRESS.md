@@ -51,8 +51,8 @@ CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
 | Conflict resolution screen                                                 | Not started (conflicts are stored and counted) |                                                                                                                                         |
 | Sync for other tables, Practice, Review, Notes, Home                       | Not started                                    |                                                                                                                                         |
 
-CI at last run: analyze clean, 111 tests, debug APK built.
+CI at last run: analyze clean, 117 tests, debug APK built.
 
 ## Next
 
-Sync of finished practice sessions (idempotent by client id), Review (FSRS), Notes, Home, exam mode with timer. Open items from Phase 1: Google sign-in (owner steps), real staging login test, import and merge fixtures, golden screenshots.
+Review (FSRS), Notes, Home, exam mode with timer. Open items from Phase 1: Google sign-in (owner steps), real staging login test, import and merge fixtures, golden screenshots.
