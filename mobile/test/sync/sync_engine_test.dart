@@ -1,8 +1,9 @@
-import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/questions_repository.dart';
+import 'package:learivo/sync/questions_remote.dart';
 import 'package:learivo/sync/sync_engine.dart';
 
 import 'fake_remote.dart';

@@ -94,7 +94,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final sync = ref.watch(syncControllerProvider);
-    ref.listen(syncControllerProvider.select((s) => s.generation), (_, __) => _reload());
+    ref.listen(syncControllerProvider.select((s) => s.generation), (_, _) => _reload());
     final label = sync.label;
     return Scaffold(
       appBar: AppBar(
