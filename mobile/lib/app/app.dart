@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/auth/auth_repository.dart';
+import '../features/auth/login_screen.dart';
 import 'router.dart';
 import 'settings.dart';
 import 'theme.dart';
@@ -11,12 +13,35 @@ class LearivoApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final look = ref.watch(appearanceProvider);
+    final user = ref.watch(userIdProvider);
+    final theme = buildTheme(look.theme, Brightness.light);
+    final dark = buildTheme(look.theme, Brightness.dark);
+
+    if (user.isLoading) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: theme,
+        darkTheme: dark,
+        themeMode: look.mode,
+        home: const Scaffold(body: Center(child: CircularProgressIndicator())),
+      );
+    }
+    if (user.value == null) {
+      return MaterialApp(
+        title: 'Learivo',
+        debugShowCheckedModeBanner: false,
+        theme: theme,
+        darkTheme: dark,
+        themeMode: look.mode,
+        home: const LoginScreen(),
+      );
+    }
     return MaterialApp.router(
       title: 'Learivo',
       debugShowCheckedModeBanner: false,
       routerConfig: appRouter,
-      theme: buildTheme(look.theme, Brightness.light),
-      darkTheme: buildTheme(look.theme, Brightness.dark),
+      theme: theme,
+      darkTheme: dark,
       themeMode: look.mode,
     );
   }

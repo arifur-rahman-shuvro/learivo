@@ -1,10 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/app/app.dart';
+import 'package:learivo/features/auth/auth_repository.dart';
+
+import 'fake_auth.dart';
+
+Widget appWith(FakeAuth auth) => ProviderScope(
+      overrides: [authRepositoryProvider.overrideWithValue(auth)],
+      child: const LearivoApp(),
+    );
 
 void main() {
-  testWidgets('shows the five sections and switches between them', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: LearivoApp()));
+  testWidgets('signed in: shows five sections and switches between them', (tester) async {
+    await tester.pumpWidget(appWith(FakeAuth(user: 'u1')));
     await tester.pumpAndSettle();
 
     for (final label in ['Home', 'Study', 'Practice', 'Review', 'Progress']) {
@@ -15,5 +23,29 @@ void main() {
     await tester.tap(find.text('Practice').last);
     await tester.pumpAndSettle();
     expect(find.text('Practice sets and timed exams.'), findsOneWidget);
+  });
+
+  testWidgets('signed out: validates, shows server error, then signs in', (tester) async {
+    final auth = FakeAuth();
+    await tester.pumpWidget(appWith(auth));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign in to your question bank.'), findsOneWidget);
+
+    await tester.tap(find.text('Sign in').last);
+    await tester.pump();
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(0), 'a@b.com');
+    await tester.enterText(find.byType(TextField).at(1), 'wrong-password');
+    await tester.tap(find.text('Sign in').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Invalid login credentials'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(1), 'correct-password');
+    await tester.tap(find.text('Sign in').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Today, goal, streak and due cards.'), findsOneWidget);
+    expect(auth.calls, ['signIn:a@b.com', 'signIn:a@b.com']);
   });
 }
