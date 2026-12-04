@@ -71,12 +71,13 @@ jobs:
             git commit -m "mobile: add pdfrx for the PDF spike (resolved by CI) [skip ci]"
             git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
           fi
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Shared fixtures are current with the web code
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
+          pnpm install --frozen-lockfile --ignore-scripts
           node --experimental-strip-types scripts/android-fixtures.mjs
           git diff --exit-code -- mobile/test/fixtures
       - name: Dependencies
