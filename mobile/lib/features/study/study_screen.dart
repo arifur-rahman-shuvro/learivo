@@ -7,6 +7,7 @@ import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/questions_repository.dart';
 import '../../domain/question_validation.dart';
+import '../../sync/sync_controller.dart';
 import 'question_editor_screen.dart';
 
 /// Question bank: search, list, add, edit, archive, delete. Works fully offline.
@@ -22,7 +23,6 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
   Timer? _debounce;
   List<Question> _items = [];
   int _total = 0;
-  int _pending = 0;
   bool _loading = true;
   bool _showArchived = false;
 
@@ -43,15 +43,12 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
 
   Future<void> _reload() async {
     final repo = ref.read(questionsRepositoryProvider);
-    final db = ref.read(databaseProvider);
     final items = await repo.list(_filter, limit: _pageSize);
     final total = await repo.count(_filter);
-    final pending = await db.pendingChangeCount();
     if (!mounted) return;
     setState(() {
       _items = items;
       _total = total;
-      _pending = pending;
       _loading = false;
     });
   }
@@ -71,6 +68,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
     await Navigator.of(context, rootNavigator: true)
         .push<bool>(MaterialPageRoute(builder: (_) => QuestionEditorScreen(questionId: id)));
     await _reload();
+    ref.read(syncControllerProvider.notifier).kick();
   }
 
   Future<void> _confirmDelete(Question q) async {
@@ -88,20 +86,27 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
     if (ok == true) {
       await ref.read(questionsRepositoryProvider).delete(q.id);
       await _reload();
+      ref.read(syncControllerProvider.notifier).kick();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final sync = ref.watch(syncControllerProvider);
+    ref.listen(syncControllerProvider.select((s) => s.generation), (_, __) => _reload());
+    final label = sync.label;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Study'),
         actions: [
-          if (_pending > 0)
+          if (label != null)
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: Chip(label: Text('$_pending waiting to sync')),
+              child: ActionChip(
+                label: Text(label),
+                onPressed: () => ref.read(syncControllerProvider.notifier).kick(),
+              ),
             ),
         ],
       ),
@@ -186,6 +191,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
               if (v == 'archive') {
                 await repo.setArchived(q.id, q.status != 'archived');
                 await _reload();
+                ref.read(syncControllerProvider.notifier).kick();
               } else if (v == 'delete') {
                 await _confirmDelete(q);
               }

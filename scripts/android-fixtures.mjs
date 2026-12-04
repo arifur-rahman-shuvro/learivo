@@ -10,6 +10,7 @@ import {
   percentOfTotal,
   normalizeAnswer,
 } from "../src/modules/practice/domain/grading.ts";
+import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import {
   newCard,
@@ -275,6 +276,49 @@ write(
         }
       : { input, ok: false, issues: r.issues };
   }),
+);
+
+// ---- three-way merge of an offline edit ----
+const mk = (over = {}) => ({
+  qtype: "single_choice",
+  stem: "Stem",
+  explanation: "Because",
+  answer: opts(true, false),
+  difficulty: 3,
+  source: "",
+  institution: "",
+  examName: "",
+  examYear: null,
+  path: [],
+  tags: [],
+  ...over,
+});
+const mergeInputs = [
+  [mk(), mk({ stem: "Mine" }), mk()],
+  [mk(), mk(), mk({ stem: "Theirs" })],
+  [mk(), mk({ stem: "Mine" }), mk({ stem: "Theirs" })],
+  [mk(), mk({ stem: "Same" }), mk({ stem: "Same" })],
+  [mk(), mk({ difficulty: 5 }), mk({ explanation: "Changed elsewhere" })],
+  [null, mk({ stem: "Mine" }), mk({ stem: "Theirs" })],
+  [null, mk(), mk()],
+  [mk(), mk({ answer: opts(false, true) }), mk({ answer: opts(true, true) })],
+  [
+    mk(),
+    mk({ stem: "M", explanation: "M", difficulty: 1 }),
+    mk({ stem: "T", explanation: "T", difficulty: 2 }),
+  ],
+  [mk(), mk({ source: "Mine" }), mk({ stem: "Theirs", source: "Theirs" })],
+  [mk(), mk({ difficulty: null }), mk({ difficulty: 4 })],
+  [mk(), mk({ qtype: "multi_select" }), mk({ explanation: "x" })],
+];
+write(
+  "merge.json",
+  mergeInputs.map(([base, mine, theirs]) => ({
+    base,
+    mine,
+    theirs,
+    ...threeWay(base, mine, theirs),
+  })),
 );
 
 console.log("fixtures written to", out);

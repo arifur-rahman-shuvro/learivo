@@ -1,0 +1,1158 @@
+[
+  {
+    "base": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "Mine",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "Mine",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": []
+  },
+  {
+    "base": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Theirs",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "Theirs",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": []
+  },
+  {
+    "base": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "Mine",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Theirs",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "Theirs",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": [
+      "stem"
+    ]
+  },
+  {
+    "base": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "Same",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Same",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "Same",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": []
+  },
+  {
+    "base": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 5,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Changed elsewhere",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Changed elsewhere",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 5,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": []
+  },
+  {
+    "base": null,
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "Mine",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Theirs",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "Theirs",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": [
+      "stem"
+    ]
+  },
+  {
+    "base": null,
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": []
+  },
+  {
+    "base": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": false
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": [
+      "answer"
+    ]
+  },
+  {
+    "base": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "M",
+      "explanation": "M",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 1,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "T",
+      "explanation": "T",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 2,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "T",
+      "explanation": "T",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 2,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": [
+      "stem",
+      "explanation",
+      "difficulty"
+    ]
+  },
+  {
+    "base": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "Mine",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Theirs",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "Theirs",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "Theirs",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "Theirs",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": [
+      "source"
+    ]
+  },
+  {
+    "base": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "mine": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": null,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 4,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 4,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": [
+      "difficulty"
+    ]
+  },
+  {
+    "base": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "mine": {
+      "qtype": "multi_select",
+      "stem": "Stem",
+      "explanation": "Because",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "theirs": {
+      "qtype": "single_choice",
+      "stem": "Stem",
+      "explanation": "x",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "merged": {
+      "qtype": "multi_select",
+      "stem": "Stem",
+      "explanation": "x",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 3,
+      "source": "",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    "clashes": []
+  }
+]

@@ -7,11 +7,18 @@ import 'package:learivo/data/providers.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:learivo/sync/sync_controller.dart';
+
 import 'fake_auth.dart';
+import 'sync/fake_remote.dart';
 
 void main() {
   late AppDatabase db;
-  setUp(() => db = AppDatabase(NativeDatabase.memory()));
+  late FakeRemote remote;
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    remote = FakeRemote()..offline = true;
+  });
   tearDown(() => db.close());
 
   Future<void> openStudy(WidgetTester tester) async {
@@ -21,6 +28,7 @@ void main() {
       overrides: [
         authRepositoryProvider.overrideWithValue(FakeAuth(user: 'u1')),
         databaseProvider.overrideWithValue(db),
+        questionsRemoteProvider.overrideWithValue(remote),
       ],
       child: const LearivoApp(),
     ));
@@ -55,7 +63,7 @@ void main() {
 
     expect(find.text('Which vessel leaves the heart?'), findsOneWidget);
     expect(find.text('1 question'), findsOneWidget);
-    expect(find.text('1 waiting to sync'), findsOneWidget);
+    expect(find.text('Offline: 1 waiting'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'zzz');
     await tester.pump(const Duration(milliseconds: 300));

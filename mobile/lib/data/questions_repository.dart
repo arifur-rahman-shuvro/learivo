@@ -169,12 +169,53 @@ class QuestionsRepository {
     });
   }
 
-  Future<void> _queue(String entity, String id, String op, Map<String, dynamic> payload, DateTime now) =>
-      db.into(db.outbox).insert(OutboxCompanion.insert(
-            entity: entity,
-            entityId: id,
-            op: op,
-            payload: jsonEncode(payload),
-            createdAt: now,
-          ));
+  /// Queues a change. Several edits to one question collapse into one, so replaying them is not
+  /// mistaken for a clash with another device. A question created and deleted while offline never
+  /// reaches the server. Must run inside a transaction.
+  Future<void> _queue(String entity, String id, String op, Map<String, dynamic> payload, DateTime now) async {
+    final pending = await (db.select(db.outbox)
+          ..where((t) => t.entityId.equals(id))
+          ..orderBy([(t) => OrderingTerm.asc(t.seq)]))
+        .get();
+    OutboxData? firstOf(String o) {
+      for (final r in pending) {
+        if (r.op == o) return r;
+      }
+      return null;
+    }
+
+    if (op == 'update') {
+      final create = firstOf('create');
+      if (create != null) {
+        final fields = Map<String, dynamic>.from(payload['fields'] as Map);
+        await (db.update(db.outbox)..where((t) => t.seq.equals(create.seq)))
+            .write(OutboxCompanion(payload: Value(jsonEncode({'id': id, ...fields}))));
+        return;
+      }
+      final upd = firstOf('update');
+      if (upd != null) {
+        final first = jsonDecode(upd.payload) as Map<String, dynamic>;
+        await (db.update(db.outbox)..where((t) => t.seq.equals(upd.seq))).write(OutboxCompanion(
+            payload: Value(jsonEncode({
+          'id': id,
+          'baseVersion': first['baseVersion'],
+          'base': first['base'],
+          'fields': payload['fields'],
+        }))));
+        return;
+      }
+    }
+    if (op == 'delete') {
+      final hadCreate = firstOf('create') != null;
+      await (db.delete(db.outbox)..where((t) => t.entityId.equals(id))).go();
+      if (hadCreate) return;
+    }
+    await db.into(db.outbox).insert(OutboxCompanion.insert(
+          entity: entity,
+          entityId: id,
+          op: op,
+          payload: jsonEncode(payload),
+          createdAt: now,
+        ));
+  }
 }

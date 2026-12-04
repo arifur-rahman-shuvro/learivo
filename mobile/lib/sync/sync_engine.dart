@@ -1,0 +1,240 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../core/logging.dart';
+import '../data/db/app_database.dart';
+import '../domain/merge.dart';
+import 'questions_remote.dart';
+
+/// A change that could not be applied by itself and needs the student to decide.
+class SyncConflict {
+  const SyncConflict({
+    required this.id,
+    required this.kind,
+    required this.base,
+    required this.mine,
+    required this.theirs,
+    required this.clashes,
+    required this.at,
+  });
+  final String id;
+  final String kind; // 'edited' or 'deleted'
+  final Map<String, dynamic>? base;
+  final Map<String, dynamic> mine;
+  final Map<String, dynamic>? theirs;
+  final List<String> clashes;
+  final String at;
+
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'kind': kind, 'base': base, 'mine': mine, 'theirs': theirs, 'clashes': clashes, 'at': at};
+
+  factory SyncConflict.fromJson(Map<String, dynamic> j) => SyncConflict(
+        id: j['id'] as String,
+        kind: j['kind'] as String,
+        base: j['base'] == null ? null : Map<String, dynamic>.from(j['base'] as Map),
+        mine: Map<String, dynamic>.from(j['mine'] as Map),
+        theirs: j['theirs'] == null ? null : Map<String, dynamic>.from(j['theirs'] as Map),
+        clashes: [for (final c in j['clashes'] as List) c as String],
+        at: j['at'] as String,
+      );
+}
+
+class SyncReport {
+  int sent = 0;
+  int merged = 0;
+  int conflicts = 0;
+  int failed = 0;
+
+  /// True when work stopped because the network was not available; try again later.
+  bool transient = false;
+}
+
+/// Sends queued changes to the account and brings the account's questions down.
+/// Rules are the web app's: ids made on the device, create is checked before it is sent,
+/// an edit that started from an older version is merged field by field or held for the student.
+class SyncEngine {
+  SyncEngine(this.db, this.remote, {DateTime Function()? now}) : _now = now ?? DateTime.now;
+  final AppDatabase db;
+  final QuestionsRemote remote;
+  final DateTime Function() _now;
+
+  static const maxAttempts = 5;
+  static const _conflictsKey = 'sync.conflicts';
+
+  // ---------- conflicts (kept in the key-value table) ----------
+
+  Future<List<SyncConflict>> conflicts() async {
+    final row = await (db.select(db.kvEntries)..where((t) => t.key.equals(_conflictsKey))).getSingleOrNull();
+    if (row == null) return [];
+    return [for (final j in jsonDecode(row.value) as List) SyncConflict.fromJson(Map<String, dynamic>.from(j as Map))];
+  }
+
+  Future<void> _saveConflicts(List<SyncConflict> list) => db.into(db.kvEntries).insertOnConflictUpdate(
+      KvEntriesCompanion.insert(key: _conflictsKey, value: jsonEncode([for (final c in list) c.toJson()])));
+
+  Future<void> _hold(SyncConflict c) async {
+    final all = await conflicts();
+    all.removeWhere((x) => x.id == c.id);
+    await _saveConflicts([...all, c]);
+  }
+
+  Future<void> dropConflict(String id) async {
+    final all = await conflicts()..removeWhere((x) => x.id == id);
+    await _saveConflicts(all);
+  }
+
+  // ---------- sending ----------
+
+  Future<SyncReport> flush() async {
+    final report = SyncReport();
+    final rows = await (db.select(db.outbox)..orderBy([(t) => OrderingTerm.asc(t.seq)])).get();
+    for (final row in rows) {
+      if (row.attempts >= maxAttempts) {
+        report.failed++;
+        continue;
+      }
+      try {
+        await _replay(row, report);
+        await (db.delete(db.outbox)..where((t) => t.seq.equals(row.seq))).go();
+      } catch (e) {
+        if (isTransientError(e)) {
+          report.transient = true;
+          break;
+        }
+        await (db.update(db.outbox)..where((t) => t.seq.equals(row.seq))).write(
+            OutboxCompanion(attempts: Value(row.attempts + 1), lastError: Value(redact('$e'))));
+        report.failed++;
+      }
+    }
+    return report;
+  }
+
+  Map<String, dynamic> _columns(Map<String, dynamic> f) => {
+        'qtype': f['qtype'],
+        'stem': f['stem'],
+        'explanation': f['explanation'] ?? '',
+        'answer_spec': f['answer_spec'],
+        'difficulty': f['difficulty'],
+        'source': f['source'] ?? '',
+      };
+
+  /// The editable part with the web's field names, for the merge.
+  Map<String, dynamic> _input(Map<String, dynamic> f) => {
+        'qtype': f['qtype'],
+        'stem': f['stem'],
+        'explanation': f['explanation'] ?? '',
+        'answer': f['answer_spec'],
+        'difficulty': f['difficulty'],
+        'source': f['source'] ?? '',
+        'institution': '',
+        'examName': '',
+        'examYear': null,
+        'path': <String>[],
+        'tags': <String>[],
+      };
+
+  Future<void> _replay(OutboxData row, SyncReport report) async {
+    final p = jsonDecode(row.payload) as Map<String, dynamic>;
+    final id = row.entityId;
+    switch (row.op) {
+      case 'create':
+        if (await remote.get(id) == null) {
+          await remote.insert(id, {..._columns(p), 'taxonomy_node_id': p['taxonomy_node_id']});
+        }
+      case 'update':
+        final cur = await remote.get(id);
+        final fields = Map<String, dynamic>.from(p['fields'] as Map);
+        final base = p['base'] == null ? null : _input(Map<String, dynamic>.from(p['base'] as Map));
+        final mine = _input(fields);
+        if (cur == null) {
+          await _hold(SyncConflict(
+              id: id, kind: 'deleted', base: base, mine: mine, theirs: null, clashes: const [], at: _now().toUtc().toIso8601String()));
+          report.conflicts++;
+          return;
+        }
+        var toSend = mine;
+        if (cur.version != (p['baseVersion'] as num).toInt()) {
+          final theirs = cur.toInput();
+          final r = threeWay(base, mine, theirs);
+          if (r.clashes.isNotEmpty) {
+            await _hold(SyncConflict(
+                id: id, kind: 'edited', base: base, mine: mine, theirs: theirs, clashes: r.clashes, at: _now().toUtc().toIso8601String()));
+            report.conflicts++;
+            return;
+          }
+          toSend = r.merged;
+          report.merged++;
+        }
+        await remote.update(id, _columns({
+          'qtype': toSend['qtype'],
+          'stem': toSend['stem'],
+          'explanation': toSend['explanation'],
+          'answer_spec': toSend['answer'],
+          'difficulty': toSend['difficulty'],
+          'source': toSend['source'],
+        }));
+      case 'status':
+        if (await remote.get(id) != null) await remote.setStatus(id, p['status'] as String);
+      case 'delete':
+        await remote.delete(id);
+      default:
+        throw StateError('Unknown change: ${row.op}');
+    }
+    report.sent++;
+  }
+
+  // ---------- receiving ----------
+
+  /// Replaces local questions with the account's, except ones with waiting changes or an open conflict.
+  Future<void> pull() async {
+    final all = await remote.fetchAll();
+    final waiting = {
+      for (final o in await db.select(db.outbox).get()) o.entityId,
+      for (final c in await conflicts()) c.id,
+    };
+    await db.transaction(() async {
+      for (final r in all) {
+        if (waiting.contains(r.id)) continue;
+        await db.into(db.questions).insertOnConflictUpdate(QuestionsCompanion.insert(
+              id: r.id,
+              qtype: r.qtype,
+              stem: r.stem,
+              answerSpec: jsonEncode(r.answerSpec),
+              explanation: Value(r.explanation),
+              difficulty: Value(r.difficulty ?? 3),
+              taxonomyNodeId: Value(r.taxonomyNodeId),
+              source: Value(r.source),
+              status: Value(r.status),
+              contentHash: Value(r.contentHash),
+              version: Value(r.version),
+              createdAt: Value(r.createdAt),
+              updatedAt: Value(r.updatedAt),
+            ));
+      }
+      final remoteIds = {for (final r in all) r.id};
+      final local = await db.select(db.questions).get();
+      for (final q in local) {
+        if (!remoteIds.contains(q.id) && !waiting.contains(q.id)) {
+          await (db.delete(db.questions)..where((t) => t.id.equals(q.id))).go();
+        }
+      }
+    });
+  }
+
+  /// Send, then receive. Safe to call at any time and as often as needed.
+  Future<SyncReport> sync() async {
+    final report = await flush();
+    if (report.transient) return report;
+    try {
+      await pull();
+    } catch (e) {
+      if (isTransientError(e)) {
+        report.transient = true;
+      } else {
+        rethrow;
+      }
+    }
+    return report;
+  }
+}
