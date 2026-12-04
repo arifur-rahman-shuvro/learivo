@@ -60,6 +60,17 @@ jobs:
             git commit -m "mobile: add Phase 1 packages (resolved by CI) [skip ci]"
             git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
           fi
+      - name: Add PDF spike package once
+        working-directory: mobile
+        run: |
+          if ! grep -q "pdfrx" pubspec.yaml; then
+            flutter pub add pdfrx
+            git config user.name "learivo-ci"
+            git config user.email "learivo-ci@users.noreply.github.com"
+            git add pubspec.yaml pubspec.lock
+            git commit -m "mobile: add pdfrx for the PDF spike (resolved by CI) [skip ci]"
+            git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+          fi
       - name: Dependencies
         working-directory: mobile
         run: flutter pub get

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/shell/app_shell.dart';
+import '../features/spike/pdf_spike_screen.dart';
 import '../features/shell/section_screen.dart';
 
 /// Bottom-navigation sections, same names as the web app.
@@ -26,6 +27,7 @@ const sections = <Section>[
 GoRouter buildRouter() => GoRouter(
   initialLocation: '/home',
   routes: [
+    GoRoute(path: '/spike/pdf', builder: (context, state) => const PdfSpikeScreen()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
       branches: [
