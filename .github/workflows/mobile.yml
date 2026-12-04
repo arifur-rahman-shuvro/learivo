@@ -63,6 +63,9 @@ jobs:
       - name: Dependencies
         working-directory: mobile
         run: flutter pub get
+      - name: Generate database code
+        working-directory: mobile
+        run: dart run build_runner build --delete-conflicting-outputs
       - name: Analyze
         working-directory: mobile
         run: flutter analyze --no-fatal-infos
