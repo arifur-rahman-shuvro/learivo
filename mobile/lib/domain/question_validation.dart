@@ -1,5 +1,5 @@
-/// Port of validateQuestion in src/modules/question-bank/domain/model.ts (core fields).
-/// Tested against shared fixtures so the app and the web accept and reject the same questions.
+// Port of validateQuestion in src/modules/question-bank/domain/model.ts (core fields).
+// Tested against shared fixtures so the app and the web accept and reject the same questions.
 
 const questionTypeLabels = <String, String>{
   'sba': 'Single best answer',

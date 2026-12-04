@@ -1,0 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../features/auth/auth_repository.dart';
+import 'db/app_database.dart';
+import 'questions_repository.dart';
+
+/// The signed-in user's own database file. Closed when the user signs out or changes.
+final databaseProvider = Provider<AppDatabase>((ref) {
+  final uid = ref.watch(userIdProvider).value;
+  if (uid == null) throw StateError('No signed-in user');
+  final db = AppDatabase.forUser(uid);
+  ref.onDispose(db.close);
+  return db;
+});
+
+final questionsRepositoryProvider =
+    Provider<QuestionsRepository>((ref) => QuestionsRepository(ref.watch(databaseProvider)));
