@@ -126,3 +126,55 @@ class SupabaseQuestionsRemote implements QuestionsRemote {
     return out;
   }
 }
+
+/// What the account needs to record a finished practice session. All calls are safe to repeat.
+abstract class AttemptsRemote {
+  /// 'in_progress', 'submitted', or null when the account has no such session.
+  Future<String?> attemptStatus(String id);
+  Future<void> insertAttemptHead(Map<String, dynamic> head);
+
+  /// Inserts items, ignoring ones whose (attempt, position) already exist.
+  Future<void> upsertItems(String attemptId, List<Map<String, dynamic>> items);
+  Future<void> submitAttempt(String id, Map<String, dynamic> totals);
+
+  /// Which of these questions still exist in the account.
+  Future<Set<String>> existingQuestionIds(List<String> ids);
+}
+
+class SupabaseAttemptsRemote implements AttemptsRemote {
+  SupabaseAttemptsRemote(this.client, this.userId);
+  final sb.SupabaseClient client;
+  final String userId;
+
+  @override
+  Future<String?> attemptStatus(String id) async {
+    final row = await client.from('attempts').select('status').eq('id', id).maybeSingle();
+    return row?['status'] as String?;
+  }
+
+  @override
+  Future<void> insertAttemptHead(Map<String, dynamic> head) async {
+    await client.from('attempts').insert({...head, 'user_id': userId});
+  }
+
+  @override
+  Future<void> upsertItems(String attemptId, List<Map<String, dynamic>> items) async {
+    await client.from('attempt_items').upsert(
+          [for (final i in items) {...i, 'attempt_id': attemptId, 'user_id': userId}],
+          onConflict: 'attempt_id,position',
+          ignoreDuplicates: true,
+        );
+  }
+
+  @override
+  Future<void> submitAttempt(String id, Map<String, dynamic> totals) async {
+    await client.from('attempts').update({'status': 'submitted', ...totals}).eq('id', id).eq('status', 'in_progress');
+  }
+
+  @override
+  Future<Set<String>> existingQuestionIds(List<String> ids) async {
+    if (ids.isEmpty) return {};
+    final rows = await client.from('questions').select('id').inFilter('id', ids);
+    return {for (final r in rows) r['id'] as String};
+  }
+}

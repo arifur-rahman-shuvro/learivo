@@ -3,7 +3,12 @@ import 'dart:io';
 import 'package:learivo/sync/questions_remote.dart';
 
 /// An in-memory account that behaves like the database: version goes up on every update.
-class FakeRemote implements QuestionsRemote {
+class FakeRemote implements QuestionsRemote, AttemptsRemote {
+  final attempts = <String, String>{};
+  final heads = <String, Map<String, dynamic>>{};
+  final items = <String, Map<int, Map<String, dynamic>>>{};
+  final totals = <String, Map<String, dynamic>>{};
+  int headInserts = 0;
   final rows = <String, RemoteQuestion>{};
   bool offline = false;
   int inserts = 0;
@@ -86,5 +91,43 @@ class FakeRemote implements QuestionsRemote {
   Future<List<RemoteQuestion>> fetchAll() async {
     _check();
     return rows.values.toList();
+  }
+
+  @override
+  Future<String?> attemptStatus(String id) async {
+    _check();
+    return attempts[id];
+  }
+
+  @override
+  Future<void> insertAttemptHead(Map<String, dynamic> head) async {
+    _check();
+    headInserts++;
+    attempts[head['id'] as String] = head['status'] as String;
+    heads[head['id'] as String] = head;
+  }
+
+  @override
+  Future<void> upsertItems(String attemptId, List<Map<String, dynamic>> rows) async {
+    _check();
+    final m = items.putIfAbsent(attemptId, () => {});
+    for (final r in rows) {
+      m.putIfAbsent(r['position'] as int, () => r);
+    }
+  }
+
+  @override
+  Future<void> submitAttempt(String id, Map<String, dynamic> t) async {
+    _check();
+    if (attempts[id] == 'in_progress') {
+      attempts[id] = 'submitted';
+      totals[id] = t;
+    }
+  }
+
+  @override
+  Future<Set<String>> existingQuestionIds(List<String> ids) async {
+    _check();
+    return {for (final i in ids) if (rows.containsKey(i)) i};
   }
 }

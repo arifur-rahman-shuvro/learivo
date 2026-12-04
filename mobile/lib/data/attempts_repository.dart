@@ -159,6 +159,7 @@ class AttemptsRepository {
     final outcomes = [for (final i in view.items) i.outcome];
     final t = tally(outcomes, a.marksCorrect, a.marksWrong);
     final seconds = view.items.fold<int>(0, (s, i) => s + (i.row.seconds ?? 0));
+    final submittedAt = _now().toUtc();
     await db.transaction(() async {
       for (var k = 0; k < view.items.length; k++) {
         final o = outcomes[k];
@@ -178,8 +179,51 @@ class AttemptsRepository {
         wrongCount: Value(t.wrong),
         unansweredCount: Value(t.unanswered),
         secondsSpent: Value(seconds),
-        submittedAt: Value(_now().toUtc()),
+        submittedAt: Value(submittedAt),
       ));
+      await db.into(db.outbox).insert(OutboxCompanion.insert(
+            entity: 'attempt',
+            entityId: attemptId,
+            op: 'submit',
+            payload: jsonEncode({
+              'attempt': {
+                'id': attemptId,
+                'kind': a.kind,
+                'title': a.title.trim().isEmpty ? 'Practice' : a.title,
+                'instant_feedback': a.instantFeedback,
+                'time_limit_sec': a.timeLimitSec,
+                'marks_correct': a.marksCorrect,
+                'marks_wrong': a.marksWrong,
+                'question_count': a.questionCount,
+                'started_at': (a.startedAt ?? submittedAt).toUtc().toIso8601String(),
+              },
+              'totals': {
+                'score': t.score,
+                'correct_count': t.correct,
+                'partial_count': t.partial,
+                'wrong_count': t.wrong,
+                'unanswered_count': t.unanswered,
+                'seconds_spent': seconds,
+                'submitted_at': submittedAt.toIso8601String(),
+              },
+              'items': [
+                for (var k = 0; k < view.items.length; k++)
+                  {
+                    'position': view.items[k].row.position,
+                    'question_id': view.items[k].row.questionId,
+                    'snapshot': view.items[k].snapshot,
+                    'response': view.items[k].response?.toJson(),
+                    'flagged': view.items[k].row.flagged,
+                    'is_correct': outcomes[k].verdict == Verdict.correct,
+                    'credit': outcomes[k].credit,
+                    'marks': marksFor(outcomes[k], a.marksCorrect, a.marksWrong),
+                    'seconds': (view.items[k].row.seconds ?? 0).clamp(0, 86400),
+                    'confidence': view.items[k].row.confidence,
+                  },
+              ],
+            }),
+            createdAt: submittedAt,
+          ));
     });
   }
 

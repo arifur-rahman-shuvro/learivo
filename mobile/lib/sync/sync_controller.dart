@@ -16,8 +16,18 @@ final questionsRemoteProvider = Provider<QuestionsRemote>((ref) {
   return SupabaseQuestionsRemote(Supabase.instance.client, uid);
 });
 
-final syncEngineProvider = Provider<SyncEngine>(
-    (ref) => SyncEngine(ref.watch(databaseProvider), ref.watch(questionsRemoteProvider)));
+final attemptsRemoteProvider = Provider<AttemptsRemote>((ref) {
+  final uid = ref.watch(userIdProvider).value;
+  if (uid == null) throw StateError('No signed-in user');
+  return SupabaseAttemptsRemote(Supabase.instance.client, uid);
+});
+
+final syncEngineProvider = Provider<SyncEngine>((ref) {
+  final questions = ref.watch(questionsRemoteProvider);
+  // A remote that does both jobs (used in tests) is taken as it is.
+  final attempts = questions is AttemptsRemote ? questions as AttemptsRemote : ref.watch(attemptsRemoteProvider);
+  return SyncEngine(ref.watch(databaseProvider), questions, attempts: attempts);
+});
 
 class SyncStatus {
   const SyncStatus({this.pending = 0, this.conflicts = 0, this.failed = 0, this.syncing = false, this.offline = false, this.generation = 0});

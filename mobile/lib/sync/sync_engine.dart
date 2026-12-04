@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 
@@ -54,9 +55,12 @@ class SyncReport {
 /// Rules are the web app's: ids made on the device, create is checked before it is sent,
 /// an edit that started from an older version is merged field by field or held for the student.
 class SyncEngine {
-  SyncEngine(this.db, this.remote, {DateTime Function()? now}) : _now = now ?? DateTime.now;
+  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, DateTime Function()? now})
+      : attempts = attempts ?? (remote is AttemptsRemote ? remote as AttemptsRemote : null),
+        _now = now ?? DateTime.now;
   final AppDatabase db;
   final QuestionsRemote remote;
+  final AttemptsRemote? attempts;
   final DateTime Function() _now;
 
   static const maxAttempts = 5;
@@ -178,10 +182,40 @@ class SyncEngine {
         if (await remote.get(id) != null) await remote.setStatus(id, p['status'] as String);
       case 'delete':
         await remote.delete(id);
+      case 'submit':
+        await _sendAttempt(id, p);
       default:
         throw StateError('Unknown change: ${row.op}');
     }
     report.sent++;
+  }
+
+  /// Records a finished session: head, then items, then the result. Each step can be repeated
+  /// after a dropped connection without creating a second copy.
+  Future<void> _sendAttempt(String id, Map<String, dynamic> p) async {
+    final remoteAttempts = attempts;
+    if (remoteAttempts == null) throw StateError('Sessions cannot be sent: no connection to the account');
+    final status = await remoteAttempts.attemptStatus(id);
+    if (status == 'submitted') return;
+    final head = Map<String, dynamic>.from(p['attempt'] as Map);
+    final totals = Map<String, dynamic>.from(p['totals'] as Map);
+    if (status == null) await remoteAttempts.insertAttemptHead({...head, 'status': 'in_progress'});
+    final items = [for (final i in p['items'] as List) Map<String, dynamic>.from(i as Map)];
+    final qids = [for (final i in items) if (i['question_id'] != null) i['question_id'] as String];
+    final existing = await remoteAttempts.existingQuestionIds(qids);
+    final rows = [
+      for (final i in items)
+        {
+          ...i,
+          // A question deleted since the session keeps its copy in the snapshot, like on the web.
+          'question_id': existing.contains(i['question_id']) ? i['question_id'] : null,
+          'answered_at': i['response'] == null ? null : totals['submitted_at'],
+        }
+    ];
+    for (var k = 0; k < rows.length; k += 200) {
+      await remoteAttempts.upsertItems(id, rows.sublist(k, min(k + 200, rows.length)));
+    }
+    await remoteAttempts.submitAttempt(id, totals);
   }
 
   // ---------- resolving a held conflict (needs the network, like the web) ----------
