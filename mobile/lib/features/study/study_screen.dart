@@ -8,6 +8,7 @@ import '../../data/providers.dart';
 import '../../data/questions_repository.dart';
 import '../../domain/question_validation.dart';
 import '../../sync/sync_controller.dart';
+import 'conflicts_screen.dart';
 import 'question_editor_screen.dart';
 
 /// Question bank: search, list, add, edit, archive, delete. Works fully offline.
@@ -105,7 +106,15 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: ActionChip(
                 label: Text(label),
-                onPressed: () => ref.read(syncControllerProvider.notifier).kick(),
+                onPressed: () async {
+                  if (sync.conflicts > 0) {
+                    await Navigator.of(context, rootNavigator: true)
+                        .push<void>(MaterialPageRoute(builder: (_) => const ConflictsScreen()));
+                    await _reload();
+                  } else {
+                    ref.read(syncControllerProvider.notifier).kick();
+                  }
+                },
               ),
             ),
         ],

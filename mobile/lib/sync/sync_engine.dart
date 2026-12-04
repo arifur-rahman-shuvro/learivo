@@ -184,6 +184,50 @@ class SyncEngine {
     report.sent++;
   }
 
+  // ---------- resolving a held conflict (needs the network, like the web) ----------
+
+  Map<String, dynamic> _columnsFromInput(Map<String, dynamic> m) => _columns({
+        'qtype': m['qtype'],
+        'stem': m['stem'],
+        'explanation': m['explanation'],
+        'answer_spec': m['answer'],
+        'difficulty': m['difficulty'],
+        'source': m['source'],
+      });
+
+  /// Applies the student's decision. For an edit, [choices] maps each clashing field to 'mine' or
+  /// 'theirs' (a field without a choice takes 'theirs'). For a deletion, [keepMine] true puts the
+  /// question back with the student's edit; false accepts the deletion.
+  /// Throws a transient error when offline; the conflict then stays held.
+  Future<void> resolve(String id, {Map<String, String>? choices, bool keepMine = true}) async {
+    final all = await conflicts();
+    final c = all.where((x) => x.id == id).firstOrNull;
+    if (c == null) return;
+    if (c.kind == 'deleted') {
+      if (keepMine) {
+        if (await remote.get(id) == null) {
+          await remote.insert(id, {..._columnsFromInput(c.mine), 'taxonomy_node_id': null});
+        }
+      } else {
+        await (db.delete(db.questions)..where((t) => t.id.equals(id))).go();
+      }
+    } else {
+      final cur = await remote.get(id);
+      if (cur == null) {
+        await remote.insert(id, {..._columnsFromInput(c.mine), 'taxonomy_node_id': null});
+      } else {
+        final r = threeWay(c.base, c.mine, cur.toInput());
+        final merged = Map<String, dynamic>.from(r.merged);
+        for (final k in r.clashes) {
+          merged[k] = (choices?[k] ?? 'theirs') == 'mine' ? c.mine[k] : cur.toInput()[k];
+        }
+        await remote.update(id, _columnsFromInput(merged));
+      }
+    }
+    await dropConflict(id);
+    await pull();
+  }
+
   // ---------- receiving ----------
 
   /// Replaces local questions with the account's, except ones with waiting changes or an open conflict.

@@ -176,4 +176,59 @@ void main() {
     expect(remote.inserts, 0);
     expect(remote.rows, isEmpty);
   });
+
+  Future<void> makeStemClash() async {
+    remote.put('r1', stem: 'Old', version: 1);
+    await engine.pull();
+    await repo.update('r1', draft('Mine'));
+    remote.rows['r1'] = RemoteQuestion(
+      id: 'r1', qtype: 'single_choice', stem: 'Theirs', explanation: '',
+      answerSpec: remote.rows['r1']!.answerSpec, difficulty: 3, taxonomyNodeId: null, source: '', status: 'active',
+      version: 2, contentHash: 'h', createdAt: null, updatedAt: null,
+    );
+    await engine.sync();
+  }
+
+  test('resolving a clash with "mine" writes the student\'s text to the account', () async {
+    await makeStemClash();
+    await engine.resolve('r1', choices: {'stem': 'mine'});
+    expect(remote.rows['r1']!.stem, 'Mine');
+    expect(await engine.conflicts(), isEmpty);
+    expect((await repo.get('r1'))!.stem, 'Mine');
+  });
+
+  test('resolving a clash with "theirs" keeps the account text and drops the local edit', () async {
+    await makeStemClash();
+    await engine.resolve('r1', choices: {'stem': 'theirs'});
+    expect(remote.rows['r1']!.stem, 'Theirs');
+    expect((await repo.get('r1'))!.stem, 'Theirs');
+    expect(await engine.conflicts(), isEmpty);
+  });
+
+  test('a deletion conflict: keep mine puts the question back, accept removes it here', () async {
+    remote.put('r1', stem: 'Old');
+    await engine.pull();
+    await repo.update('r1', draft('Mine'));
+    remote.rows.remove('r1');
+    await engine.sync();
+    await engine.resolve('r1');
+    expect(remote.rows['r1']!.stem, 'Mine');
+
+    remote.put('r2', stem: 'Old2');
+    await engine.pull();
+    await repo.update('r2', draft('Mine2'));
+    remote.rows.remove('r2');
+    await engine.sync();
+    await engine.resolve('r2', keepMine: false);
+    expect(remote.rows.containsKey('r2'), isFalse);
+    expect(await repo.get('r2'), isNull);
+    expect(await engine.conflicts(), isEmpty);
+  });
+
+  test('offline: resolving fails and the conflict stays held', () async {
+    await makeStemClash();
+    remote.offline = true;
+    await expectLater(engine.resolve('r1', choices: {'stem': 'mine'}), throwsA(anything));
+    expect(await engine.conflicts(), hasLength(1));
+  });
 }
