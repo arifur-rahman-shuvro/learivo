@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/data/attempts_repository.dart';
