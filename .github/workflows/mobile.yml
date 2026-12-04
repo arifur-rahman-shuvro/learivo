@@ -4,9 +4,9 @@ name: Mobile (Android)
 on:
   push:
     branches: ["android/**"]
-    paths: ["mobile/**", ".github/workflows/mobile.yml", "scripts/android-fixtures.mjs", "src/modules/practice/domain/grading.ts", "src/modules/workspace/domain/scheduler.ts"]
+    paths: ["mobile/**", ".github/workflows/mobile.yml", "scripts/android-fixtures.mjs", "src/modules/practice/domain/grading.ts", "src/modules/workspace/domain/scheduler.ts", "src/modules/question-bank/domain/model.ts"]
   pull_request:
-    paths: ["mobile/**", ".github/workflows/mobile.yml", "scripts/android-fixtures.mjs", "src/modules/practice/domain/grading.ts", "src/modules/workspace/domain/scheduler.ts"]
+    paths: ["mobile/**", ".github/workflows/mobile.yml", "scripts/android-fixtures.mjs", "src/modules/practice/domain/grading.ts", "src/modules/workspace/domain/scheduler.ts", "src/modules/question-bank/domain/model.ts"]
 
 permissions:
   contents: write
@@ -76,6 +76,7 @@ jobs:
           node-version: 22
       - name: Shared fixtures are current with the web code
         run: |
+          npm ci --ignore-scripts --no-audit --no-fund
           node --experimental-strip-types scripts/android-fixtures.mjs
           git diff --exit-code -- mobile/test/fixtures
       - name: Dependencies

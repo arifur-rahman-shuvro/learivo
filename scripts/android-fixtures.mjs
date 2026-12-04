@@ -10,6 +10,7 @@ import {
   percentOfTotal,
   normalizeAnswer,
 } from "../src/modules/practice/domain/grading.ts";
+import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import {
   newCard,
   review,
@@ -182,4 +183,98 @@ write("scheduler.json", {
     (i) => ({ input: i, expected: describeInterval(i) }),
   ),
 });
+
+// ---- question validation ----
+const q = (over) => ({
+  qtype: "single_choice",
+  stem: "What is the aorta?",
+  explanation: "",
+  difficulty: 3,
+  source: "",
+  answer: opts(true, false),
+  ...over,
+});
+const validationInputs = [
+  q({}),
+  q({ stem: "   " }),
+  q({ stem: "x".repeat(10001) }),
+  q({ qtype: "bogus" }),
+  q({ difficulty: 6 }),
+  q({ difficulty: null }),
+  q({ explanation: "x".repeat(10001) }),
+  q({ source: "s".repeat(201) }),
+  q({
+    stem: "  Padded stem  ",
+    answer: {
+      options: [
+        { text: " A ", correct: true },
+        { text: "B", correct: false },
+      ],
+    },
+  }),
+  q({ answer: opts(true) }),
+  q({ answer: opts(true, false, false, false, false, false) }),
+  q({
+    answer: {
+      options: [
+        { text: "", correct: true },
+        { text: "B", correct: false },
+      ],
+    },
+  }),
+  q({ answer: opts(false, false) }),
+  q({ answer: opts(true, true) }),
+  q({ qtype: "sba", answer: opts(true, false, false) }),
+  q({ qtype: "sba", answer: opts(true, true, false) }),
+  q({ qtype: "multi_select", answer: opts(true, true, false) }),
+  q({ qtype: "multi_select", answer: opts(false, false, false) }),
+  q({ qtype: "true_false", answer: opts(true, false, true) }),
+  q({ qtype: "true_false", answer: opts(false, false) }),
+  q({
+    qtype: "true_false",
+    answer: {
+      options: [
+        { text: "ok", correct: true },
+        { text: " ", correct: false },
+      ],
+    },
+  }),
+  q({
+    qtype: "fill_blank",
+    stem: "The {{1}} is large",
+    answer: { blanks: [{ accepted: ["heart"] }] },
+  }),
+  q({
+    qtype: "fill_blank",
+    stem: "The {{1}} and {{2}}",
+    answer: { blanks: [{ accepted: ["a"] }] },
+  }),
+  q({ qtype: "fill_blank", stem: "No marker here", answer: { blanks: [{ accepted: ["a"] }] } }),
+  q({ qtype: "fill_blank", stem: "The {{1}}", answer: { blanks: [{ accepted: [] }] } }),
+  q({ qtype: "fill_blank", stem: "The {{1}}", answer: { blanks: [{ accepted: [" "] }] } }),
+  q({ qtype: "fill_blank", stem: "The {{1}}", answer: { blanks: [] } }),
+  q({
+    qtype: "fill_blank",
+    stem: "The {{1}}",
+    answer: { blanks: [{ accepted: [" heart ", "Heart"] }] },
+  }),
+];
+write(
+  "validation.json",
+  validationInputs.map((input) => {
+    const r = validateQuestion(input);
+    return r.ok
+      ? {
+          input,
+          ok: true,
+          stem: r.value.stem,
+          explanation: r.value.explanation,
+          difficulty: r.value.difficulty,
+          source: r.value.source,
+          answer: r.value.answer,
+        }
+      : { input, ok: false, issues: r.issues };
+  }),
+);
+
 console.log("fixtures written to", out);
