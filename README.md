@@ -43,6 +43,7 @@ Brand images are built from code, not edited by hand: `node scripts/brand.mjs` (
 | `docs/QA.md`            | Device and browser checks: what CI covers and the real-phone checklist                    |
 | `docs/MIGRATIONS.md`    | Every database migration and how to undo it                                               |
 | `docs/PDF_READER.md`    | PDF reader: data files, security policy, highlight and pen, speed numbers, known limits   |
+| `docs/android/`         | Android app (Flutter) planning: audit, features, database, architecture, roadmap, risks   |
 | `docs/PUSH.md`          | Push notifications: how they work, set-up and checks                                      |
 
 ## Licence
