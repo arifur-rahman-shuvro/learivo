@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +23,7 @@ const sections = <Section>[
   Section('/progress', 'Progress', Icons.insights_outlined, Icons.insights, 'Readiness, charts and achievements.'),
 ];
 
-final GoRouter appRouter = GoRouter(
+GoRouter buildRouter() => GoRouter(
   initialLocation: '/home',
   routes: [
     StatefulShellRoute.indexedStack(
@@ -38,3 +39,9 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
 );
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = buildRouter();
+  ref.onDispose(router.dispose);
+  return router;
+});

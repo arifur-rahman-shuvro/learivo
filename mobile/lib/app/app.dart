@@ -39,7 +39,7 @@ class LearivoApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Learivo',
       debugShowCheckedModeBanner: false,
-      routerConfig: appRouter,
+      routerConfig: ref.watch(routerProvider),
       theme: theme,
       darkTheme: dark,
       themeMode: look.mode,
