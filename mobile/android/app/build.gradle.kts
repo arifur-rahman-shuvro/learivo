@@ -29,6 +29,17 @@ android {
         versionName = flutter.versionName
     }
 
+    // Fixed key for TEST builds only (not secret), so each new test APK installs over the last one.
+    // The real release key will live in GitHub Secrets, never in the repo.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("learivo-test.jks")
+            storePassword = "learivotest"
+            keyAlias = "learivotest"
+            keyPassword = "learivotest"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
