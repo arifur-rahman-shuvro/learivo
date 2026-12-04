@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/data/db/app_database.dart';
@@ -135,7 +134,8 @@ void main() {
     await repo.delete('s1');
     expect(await repo.get('s1'), isNull);
     final ops = (await db.select(db.outbox).get()).map((o) => o.op).toList();
-    expect(ops, ['status', 'status', 'delete'].where((o) => o == 'delete').toList());
+    // Delete drops the waiting status changes: only the delete needs to be sent.
+    expect(ops, ['delete']);
   });
 
   test('a failed write leaves nothing half saved', () async {
