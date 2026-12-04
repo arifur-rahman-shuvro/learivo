@@ -1,0 +1,40 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../features/shell/app_shell.dart';
+import '../features/shell/section_screen.dart';
+
+/// Bottom-navigation sections, same names as the web app.
+class Section {
+  const Section(this.path, this.label, this.icon, this.selectedIcon, this.blurb);
+  final String path;
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+  final String blurb;
+}
+
+const sections = <Section>[
+  Section('/home', 'Home', Icons.home_outlined, Icons.home, 'Today, goal, streak and due cards.'),
+  Section('/study', 'Study', Icons.menu_book_outlined, Icons.menu_book, 'Your question bank and notes.'),
+  Section('/practice', 'Practice', Icons.quiz_outlined, Icons.quiz, 'Practice sets and timed exams.'),
+  Section('/review', 'Review', Icons.replay_outlined, Icons.replay, 'Due cards, mistakes and bookmarks.'),
+  Section('/progress', 'Progress', Icons.insights_outlined, Icons.insights, 'Readiness, charts and achievements.'),
+];
+
+final GoRouter appRouter = GoRouter(
+  initialLocation: '/home',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
+      branches: [
+        for (final s in sections)
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: s.path, builder: (context, state) => SectionScreen(section: s)),
+            ],
+          ),
+      ],
+    ),
+  ],
+);
