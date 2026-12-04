@@ -46,6 +46,20 @@ jobs:
           git add mobile
           git commit -m "mobile: flutter create scaffold [skip ci]"
           git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+      - name: Add Phase 1 packages once (CI resolves the versions)
+        working-directory: mobile
+        run: |
+          if ! grep -q "flutter_riverpod" pubspec.yaml; then
+            flutter pub add flutter_riverpod go_router drift drift_flutter \
+              "supabase_flutter:^2.16.0" flutter_secure_storage sentry_flutter \
+              path_provider path shared_preferences intl
+            flutter pub add --dev drift_dev build_runner
+            git config user.name "learivo-ci"
+            git config user.email "learivo-ci@users.noreply.github.com"
+            git add pubspec.yaml pubspec.lock
+            git commit -m "mobile: add Phase 1 packages (resolved by CI) [skip ci]"
+            git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+          fi
       - name: Dependencies
         working-directory: mobile
         run: flutter pub get
