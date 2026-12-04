@@ -1,0 +1,45 @@
+# Android progress log
+
+Branch `android/phase1-foundation`. All checks run in GitHub Actions (`mobile.yml`); nothing has been tested on a real phone by me except what the owner reports.
+
+## Phase 1 status (2026-12-04)
+
+| Step                         | Status                    | Evidence                                                                                                                                                 |
+| ---------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.0 Toolchain proof          | Done                      | CI builds a debug APK and publishes it to the `android-latest` pre-release; owner installed it                                                           |
+| 1.1 Package verification     | Done                      | Decision log below; real CI resolution and build                                                                                                         |
+| 1.2 Structure, themes, shell | Done (basic)              | Four themes, light/dark/system, bottom navigation, widget test. Golden screenshots not yet added                                                         |
+| 1.3 Auth                     | Partly                    | Email sign-in, sign-up, reset, auth gate, deep link, staging config, tests with a fake. **Not yet:** Google sign-in, real staging login test             |
+| 1.4 Drift schema             | Done (core columns)       | 18 tables, per-user file, outbox, tests                                                                                                                  |
+| 1.5 Errors and Sentry        | Done                      | Redaction, friendly errors, Sentry only when a DSN is given                                                                                              |
+| 1.6 PDF spike                | Conditional go            | `PDF_SPIKE.md`                                                                                                                                           |
+| 1.7 Shared fixtures          | Done for grading and FSRS | `scripts/android-fixtures.mjs`, JSON in `mobile/test/fixtures`, CI fails if they drift from the web code. **Not yet:** import parsing and merge fixtures |
+
+CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
+
+## Decision log
+
+| Topic            | Decision                               | Reason                                                                                                                                                                                  |
+| ---------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| State            | `flutter_riverpod` 3.5                 | Testable overrides; used for auth, theme                                                                                                                                                |
+| Routing          | `go_router` 18                         | Shell routes with a bottom bar                                                                                                                                                          |
+| Local DB         | `drift` 2.35 + `drift_flutter`         | Typed SQL, one file per user                                                                                                                                                            |
+| Backend          | `supabase_flutter` 2.18 (v2)           | Stable and known. v3 (typed API, `publishableKey`, `order()` default flipped) is out as of Nov 2026 and should be reviewed before adoption; v2 keeps fixes for 6 months after v3 stable |
+| Crash reports    | `sentry_flutter` 10.7, off without DSN | Same tool as web                                                                                                                                                                        |
+| PDF              | `pdfrx` 3.2 (conditional)              | See `PDF_SPIKE.md`                                                                                                                                                                      |
+| Test signing key | Fixed key in repo, test builds only    | So test APKs update in place. Release key goes to GitHub Secrets                                                                                                                        |
+| App id           | `app.learivo` (placeholder)            | Owner may change before any store release                                                                                                                                               |
+
+## Own ideas added to the roadmap (candidates, each needs a real benefit)
+
+1. **In-app update check**: tell the user a newer test build exists and open the download link (until a store release).
+2. **Sync status chip** on every screen (all saved / N waiting / offline), driven by the outbox count.
+3. **Exam crash-safety**: write every answer to the local database at once, so a killed app resumes the exam at the same question with the timer correct.
+4. **Quick capture**: add a question from the share sheet or a notification action in two taps.
+5. **Daily widget and notification** showing due cards and streak.
+6. **Low-end mode**: fewer animations and smaller lists by default on phones with little memory.
+7. **Bangla-first checks**: golden tests with Bangla stems, and a bundled Bangla font for the exam paper PDF.
+
+## Next
+
+Phase 2 (core learning) starts with the question bank data layer and local search, then the Questions screens, Practice and the sync engine. Open items from Phase 1: Google sign-in (owner steps), real staging login test, import and merge fixtures, golden screenshots.

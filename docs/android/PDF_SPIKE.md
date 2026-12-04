@@ -4,11 +4,11 @@ Date: 2026-12-04. Package: `pdfrx` 3.2.0 (PDFium based, Android supported, needs
 
 ## What was proven in CI (real runs)
 
-| Capability | Result |
-| --- | --- |
-| Package resolves and the debug APK builds with it | Yes |
+| Capability                                                                                        | Result                             |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Package resolves and the debug APK builds with it                                                 | Yes                                |
 | Open a PDF from bytes, read page text and per-character boxes (`loadText`, `charRects`) in a test | Yes (test passes on the CI runner) |
-| `PdfViewer` with `PdfTextSelectionParams`, `PdfTextSearcher` and `pagePaintCallbacks` compiles | Yes (`flutter analyze` clean) |
+| `PdfViewer` with `PdfTextSelectionParams`, `PdfTextSearcher` and `pagePaintCallbacks` compiles    | Yes (`flutter analyze` clean)      |
 
 ## Not proven (needs a phone)
 

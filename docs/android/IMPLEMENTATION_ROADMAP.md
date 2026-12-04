@@ -6,9 +6,11 @@ A phase is **done only when its workflows work end to end**, with tests passing 
 
 ## Phase 0: Audit and planning (this document set)
 
-Deliverables: the six documents in `docs/android/`. **Status: written, waiting for your approval.**
+Deliverables: the six documents in `docs/android/`. **Status: done and approved.**
 
 ## Phase 1: Foundation (size M)
+
+**Status: mostly done, see `PROGRESS.md` for each step and what is still open (Google sign-in, real staging login, import and merge fixtures).**
 
 | Step | Deliverable                                                                                                                                                | Exit test                                               |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
