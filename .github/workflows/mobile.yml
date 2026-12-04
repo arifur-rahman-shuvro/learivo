@@ -1,0 +1,77 @@
+name: Mobile (Android)
+
+# Builds and tests the Flutter app in mobile/. It does not touch the web checks.
+on:
+  push:
+    branches: ["android/**"]
+    paths: ["mobile/**", ".github/workflows/mobile.yml"]
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/mobile.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Toolchain versions
+        run: |
+          flutter --version
+          dart --version
+          java -version
+      - name: Create the Flutter project once (first run only)
+        if: hashFiles('mobile/pubspec.yaml') == ''
+        run: |
+          flutter create --org app --project-name learivo --platforms android \
+            --description "Learivo: your private question bank and exam practice" mobile
+          git config user.name "learivo-ci"
+          git config user.email "learivo-ci@users.noreply.github.com"
+          git add mobile
+          git commit -m "mobile: flutter create scaffold [skip ci]"
+          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+      - name: Dependencies
+        working-directory: mobile
+        run: flutter pub get
+      - name: Analyze
+        working-directory: mobile
+        run: flutter analyze --no-fatal-infos
+      - name: Test
+        working-directory: mobile
+        run: flutter test
+      - name: Build debug APK
+        working-directory: mobile
+        run: flutter build apk --debug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: learivo-debug-apk
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+      - name: Publish APK to a pre-release (for phone download)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-latest"
+          cp mobile/build/app/outputs/flutter-apk/app-debug.apk learivo-debug.apk
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease \
+            --title "Learivo Android (latest test build)" \
+            --notes "Debug test build for phones. Built by CI from the android/* branch. Not a store release."
+          gh release upload "$TAG" learivo-debug.apk --clobber

@@ -50,7 +50,7 @@ const layerRules = LAYERS.map((layer) => ({
 }));
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "backend", "coverage"] },
+  { ignores: ["dist", "node_modules", "backend", "coverage", "mobile"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
