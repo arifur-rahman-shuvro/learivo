@@ -1,0 +1,997 @@
+{
+  "grade": [
+    {
+      "qtype": "single_choice",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": false
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          1
+        ]
+      },
+      "expected": {
+        "verdict": "correct",
+        "credit": 1,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "single_choice",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": false
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          0
+        ]
+      },
+      "expected": {
+        "verdict": "wrong",
+        "credit": 0,
+        "penalty": 1
+      }
+    },
+    {
+      "qtype": "single_choice",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": false
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          0,
+          1
+        ]
+      },
+      "expected": {
+        "verdict": "wrong",
+        "credit": 0,
+        "penalty": 1
+      }
+    },
+    {
+      "qtype": "single_choice",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": false
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": []
+      },
+      "expected": {
+        "verdict": "unanswered",
+        "credit": 0,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "sba",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          },
+          {
+            "text": "Option 5",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          0
+        ]
+      },
+      "expected": {
+        "verdict": "correct",
+        "credit": 1,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "multi_select",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          0,
+          1
+        ]
+      },
+      "expected": {
+        "verdict": "correct",
+        "credit": 1,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "multi_select",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          0
+        ]
+      },
+      "expected": {
+        "verdict": "partial",
+        "credit": 0.5,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "multi_select",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          0,
+          2
+        ]
+      },
+      "expected": {
+        "verdict": "wrong",
+        "credit": 0,
+        "penalty": 0.5
+      }
+    },
+    {
+      "qtype": "multi_select",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          2,
+          3
+        ]
+      },
+      "expected": {
+        "verdict": "wrong",
+        "credit": 0,
+        "penalty": 1
+      }
+    },
+    {
+      "qtype": "multi_select",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": {
+        "verdict": "wrong",
+        "credit": 0,
+        "penalty": 1
+      }
+    },
+    {
+      "qtype": "multi_select",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": true
+          },
+          {
+            "text": "Option 3",
+            "correct": false
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          }
+        ]
+      },
+      "response": {
+        "choices": [
+          1,
+          1,
+          0
+        ]
+      },
+      "expected": {
+        "verdict": "correct",
+        "credit": 1,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "true_false",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          },
+          {
+            "text": "Option 3",
+            "correct": true
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          },
+          {
+            "text": "Option 5",
+            "correct": true
+          }
+        ]
+      },
+      "response": {
+        "marks": [
+          true,
+          false,
+          true,
+          false,
+          true
+        ]
+      },
+      "expected": {
+        "verdict": "correct",
+        "credit": 1,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "true_false",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          },
+          {
+            "text": "Option 3",
+            "correct": true
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          },
+          {
+            "text": "Option 5",
+            "correct": true
+          }
+        ]
+      },
+      "response": {
+        "marks": [
+          true,
+          false,
+          null,
+          null,
+          null
+        ]
+      },
+      "expected": {
+        "verdict": "partial",
+        "credit": 0.4,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "true_false",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          },
+          {
+            "text": "Option 3",
+            "correct": true
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          },
+          {
+            "text": "Option 5",
+            "correct": true
+          }
+        ]
+      },
+      "response": {
+        "marks": [
+          false,
+          true,
+          false,
+          true,
+          false
+        ]
+      },
+      "expected": {
+        "verdict": "wrong",
+        "credit": 0,
+        "penalty": 1
+      }
+    },
+    {
+      "qtype": "true_false",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          },
+          {
+            "text": "Option 3",
+            "correct": true
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          },
+          {
+            "text": "Option 5",
+            "correct": true
+          }
+        ]
+      },
+      "response": {
+        "marks": [
+          true,
+          true,
+          null,
+          null,
+          null
+        ]
+      },
+      "expected": {
+        "verdict": "partial",
+        "credit": 0.2,
+        "penalty": 0.2
+      }
+    },
+    {
+      "qtype": "true_false",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          },
+          {
+            "text": "Option 3",
+            "correct": true
+          },
+          {
+            "text": "Option 4",
+            "correct": false
+          },
+          {
+            "text": "Option 5",
+            "correct": true
+          }
+        ]
+      },
+      "response": {
+        "marks": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "expected": {
+        "verdict": "unanswered",
+        "credit": 0,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "fill_blank",
+      "answer": {
+        "blanks": [
+          {
+            "accepted": [
+              "aorta",
+              "the aorta"
+            ]
+          }
+        ]
+      },
+      "response": {
+        "blanks": [
+          "Aorta. "
+        ]
+      },
+      "expected": {
+        "verdict": "correct",
+        "credit": 1,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "fill_blank",
+      "answer": {
+        "blanks": [
+          {
+            "accepted": [
+              "aorta"
+            ]
+          }
+        ]
+      },
+      "response": {
+        "blanks": [
+          "  THE   aorta"
+        ]
+      },
+      "expected": {
+        "verdict": "wrong",
+        "credit": 0,
+        "penalty": 1
+      }
+    },
+    {
+      "qtype": "fill_blank",
+      "answer": {
+        "blanks": [
+          {
+            "accepted": [
+              "a"
+            ]
+          },
+          {
+            "accepted": [
+              "b"
+            ]
+          }
+        ]
+      },
+      "response": {
+        "blanks": [
+          "a",
+          "b"
+        ]
+      },
+      "expected": {
+        "verdict": "correct",
+        "credit": 1,
+        "penalty": 0
+      }
+    },
+    {
+      "qtype": "fill_blank",
+      "answer": {
+        "blanks": [
+          {
+            "accepted": [
+              "a"
+            ]
+          },
+          {
+            "accepted": [
+              "b"
+            ]
+          }
+        ]
+      },
+      "response": {
+        "blanks": [
+          "a",
+          "x"
+        ]
+      },
+      "expected": {
+        "verdict": "wrong",
+        "credit": 0,
+        "penalty": 1
+      }
+    },
+    {
+      "qtype": "fill_blank",
+      "answer": {
+        "blanks": [
+          {
+            "accepted": [
+              "a"
+            ]
+          },
+          {
+            "accepted": [
+              "b"
+            ]
+          }
+        ]
+      },
+      "response": {
+        "blanks": [
+          "a",
+          ""
+        ]
+      },
+      "expected": {
+        "verdict": "wrong",
+        "credit": 0,
+        "penalty": 1
+      }
+    },
+    {
+      "qtype": "single_choice",
+      "answer": {
+        "options": [
+          {
+            "text": "Option 1",
+            "correct": true
+          },
+          {
+            "text": "Option 2",
+            "correct": false
+          }
+        ]
+      },
+      "response": null,
+      "expected": {
+        "verdict": "unanswered",
+        "credit": 0,
+        "penalty": 0
+      }
+    }
+  ],
+  "tally": [
+    {
+      "outcomes": [
+        {
+          "verdict": "correct",
+          "credit": 1,
+          "penalty": 0
+        },
+        {
+          "verdict": "wrong",
+          "credit": 0,
+          "penalty": 1
+        },
+        {
+          "verdict": "unanswered",
+          "credit": 0,
+          "penalty": 0
+        },
+        {
+          "verdict": "unanswered",
+          "credit": 0,
+          "penalty": 0
+        }
+      ],
+      "marksCorrect": 1,
+      "marksWrong": 0,
+      "expected": {
+        "correct": 1,
+        "partial": 0,
+        "wrong": 1,
+        "unanswered": 2,
+        "score": 1,
+        "maxScore": 4,
+        "accuracy": 0.5
+      },
+      "marksEach": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "outcomes": [
+        {
+          "verdict": "correct",
+          "credit": 1,
+          "penalty": 0
+        },
+        {
+          "verdict": "wrong",
+          "credit": 0,
+          "penalty": 1
+        },
+        {
+          "verdict": "unanswered",
+          "credit": 0,
+          "penalty": 0
+        },
+        {
+          "verdict": "unanswered",
+          "credit": 0,
+          "penalty": 0
+        }
+      ],
+      "marksCorrect": 1,
+      "marksWrong": 0.25,
+      "expected": {
+        "correct": 1,
+        "partial": 0,
+        "wrong": 1,
+        "unanswered": 2,
+        "score": 0.75,
+        "maxScore": 4,
+        "accuracy": 0.5
+      },
+      "marksEach": [
+        1,
+        -0.25,
+        0,
+        0
+      ]
+    },
+    {
+      "outcomes": [
+        {
+          "verdict": "correct",
+          "credit": 1,
+          "penalty": 0
+        },
+        {
+          "verdict": "partial",
+          "credit": 0.5,
+          "penalty": 0
+        },
+        {
+          "verdict": "wrong",
+          "credit": 0,
+          "penalty": 0.5
+        },
+        {
+          "verdict": "wrong",
+          "credit": 0,
+          "penalty": 1
+        },
+        {
+          "verdict": "wrong",
+          "credit": 0,
+          "penalty": 1
+        }
+      ],
+      "marksCorrect": 4,
+      "marksWrong": 1,
+      "expected": {
+        "correct": 1,
+        "partial": 1,
+        "wrong": 3,
+        "unanswered": 0,
+        "score": 3.5,
+        "maxScore": 20,
+        "accuracy": 0.3
+      },
+      "marksEach": [
+        4,
+        2,
+        -0.5,
+        -1,
+        -1
+      ]
+    },
+    {
+      "outcomes": [
+        {
+          "verdict": "wrong",
+          "credit": 0,
+          "penalty": 1
+        },
+        {
+          "verdict": "wrong",
+          "credit": 0,
+          "penalty": 1
+        },
+        {
+          "verdict": "wrong",
+          "credit": 0,
+          "penalty": 1
+        },
+        {
+          "verdict": "wrong",
+          "credit": 0,
+          "penalty": 1
+        },
+        {
+          "verdict": "wrong",
+          "credit": 0,
+          "penalty": 1
+        }
+      ],
+      "marksCorrect": 1,
+      "marksWrong": 1,
+      "expected": {
+        "correct": 0,
+        "partial": 0,
+        "wrong": 5,
+        "unanswered": 0,
+        "score": 0,
+        "maxScore": 5,
+        "accuracy": 0
+      },
+      "marksEach": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    }
+  ],
+  "normalize": [
+    {
+      "input": "Aorta. ",
+      "expected": "aorta"
+    },
+    {
+      "input": "  THE   aorta!?",
+      "expected": "the aorta"
+    },
+    {
+      "input": "",
+      "expected": ""
+    },
+    {
+      "input": "x;:",
+      "expected": "x"
+    }
+  ],
+  "formatMarks": [
+    {
+      "input": 13.3333,
+      "expected": "13.33"
+    },
+    {
+      "input": 13.25,
+      "expected": "13.25"
+    },
+    {
+      "input": 15,
+      "expected": "15"
+    },
+    {
+      "input": 0,
+      "expected": "0"
+    },
+    {
+      "input": 0.005,
+      "expected": "0.01"
+    },
+    {
+      "input": 2.675,
+      "expected": "2.68"
+    },
+    {
+      "input": null,
+      "expected": "0"
+    }
+  ],
+  "percentOfTotal": [
+    {
+      "score": 12,
+      "count": 20,
+      "marksEach": 1,
+      "expected": 60
+    },
+    {
+      "score": 0,
+      "count": 20,
+      "marksEach": 1,
+      "expected": 0
+    },
+    {
+      "score": 25,
+      "count": 10,
+      "marksEach": 4,
+      "expected": 62.5
+    },
+    {
+      "score": null,
+      "count": 5,
+      "marksEach": 1,
+      "expected": 0
+    },
+    {
+      "score": 5,
+      "count": 0,
+      "marksEach": 1,
+      "expected": 0
+    },
+    {
+      "score": 30,
+      "count": 10,
+      "marksEach": 2,
+      "expected": 100
+    }
+  ]
+}

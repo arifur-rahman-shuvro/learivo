@@ -4,9 +4,9 @@ name: Mobile (Android)
 on:
   push:
     branches: ["android/**"]
-    paths: ["mobile/**", ".github/workflows/mobile.yml"]
+    paths: ["mobile/**", ".github/workflows/mobile.yml", "scripts/android-fixtures.mjs", "src/modules/practice/domain/grading.ts", "src/modules/workspace/domain/scheduler.ts"]
   pull_request:
-    paths: ["mobile/**", ".github/workflows/mobile.yml"]
+    paths: ["mobile/**", ".github/workflows/mobile.yml", "scripts/android-fixtures.mjs", "src/modules/practice/domain/grading.ts", "src/modules/workspace/domain/scheduler.ts"]
 
 permissions:
   contents: write
@@ -71,6 +71,13 @@ jobs:
             git commit -m "mobile: add pdfrx for the PDF spike (resolved by CI) [skip ci]"
             git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
           fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Shared fixtures are current with the web code
+        run: |
+          node --experimental-strip-types scripts/android-fixtures.mjs
+          git diff --exit-code -- mobile/test/fixtures
       - name: Dependencies
         working-directory: mobile
         run: flutter pub get

@@ -1,0 +1,611 @@
+{
+  "sequences": [
+    {
+      "name": "all good",
+      "start": {
+        "state": "new",
+        "due": "2026-01-01T08:00:00.000Z",
+        "stability": 0,
+        "difficulty": 0,
+        "reps": 0,
+        "lapses": 0,
+        "lastReview": null
+      },
+      "steps": [
+        {
+          "now": "2026-01-01T08:00:00.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 1
+            },
+            "3": {
+              "days": 4
+            },
+            "4": {
+              "days": 14
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-05T08:00:00.000Z",
+            "stability": 3.7145,
+            "difficulty": 5.1618,
+            "reps": 1,
+            "lapses": 0,
+            "lastReview": "2026-01-01T08:00:00.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-01-04T08:00:00.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 6
+            },
+            "3": {
+              "days": 12
+            },
+            "4": {
+              "days": 28
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-16T08:00:00.000Z",
+            "stability": 12.2623505597587,
+            "difficulty": 5.1618,
+            "reps": 2,
+            "lapses": 0,
+            "lastReview": "2026-01-04T08:00:00.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-01-12T08:00:00.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 17
+            },
+            "3": {
+              "days": 32
+            },
+            "4": {
+              "days": 69
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-02-13T08:00:00.000Z",
+            "stability": 31.93565827820545,
+            "difficulty": 5.1618,
+            "reps": 3,
+            "lapses": 0,
+            "lastReview": "2026-01-12T08:00:00.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-02-01T08:00:00.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 42
+            },
+            "3": {
+              "days": 75
+            },
+            "4": {
+              "days": 156
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-04-17T08:00:00.000Z",
+            "stability": 75.20464064243293,
+            "difficulty": 5.1618,
+            "reps": 4,
+            "lapses": 0,
+            "lastReview": "2026-02-01T08:00:00.000Z"
+          },
+          "due": false
+        }
+      ]
+    },
+    {
+      "name": "lapse then recover",
+      "start": {
+        "state": "new",
+        "due": "2026-01-01T08:00:00.000Z",
+        "stability": 0,
+        "difficulty": 0,
+        "reps": 0,
+        "lapses": 0,
+        "lastReview": null
+      },
+      "steps": [
+        {
+          "now": "2026-01-01T08:00:00.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 1
+            },
+            "3": {
+              "days": 4
+            },
+            "4": {
+              "days": 14
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-05T08:00:00.000Z",
+            "stability": 3.7145,
+            "difficulty": 5.1618,
+            "reps": 1,
+            "lapses": 0,
+            "lastReview": "2026-01-01T08:00:00.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-01-05T08:00:00.000Z",
+          "rating": 1,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 6
+            },
+            "3": {
+              "days": 15
+            },
+            "4": {
+              "days": 36
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-05T08:10:00.000Z",
+            "stability": 1.4332344897795595,
+            "difficulty": 6.901155,
+            "reps": 2,
+            "lapses": 1,
+            "lastReview": "2026-01-05T08:00:00.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-01-05T08:14:24.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 1
+            },
+            "3": {
+              "days": 2
+            },
+            "4": {
+              "days": 3
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-07T08:14:24.000Z",
+            "stability": 1.458078084255216,
+            "difficulty": 6.847234995,
+            "reps": 3,
+            "lapses": 1,
+            "lastReview": "2026-01-05T08:14:24.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-01-06T08:14:24.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 2
+            },
+            "3": {
+              "days": 4
+            },
+            "4": {
+              "days": 8
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-10T08:14:24.000Z",
+            "stability": 3.7902197359097998,
+            "difficulty": 6.794986510155,
+            "reps": 4,
+            "lapses": 1,
+            "lastReview": "2026-01-06T08:14:24.000Z"
+          },
+          "due": false
+        }
+      ]
+    },
+    {
+      "name": "hard then easy",
+      "start": {
+        "state": "new",
+        "due": "2026-01-01T08:00:00.000Z",
+        "stability": 0,
+        "difficulty": 0,
+        "reps": 0,
+        "lapses": 0,
+        "lastReview": null
+      },
+      "steps": [
+        {
+          "now": "2026-01-01T08:00:00.000Z",
+          "rating": 2,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 1
+            },
+            "3": {
+              "days": 4
+            },
+            "4": {
+              "days": 14
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-02T08:00:00.000Z",
+            "stability": 1.4003,
+            "difficulty": 6.3916,
+            "reps": 1,
+            "lapses": 0,
+            "lastReview": "2026-01-01T08:00:00.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-01-02T08:00:00.000Z",
+          "rating": 4,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 2
+            },
+            "3": {
+              "days": 4
+            },
+            "4": {
+              "days": 9
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-11T08:00:00.000Z",
+            "stability": 8.861500086975564,
+            "difficulty": 5.4837987,
+            "reps": 2,
+            "lapses": 0,
+            "lastReview": "2026-01-02T08:00:00.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-01-12T08:00:00.000Z",
+          "rating": 4,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 14
+            },
+            "3": {
+              "days": 32
+            },
+            "4": {
+              "days": 75
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-03-28T08:00:00.000Z",
+            "stability": 75.42976303266545,
+            "difficulty": 4.6041392403,
+            "reps": 3,
+            "lapses": 0,
+            "lastReview": "2026-01-12T08:00:00.000Z"
+          },
+          "due": false
+        }
+      ]
+    },
+    {
+      "name": "early review",
+      "start": {
+        "state": "new",
+        "due": "2026-01-01T08:00:00.000Z",
+        "stability": 0,
+        "difficulty": 0,
+        "reps": 0,
+        "lapses": 0,
+        "lastReview": null
+      },
+      "steps": [
+        {
+          "now": "2026-01-01T08:00:00.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 1
+            },
+            "3": {
+              "days": 4
+            },
+            "4": {
+              "days": 14
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-05T08:00:00.000Z",
+            "stability": 3.7145,
+            "difficulty": 5.1618,
+            "reps": 1,
+            "lapses": 0,
+            "lastReview": "2026-01-01T08:00:00.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-01-01T20:00:00.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 4
+            },
+            "3": {
+              "days": 5
+            },
+            "4": {
+              "days": 8
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-06T20:00:00.000Z",
+            "stability": 5.245522869467368,
+            "difficulty": 5.1618,
+            "reps": 2,
+            "lapses": 0,
+            "lastReview": "2026-01-01T20:00:00.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-01-02T08:00:00.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 6
+            },
+            "3": {
+              "days": 7
+            },
+            "4": {
+              "days": 9
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-09T08:00:00.000Z",
+            "stability": 6.712466020345666,
+            "difficulty": 5.1618,
+            "reps": 3,
+            "lapses": 0,
+            "lastReview": "2026-01-02T08:00:00.000Z"
+          },
+          "due": false
+        }
+      ]
+    },
+    {
+      "name": "first rating again",
+      "start": {
+        "state": "new",
+        "due": "2026-01-01T08:00:00.000Z",
+        "stability": 0,
+        "difficulty": 0,
+        "reps": 0,
+        "lapses": 0,
+        "lastReview": null
+      },
+      "steps": [
+        {
+          "now": "2026-01-01T08:00:00.000Z",
+          "rating": 1,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 1
+            },
+            "3": {
+              "days": 4
+            },
+            "4": {
+              "days": 14
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-01T08:10:00.000Z",
+            "stability": 0.4872,
+            "difficulty": 7.6214,
+            "reps": 1,
+            "lapses": 0,
+            "lastReview": "2026-01-01T08:00:00.000Z"
+          },
+          "due": false
+        },
+        {
+          "now": "2026-01-01T08:14:24.000Z",
+          "rating": 3,
+          "preview": {
+            "1": {
+              "minutes": 10
+            },
+            "2": {
+              "days": 1
+            },
+            "3": {
+              "days": 2
+            },
+            "4": {
+              "days": 3
+            }
+          },
+          "card": {
+            "state": "review",
+            "due": "2026-01-03T08:14:24.000Z",
+            "stability": 0.5108960482997067,
+            "difficulty": 7.5451524,
+            "reps": 2,
+            "lapses": 0,
+            "lastReview": "2026-01-01T08:14:24.000Z"
+          },
+          "due": false
+        }
+      ]
+    }
+  ],
+  "intervalDays": [
+    {
+      "stability": 0.01,
+      "expected": 1
+    },
+    {
+      "stability": 0.5,
+      "expected": 1
+    },
+    {
+      "stability": 1,
+      "expected": 1
+    },
+    {
+      "stability": 5,
+      "expected": 5
+    },
+    {
+      "stability": 30.5,
+      "expected": 30
+    },
+    {
+      "stability": 400,
+      "expected": 400
+    },
+    {
+      "stability": 1000000,
+      "expected": 36500
+    }
+  ],
+  "retrievability": [
+    {
+      "days": 0,
+      "stability": 1,
+      "expected": 1
+    },
+    {
+      "days": 1,
+      "stability": 1,
+      "expected": 0.9
+    },
+    {
+      "days": 5,
+      "stability": 10,
+      "expected": 0.946058996209746
+    },
+    {
+      "days": 30,
+      "stability": 10,
+      "expected": 0.7661308776828737
+    },
+    {
+      "days": 100,
+      "stability": 3,
+      "expected": 0.33673794039871185
+    }
+  ],
+  "describeInterval": [
+    {
+      "input": {
+        "minutes": 10
+      },
+      "expected": "10 min"
+    },
+    {
+      "input": {
+        "days": 1
+      },
+      "expected": "1 day"
+    },
+    {
+      "input": {
+        "days": 5
+      },
+      "expected": "5 days"
+    },
+    {
+      "input": {
+        "days": 45
+      },
+      "expected": "2 mo"
+    },
+    {
+      "input": {
+        "days": 400
+      },
+      "expected": "1.1 yr"
+    }
+  ]
+}
