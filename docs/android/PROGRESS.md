@@ -40,6 +40,19 @@ CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
 6. **Low-end mode**: fewer animations and smaller lists by default on phones with little memory.
 7. **Bangla-first checks**: golden tests with Bangla stems, and a bundled Bangla font for the exam paper PDF.
 
+## Phase 2 status (started 2026-12-04)
+
+| Part                                                                       | Status                                         | Evidence                                                                                                                                |
+| -------------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Question data layer (list, search, filters, create, edit, archive, delete) | Done                                           | Repository tests                                                                                                                        |
+| Question validation                                                        | Done                                           | 28 web fixtures                                                                                                                         |
+| Study screen and question editor                                           | Done (basic)                                   | Widget test. No tags, subjects, collections, import yet                                                                                 |
+| Sync engine for questions                                                  | Done, **only against a fake server**           | 11 engine tests: idempotent create, merge, conflict held, offline retry, collapse of queued edits, pull. Real staging not yet exercised |
+| Conflict resolution screen                                                 | Not started (conflicts are stored and counted) |                                                                                                                                         |
+| Sync for other tables, Practice, Review, Notes, Home                       | Not started                                    |                                                                                                                                         |
+
+CI at last run: analyze clean, 100 tests, debug APK built.
+
 ## Next
 
-Phase 2 (core learning) starts with the question bank data layer and local search, then the Questions screens, Practice and the sync engine. Open items from Phase 1: Google sign-in (owner steps), real staging login test, import and merge fixtures, golden screenshots.
+Real-staging sync check on a phone, the conflict screen, then Practice (setup, player, autosave, results). Open items from Phase 1: Google sign-in (owner steps), real staging login test, import and merge fixtures, golden screenshots.
