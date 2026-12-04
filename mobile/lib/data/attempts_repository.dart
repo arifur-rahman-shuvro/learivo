@@ -1,0 +1,192 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:drift/drift.dart';
+
+import '../core/ids.dart';
+import '../domain/grading.dart';
+import 'db/app_database.dart';
+
+class PracticeSetup {
+  const PracticeSetup({this.count = 10, this.difficulty, this.instantFeedback = true, this.shuffleOptions = false});
+  final int count;
+  final int? difficulty;
+  final bool instantFeedback;
+  final bool shuffleOptions;
+}
+
+/// One question in a session, as it was shown (a frozen copy).
+class SessionItem {
+  SessionItem(this.row);
+  final AttemptItem row;
+
+  Map<String, dynamic> get snapshot => jsonDecode(row.snapshot) as Map<String, dynamic>;
+  QuestionType get qtype => questionTypeFromName(snapshot['qtype'] as String);
+  String get stem => snapshot['stem'] as String;
+  String get explanation => (snapshot['explanation'] as String?) ?? '';
+  Map<String, dynamic> get answerJson => Map<String, dynamic>.from(snapshot['answer'] as Map);
+  AnswerSpec get answer => AnswerSpec.fromJson(answerJson);
+  Response? get response =>
+      row.response == null ? null : Response.fromJson(jsonDecode(row.response!) as Map<String, dynamic>);
+  bool get answered => isAnswered(response);
+
+  /// Live marking (used for instant feedback and for the final result).
+  Outcome get outcome => grade(qtype, answer, response);
+
+  /// Verdict as stored after submit (credit), falling back to live marking.
+  Verdict get verdict {
+    if (!answered) return Verdict.unanswered;
+    final c = row.credit;
+    if (c == null) return outcome.verdict;
+    return c >= 1
+        ? Verdict.correct
+        : c > 0
+            ? Verdict.partial
+            : Verdict.wrong;
+  }
+}
+
+class SessionView {
+  SessionView(this.attempt, this.items);
+  final Attempt attempt;
+  final List<SessionItem> items;
+}
+
+/// Practice sessions on this phone. Everything is written at once, so a killed app resumes exactly
+/// where the student was.
+class AttemptsRepository {
+  AttemptsRepository(this.db, {DateTime Function()? now}) : _now = now ?? DateTime.now;
+  final AppDatabase db;
+  final DateTime Function() _now;
+
+  /// Draws questions from the bank and starts a session. Returns null when no question matches.
+  Future<String?> start(PracticeSetup setup, {Random? rng}) async {
+    final r = rng ?? Random();
+    final q = db.select(db.questions)..where((t) => t.status.equals('active'));
+    if (setup.difficulty != null) q.where((t) => t.difficulty.equals(setup.difficulty!));
+    final pool = await q.get();
+    if (pool.isEmpty) return null;
+    pool.shuffle(r);
+    final picked = pool.take(setup.count).toList();
+    final id = newId();
+    final now = _now().toUtc();
+    await db.transaction(() async {
+      await db.into(db.attempts).insert(AttemptsCompanion.insert(
+            id: id,
+            kind: 'practice',
+            status: 'in_progress',
+            questionCount: picked.length,
+            title: const Value('Practice'),
+            instantFeedback: Value(setup.instantFeedback),
+            startedAt: Value(now),
+          ));
+      for (var i = 0; i < picked.length; i++) {
+        final spec = jsonDecode(picked[i].answerSpec) as Map<String, dynamic>;
+        if (setup.shuffleOptions && spec['options'] is List) {
+          spec['options'] = ([...(spec['options'] as List)]..shuffle(r));
+        }
+        await db.into(db.attemptItems).insert(AttemptItemsCompanion.insert(
+              id: newId(),
+              attemptId: id,
+              position: i,
+              questionId: Value(picked[i].id),
+              snapshot: jsonEncode({
+                'qtype': picked[i].qtype,
+                'stem': picked[i].stem,
+                'explanation': picked[i].explanation ?? '',
+                'answer': spec,
+                'difficulty': picked[i].difficulty,
+                'path': <String>[],
+              }),
+            ));
+      }
+    });
+    return id;
+  }
+
+  Future<SessionView?> get(String id) async {
+    final a = await (db.select(db.attempts)..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (a == null) return null;
+    final items = await (db.select(db.attemptItems)
+          ..where((t) => t.attemptId.equals(id))
+          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+        .get();
+    return SessionView(a, [for (final i in items) SessionItem(i)]);
+  }
+
+  /// The newest unfinished session, for "Resume".
+  Future<Attempt?> inProgress() => (db.select(db.attempts)
+        ..where((t) => t.status.equals('in_progress'))
+        ..orderBy([(t) => OrderingTerm.desc(t.startedAt)])
+        ..limit(1))
+      .getSingleOrNull();
+
+  Future<List<Attempt>> recent({int limit = 10}) => (db.select(db.attempts)
+        ..where((t) => t.status.equals('submitted'))
+        ..orderBy([(t) => OrderingTerm.desc(t.startedAt)])
+        ..limit(limit))
+      .get();
+
+  /// Saves an answer, flag, time or confidence for one question. Pass [clearResponse] to remove an answer.
+  Future<void> patchItem(
+    String attemptId,
+    int position, {
+    Response? response,
+    bool clearResponse = false,
+    bool? flagged,
+    int? seconds,
+    String? confidence,
+  }) {
+    return (db.update(db.attemptItems)
+          ..where((t) => t.attemptId.equals(attemptId) & t.position.equals(position)))
+        .write(AttemptItemsCompanion(
+      response: clearResponse
+          ? const Value(null)
+          : response != null
+              ? Value(jsonEncode(response.toJson()))
+              : const Value.absent(),
+      flagged: flagged == null ? const Value.absent() : Value(flagged),
+      seconds: seconds == null ? const Value.absent() : Value(seconds.clamp(0, 86400)),
+      confidence: confidence == null ? const Value.absent() : Value(confidence),
+    ));
+  }
+
+  /// Marks every question, stores the grades and totals, and closes the session.
+  Future<void> submit(String attemptId) async {
+    final view = await get(attemptId);
+    if (view == null) throw StateError('Session not found');
+    final a = view.attempt;
+    final outcomes = [for (final i in view.items) i.outcome];
+    final t = tally(outcomes, a.marksCorrect, a.marksWrong);
+    final seconds = view.items.fold<int>(0, (s, i) => s + (i.row.seconds ?? 0));
+    await db.transaction(() async {
+      for (var k = 0; k < view.items.length; k++) {
+        final o = outcomes[k];
+        await (db.update(db.attemptItems)..where((x) => x.id.equals(view.items[k].row.id))).write(
+          AttemptItemsCompanion(
+            isCorrect: Value(o.verdict == Verdict.correct),
+            credit: Value(o.credit),
+            marks: Value(marksFor(o, a.marksCorrect, a.marksWrong)),
+          ),
+        );
+      }
+      await (db.update(db.attempts)..where((x) => x.id.equals(attemptId))).write(AttemptsCompanion(
+        status: const Value('submitted'),
+        score: Value(t.score),
+        correctCount: Value(t.correct),
+        partialCount: Value(t.partial),
+        wrongCount: Value(t.wrong),
+        unansweredCount: Value(t.unanswered),
+        secondsSpent: Value(seconds),
+        submittedAt: Value(_now().toUtc()),
+      ));
+    });
+  }
+
+  Future<void> discard(String attemptId) async {
+    await db.transaction(() async {
+      await (db.delete(db.attemptItems)..where((t) => t.attemptId.equals(attemptId))).go();
+      await (db.delete(db.attempts)..where((t) => t.id.equals(attemptId))).go();
+    });
+  }
+}

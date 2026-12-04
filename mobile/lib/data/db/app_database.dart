@@ -33,7 +33,24 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase(driftDatabase(name: 'learivo_${userId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            // v2: practice sessions keep their title, limits, marking and result counts.
+            await m.addColumn(attempts, attempts.title);
+            await m.addColumn(attempts, attempts.timeLimitSec);
+            await m.addColumn(attempts, attempts.marksCorrect);
+            await m.addColumn(attempts, attempts.marksWrong);
+            await m.addColumn(attempts, attempts.partialCount);
+            await m.addColumn(attempts, attempts.wrongCount);
+            await m.addColumn(attempts, attempts.unansweredCount);
+          }
+        },
+      );
 
   /// Number of changes still waiting to be sent (drives the "unsent changes" warning).
   Future<int> pendingChangeCount() async {

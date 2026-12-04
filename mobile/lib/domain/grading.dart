@@ -45,6 +45,12 @@ class Response {
   final List<bool?>? marks;
   final List<String>? blanks;
 
+  Map<String, dynamic> toJson() {
+    if (choices != null) return {'choices': choices};
+    if (marks != null) return {'marks': marks};
+    return {'blanks': blanks};
+  }
+
   static Response? fromJson(Map<String, dynamic>? j) {
     if (j == null) return null;
     if (j.containsKey('choices')) return Response.choices([for (final c in j['choices'] as List) (c as num).toInt()]);

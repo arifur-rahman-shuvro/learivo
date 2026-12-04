@@ -86,13 +86,20 @@ class Exams extends Table {
 
 class Attempts extends Table {
   TextColumn get id => text()();
+  TextColumn get title => text().withDefault(const Constant(''))();
   TextColumn get kind => text()();
   TextColumn get status => text()();
   TextColumn get examId => text().nullable()();
   BoolColumn get instantFeedback => boolean().withDefault(const Constant(false))();
   IntColumn get questionCount => integer()();
+  IntColumn get timeLimitSec => integer().nullable()();
+  RealColumn get marksCorrect => real().withDefault(const Constant(1))();
+  RealColumn get marksWrong => real().withDefault(const Constant(0))();
   RealColumn get score => real().nullable()();
   IntColumn get correctCount => integer().nullable()();
+  IntColumn get partialCount => integer().withDefault(const Constant(0))();
+  IntColumn get wrongCount => integer().withDefault(const Constant(0))();
+  IntColumn get unansweredCount => integer().withDefault(const Constant(0))();
   IntColumn get secondsSpent => integer().withDefault(const Constant(0))();
   DateTimeColumn get startedAt => dateTime().nullable()();
   DateTimeColumn get submittedAt => dateTime().nullable()();

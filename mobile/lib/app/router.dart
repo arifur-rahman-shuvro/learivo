@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/practice/practice_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/spike/pdf_spike_screen.dart';
 import '../features/study/study_screen.dart';
@@ -37,8 +38,11 @@ GoRouter buildRouter() => GoRouter(
             routes: [
               GoRoute(
                 path: s.path,
-                builder: (context, state) =>
-                    s.path == '/study' ? const StudyScreen() : SectionScreen(section: s),
+                builder: (context, state) => switch (s.path) {
+                  '/study' => const StudyScreen(),
+                  '/practice' => const PracticeScreen(),
+                  _ => SectionScreen(section: s),
+                },
               ),
             ],
           ),

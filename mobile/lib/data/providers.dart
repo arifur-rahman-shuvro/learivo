@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/auth/auth_repository.dart';
 import 'db/app_database.dart';
+import 'attempts_repository.dart';
 import 'questions_repository.dart';
 
 /// The signed-in user's own database file. Closed when the user signs out or changes.
@@ -15,3 +16,6 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 
 final questionsRepositoryProvider =
     Provider<QuestionsRepository>((ref) => QuestionsRepository(ref.watch(databaseProvider)));
+
+final attemptsRepositoryProvider =
+    Provider<AttemptsRepository>((ref) => AttemptsRepository(ref.watch(databaseProvider)));
