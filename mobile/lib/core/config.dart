@@ -10,5 +10,7 @@ class AppConfig {
     'SUPABASE_PUBLISHABLE_KEY',
     defaultValue: 'sb_publishable_5RUNCi_mpSj6JggSRXN1RA_uc2OSGAk',
   );
+  /// Crash reporting is off unless a DSN is passed with --dart-define=SENTRY_DSN=...
+  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
   static const authRedirect = 'app.learivo://auth-callback';
 }
