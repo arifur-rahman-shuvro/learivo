@@ -21,9 +21,9 @@ void main() {
     }
     expect(find.text('Today, goal, streak and due cards.'), findsOneWidget);
 
-    await tester.tap(find.text('Practice').last);
+    await tester.tap(find.text('Review').last);
     await tester.pumpAndSettle();
-    expect(find.text('Practice sets and timed exams.'), findsOneWidget);
+    expect(find.text('Due cards, mistakes and bookmarks.'), findsOneWidget);
   });
 
   testWidgets('signed out: validates, shows server error, then signs in', (tester) async {
