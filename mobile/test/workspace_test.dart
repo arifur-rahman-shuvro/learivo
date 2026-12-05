@@ -5,6 +5,7 @@ import 'package:learivo/data/attempts_repository.dart';
 import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/questions_repository.dart';
 import 'package:learivo/data/workspace_repository.dart';
+import 'package:learivo/sync/questions_remote.dart';
 import 'package:learivo/sync/sync_engine.dart';
 
 import 'sync/fake_remote.dart';
@@ -64,7 +65,9 @@ void main() {
     final id = await ws.saveNote(title: '', body: 'local draft');
     remote.notes[id] = RemoteNote(id: id, questionId: null, title: '', body: 'older remote', updatedAt: null);
     remote.offline = true;
-    await engine.sync().catchError((_) {});
+    try {
+      await engine.sync();
+    } catch (_) {}
     remote.offline = false;
     await engine.pullWorkspace();
     expect((await ws.notes()).single.body, 'local draft');
