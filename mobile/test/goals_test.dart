@@ -99,7 +99,8 @@ void main() {
     expect((await ws.examScope([physio])), (total: 1, seen: 1));
   });
 
-  Widget app(Widget home) => ProviderScope(
+  Widget app(Widget home, {Key? key}) => ProviderScope(
+        key: key,
         overrides: [
           authRepositoryProvider.overrideWithValue(FakeAuth(user: 'u1')),
           databaseProvider.overrideWithValue(db),
@@ -123,7 +124,7 @@ void main() {
 
     await tester.runAsync(() => ws.setExamTarget(
         title: 'Finals', date: dayLabelFor(DateTime.now().add(const Duration(days: 10))), subjectIds: const []));
-    await tester.pumpWidget(app(const HomeScreen()));
+    await tester.pumpWidget(app(const HomeScreen(), key: UniqueKey()));
     await tester.pumpAndSettle();
     expect(find.text('Finals'), findsOneWidget);
     expect(find.textContaining('days to go'), findsOneWidget);
