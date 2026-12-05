@@ -51,8 +51,9 @@ CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
 | Conflict resolution screen                                                 | Not started (conflicts are stored and counted) |                                                                                                                                         |
 | Notes and Home dashboard                                                   | Done, **only against a fake server**           | Notes (free + per question, one per question), daily goal 1..500, streak (10 streak cases from web code), due cards, resume. Notes/goal sync last-change-wins |
 | Timed exam mode                                                            | Done, **only against a fake server**           | Exam setup (name, 10/30/60/120 min or no limit, marks, negative marking), countdown with auto-submit, question palette, confidence, mistake reasons (sync last-change-wins). Saved exam definitions (web `exams` table) not yet |
+| Subjects, tags, collections                                                | Done, **only against a fake server**           | Subject tree (4 levels, unique among siblings), tags (1..40), collections (1..80), per-question Organise sheet, Study filter, sync last-change-wins (parents before children, links after questions). Not yet: merge tags/collections, subject colours, bulk actions, tags inside question editor/merge |
 
-CI at last run: analyze clean, 149 tests, debug APK built.
+CI at last run: analyze clean, 160 tests, debug APK built.
 
 ## Next
 
