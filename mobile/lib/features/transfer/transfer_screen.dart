@@ -1,0 +1,177 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/providers.dart';
+import '../../domain/import_export.dart';
+import '../../sync/sync_controller.dart';
+
+/// Import questions from pasted JSON or CSV (the web app's formats) and copy the bank out.
+class TransferScreen extends ConsumerStatefulWidget {
+  const TransferScreen({super.key});
+  @override
+  ConsumerState<TransferScreen> createState() => _TransferScreenState();
+}
+
+class _TransferScreenState extends ConsumerState<TransferScreen> {
+  final _text = TextEditingController();
+  String _format = 'json';
+  bool _skipCopies = true;
+  ImportReport? _report;
+  String? _message;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  /// JSON starts with [ or { (or a code block); anything else is read as CSV.
+  String _guess(String s) {
+    final t = s.trimLeft().replaceFirst('﻿', '');
+    return t.startsWith('[') || t.startsWith('{') || t.startsWith('```') ? 'json' : (t.contains('\n') && t.contains(',') ? 'csv' : 'json');
+  }
+
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final t = data?.text ?? '';
+    if (t.isEmpty) {
+      setState(() => _message = 'The clipboard is empty. Copy the questions first.');
+      return;
+    }
+    setState(() {
+      _text.text = t;
+      _format = _guess(t);
+      _report = null;
+      _message = null;
+    });
+  }
+
+  Future<void> _check() async {
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    final hashes = await ref.read(importExportRepositoryProvider).existingHashes();
+    final r = analyzeImport(_text.text, _format, hashes);
+    if (!mounted) return;
+    setState(() {
+      _report = r;
+      _busy = false;
+    });
+  }
+
+  Future<void> _import() async {
+    final r = _report!;
+    final rows = [for (final x in r.rows) if (!(_skipCopies && x.duplicate != null)) x.input];
+    if (rows.isEmpty) return;
+    setState(() => _busy = true);
+    final n = await ref.read(importExportRepositoryProvider).importQuestions(rows);
+    ref.read(syncControllerProvider.notifier).kick();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _report = null;
+      _text.clear();
+      _message = 'Imported $n question${n == 1 ? '' : 's'}.';
+    });
+  }
+
+  Future<void> _copy(String format) async {
+    final qs = await ref.read(importExportRepositoryProvider).exportable();
+    if (qs.isEmpty) {
+      setState(() => _message = 'There are no questions to export.');
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: format == 'json' ? exportJson(qs) : exportCsv(qs)));
+    if (!mounted) return;
+    setState(() => _message = 'Copied ${qs.length} question${qs.length == 1 ? '' : 's'} as ${format.toUpperCase()}. Paste it into a note or a file.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final r = _report;
+    final copies = r == null || !r.ok ? 0 : r.rows.where((x) => x.duplicate != null).length;
+    final ready = r == null || !r.ok ? 0 : r.rows.length - (_skipCopies ? copies : 0);
+    final unkept = r != null && r.ok && r.rows.any((x) => x.input.hasUnkeptFields);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Import and export')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Text('Import questions', style: text.titleMedium),
+        const SizedBox(height: 4),
+        const Text('Paste JSON or CSV in the same format as the web app. Questions from an AI chat work too.'),
+        const SizedBox(height: 8),
+        Row(children: [
+          OutlinedButton.icon(onPressed: _paste, icon: const Icon(Icons.content_paste), label: const Text('Paste from clipboard')),
+          const Spacer(),
+          SegmentedButton<String>(
+            segments: const [ButtonSegment(value: 'json', label: Text('JSON')), ButtonSegment(value: 'csv', label: Text('CSV'))],
+            selected: {_format},
+            onSelectionChanged: (v) => setState(() {
+              _format = v.first;
+              _report = null;
+            }),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _text,
+          minLines: 5,
+          maxLines: 10,
+          onChanged: (_) => setState(() => _report = null),
+          decoration: const InputDecoration(border: OutlineInputBorder(), hintText: 'Paste the questions here'),
+        ),
+        const SizedBox(height: 8),
+        FilledButton(onPressed: _busy || _text.text.trim().isEmpty ? null : _check, child: const Text('Check the questions')),
+        if (r != null && !r.ok)
+          Padding(padding: const EdgeInsets.only(top: 12), child: Text(r.message!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
+        if (r != null && r.ok) ...[
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${r.total} found: ${r.rows.length} valid, ${r.errors.map((e) => e.row).toSet().length} with problems', style: text.titleSmall),
+                if (r.notice != null) Text(r.notice!),
+                if (copies > 0) Text('$copies already in your bank or repeated in this file.'),
+                if (unkept) const Text('Institution and exam name/year are not kept by this version of the app.'),
+                if (copies > 0)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Skip copies'),
+                    value: _skipCopies,
+                    onChanged: (v) => setState(() => _skipCopies = v),
+                  ),
+                if (r.errors.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text('Problems (these questions are not imported):', style: text.titleSmall),
+                  for (final e in r.errors.take(20)) Text('Row ${e.row}, ${e.field}: ${e.message}'),
+                  if (r.errors.length > 20) Text('... and ${r.errors.length - 20} more.'),
+                ],
+              ]),
+            ),
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            key: const ValueKey('do-import'),
+            onPressed: _busy || ready == 0 ? null : _import,
+            child: Text(ready == 0 ? 'Nothing to import' : 'Import $ready question${ready == 1 ? '' : 's'}'),
+          ),
+        ],
+        const Divider(height: 32),
+        Text('Export your bank', style: text.titleMedium),
+        const SizedBox(height: 4),
+        const Text('Copies your active questions with their subjects and tags. Paste into a note, an email or a file.'),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: OutlinedButton(onPressed: () => _copy('json'), child: const Text('Copy as JSON'))),
+          const SizedBox(width: 8),
+          Expanded(child: OutlinedButton(onPressed: () => _copy('csv'), child: const Text('Copy as CSV'))),
+        ]),
+        if (_message != null) Padding(padding: const EdgeInsets.only(top: 16), child: Text(_message!)),
+      ]),
+    );
+  }
+}

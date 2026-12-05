@@ -5,6 +5,7 @@ import 'db/app_database.dart';
 import 'attempts_repository.dart';
 import 'questions_repository.dart';
 import 'review_repository.dart';
+import 'import_export_repository.dart';
 import 'structure_repository.dart';
 import 'workspace_repository.dart';
 
@@ -31,3 +32,9 @@ final workspaceRepositoryProvider =
 
 final structureRepositoryProvider =
     Provider<StructureRepository>((ref) => StructureRepository(ref.watch(databaseProvider)));
+
+final importExportRepositoryProvider = Provider<ImportExportRepository>((ref) => ImportExportRepository(
+      ref.watch(databaseProvider),
+      ref.watch(questionsRepositoryProvider),
+      ref.watch(structureRepositoryProvider),
+    ));

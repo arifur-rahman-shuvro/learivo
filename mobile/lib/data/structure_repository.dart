@@ -128,6 +128,27 @@ class StructureRepository {
     });
   }
 
+  /// Finds (ignoring capitals) or creates the chain subject > chapter > ... and returns the last id.
+  Future<String?> ensurePath(List<String> path) async {
+    String? parent;
+    late String id;
+    var any = false;
+    for (final name in path.take(4)) {
+      final all = await nodes();
+      final found = all.where((n) => n.parentId == parent && n.name.toLowerCase() == name.trim().toLowerCase()).firstOrNull;
+      id = found?.id ?? await addNode(parent, name);
+      parent = id;
+      any = true;
+    }
+    return any ? id : null;
+  }
+
+  /// Finds (ignoring capitals) or creates a tag.
+  Future<String> ensureTag(String name) async {
+    final found = (await db.select(db.tags).get()).where((t) => t.name.toLowerCase() == name.trim().toLowerCase()).firstOrNull;
+    return found?.id ?? await addTag(name);
+  }
+
   // ---------- tags ----------
 
   Future<List<({Tag tag, int count})>> tags() async {

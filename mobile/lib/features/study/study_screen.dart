@@ -11,6 +11,7 @@ import '../../sync/sync_controller.dart';
 import '../library/library_screen.dart';
 import '../library/organise_sheet.dart';
 import '../notes/notes_screen.dart';
+import '../transfer/transfer_screen.dart';
 import 'conflicts_screen.dart';
 import 'question_editor_screen.dart';
 
@@ -200,6 +201,16 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
       appBar: AppBar(
         title: const Text('Study'),
         actions: [
+          IconButton(
+            tooltip: 'Import and export',
+            icon: const Icon(Icons.import_export),
+            onPressed: () async {
+              await Navigator.of(context, rootNavigator: true)
+                  .push<void>(MaterialPageRoute(builder: (_) => const TransferScreen()));
+              await _reload();
+              ref.read(syncControllerProvider.notifier).kick();
+            },
+          ),
           IconButton(
             tooltip: 'Organise subjects, tags and collections',
             icon: const Icon(Icons.folder_outlined),
