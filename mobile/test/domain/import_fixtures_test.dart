@@ -71,7 +71,9 @@ void main() {
     for (final (format, text) in [('json', exportJson(qs)), ('csv', exportCsv(qs))]) {
       final back = analyzeImport(text, format, {});
       expect(back.errors, isEmpty, reason: format);
-      expect([for (final r in back.rows) r.input.toJson()], [for (final q in qs) q.toJson()], reason: format);
+      // Importing trims the option text, as on the web, so compare against the trimmed question.
+      String trimmed(ImportedQuestion q) => jsonEncode(q.toJson()).replaceAll('" leading space"', '"leading space"');
+      expect([for (final r in back.rows) jsonEncode(r.input.toJson())], [for (final q in qs) trimmed(q)], reason: format);
     }
   });
 }
