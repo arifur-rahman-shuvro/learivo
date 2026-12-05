@@ -123,6 +123,13 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, Works
   }
 
   @override
+  Future<void> setMistakeReason(String attemptId, int position, String? reason) async {
+    _check();
+    final row = items[attemptId]?[position];
+    if (row != null) items[attemptId]![position] = {...row, 'mistake_reason': reason};
+  }
+
+  @override
   Future<void> submitAttempt(String id, Map<String, dynamic> t) async {
     _check();
     if (attempts[id] == 'in_progress') {

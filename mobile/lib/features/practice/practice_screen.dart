@@ -19,6 +19,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   int? _difficulty;
   bool _instant = true;
   bool _shuffle = false;
+  bool _exam = false;
+  final _title = TextEditingController();
+  int? _minutes = 30; // null = no time limit
+  double _correctMarks = 1;
+  double _wrongMarks = 0;
   String? _message;
   Attempt? _resume;
   List<Attempt> _recent = [];
@@ -40,11 +45,31 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
   Future<void> _start() async {
     final repo = ref.read(attemptsRepositoryProvider);
-    final id = await repo.start(
-      PracticeSetup(count: _count, difficulty: _difficulty, instantFeedback: _instant, shuffleOptions: _shuffle),
+    final setup = PracticeSetup(
+      count: _count,
+      difficulty: _difficulty,
+      instantFeedback: _instant,
+      shuffleOptions: _shuffle,
+      exam: _exam,
+      title: _title.text,
+      timeLimitSec: _exam && _minutes != null ? _minutes! * 60 : null,
+      marksCorrect: _exam ? _correctMarks : 1,
+      marksWrong: _exam ? _wrongMarks : 0,
     );
+    final problem = _exam ? validateExamSetup(setup) : null;
+    if (problem != null) {
+      setState(() => _message = problem);
+      return;
+    }
+    final id = await repo.start(setup);
     if (id == null) {
       setState(() => _message = 'No questions match. Add questions in Study, or change the difficulty.');
       return;
@@ -77,6 +102,41 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
               ),
             ),
           const SizedBox(height: 8),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: false, label: Text('Practice')),
+              ButtonSegment(value: true, label: Text('Timed exam')),
+            ],
+            selected: {_exam},
+            onSelectionChanged: (v) => setState(() => _exam = v.first),
+          ),
+          const SizedBox(height: 16),
+          if (_exam) ...[
+            TextField(
+              controller: _title,
+              maxLength: 120,
+              decoration: const InputDecoration(labelText: 'Exam name (optional)', border: OutlineInputBorder()),
+            ),
+            Text('Time limit', style: text.titleSmall),
+            Wrap(spacing: 8, children: [
+              for (final m in const [10, 30, 60, 120])
+                ChoiceChip(label: Text('$m min'), selected: _minutes == m, onSelected: (_) => setState(() => _minutes = m)),
+              ChoiceChip(label: const Text('No limit'), selected: _minutes == null, onSelected: (_) => setState(() => _minutes = null)),
+            ]),
+            const SizedBox(height: 16),
+            Text('Marks for a correct answer', style: text.titleSmall),
+            Wrap(spacing: 8, children: [
+              for (final m in const [1.0, 2.0, 4.0])
+                ChoiceChip(label: Text(formatMarks(m)), selected: _correctMarks == m, onSelected: (_) => setState(() => _correctMarks = m)),
+            ]),
+            const SizedBox(height: 16),
+            Text('Marks taken off for a wrong answer', style: text.titleSmall),
+            Wrap(spacing: 8, children: [
+              for (final m in const [0.0, 0.25, 0.5, 1.0])
+                ChoiceChip(label: Text(formatMarks(m)), selected: _wrongMarks == m, onSelected: (_) => setState(() => _wrongMarks = m)),
+            ]),
+            const SizedBox(height: 16),
+          ],
           Text('How many questions', style: text.titleSmall),
           Wrap(spacing: 8, children: [
             for (final n in const [5, 10, 20, 50])
@@ -89,12 +149,13 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
             for (var d = 1; d <= 5; d++)
               ChoiceChip(label: Text('$d'), selected: _difficulty == d, onSelected: (_) => setState(() => _difficulty = d)),
           ]),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Show the answer after each question'),
-            value: _instant,
-            onChanged: (v) => setState(() => _instant = v),
-          ),
+          if (!_exam)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Show the answer after each question'),
+              value: _instant,
+              onChanged: (v) => setState(() => _instant = v),
+            ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Shuffle options'),
@@ -107,14 +168,14 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
               child: Text(_message!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
           const SizedBox(height: 8),
-          FilledButton(onPressed: _start, child: const Text('Start practice')),
+          FilledButton(onPressed: _start, child: Text(_exam ? 'Start exam' : 'Start practice')),
           if (_recent.isNotEmpty) ...[
             const SizedBox(height: 24),
             Text('Recent sessions', style: text.titleSmall),
             for (final a in _recent)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text('${formatMarks(a.score)} of ${formatMarks(a.questionCount * a.marksCorrect)}'),
+                title: Text('${a.kind == 'exam' ? '${a.title}: ' : ''}${formatMarks(a.score)} of ${formatMarks(a.questionCount * a.marksCorrect)}'),
                 subtitle: Text('${a.correctCount ?? 0} correct, ${a.wrongCount} wrong, ${a.unansweredCount} skipped'),
                 onTap: () async {
                   await Navigator.of(context, rootNavigator: true)

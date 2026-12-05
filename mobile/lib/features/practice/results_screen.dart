@@ -32,6 +32,14 @@ String _givenText(SessionItem i) {
   return r.blanks!.join(', ');
 }
 
+/// Same four reasons as the web app.
+const missReasons = [
+  ('careless', 'Careless'),
+  ('not_known', 'Did not know'),
+  ('mixed_up', 'Mixed up'),
+  ('guessed', 'Guessed'),
+];
+
 class ResultsScreen extends ConsumerStatefulWidget {
   const ResultsScreen({super.key, required this.attemptId});
   final String attemptId;
@@ -53,12 +61,21 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     if (mounted) setState(() => _added = true);
   }
 
+  Future<void> _reload() async {
+    final v = await ref.read(attemptsRepositoryProvider).get(widget.attemptId);
+    if (mounted) setState(() => _view = v);
+  }
+
+  Future<void> _setReason(SessionItem item, String? reason) async {
+    await ref.read(attemptsRepositoryProvider).setMistakeReason(widget.attemptId, item.row.position, reason);
+    ref.read(syncControllerProvider.notifier).kick();
+    await _reload();
+  }
+
   @override
   void initState() {
     super.initState();
-    ref.read(attemptsRepositoryProvider).get(widget.attemptId).then((v) {
-      if (mounted) setState(() => _view = v);
-    });
+    _reload();
   }
 
   @override
@@ -76,6 +93,8 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
         children: [
           Text('${formatMarks(a.score)} of ${formatMarks(a.questionCount * a.marksCorrect)}', style: text.displaySmall),
           Text('${formatMarks(percent)}%', style: text.titleLarge),
+          if (a.kind == 'exam') Text(a.title, style: text.bodyMedium),
+          if (a.secondsSpent > 0) Text('Time: ${clock(a.secondsSpent)}'),
           const SizedBox(height: 12),
           Wrap(spacing: 8, children: [
             Chip(label: Text('${a.correctCount ?? 0} correct')),
@@ -125,6 +144,18 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
         const SizedBox(height: 4),
         Text('Correct answer: ${_correctText(item)}'),
         if (item.explanation.isNotEmpty) ...[const SizedBox(height: 8), Text(item.explanation)],
+        if (verdict == Verdict.wrong || verdict == Verdict.partial) ...[
+          const SizedBox(height: 12),
+          const Text('Why did you miss it?'),
+          Wrap(spacing: 8, children: [
+            for (final r in missReasons)
+              ChoiceChip(
+                label: Text(r.$2),
+                selected: item.row.mistakeReason == r.$1,
+                onSelected: (on) => _setReason(item, on ? r.$1 : null),
+              ),
+          ]),
+        ],
       ],
     );
   }

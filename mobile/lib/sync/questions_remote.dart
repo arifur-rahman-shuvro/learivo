@@ -138,6 +138,7 @@ abstract class AttemptsRemote {
   /// Inserts items, ignoring ones whose (attempt, position) already exist.
   Future<void> upsertItems(String attemptId, List<Map<String, dynamic>> items);
   Future<void> submitAttempt(String id, Map<String, dynamic> totals);
+  Future<void> setMistakeReason(String attemptId, int position, String? reason);
 
   /// Which of these questions still exist in the account.
   Future<Set<String>> existingQuestionIds(List<String> ids);
@@ -171,6 +172,13 @@ class SupabaseAttemptsRemote implements AttemptsRemote {
   @override
   Future<void> submitAttempt(String id, Map<String, dynamic> totals) async {
     await client.from('attempts').update({'status': 'submitted', ...totals}).eq('id', id).eq('status', 'in_progress');
+  }
+
+  @override
+  Future<void> setMistakeReason(String attemptId, int position, String? reason) async {
+    await client
+        .from('attempt_items')
+        .update({'mistake_reason': reason}).eq('attempt_id', attemptId).eq('position', position);
   }
 
   @override

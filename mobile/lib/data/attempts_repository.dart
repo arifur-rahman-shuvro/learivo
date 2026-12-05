@@ -8,7 +8,21 @@ import '../domain/grading.dart';
 import 'db/app_database.dart';
 
 class PracticeSetup {
-  const PracticeSetup({this.count = 10, this.difficulty, this.instantFeedback = true, this.shuffleOptions = false});
+  const PracticeSetup({
+    this.count = 10,
+    this.difficulty,
+    this.instantFeedback = true,
+    this.shuffleOptions = false,
+    this.exam = false,
+    this.title = '',
+    this.timeLimitSec,
+    this.marksCorrect = 1,
+    this.marksWrong = 0,
+  });
+  final bool exam;
+  final String title;
+  final int? timeLimitSec;
+  final double marksCorrect, marksWrong;
   final int count;
   final int? difficulty;
   final bool instantFeedback;
@@ -16,6 +30,30 @@ class PracticeSetup {
 }
 
 /// One question in a session, as it was shown (a frozen copy).
+/// The web's limits for a timed exam. Returns null when the setup is fine.
+String? validateExamSetup(PracticeSetup s) {
+  if (s.title.trim().length > 120) return 'The title is too long (120 characters at most).';
+  final t = s.timeLimitSec;
+  if (t != null && (t < 60 || t > 86400)) return 'The time limit must be from 1 minute to 24 hours.';
+  if (s.marksCorrect < 0 || s.marksCorrect > 100 || s.marksWrong < 0 || s.marksWrong > 100) {
+    return 'Marks must be from 0 to 100.';
+  }
+  return null;
+}
+
+/// Seconds left on a timed session, never below zero. Null when there is no limit.
+int? remainingSeconds(DateTime? startedAt, int? limitSec, DateTime now) {
+  if (limitSec == null || startedAt == null) return null;
+  final left = limitSec - now.difference(startedAt).inSeconds;
+  return left < 0 ? 0 : left;
+}
+
+String clock(int seconds) {
+  final h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60, s = seconds % 60;
+  String p(int n) => n.toString().padLeft(2, '0');
+  return h > 0 ? '$h:${p(m)}:${p(s)}' : '${p(m)}:${p(s)}';
+}
+
 class SessionItem {
   SessionItem(this.row);
   final AttemptItem row;
@@ -62,6 +100,10 @@ class AttemptsRepository {
   /// Draws questions from the bank and starts a session. Returns null when no question matches.
   Future<String?> start(PracticeSetup setup, {Random? rng}) async {
     final r = rng ?? Random();
+    if (setup.exam) {
+      final problem = validateExamSetup(setup);
+      if (problem != null) throw ArgumentError(problem);
+    }
     final q = db.select(db.questions)..where((t) => t.status.equals('active'));
     if (setup.difficulty != null) q.where((t) => t.difficulty.equals(setup.difficulty!));
     final pool = await q.get();
@@ -73,11 +115,14 @@ class AttemptsRepository {
     await db.transaction(() async {
       await db.into(db.attempts).insert(AttemptsCompanion.insert(
             id: id,
-            kind: 'practice',
+            kind: setup.exam ? 'exam' : 'practice',
             status: 'in_progress',
             questionCount: picked.length,
-            title: const Value('Practice'),
-            instantFeedback: Value(setup.instantFeedback),
+            title: Value(setup.title.trim().isNotEmpty ? setup.title.trim() : (setup.exam ? 'Exam' : 'Practice')),
+            instantFeedback: Value(setup.exam ? false : setup.instantFeedback),
+            timeLimitSec: Value(setup.timeLimitSec),
+            marksCorrect: Value(setup.marksCorrect),
+            marksWrong: Value(setup.marksWrong),
             startedAt: Value(now),
           ));
       for (var i = 0; i < picked.length; i++) {
@@ -136,6 +181,7 @@ class AttemptsRepository {
     bool? flagged,
     int? seconds,
     String? confidence,
+    bool clearConfidence = false,
   }) {
     return (db.update(db.attemptItems)
           ..where((t) => t.attemptId.equals(attemptId) & t.position.equals(position)))
@@ -147,7 +193,11 @@ class AttemptsRepository {
               : const Value.absent(),
       flagged: flagged == null ? const Value.absent() : Value(flagged),
       seconds: seconds == null ? const Value.absent() : Value(seconds.clamp(0, 86400)),
-      confidence: confidence == null ? const Value.absent() : Value(confidence),
+      confidence: clearConfidence
+          ? const Value(null)
+          : confidence == null
+              ? const Value.absent()
+              : Value(confidence),
     ));
   }
 
@@ -223,6 +273,25 @@ class AttemptsRepository {
               ],
             }),
             createdAt: submittedAt,
+          ));
+    });
+  }
+
+  /// The student's own reason for a missed question. Pass null to clear it. Last change wins.
+  Future<void> setMistakeReason(String attemptId, int position, String? reason) async {
+    const allowed = {'careless', 'not_known', 'mixed_up', 'guessed'};
+    if (reason != null && !allowed.contains(reason)) throw ArgumentError('Unknown reason');
+    await db.transaction(() async {
+      await (db.update(db.attemptItems)..where((t) => t.attemptId.equals(attemptId) & t.position.equals(position)))
+          .write(AttemptItemsCompanion(mistakeReason: Value(reason)));
+      final key = '$attemptId:$position';
+      await (db.delete(db.outbox)..where((t) => t.entity.equals('attempt_item') & t.entityId.equals(key))).go();
+      await db.into(db.outbox).insert(OutboxCompanion.insert(
+            entity: 'attempt_item',
+            entityId: key,
+            op: 'reason_set',
+            payload: jsonEncode({'attempt_id': attemptId, 'position': position, 'mistake_reason': reason}),
+            createdAt: _now().toUtc(),
           ));
     });
   }

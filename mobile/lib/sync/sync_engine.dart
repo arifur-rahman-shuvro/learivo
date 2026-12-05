@@ -188,6 +188,8 @@ class SyncEngine {
         await remote.delete(id);
       case 'submit':
         await _sendAttempt(id, p);
+      case 'reason_set':
+        await (attempts ?? (throw StateError('Sessions cannot be sent: no connection to the account'))).setMistakeReason(p['attempt_id'] as String, (p['position'] as num).toInt(), p['mistake_reason'] as String?);
       case 'card_add':
         await _skipIfQuestionGone(() => _review.addCards([id]));
       case 'card_save':
