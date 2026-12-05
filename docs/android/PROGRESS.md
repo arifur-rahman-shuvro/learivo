@@ -50,8 +50,9 @@ CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
 | Sync engine for questions                                                  | Done, **only against a fake server**           | 11 engine tests: idempotent create, merge, conflict held, offline retry, collapse of queued edits, pull. Real staging not yet exercised |
 | Conflict resolution screen                                                 | Not started (conflicts are stored and counted) |                                                                                                                                         |
 | Notes and Home dashboard                                                   | Done, **only against a fake server**           | Notes (free + per question, one per question), daily goal 1..500, streak (10 streak cases from web code), due cards, resume. Notes/goal sync last-change-wins |
+| Timed exam mode                                                            | Done, **only against a fake server**           | Exam setup (name, 10/30/60/120 min or no limit, marks, negative marking), countdown with auto-submit, question palette, confidence, mistake reasons (sync last-change-wins). Saved exam definitions (web `exams` table) not yet |
 
-CI at last run: analyze clean, 143 tests, debug APK built.
+CI at last run: analyze clean, 149 tests, debug APK built.
 
 ## Next
 
