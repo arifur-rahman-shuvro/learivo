@@ -1,7 +1,7 @@
 // Port of achievements.ts, examTarget.ts and weekPlan.ts. Tested against fixtures made by the web code.
 import 'dart:math' as math;
 
-import 'grading.dart' show jsRound;
+import 'js_math.dart';
 import 'insights.dart';
 import 'streak.dart';
 
