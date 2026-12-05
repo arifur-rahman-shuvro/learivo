@@ -7,6 +7,7 @@ import '../core/ids.dart';
 import '../core/logging.dart';
 import '../data/db/app_database.dart';
 import '../data/structure_repository.dart' show nodeKinds;
+import '../domain/goals.dart' show ExamTarget, cleanExamTarget;
 import '../domain/merge.dart';
 import 'questions_remote.dart';
 
@@ -259,6 +260,12 @@ class SyncEngine {
         await _cards.saveTerm(id, p['term'] as String, p['definition'] as String);
       case 'term_delete':
         await _cards.deleteTerm(id);
+      case 'exam_set':
+        await _workspace.setExamTarget(cleanExamTarget({
+          'title': p['title'],
+          'date': p['date'],
+          'subjectIds': p['subject_ids'],
+        }));
       case 'bookmark_set':
         await _skipIfQuestionGone(() => _review.setBookmark(id, p['on'] as bool));
       default:
@@ -598,9 +605,11 @@ class SyncEngine {
     if (w == null) return;
     final notes = await w.fetchNotes();
     final goal = await w.fetchDailyGoal();
+    final exam = await w.fetchExamTarget();
     final waiting = await db.select(db.outbox).get();
     final waitingNotes = {for (final o in waiting) if (o.entity == 'note') o.entityId};
     final goalWaiting = waiting.any((o) => o.entity == 'prefs');
+    final examWaiting = waiting.any((o) => o.entity == 'exam');
     await db.transaction(() async {
       for (final n in notes) {
         if (waitingNotes.contains(n.id)) continue;
@@ -621,6 +630,11 @@ class SyncEngine {
         if (!remoteIds.contains(l.id) && !waitingNotes.contains(l.id)) {
           await (db.delete(db.notes)..where((t) => t.id.equals(l.id))).go();
         }
+      }
+      if (!examWaiting) {
+        await db.into(db.kvEntries).insertOnConflictUpdate(KvEntriesCompanion.insert(
+            key: 'pref.exam_target',
+            value: jsonEncode({'title': exam.title, 'date': exam.date, 'subjectIds': exam.subjectIds})));
       }
       if (goal != null && !goalWaiting) {
         await db.into(db.kvEntries).insertOnConflictUpdate(KvEntriesCompanion.insert(key: 'pref.daily_goal', value: '$goal'));

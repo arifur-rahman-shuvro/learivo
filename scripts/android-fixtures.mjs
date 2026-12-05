@@ -35,6 +35,9 @@ import {
   searchTerms,
   splitByTerms,
 } from "../src/modules/workspace/domain/cards.ts";
+import { achievements, longestStreak } from "../src/modules/workspace/domain/achievements.ts";
+import { cleanExamTarget, daysUntil, studyPlan, paceFor, liveSubjects } from "../src/modules/workspace/domain/examTarget.ts";
+import { weekPlan } from "../src/modules/workspace/domain/weekPlan.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
@@ -659,3 +662,67 @@ write("cards.json", {
 });
 
 console.log("fixtures written to", out);
+
+// ---- achievements, exam target, week plan ----
+const goalCases = [
+  { facts: [], sessions: [] },
+  { facts: insightFacts.slice(0, 5), sessions: insightSessions.slice(0, 1) },
+  { facts: insightFacts, sessions: insightSessions },
+  {
+    facts: insightFacts.slice(0, 60).map((f) => ({ ...f, correct: true })),
+    sessions: [
+      { kind: "practice", title: "Clean", submittedAt: "2026-12-05T09:00:00", questionCount: 12, marksCorrect: 1, score: 12, secondsSpent: 600, answered: 12, correct: 12 },
+      { kind: "exam", title: "Mock", submittedAt: "2026-12-04T09:00:00", questionCount: 10, marksCorrect: 1, score: 9, secondsSpent: 600, answered: 10, correct: 9 },
+    ],
+  },
+];
+const runCases = [
+  [],
+  ["2026-12-01"],
+  ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-05"],
+  ["2026-02-27", "2026-02-28", "2026-03-01", "2026-03-02", "2026-12-31", "2027-01-01"],
+];
+const targetInputs = [
+  { title: "  Final  ", date: "2026-12-20", subjectIds: ["a", "b", "a", ""] },
+  { title: "x".repeat(130), date: "2026-12-20", subjectIds: [] },
+  { title: "No date", date: null, subjectIds: ["a"] },
+  { title: "Bad", date: "20-12-2026", subjectIds: [] },
+  { title: "Bad2", date: "2026-13-45x", subjectIds: [] },
+  null,
+  { title: 5, date: "2026-12-20", subjectIds: "a" },
+];
+const nowCases = [new Date(2026, 11, 5, 12), new Date(2026, 11, 5, 23, 59), new Date(2026, 11, 19, 8), new Date(2027, 0, 2, 12)];
+const dueRows = [
+  { day: "2026-12-06", count: 4 },
+  { day: "2026-12-08", count: 2 },
+  { day: "2026-12-12", count: 9 },
+];
+const planArgs = [
+  ["2026-12-12", 700, 200, dueRows],
+  ["2026-12-06", 700, 200, dueRows],
+  ["2026-12-07", 50, 50, dueRows],
+  ["2026-12-30", 1000, 0, dueRows],
+  ["2026-12-05", 100, 0, dueRows],
+  ["2026-12-01", 100, 0, dueRows],
+  [null, 100, 0, dueRows],
+  ["2026-12-09", 0, 0, []],
+];
+const stamp = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+write("goals.json", {
+  achievements: goalCases.map((c) => ({ ...c, expected: achievements(c.facts, c.sessions) })),
+  longest: runCases.map((days) => ({ days, expected: longestStreak(new Set(days)) })),
+  targets: targetInputs.map((input) => ({ input, expected: cleanExamTarget(input) })),
+  daysUntil: nowCases.flatMap((now) =>
+    ["2026-12-05", "2026-12-06", "2026-12-25", "2026-12-01", "2027-03-01", "bad"].map((date) => ({
+      now: stamp(now),
+      date,
+      expected: Number.isNaN(daysUntil(date, now)) ? null : daysUntil(date, now),
+    })),
+  ),
+  pace: [[0, 5], [10, 0], [10, 3], [100, 7], [1, 1]].map(([n, d]) => ({ n, d, expected: paceFor(n, d) })),
+  studyPlans: [[100, 40, 10], [100, 100, 10], [0, 0, 5], [100, 150, 4], [100, -5, 0], [7, 2.9, 3]].map(([total, seen, days]) => ({ total, seen, days, expected: studyPlan(total, seen, days) })),
+  live: { expected: liveSubjects(["a", "b", "c"], ["c", "a", "z"]) },
+  plans: nowCases.flatMap((now) =>
+    planArgs.map(([date, total, seen, due]) => ({ now: stamp(now), date, total, seen, due, expected: weekPlan(date, total, seen, due, now) })),
+  ),
+});

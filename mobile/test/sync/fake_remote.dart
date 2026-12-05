@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:learivo/domain/goals.dart';
 import 'package:learivo/domain/scheduler.dart';
 import 'package:learivo/sync/questions_remote.dart';
 
@@ -15,6 +16,7 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, Works
   final nodeOf = <String, String?>{};
   final notes = <String, RemoteNote>{};
   int? dailyGoal;
+  ExamTarget examTarget = const ExamTarget();
   final cards = <String, RemoteCard>{};
   final marks = <String>{};
   int cardWrites = 0;
@@ -266,6 +268,18 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, Works
   Future<void> setDailyGoal(int n) async {
     _check();
     dailyGoal = n;
+  }
+
+  @override
+  Future<ExamTarget> fetchExamTarget() async {
+    _check();
+    return examTarget;
+  }
+
+  @override
+  Future<void> setExamTarget(ExamTarget t) async {
+    _check();
+    examTarget = t;
   }
 
   @override

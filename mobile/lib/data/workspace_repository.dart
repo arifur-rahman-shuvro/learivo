@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../core/ids.dart';
+import '../domain/goals.dart';
 import '../domain/streak.dart';
 import 'db/app_database.dart';
 
@@ -109,5 +110,66 @@ class WorkspaceRepository {
   Future<int> currentStreak() async {
     final days = {for (final s in await _sessions()) if (s.answered > 0) s.day};
     return streak(days, _now());
+  }
+
+  // ---------- exam target ----------
+
+  Future<ExamTarget> examTarget() async {
+    final row = await (db.select(db.kvEntries)..where((t) => t.key.equals('pref.exam_target'))).getSingleOrNull();
+    if (row == null) return const ExamTarget();
+    try {
+      return cleanExamTarget(jsonDecode(row.value), _now());
+    } catch (_) {
+      return const ExamTarget();
+    }
+  }
+
+  /// Sets the next exam, or clears it when [date] is null. Last change wins, like the web.
+  Future<ExamTarget> setExamTarget({required String title, required String? date, required List<String> subjectIds}) async {
+    final t = cleanExamTarget({'title': title, 'date': date, 'subjectIds': subjectIds}, _now());
+    await db.transaction(() async {
+      await db.into(db.kvEntries).insertOnConflictUpdate(KvEntriesCompanion.insert(
+          key: 'pref.exam_target', value: jsonEncode({'title': t.title, 'date': t.date, 'subjectIds': t.subjectIds})));
+      await _queue('exam', 'target', 'exam_set', {'title': t.title, 'date': t.date, 'subject_ids': t.subjectIds});
+    });
+    return t;
+  }
+
+  /// Top-level subjects, for choosing what an exam covers.
+  Future<List<TaxonomyNode>> topSubjects() => (db.select(db.taxonomyNodes)
+        ..where((t) => t.parentId.isNull() & t.kind.equals('subject'))
+        ..orderBy([(t) => OrderingTerm.asc(t.position), (t) => OrderingTerm.asc(t.name)]))
+      .get();
+
+  /// Active questions an exam covers, and how many of them were answered at least once in a
+  /// finished session. No chosen subjects means the whole bank.
+  Future<({int total, int seen})> examScope(List<String> subjectIds) async {
+    final nodes = await db.select(db.taxonomyNodes).get();
+    final inScope = <String>{};
+    void walk(String id) {
+      if (!inScope.add(id)) return;
+      for (final n in nodes.where((n) => n.parentId == id)) {
+        walk(n.id);
+      }
+    }
+
+    for (final id in subjectIds) {
+      walk(id);
+    }
+    final questions = await (db.select(db.questions)..where((t) => t.status.equals('active'))).get();
+    final ids = {
+      for (final q in questions)
+        if (subjectIds.isEmpty || (q.taxonomyNodeId != null && inScope.contains(q.taxonomyNodeId))) q.id
+    };
+    final rows = await (db.select(db.attemptItems).join([
+      innerJoin(db.attempts, db.attempts.id.equalsExp(db.attemptItems.attemptId)),
+    ])
+          ..where(db.attempts.status.equals('submitted') &
+              db.attemptItems.isCorrect.isNotNull() &
+              db.attemptItems.response.isNotNull() &
+              db.attemptItems.questionId.isNotNull()))
+        .get();
+    final practised = {for (final r in rows) r.readTable(db.attemptItems).questionId!};
+    return (total: ids.length, seen: ids.where(practised.contains).length);
   }
 }

@@ -4,7 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../sync/sync_controller.dart';
+import '../../domain/goals.dart';
+import '../../domain/insights.dart' show dueForecast;
 import '../notes/notes_screen.dart';
+import '../progress/achievements_screen.dart';
+import 'exam_card.dart';
 import '../practice/player_screen.dart';
 import '../review/review_session_screen.dart';
 
@@ -18,6 +22,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _answered = 0, _goal = 20, _streak = 0, _due = 0;
   Attempt? _resume;
+  ExamTarget _exam = const ExamTarget();
+  int _examTotal = 0, _examSeen = 0;
+  List<PlanDay> _plan = [];
   bool _loading = true;
 
   @override
@@ -33,8 +40,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final streak = await ws.currentStreak();
     final due = (await ref.read(reviewRepositoryProvider).due()).length;
     final resume = await ref.read(attemptsRepositoryProvider).inProgress();
+    final exam = await ws.examTarget();
+    final live = liveSubjects(exam.subjectIds, [for (final t in await ws.topSubjects()) t.id]);
+    final scope = exam.date == null ? (total: 0, seen: 0) : await ws.examScope(live);
+    final now = DateTime.now();
+    var plan = <PlanDay>[];
+    if (exam.date != null) {
+      final dues = (await ref.read(statsRepositoryProvider).load()).dues;
+      plan = weekPlan(exam.date, scope.total, scope.seen, dueForecast(dues, now), now);
+    }
     if (!mounted) return;
     setState(() {
+      _exam = exam;
+      _examTotal = scope.total;
+      _examSeen = scope.seen;
+      _plan = plan;
       _answered = answered;
       _goal = goal;
       _streak = streak;
@@ -48,6 +68,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     await Navigator.of(context, rootNavigator: true).push<void>(MaterialPageRoute(builder: (_) => screen));
     ref.read(syncControllerProvider.notifier).kick();
     await _load();
+  }
+
+  Future<void> _editExam() async {
+    final saved = await showDialog<bool>(context: context, builder: (_) => ExamDialog(exam: _exam));
+    if (saved == true) {
+      ref.read(syncControllerProvider.notifier).kick();
+      await _load();
+    }
   }
 
   Future<void> _editGoal() async {
@@ -110,6 +138,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ]),
                   ),
                 ),
+                ExamCard(exam: _exam, total: _examTotal, seen: _examSeen, plan: _plan, now: DateTime.now(), onEdit: _editExam),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.local_fire_department_outlined),
@@ -136,6 +165,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       onTap: () => _push(PlayerScreen(attemptId: _resume!.id)),
                     ),
                   ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.emoji_events_outlined),
+                    title: const Text('Achievements'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _push(const AchievementsScreen()),
+                  ),
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.sticky_note_2_outlined),

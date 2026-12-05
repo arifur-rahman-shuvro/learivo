@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
+import '../domain/goals.dart' show ExamTarget, cleanExamTarget;
 import '../domain/scheduler.dart';
 
 /// A question as it is in the account.
@@ -334,6 +335,8 @@ abstract class WorkspaceRemote {
   Future<void> deleteNote(String id);
   Future<int?> fetchDailyGoal();
   Future<void> setDailyGoal(int n);
+  Future<ExamTarget> fetchExamTarget();
+  Future<void> setExamTarget(ExamTarget t);
 }
 
 class SupabaseWorkspaceRemote implements WorkspaceRemote {
@@ -381,6 +384,24 @@ class SupabaseWorkspaceRemote implements WorkspaceRemote {
   @override
   Future<void> setDailyGoal(int n) async {
     await client.from('user_preferences').update({'daily_goal': n}).eq('user_id', userId);
+  }
+
+  @override
+  Future<ExamTarget> fetchExamTarget() async {
+    final row = await client.from('user_preferences').select('exam_title, exam_date, exam_subjects').maybeSingle();
+    return cleanExamTarget({
+      'title': row?['exam_title'],
+      'date': row?['exam_date'],
+      'subjectIds': row?['exam_subjects'],
+    });
+  }
+
+  @override
+  Future<void> setExamTarget(ExamTarget t) async {
+    await client
+        .from('user_preferences')
+        .update({'exam_title': t.title, 'exam_date': t.date, 'exam_subjects': t.subjectIds})
+        .eq('user_id', userId);
   }
 }
 
