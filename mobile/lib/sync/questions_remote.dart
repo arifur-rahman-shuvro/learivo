@@ -529,3 +529,89 @@ class SupabaseStructureRemote implements StructureRemote {
     }
   }
 }
+
+/// A flashcard as the account holds it.
+class RemoteFlashcard {
+  const RemoteFlashcard({required this.id, required this.front, required this.back, required this.card});
+  final String id, front, back;
+  final FsrsCard card;
+}
+
+class RemoteTerm {
+  const RemoteTerm({required this.id, required this.term, required this.definition});
+  final String id, term, definition;
+}
+
+abstract class CardsRemote {
+  Future<List<RemoteFlashcard>> fetchFlashcards();
+  Future<void> saveFlashcard(String id, String front, String back);
+  Future<void> rateFlashcard(String id, Map<String, dynamic> schedule);
+  Future<void> deleteFlashcard(String id);
+  Future<List<RemoteTerm>> fetchTerms();
+  Future<void> saveTerm(String id, String term, String definition);
+  Future<void> deleteTerm(String id);
+}
+
+class SupabaseCardsRemote implements CardsRemote {
+  SupabaseCardsRemote(this.client, this.userId);
+  final sb.SupabaseClient client;
+  final String userId;
+
+  @override
+  Future<List<RemoteFlashcard>> fetchFlashcards() async {
+    final rows = await client
+        .from('flashcards')
+        .select('id, front, back, state, due, stability, difficulty, reps, lapses, last_review')
+        .order('created_at', ascending: true)
+        .limit(5000);
+    return [
+      for (final r in rows)
+        RemoteFlashcard(
+          id: r['id'] as String,
+          front: r['front'] as String,
+          back: r['back'] as String,
+          card: FsrsCard(
+            state: (r['state'] as String?) ?? 'new',
+            due: DateTime.parse(r['due'] as String).toUtc(),
+            stability: (r['stability'] as num?)?.toDouble() ?? 0,
+            difficulty: (r['difficulty'] as num?)?.toDouble() ?? 0,
+            reps: (r['reps'] as num?)?.toInt() ?? 0,
+            lapses: (r['lapses'] as num?)?.toInt() ?? 0,
+            lastReview: r['last_review'] == null ? null : DateTime.parse(r['last_review'] as String).toUtc(),
+          ),
+        )
+    ];
+  }
+
+  @override
+  Future<void> saveFlashcard(String id, String front, String back) async {
+    // Only the text is written, so a card studied on another device keeps its schedule.
+    await client.from('flashcards').upsert({'id': id, 'user_id': userId, 'front': front, 'back': back}, onConflict: 'id');
+  }
+
+  @override
+  Future<void> rateFlashcard(String id, Map<String, dynamic> schedule) async {
+    await client.from('flashcards').update(schedule).eq('id', id);
+  }
+
+  @override
+  Future<void> deleteFlashcard(String id) async {
+    await client.from('flashcards').delete().eq('id', id);
+  }
+
+  @override
+  Future<List<RemoteTerm>> fetchTerms() async {
+    final rows = await client.from('glossary_terms').select('id, term, definition').limit(5000);
+    return [for (final r in rows) RemoteTerm(id: r['id'] as String, term: r['term'] as String, definition: r['definition'] as String)];
+  }
+
+  @override
+  Future<void> saveTerm(String id, String term, String definition) async {
+    await client.from('glossary_terms').upsert({'id': id, 'user_id': userId, 'term': term, 'definition': definition}, onConflict: 'id');
+  }
+
+  @override
+  Future<void> deleteTerm(String id) async {
+    await client.from('glossary_terms').delete().eq('id', id);
+  }
+}

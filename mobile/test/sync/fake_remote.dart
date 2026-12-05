@@ -4,7 +4,9 @@ import 'package:learivo/domain/scheduler.dart';
 import 'package:learivo/sync/questions_remote.dart';
 
 /// An in-memory account that behaves like the database: version goes up on every update.
-class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, WorkspaceRemote, StructureRemote {
+class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, WorkspaceRemote, StructureRemote, CardsRemote {
+  final flashcardRows = <String, RemoteFlashcard>{};
+  final termRows = <String, RemoteTerm>{};
   final nodes = <String, Map<String, dynamic>>{};
   final tagNames = <String, String>{};
   final collNames = <String, ({String name, int position})>{};
@@ -368,5 +370,66 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, Works
     }
     if (!rows.containsKey(questionId) || !collNames.containsKey(collectionId)) throw Exception('23503 foreign key violation');
     collLinks.add('$collectionId:$questionId');
+  }
+
+  @override
+  Future<List<RemoteFlashcard>> fetchFlashcards() async {
+    _check();
+    return flashcardRows.values.toList();
+  }
+
+  @override
+  Future<void> saveFlashcard(String id, String front, String back) async {
+    _check();
+    final old = flashcardRows[id];
+    flashcardRows[id] = RemoteFlashcard(
+        id: id,
+        front: front,
+        back: back,
+        card: old?.card ??
+            FsrsCard(state: 'new', due: DateTime.utc(2026, 1, 1), stability: 0, difficulty: 0, reps: 0, lapses: 0, lastReview: null));
+  }
+
+  @override
+  Future<void> rateFlashcard(String id, Map<String, dynamic> s) async {
+    _check();
+    final old = flashcardRows[id];
+    if (old == null) return;
+    flashcardRows[id] = RemoteFlashcard(
+        id: id,
+        front: old.front,
+        back: old.back,
+        card: FsrsCard(
+            state: s['state'] as String,
+            due: DateTime.parse(s['due'] as String).toUtc(),
+            stability: (s['stability'] as num).toDouble(),
+            difficulty: (s['difficulty'] as num).toDouble(),
+            reps: (s['reps'] as num).toInt(),
+            lapses: (s['lapses'] as num).toInt(),
+            lastReview: s['last_review'] == null ? null : DateTime.parse(s['last_review'] as String).toUtc()));
+  }
+
+  @override
+  Future<void> deleteFlashcard(String id) async {
+    _check();
+    flashcardRows.remove(id);
+  }
+
+  @override
+  Future<List<RemoteTerm>> fetchTerms() async {
+    _check();
+    return termRows.values.toList();
+  }
+
+  @override
+  Future<void> saveTerm(String id, String term, String definition) async {
+    _check();
+    termRows[id] = RemoteTerm(id: id, term: term, definition: definition);
+  }
+
+  @override
+  Future<void> deleteTerm(String id) async {
+    _check();
+    termRows.remove(id);
   }
 }

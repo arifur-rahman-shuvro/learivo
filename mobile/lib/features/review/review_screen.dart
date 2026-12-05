@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../sync/sync_controller.dart';
+import '../cards/flashcards_screen.dart';
+import '../cards/glossary_screen.dart';
 import 'review_session_screen.dart';
 
 /// Review tab: cards due today, bookmarks and mistakes.
@@ -80,7 +82,26 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                     ]),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.style_outlined),
+                  title: const Text('Flashcards'),
+                  subtitle: const Text('Your own cards, studied on a schedule'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context, rootNavigator: true)
+                      .push<void>(MaterialPageRoute(builder: (_) => const FlashcardsScreen())),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.menu_book_outlined),
+                  title: const Text('Glossary'),
+                  subtitle: const Text('Terms and what they mean'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context, rootNavigator: true)
+                      .push<void>(MaterialPageRoute(builder: (_) => const GlossaryScreen())),
+                ),
+                const SizedBox(height: 8),
                 _section('Mistakes', _mistakes, empty: 'No mistakes from finished sessions.', action: 'Add all to review'),
                 _section('Bookmarks', _bookmarks, empty: 'No bookmarks yet. Bookmark a question in Study.'),
               ],

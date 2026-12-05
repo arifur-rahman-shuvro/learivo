@@ -34,6 +34,12 @@ final workspaceRemoteProvider = Provider<WorkspaceRemote>((ref) {
   return SupabaseWorkspaceRemote(Supabase.instance.client, uid);
 });
 
+final cardsRemoteProvider = Provider<CardsRemote>((ref) {
+  final uid = ref.watch(userIdProvider).value;
+  if (uid == null) throw StateError('No signed-in user');
+  return SupabaseCardsRemote(Supabase.instance.client, uid);
+});
+
 final structureRemoteProvider = Provider<StructureRemote>((ref) {
   final uid = ref.watch(userIdProvider).value;
   if (uid == null) throw StateError('No signed-in user');
@@ -46,7 +52,7 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
   final attempts = questions is AttemptsRemote ? questions as AttemptsRemote : ref.watch(attemptsRemoteProvider);
   final review = questions is ReviewRemote ? questions as ReviewRemote : ref.watch(reviewRemoteProvider);
   final workspace = questions is WorkspaceRemote ? questions as WorkspaceRemote : ref.watch(workspaceRemoteProvider);
-  return SyncEngine(ref.watch(databaseProvider), questions, attempts: attempts, review: review, workspace: workspace, structure: questions is StructureRemote ? questions as StructureRemote : ref.watch(structureRemoteProvider));
+  return SyncEngine(ref.watch(databaseProvider), questions, attempts: attempts, review: review, workspace: workspace, structure: questions is StructureRemote ? questions as StructureRemote : ref.watch(structureRemoteProvider), cards: questions is CardsRemote ? questions as CardsRemote : ref.watch(cardsRemoteProvider));
 });
 
 class SyncStatus {

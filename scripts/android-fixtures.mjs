@@ -28,6 +28,13 @@ import {
   byConfidence,
 } from "../src/modules/workspace/domain/insights.ts";
 import { readiness } from "../src/modules/workspace/domain/readiness.ts";
+import {
+  cleanFlashcard,
+  cleanTerm,
+  sortTerms,
+  searchTerms,
+  splitByTerms,
+} from "../src/modules/workspace/domain/cards.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
@@ -589,5 +596,66 @@ const insightCases = [
   };
 });
 write("insights.json", { facts: insightFacts, sessions: insightSessions, cards: insightCards, cases: insightCases });
+
+// ---- flashcards and glossary ----
+const attempt = (fn) => {
+  try {
+    return { ok: true, value: fn() };
+  } catch (e) {
+    return { ok: false, message: e.message };
+  }
+};
+const cardInputs = [
+  { id: null, front: "  Front  ", back: " Back " },
+  { id: "c1", front: "Q", back: "A" },
+  { id: null, front: "   ", back: "A" },
+  { id: null, front: "Q", back: "" },
+  { id: null, front: "x".repeat(2001), back: "A" },
+  { id: null, front: "Q", back: "y".repeat(5001) },
+  { id: null, newId: "n1", front: "হৃৎপিণ্ড", back: "Heart" },
+];
+const termInputs = [
+  { id: null, term: " Aorta ", definition: " Main artery " },
+  { id: null, term: "", definition: "x" },
+  { id: null, term: "x", definition: "  " },
+  { id: null, term: "t".repeat(81), definition: "x" },
+  { id: null, term: "t", definition: "d".repeat(2001) },
+  { id: "t1", newId: "ignored", term: "Ok", definition: "Fine" },
+];
+const glossary = [
+  { id: "1", term: "Aorta", definition: "The main artery" },
+  { id: "2", term: "aortic valve", definition: "Valve at the start of the aorta" },
+  { id: "3", term: "ECG", definition: "Heart trace" },
+  { id: "4", term: "a", definition: "too short to underline" },
+  { id: "5", term: "C++ (old)", definition: "Regex characters in a term" },
+  { id: "6", term: "হৃৎপিণ্ড", definition: "Heart in Bangla" },
+  { id: "7", term: "Bone", definition: "Hard tissue" },
+];
+const texts = [
+  "The aorta leaves the heart.",
+  "AORTA, aortic valve and the Aortic valve.",
+  "An aortic valve problem; the aortas are many.",
+  "ECG: a trace. Not ECGs.",
+  "a b c",
+  "Learn C++ (old) today",
+  "হৃৎপিণ্ড একটি পেশি। হৃৎপিণ্ডের ভাল্ভ",
+  "Bone-marrow and bones and Bone",
+  "",
+  "nothing here",
+];
+write("cards.json", {
+  flashcards: cardInputs.map((input) => ({ input, expected: attempt(() => cleanFlashcard(input)) })),
+  terms: termInputs.map((input) => ({ input, expected: attempt(() => cleanTerm(input)) })),
+  glossary,
+  sorted: sortTerms(glossary.map((g) => ({ ...g, term: g.term }))).map((g) => g.id),
+  searches: ["", "  ", "aort", "HEART", "valve at", "zzz", "c++"].map((q) => ({
+    query: q,
+    expected: searchTerms(glossary, q).map((g) => g.id),
+  })),
+  splits: texts.map((text) => ({
+    text,
+    expected: splitByTerms(text, glossary).map((p) => ({ text: p.text, term: p.term?.id ?? null })),
+  })),
+});
 
 console.log("fixtures written to", out);

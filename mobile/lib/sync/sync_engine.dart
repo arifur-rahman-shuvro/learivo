@@ -57,12 +57,14 @@ class SyncReport {
 /// Rules are the web app's: ids made on the device, create is checked before it is sent,
 /// an edit that started from an older version is merged field by field or held for the student.
 class SyncEngine {
-  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, WorkspaceRemote? workspace, StructureRemote? structure, DateTime Function()? now})
+  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, WorkspaceRemote? workspace, StructureRemote? structure, CardsRemote? cards, DateTime Function()? now})
       : attempts = attempts ?? (remote is AttemptsRemote ? remote as AttemptsRemote : null),
         review = review ?? (remote is ReviewRemote ? remote as ReviewRemote : null),
         workspace = workspace ?? (remote is WorkspaceRemote ? remote as WorkspaceRemote : null),
         structure = structure ?? (remote is StructureRemote ? remote as StructureRemote : null),
+        cards = cards ?? (remote is CardsRemote ? remote as CardsRemote : null),
         _now = now ?? DateTime.now;
+  final CardsRemote? cards;
   final AppDatabase db;
   final QuestionsRemote remote;
   final AttemptsRemote? attempts;
@@ -127,7 +129,7 @@ class SyncEngine {
   /// never point at something the account does not have yet; links go last.
   static int _byPriority(OutboxData a, OutboxData b) {
     int rank(OutboxData o) => switch (o.entity) {
-          'node' || 'tag' || 'collection' => 0,
+          'node' || 'tag' || 'collection' || 'flashcard' || 'term' => 0,
           'qtag' || 'qcoll' || 'qnode' => 2,
           _ => 1,
         };
@@ -247,6 +249,16 @@ class SyncEngine {
         await _workspace.deleteNote(id);
       case 'goal_set':
         await _workspace.setDailyGoal((p['daily_goal'] as num).toInt());
+      case 'fc_save':
+        await _cards.saveFlashcard(id, p['front'] as String, p['back'] as String);
+      case 'fc_rate':
+        await _cards.rateFlashcard(id, p);
+      case 'fc_delete':
+        await _cards.deleteFlashcard(id);
+      case 'term_save':
+        await _cards.saveTerm(id, p['term'] as String, p['definition'] as String);
+      case 'term_delete':
+        await _cards.deleteTerm(id);
       case 'bookmark_set':
         await _skipIfQuestionGone(() => _review.setBookmark(id, p['on'] as bool));
       default:
@@ -265,6 +277,12 @@ class SyncEngine {
     final r = structure;
     if (r == null) throw StateError('Subjects and tags cannot be sent: no connection to the account');
     return r;
+  }
+
+  CardsRemote get _cards {
+    final c = cards;
+    if (c == null) throw StateError('Flashcards cannot be sent: no connection to the account');
+    return c;
   }
 
   WorkspaceRemote get _workspace {
@@ -610,6 +628,58 @@ class SyncEngine {
     });
   }
 
+  /// Brings flashcards and glossary terms down. Cards with a change waiting keep what the device has.
+  Future<void> pullCards() async {
+    final c = cards;
+    if (c == null) return;
+    final cardsRemote = await c.fetchFlashcards();
+    final terms = await c.fetchTerms();
+    final waiting = await db.select(db.outbox).get();
+    final waitText = {for (final o in waiting) if (o.entity == 'flashcard') o.entityId};
+    final waitDelete = {for (final o in waiting) if (o.entity == 'flashcard' && o.op == 'fc_delete') o.entityId};
+    final waitRate = {for (final o in waiting) if (o.entity == 'flashcard_card') o.entityId};
+    final waitTerm = {for (final o in waiting) if (o.entity == 'term') o.entityId};
+    await db.transaction(() async {
+      final local = {for (final r in await db.select(db.flashcards).get()) r.id: r};
+      for (final r in cardsRemote) {
+        if (waitDelete.contains(r.id)) continue;
+        final mine = local[r.id];
+        if (mine != null && waitText.contains(r.id) && waitRate.contains(r.id)) continue;
+        final keepText = waitText.contains(r.id) && mine != null;
+        final keepRate = waitRate.contains(r.id) && mine != null;
+        await db.into(db.flashcards).insertOnConflictUpdate(FlashcardsCompanion.insert(
+              id: r.id,
+              front: keepText ? mine.front : r.front,
+              back: keepText ? mine.back : r.back,
+              state: Value(keepRate ? mine.state : r.card.state),
+              due: Value(keepRate ? mine.due : r.card.due),
+              stability: Value(keepRate ? mine.stability : r.card.stability),
+              difficulty: Value(keepRate ? mine.difficulty : r.card.difficulty),
+              reps: Value(keepRate ? mine.reps : r.card.reps),
+              lapses: Value(keepRate ? mine.lapses : r.card.lapses),
+              lastReview: Value(keepRate ? mine.lastReview : r.card.lastReview),
+            ));
+      }
+      final remoteIds = {for (final r in cardsRemote) r.id};
+      for (final id in local.keys) {
+        if (!remoteIds.contains(id) && !waitText.contains(id)) {
+          await (db.delete(db.flashcards)..where((t) => t.id.equals(id))).go();
+        }
+      }
+      for (final t in terms) {
+        if (waitTerm.contains(t.id)) continue;
+        await db.into(db.glossaryTerms).insertOnConflictUpdate(
+            GlossaryTermsCompanion.insert(id: t.id, term: t.term, definition: t.definition));
+      }
+      final termIds = {for (final t in terms) t.id};
+      for (final t in await db.select(db.glossaryTerms).get()) {
+        if (!termIds.contains(t.id) && !waitTerm.contains(t.id)) {
+          await (db.delete(db.glossaryTerms)..where((x) => x.id.equals(t.id))).go();
+        }
+      }
+    });
+  }
+
   /// Send, then receive. Safe to call at any time and as often as needed.
   Future<SyncReport> sync() async {
     final report = await flush();
@@ -620,6 +690,7 @@ class SyncEngine {
       await pullWorkspace();
       await pullStructure();
       await pullAttempts();
+      await pullCards();
     } catch (e) {
       if (isTransientError(e)) {
         report.transient = true;
