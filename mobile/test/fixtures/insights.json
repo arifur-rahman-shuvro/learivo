@@ -1,0 +1,5296 @@
+{
+  "facts": [
+    {
+      "at": "2026-11-13T11:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-11T17:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 62
+    },
+    {
+      "at": "2026-11-28T10:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 42
+    },
+    {
+      "at": "2026-11-26T12:15:00",
+      "path": [],
+      "correct": false,
+      "reason": "not_known",
+      "confidence": null,
+      "seconds": 24
+    },
+    {
+      "at": "2026-11-25T12:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": false,
+      "reason": "guessed",
+      "confidence": "unsure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-08T11:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 72
+    },
+    {
+      "at": "2026-11-22T16:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-21T08:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 35
+    },
+    {
+      "at": "2026-11-21T10:15:00",
+      "path": [],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 72
+    },
+    {
+      "at": "2026-12-05T14:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 95
+    },
+    {
+      "at": "2026-11-29T14:15:00",
+      "path": [],
+      "correct": true,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 45
+    },
+    {
+      "at": "2026-11-08T16:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 70
+    },
+    {
+      "at": "2026-11-06T14:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 31
+    },
+    {
+      "at": "2026-11-20T17:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": "guessed",
+      "confidence": "unsure",
+      "seconds": 39
+    },
+    {
+      "at": "2026-11-11T17:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": false,
+      "reason": "guessed",
+      "confidence": "sure",
+      "seconds": 57
+    },
+    {
+      "at": "2026-11-14T16:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 21
+    },
+    {
+      "at": "2026-11-16T10:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 43
+    },
+    {
+      "at": "2026-11-27T11:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 56
+    },
+    {
+      "at": "2026-11-07T17:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-24T08:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 21
+    },
+    {
+      "at": "2026-11-09T16:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-25T09:15:00",
+      "path": [],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 32
+    },
+    {
+      "at": "2026-11-16T19:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": "guessed",
+      "confidence": "unsure",
+      "seconds": 57
+    },
+    {
+      "at": "2026-11-12T16:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 21
+    },
+    {
+      "at": "2026-11-19T13:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 49
+    },
+    {
+      "at": "2026-11-15T11:15:00",
+      "path": [],
+      "correct": false,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 13
+    },
+    {
+      "at": "2026-11-22T12:15:00",
+      "path": [],
+      "correct": false,
+      "reason": "not_known",
+      "confidence": "sure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-25T19:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-25T17:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": false,
+      "reason": "careless",
+      "confidence": null,
+      "seconds": 12
+    },
+    {
+      "at": "2026-11-13T11:15:00",
+      "path": [],
+      "correct": false,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 21
+    },
+    {
+      "at": "2026-11-28T18:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 72
+    },
+    {
+      "at": "2026-11-12T10:15:00",
+      "path": [],
+      "correct": false,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 32
+    },
+    {
+      "at": "2026-11-24T13:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-29T08:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": "mixed_up",
+      "confidence": "sure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-21T15:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 79
+    },
+    {
+      "at": "2026-11-21T08:15:00",
+      "path": [],
+      "correct": false,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 93
+    },
+    {
+      "at": "2026-11-22T13:15:00",
+      "path": [],
+      "correct": false,
+      "reason": "mixed_up",
+      "confidence": "unsure",
+      "seconds": 74
+    },
+    {
+      "at": "2026-11-26T11:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 39
+    },
+    {
+      "at": "2026-12-05T09:15:00",
+      "path": [],
+      "correct": false,
+      "reason": "guessed",
+      "confidence": null,
+      "seconds": 84
+    },
+    {
+      "at": "2026-11-02T15:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 70
+    },
+    {
+      "at": "2026-11-19T18:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 99
+    },
+    {
+      "at": "2026-11-22T13:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": false,
+      "reason": "mixed_up",
+      "confidence": null,
+      "seconds": 79
+    },
+    {
+      "at": "2026-11-23T10:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 87
+    },
+    {
+      "at": "2026-11-13T11:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 17
+    },
+    {
+      "at": "2026-11-26T11:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-12-02T13:15:00",
+      "path": [],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 47
+    },
+    {
+      "at": "2026-12-05T09:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 30
+    },
+    {
+      "at": "2026-11-09T08:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 16
+    },
+    {
+      "at": "2026-12-04T18:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-29T08:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 18
+    },
+    {
+      "at": "2026-11-23T15:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 12
+    },
+    {
+      "at": "2026-11-16T18:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": false,
+      "reason": "not_known",
+      "confidence": "unsure",
+      "seconds": 52
+    },
+    {
+      "at": "2026-11-08T13:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 83
+    },
+    {
+      "at": "2026-11-17T19:15:00",
+      "path": [],
+      "correct": false,
+      "reason": "mixed_up",
+      "confidence": null,
+      "seconds": 52
+    },
+    {
+      "at": "2026-12-01T18:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 10
+    },
+    {
+      "at": "2026-11-10T11:15:00",
+      "path": [],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 30
+    },
+    {
+      "at": "2026-11-21T10:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": "mixed_up",
+      "confidence": "guess",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-10T11:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 12
+    },
+    {
+      "at": "2026-11-03T14:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": false,
+      "reason": "mixed_up",
+      "confidence": "sure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-30T08:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 61
+    },
+    {
+      "at": "2026-11-09T14:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": false,
+      "reason": "mixed_up",
+      "confidence": "unsure",
+      "seconds": 16
+    },
+    {
+      "at": "2026-12-01T11:15:00",
+      "path": [],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 88
+    },
+    {
+      "at": "2026-12-03T17:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-25T15:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": false,
+      "reason": "mixed_up",
+      "confidence": "sure",
+      "seconds": 86
+    },
+    {
+      "at": "2026-11-28T10:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 83
+    },
+    {
+      "at": "2026-12-02T15:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-15T10:15:00",
+      "path": [],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 86
+    },
+    {
+      "at": "2026-11-10T08:15:00",
+      "path": [],
+      "correct": false,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 27
+    },
+    {
+      "at": "2026-11-24T18:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": "not_known",
+      "confidence": "unsure",
+      "seconds": 49
+    },
+    {
+      "at": "2026-11-21T11:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 84
+    },
+    {
+      "at": "2026-11-19T16:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-08T10:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-04T08:15:00",
+      "path": [],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-13T12:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": null,
+      "seconds": 28
+    },
+    {
+      "at": "2026-11-24T16:15:00",
+      "path": [],
+      "correct": false,
+      "reason": "not_known",
+      "confidence": null,
+      "seconds": 0
+    },
+    {
+      "at": "2026-11-11T14:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "unsure",
+      "seconds": 70
+    },
+    {
+      "at": "2026-11-05T18:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 64
+    },
+    {
+      "at": "2026-11-21T09:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 93
+    },
+    {
+      "at": "2026-12-04T16:15:00",
+      "path": [],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 80
+    },
+    {
+      "at": "2026-11-25T12:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 93
+    },
+    {
+      "at": "2026-11-28T18:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 96
+    },
+    {
+      "at": "2026-11-05T12:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 36
+    },
+    {
+      "at": "2026-11-11T12:15:00",
+      "path": [
+        "Pathology",
+        "Cardio"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": null,
+      "seconds": 94
+    },
+    {
+      "at": "2026-11-28T15:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 81
+    },
+    {
+      "at": "2026-11-21T18:15:00",
+      "path": [],
+      "correct": false,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 78
+    },
+    {
+      "at": "2026-11-05T08:15:00",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 30
+    },
+    {
+      "at": "2026-12-02T17:15:00",
+      "path": [
+        "Anatomy",
+        "Abdomen"
+      ],
+      "correct": false,
+      "reason": "mixed_up",
+      "confidence": "sure",
+      "seconds": 74
+    },
+    {
+      "at": "2026-12-05T10:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "guess",
+      "seconds": 25
+    },
+    {
+      "at": "2026-11-27T15:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": true,
+      "reason": null,
+      "confidence": "sure",
+      "seconds": 63
+    },
+    {
+      "at": "2026-11-05T09:15:00",
+      "path": [
+        "Physiology"
+      ],
+      "correct": false,
+      "reason": "mixed_up",
+      "confidence": "unsure",
+      "seconds": 92
+    }
+  ],
+  "sessions": [
+    {
+      "kind": "practice",
+      "title": "Practice",
+      "submittedAt": "2026-12-05T09:00:00",
+      "questionCount": 10,
+      "marksCorrect": 1,
+      "score": 7,
+      "secondsSpent": 600,
+      "answered": 10,
+      "correct": 7
+    },
+    {
+      "kind": "exam",
+      "title": "Mock 1",
+      "submittedAt": "2026-12-03T10:00:00",
+      "questionCount": 20,
+      "marksCorrect": 4,
+      "score": 53,
+      "secondsSpent": 1800,
+      "answered": 18,
+      "correct": 14
+    },
+    {
+      "kind": "exam",
+      "title": "Mock 2",
+      "submittedAt": "2026-11-28T10:00:00",
+      "questionCount": 7,
+      "marksCorrect": 1,
+      "score": 3.5,
+      "secondsSpent": 900,
+      "answered": 7,
+      "correct": 3
+    },
+    {
+      "kind": "practice",
+      "title": "Skipped all",
+      "submittedAt": "2026-12-01T10:00:00",
+      "questionCount": 5,
+      "marksCorrect": 1,
+      "score": 0,
+      "secondsSpent": 30,
+      "answered": 0,
+      "correct": 0
+    },
+    {
+      "kind": "practice",
+      "title": "Old",
+      "submittedAt": "2026-11-01T10:00:00",
+      "questionCount": 5,
+      "marksCorrect": 1,
+      "score": 4,
+      "secondsSpent": 300,
+      "answered": 5,
+      "correct": 4
+    }
+  ],
+  "cards": [
+    "2026-11-30T08:00:00",
+    "2026-12-05T08:00:00",
+    "2026-12-05T23:00:00",
+    "2026-12-06T08:00:00",
+    "2026-12-08T08:00:00",
+    "2026-12-12T08:00:00",
+    "2026-12-20T08:00:00"
+  ],
+  "cases": [
+    {
+      "today": "2026-12-05T12:00:00",
+      "expected": {
+        "overall": {
+          "answered": 90,
+          "correct": 49,
+          "accuracy": 0.5444444444444444
+        },
+        "byArea1": [
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy",
+            "correct": 16,
+            "total": 33,
+            "accuracy": 0.48484848484848486
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "byArea2": [
+          {
+            "name": "Anatomy › Abdomen",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology › Cardio",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "weak": [
+          {
+            "name": "Anatomy › Abdomen",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          }
+        ],
+        "weakLoose": [
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy",
+            "correct": 16,
+            "total": 33,
+            "accuracy": 0.48484848484848486
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "accuracy30": [
+          {
+            "day": "2026-11-06",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-07",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-08",
+            "answered": 4,
+            "correct": 1,
+            "accuracy": 0.25
+          },
+          {
+            "day": "2026-11-09",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-11-10",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-11-11",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-12",
+            "answered": 2,
+            "correct": 1,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-13",
+            "answered": 4,
+            "correct": 1,
+            "accuracy": 0.25
+          },
+          {
+            "day": "2026-11-14",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-15",
+            "answered": 2,
+            "correct": 1,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-16",
+            "answered": 3,
+            "correct": 1,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "day": "2026-11-17",
+            "answered": 1,
+            "correct": 0,
+            "accuracy": 0
+          },
+          {
+            "day": "2026-11-19",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-11-20",
+            "answered": 1,
+            "correct": 0,
+            "accuracy": 0
+          },
+          {
+            "day": "2026-11-21",
+            "answered": 8,
+            "correct": 4,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-22",
+            "answered": 4,
+            "correct": 1,
+            "accuracy": 0.25
+          },
+          {
+            "day": "2026-11-23",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-24",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-25",
+            "answered": 6,
+            "correct": 2,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "day": "2026-11-26",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-11-27",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-28",
+            "answered": 5,
+            "correct": 3,
+            "accuracy": 0.6
+          },
+          {
+            "day": "2026-11-29",
+            "answered": 3,
+            "correct": 1,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "day": "2026-11-30",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-01",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-02",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-12-03",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-04",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-05",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          }
+        ],
+        "accuracy7": [
+          {
+            "day": "2026-11-29",
+            "answered": 3,
+            "correct": 1,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "day": "2026-11-30",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-01",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-02",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-12-03",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-04",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-05",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          }
+        ],
+        "answeredToday": 4,
+        "activeDays": [
+          "2026-11-01",
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06",
+          "2026-11-07",
+          "2026-11-08",
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-14",
+          "2026-11-15",
+          "2026-11-16",
+          "2026-11-17",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-21",
+          "2026-11-22",
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05"
+        ],
+        "streak": 17,
+        "exams": [
+          {
+            "title": "Mock 2",
+            "at": "2026-11-28T10:00:00",
+            "percent": 50
+          },
+          {
+            "title": "Mock 1",
+            "at": "2026-12-03T10:00:00",
+            "percent": 66.3
+          }
+        ],
+        "studyTime": [
+          {
+            "day": "2026-11-22",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-23",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-24",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-25",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-26",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-27",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-28",
+            "seconds": 900
+          },
+          {
+            "day": "2026-11-29",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-30",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-01",
+            "seconds": 30
+          },
+          {
+            "day": "2026-12-02",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-03",
+            "seconds": 1800
+          },
+          {
+            "day": "2026-12-04",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-05",
+            "seconds": 600
+          }
+        ],
+        "reasons": {
+          "rows": [
+            {
+              "reason": "mixed_up",
+              "count": 10
+            },
+            {
+              "reason": "not_known",
+              "count": 5
+            },
+            {
+              "reason": "guessed",
+              "count": 5
+            },
+            {
+              "reason": "careless",
+              "count": 1
+            }
+          ],
+          "tagged": 21,
+          "missed": 41,
+          "untagged": 20
+        },
+        "activity14": [
+          {
+            "day": "2026-11-22",
+            "count": 4
+          },
+          {
+            "day": "2026-11-23",
+            "count": 2
+          },
+          {
+            "day": "2026-11-24",
+            "count": 4
+          },
+          {
+            "day": "2026-11-25",
+            "count": 6
+          },
+          {
+            "day": "2026-11-26",
+            "count": 3
+          },
+          {
+            "day": "2026-11-27",
+            "count": 2
+          },
+          {
+            "day": "2026-11-28",
+            "count": 5
+          },
+          {
+            "day": "2026-11-29",
+            "count": 3
+          },
+          {
+            "day": "2026-11-30",
+            "count": 1
+          },
+          {
+            "day": "2026-12-01",
+            "count": 2
+          },
+          {
+            "day": "2026-12-02",
+            "count": 3
+          },
+          {
+            "day": "2026-12-03",
+            "count": 1
+          },
+          {
+            "day": "2026-12-04",
+            "count": 2
+          },
+          {
+            "day": "2026-12-05",
+            "count": 4
+          }
+        ],
+        "activity84": [
+          {
+            "day": "2026-09-13",
+            "count": 0
+          },
+          {
+            "day": "2026-09-14",
+            "count": 0
+          },
+          {
+            "day": "2026-09-15",
+            "count": 0
+          },
+          {
+            "day": "2026-09-16",
+            "count": 0
+          },
+          {
+            "day": "2026-09-17",
+            "count": 0
+          },
+          {
+            "day": "2026-09-18",
+            "count": 0
+          },
+          {
+            "day": "2026-09-19",
+            "count": 0
+          },
+          {
+            "day": "2026-09-20",
+            "count": 0
+          },
+          {
+            "day": "2026-09-21",
+            "count": 0
+          },
+          {
+            "day": "2026-09-22",
+            "count": 0
+          },
+          {
+            "day": "2026-09-23",
+            "count": 0
+          },
+          {
+            "day": "2026-09-24",
+            "count": 0
+          },
+          {
+            "day": "2026-09-25",
+            "count": 0
+          },
+          {
+            "day": "2026-09-26",
+            "count": 0
+          },
+          {
+            "day": "2026-09-27",
+            "count": 0
+          },
+          {
+            "day": "2026-09-28",
+            "count": 0
+          },
+          {
+            "day": "2026-09-29",
+            "count": 0
+          },
+          {
+            "day": "2026-09-30",
+            "count": 0
+          },
+          {
+            "day": "2026-10-01",
+            "count": 0
+          },
+          {
+            "day": "2026-10-02",
+            "count": 0
+          },
+          {
+            "day": "2026-10-03",
+            "count": 0
+          },
+          {
+            "day": "2026-10-04",
+            "count": 0
+          },
+          {
+            "day": "2026-10-05",
+            "count": 0
+          },
+          {
+            "day": "2026-10-06",
+            "count": 0
+          },
+          {
+            "day": "2026-10-07",
+            "count": 0
+          },
+          {
+            "day": "2026-10-08",
+            "count": 0
+          },
+          {
+            "day": "2026-10-09",
+            "count": 0
+          },
+          {
+            "day": "2026-10-10",
+            "count": 0
+          },
+          {
+            "day": "2026-10-11",
+            "count": 0
+          },
+          {
+            "day": "2026-10-12",
+            "count": 0
+          },
+          {
+            "day": "2026-10-13",
+            "count": 0
+          },
+          {
+            "day": "2026-10-14",
+            "count": 0
+          },
+          {
+            "day": "2026-10-15",
+            "count": 0
+          },
+          {
+            "day": "2026-10-16",
+            "count": 0
+          },
+          {
+            "day": "2026-10-17",
+            "count": 0
+          },
+          {
+            "day": "2026-10-18",
+            "count": 0
+          },
+          {
+            "day": "2026-10-19",
+            "count": 0
+          },
+          {
+            "day": "2026-10-20",
+            "count": 0
+          },
+          {
+            "day": "2026-10-21",
+            "count": 0
+          },
+          {
+            "day": "2026-10-22",
+            "count": 0
+          },
+          {
+            "day": "2026-10-23",
+            "count": 0
+          },
+          {
+            "day": "2026-10-24",
+            "count": 0
+          },
+          {
+            "day": "2026-10-25",
+            "count": 0
+          },
+          {
+            "day": "2026-10-26",
+            "count": 0
+          },
+          {
+            "day": "2026-10-27",
+            "count": 0
+          },
+          {
+            "day": "2026-10-28",
+            "count": 0
+          },
+          {
+            "day": "2026-10-29",
+            "count": 0
+          },
+          {
+            "day": "2026-10-30",
+            "count": 0
+          },
+          {
+            "day": "2026-10-31",
+            "count": 0
+          },
+          {
+            "day": "2026-11-01",
+            "count": 0
+          },
+          {
+            "day": "2026-11-02",
+            "count": 1
+          },
+          {
+            "day": "2026-11-03",
+            "count": 1
+          },
+          {
+            "day": "2026-11-04",
+            "count": 1
+          },
+          {
+            "day": "2026-11-05",
+            "count": 4
+          },
+          {
+            "day": "2026-11-06",
+            "count": 1
+          },
+          {
+            "day": "2026-11-07",
+            "count": 1
+          },
+          {
+            "day": "2026-11-08",
+            "count": 4
+          },
+          {
+            "day": "2026-11-09",
+            "count": 3
+          },
+          {
+            "day": "2026-11-10",
+            "count": 3
+          },
+          {
+            "day": "2026-11-11",
+            "count": 4
+          },
+          {
+            "day": "2026-11-12",
+            "count": 2
+          },
+          {
+            "day": "2026-11-13",
+            "count": 4
+          },
+          {
+            "day": "2026-11-14",
+            "count": 1
+          },
+          {
+            "day": "2026-11-15",
+            "count": 2
+          },
+          {
+            "day": "2026-11-16",
+            "count": 3
+          },
+          {
+            "day": "2026-11-17",
+            "count": 1
+          },
+          {
+            "day": "2026-11-18",
+            "count": 0
+          },
+          {
+            "day": "2026-11-19",
+            "count": 3
+          },
+          {
+            "day": "2026-11-20",
+            "count": 1
+          },
+          {
+            "day": "2026-11-21",
+            "count": 8
+          },
+          {
+            "day": "2026-11-22",
+            "count": 4
+          },
+          {
+            "day": "2026-11-23",
+            "count": 2
+          },
+          {
+            "day": "2026-11-24",
+            "count": 4
+          },
+          {
+            "day": "2026-11-25",
+            "count": 6
+          },
+          {
+            "day": "2026-11-26",
+            "count": 3
+          },
+          {
+            "day": "2026-11-27",
+            "count": 2
+          },
+          {
+            "day": "2026-11-28",
+            "count": 5
+          },
+          {
+            "day": "2026-11-29",
+            "count": 3
+          },
+          {
+            "day": "2026-11-30",
+            "count": 1
+          },
+          {
+            "day": "2026-12-01",
+            "count": 2
+          },
+          {
+            "day": "2026-12-02",
+            "count": 3
+          },
+          {
+            "day": "2026-12-03",
+            "count": 1
+          },
+          {
+            "day": "2026-12-04",
+            "count": 2
+          },
+          {
+            "day": "2026-12-05",
+            "count": 4
+          }
+        ],
+        "bestWorst": {
+          "best": {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          },
+          "worst": {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          }
+        },
+        "forecast": [
+          {
+            "day": "2026-12-05",
+            "count": 3
+          },
+          {
+            "day": "2026-12-06",
+            "count": 1
+          },
+          {
+            "day": "2026-12-07",
+            "count": 0
+          },
+          {
+            "day": "2026-12-08",
+            "count": 1
+          },
+          {
+            "day": "2026-12-09",
+            "count": 0
+          },
+          {
+            "day": "2026-12-10",
+            "count": 0
+          },
+          {
+            "day": "2026-12-11",
+            "count": 0
+          }
+        ],
+        "speed": [
+          {
+            "name": "Physiology",
+            "average": 67.5,
+            "timed": 12
+          },
+          {
+            "name": "Pathology",
+            "average": 55.93333333333333,
+            "timed": 15
+          },
+          {
+            "name": "Unclassified",
+            "average": 54.333333333333336,
+            "timed": 18
+          },
+          {
+            "name": "Anatomy",
+            "average": 47.19230769230769,
+            "timed": 26
+          }
+        ],
+        "speedLoose": [
+          {
+            "name": "Physiology",
+            "average": 67.5,
+            "timed": 12
+          },
+          {
+            "name": "Pathology › Cardio",
+            "average": 55.93333333333333,
+            "timed": 15
+          },
+          {
+            "name": "Unclassified",
+            "average": 54.333333333333336,
+            "timed": 18
+          },
+          {
+            "name": "Anatomy › Abdomen",
+            "average": 47.294117647058826,
+            "timed": 17
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "average": 47,
+            "timed": 9
+          }
+        ],
+        "confidence": {
+          "rows": [
+            {
+              "confidence": "sure",
+              "answered": 25,
+              "correct": 11,
+              "accuracy": 0.44
+            },
+            {
+              "confidence": "unsure",
+              "answered": 23,
+              "correct": 10,
+              "accuracy": 0.43478260869565216
+            },
+            {
+              "confidence": "guess",
+              "answered": 21,
+              "correct": 14,
+              "accuracy": 0.6666666666666666
+            }
+          ],
+          "counts": {
+            "rated": 69,
+            "solid": 11,
+            "overconfident": 14,
+            "shaky": 24,
+            "gap": 20
+          }
+        },
+        "readiness1": {
+          "level": "fair",
+          "answers": 90,
+          "estimate": 0.560220312298127,
+          "low": 0.47544593333238905,
+          "high": 0.641621251095952,
+          "areas": [
+            {
+              "name": "Unclassified",
+              "answers": 21,
+              "estimate": 0.45508882111731114,
+              "low": 0.29705616715016453,
+              "high": 0.6227167114750831,
+              "daysSince": 0
+            },
+            {
+              "name": "Anatomy",
+              "answers": 33,
+              "estimate": 0.48311381398512954,
+              "low": 0.349411912004153,
+              "high": 0.6192778817156984,
+              "daysSince": 0
+            },
+            {
+              "name": "Physiology",
+              "answers": 15,
+              "estimate": 0.674668895394136,
+              "low": 0.4776387364110645,
+              "high": 0.8246625624083233,
+              "daysSince": 0
+            },
+            {
+              "name": "Pathology",
+              "answers": 21,
+              "estimate": 0.7163737745663408,
+              "low": 0.5303524362833416,
+              "high": 0.8496080687954755,
+              "daysSince": 2
+            }
+          ]
+        },
+        "readiness2": {
+          "level": "fair",
+          "answers": 90,
+          "estimate": 0.560220312298127,
+          "low": 0.47544593333238905,
+          "high": 0.641621251095952,
+          "areas": [
+            {
+              "name": "Anatomy › Abdomen",
+              "answers": 21,
+              "estimate": 0.41762567022527164,
+              "low": 0.2611490890208803,
+              "high": 0.59265425458359,
+              "daysSince": 2
+            },
+            {
+              "name": "Unclassified",
+              "answers": 21,
+              "estimate": 0.45508882111731114,
+              "low": 0.29705616715016453,
+              "high": 0.6227167114750831,
+              "daysSince": 0
+            },
+            {
+              "name": "Anatomy › Thorax",
+              "answers": 12,
+              "estimate": 0.5898246753392947,
+              "low": 0.37025043726769846,
+              "high": 0.7786167994808595,
+              "daysSince": 0
+            },
+            {
+              "name": "Physiology",
+              "answers": 15,
+              "estimate": 0.674668895394136,
+              "low": 0.4776387364110645,
+              "high": 0.8246625624083233,
+              "daysSince": 0
+            },
+            {
+              "name": "Pathology › Cardio",
+              "answers": 21,
+              "estimate": 0.7163737745663408,
+              "low": 0.5303524362833416,
+              "high": 0.8496080687954755,
+              "daysSince": 2
+            }
+          ]
+        },
+        "readinessFew": {
+          "level": "none",
+          "answers": 12,
+          "estimate": null,
+          "low": null,
+          "high": null,
+          "areas": [
+            {
+              "name": "Pathology",
+              "answers": 3,
+              "estimate": 0.2634834887099788,
+              "low": 0.05048638734848543,
+              "high": 0.7064831336790661,
+              "daysSince": 7
+            },
+            {
+              "name": "Physiology",
+              "answers": 3,
+              "estimate": 0.46973378902682617,
+              "low": 0.15350186863702026,
+              "high": 0.8122915214273527,
+              "daysSince": 0
+            },
+            {
+              "name": "Unclassified",
+              "answers": 3,
+              "estimate": 0.6613229823252367,
+              "low": 0.27535967468389544,
+              "high": 0.9093717635556676,
+              "daysSince": 5
+            },
+            {
+              "name": "Anatomy",
+              "answers": 3,
+              "estimate": 0.7564810484086761,
+              "low": 0.30409732965659325,
+              "high": 0.9566788762096892,
+              "daysSince": 12
+            }
+          ]
+        },
+        "readinessEarly": {
+          "level": "early",
+          "answers": 40,
+          "estimate": 0.49743584536408314,
+          "low": 0.3729191937194061,
+          "high": 0.6222713652227263,
+          "areas": [
+            {
+              "name": "Unclassified",
+              "answers": 11,
+              "estimate": 0.2967662143044133,
+              "low": 0.1349439875137681,
+              "high": 0.533062941379919,
+              "daysSince": 0
+            },
+            {
+              "name": "Physiology",
+              "answers": 5,
+              "estimate": 0.47799540395372336,
+              "low": 0.20414984611939507,
+              "high": 0.7657391080823026,
+              "daysSince": 0
+            },
+            {
+              "name": "Anatomy",
+              "answers": 11,
+              "estimate": 0.5519055817847276,
+              "low": 0.3200766288236915,
+              "high": 0.7631749669524314,
+              "daysSince": 6
+            },
+            {
+              "name": "Pathology",
+              "answers": 13,
+              "estimate": 0.6598466330814192,
+              "low": 0.4244628484792172,
+              "high": 0.8361286712744243,
+              "daysSince": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "today": "2026-12-05T20:30:00",
+      "expected": {
+        "overall": {
+          "answered": 90,
+          "correct": 49,
+          "accuracy": 0.5444444444444444
+        },
+        "byArea1": [
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy",
+            "correct": 16,
+            "total": 33,
+            "accuracy": 0.48484848484848486
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "byArea2": [
+          {
+            "name": "Anatomy › Abdomen",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology › Cardio",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "weak": [
+          {
+            "name": "Anatomy › Abdomen",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          }
+        ],
+        "weakLoose": [
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy",
+            "correct": 16,
+            "total": 33,
+            "accuracy": 0.48484848484848486
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "accuracy30": [
+          {
+            "day": "2026-11-06",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-07",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-08",
+            "answered": 4,
+            "correct": 1,
+            "accuracy": 0.25
+          },
+          {
+            "day": "2026-11-09",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-11-10",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-11-11",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-12",
+            "answered": 2,
+            "correct": 1,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-13",
+            "answered": 4,
+            "correct": 1,
+            "accuracy": 0.25
+          },
+          {
+            "day": "2026-11-14",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-15",
+            "answered": 2,
+            "correct": 1,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-16",
+            "answered": 3,
+            "correct": 1,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "day": "2026-11-17",
+            "answered": 1,
+            "correct": 0,
+            "accuracy": 0
+          },
+          {
+            "day": "2026-11-19",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-11-20",
+            "answered": 1,
+            "correct": 0,
+            "accuracy": 0
+          },
+          {
+            "day": "2026-11-21",
+            "answered": 8,
+            "correct": 4,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-22",
+            "answered": 4,
+            "correct": 1,
+            "accuracy": 0.25
+          },
+          {
+            "day": "2026-11-23",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-24",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-25",
+            "answered": 6,
+            "correct": 2,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "day": "2026-11-26",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-11-27",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-28",
+            "answered": 5,
+            "correct": 3,
+            "accuracy": 0.6
+          },
+          {
+            "day": "2026-11-29",
+            "answered": 3,
+            "correct": 1,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "day": "2026-11-30",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-01",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-02",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-12-03",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-04",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-05",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          }
+        ],
+        "accuracy7": [
+          {
+            "day": "2026-11-29",
+            "answered": 3,
+            "correct": 1,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "day": "2026-11-30",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-01",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-02",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-12-03",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-04",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-05",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          }
+        ],
+        "answeredToday": 4,
+        "activeDays": [
+          "2026-11-01",
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06",
+          "2026-11-07",
+          "2026-11-08",
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-14",
+          "2026-11-15",
+          "2026-11-16",
+          "2026-11-17",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-21",
+          "2026-11-22",
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05"
+        ],
+        "streak": 17,
+        "exams": [
+          {
+            "title": "Mock 2",
+            "at": "2026-11-28T10:00:00",
+            "percent": 50
+          },
+          {
+            "title": "Mock 1",
+            "at": "2026-12-03T10:00:00",
+            "percent": 66.3
+          }
+        ],
+        "studyTime": [
+          {
+            "day": "2026-11-22",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-23",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-24",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-25",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-26",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-27",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-28",
+            "seconds": 900
+          },
+          {
+            "day": "2026-11-29",
+            "seconds": 0
+          },
+          {
+            "day": "2026-11-30",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-01",
+            "seconds": 30
+          },
+          {
+            "day": "2026-12-02",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-03",
+            "seconds": 1800
+          },
+          {
+            "day": "2026-12-04",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-05",
+            "seconds": 600
+          }
+        ],
+        "reasons": {
+          "rows": [
+            {
+              "reason": "mixed_up",
+              "count": 10
+            },
+            {
+              "reason": "not_known",
+              "count": 5
+            },
+            {
+              "reason": "guessed",
+              "count": 5
+            },
+            {
+              "reason": "careless",
+              "count": 1
+            }
+          ],
+          "tagged": 21,
+          "missed": 41,
+          "untagged": 20
+        },
+        "activity14": [
+          {
+            "day": "2026-11-22",
+            "count": 4
+          },
+          {
+            "day": "2026-11-23",
+            "count": 2
+          },
+          {
+            "day": "2026-11-24",
+            "count": 4
+          },
+          {
+            "day": "2026-11-25",
+            "count": 6
+          },
+          {
+            "day": "2026-11-26",
+            "count": 3
+          },
+          {
+            "day": "2026-11-27",
+            "count": 2
+          },
+          {
+            "day": "2026-11-28",
+            "count": 5
+          },
+          {
+            "day": "2026-11-29",
+            "count": 3
+          },
+          {
+            "day": "2026-11-30",
+            "count": 1
+          },
+          {
+            "day": "2026-12-01",
+            "count": 2
+          },
+          {
+            "day": "2026-12-02",
+            "count": 3
+          },
+          {
+            "day": "2026-12-03",
+            "count": 1
+          },
+          {
+            "day": "2026-12-04",
+            "count": 2
+          },
+          {
+            "day": "2026-12-05",
+            "count": 4
+          }
+        ],
+        "activity84": [
+          {
+            "day": "2026-09-13",
+            "count": 0
+          },
+          {
+            "day": "2026-09-14",
+            "count": 0
+          },
+          {
+            "day": "2026-09-15",
+            "count": 0
+          },
+          {
+            "day": "2026-09-16",
+            "count": 0
+          },
+          {
+            "day": "2026-09-17",
+            "count": 0
+          },
+          {
+            "day": "2026-09-18",
+            "count": 0
+          },
+          {
+            "day": "2026-09-19",
+            "count": 0
+          },
+          {
+            "day": "2026-09-20",
+            "count": 0
+          },
+          {
+            "day": "2026-09-21",
+            "count": 0
+          },
+          {
+            "day": "2026-09-22",
+            "count": 0
+          },
+          {
+            "day": "2026-09-23",
+            "count": 0
+          },
+          {
+            "day": "2026-09-24",
+            "count": 0
+          },
+          {
+            "day": "2026-09-25",
+            "count": 0
+          },
+          {
+            "day": "2026-09-26",
+            "count": 0
+          },
+          {
+            "day": "2026-09-27",
+            "count": 0
+          },
+          {
+            "day": "2026-09-28",
+            "count": 0
+          },
+          {
+            "day": "2026-09-29",
+            "count": 0
+          },
+          {
+            "day": "2026-09-30",
+            "count": 0
+          },
+          {
+            "day": "2026-10-01",
+            "count": 0
+          },
+          {
+            "day": "2026-10-02",
+            "count": 0
+          },
+          {
+            "day": "2026-10-03",
+            "count": 0
+          },
+          {
+            "day": "2026-10-04",
+            "count": 0
+          },
+          {
+            "day": "2026-10-05",
+            "count": 0
+          },
+          {
+            "day": "2026-10-06",
+            "count": 0
+          },
+          {
+            "day": "2026-10-07",
+            "count": 0
+          },
+          {
+            "day": "2026-10-08",
+            "count": 0
+          },
+          {
+            "day": "2026-10-09",
+            "count": 0
+          },
+          {
+            "day": "2026-10-10",
+            "count": 0
+          },
+          {
+            "day": "2026-10-11",
+            "count": 0
+          },
+          {
+            "day": "2026-10-12",
+            "count": 0
+          },
+          {
+            "day": "2026-10-13",
+            "count": 0
+          },
+          {
+            "day": "2026-10-14",
+            "count": 0
+          },
+          {
+            "day": "2026-10-15",
+            "count": 0
+          },
+          {
+            "day": "2026-10-16",
+            "count": 0
+          },
+          {
+            "day": "2026-10-17",
+            "count": 0
+          },
+          {
+            "day": "2026-10-18",
+            "count": 0
+          },
+          {
+            "day": "2026-10-19",
+            "count": 0
+          },
+          {
+            "day": "2026-10-20",
+            "count": 0
+          },
+          {
+            "day": "2026-10-21",
+            "count": 0
+          },
+          {
+            "day": "2026-10-22",
+            "count": 0
+          },
+          {
+            "day": "2026-10-23",
+            "count": 0
+          },
+          {
+            "day": "2026-10-24",
+            "count": 0
+          },
+          {
+            "day": "2026-10-25",
+            "count": 0
+          },
+          {
+            "day": "2026-10-26",
+            "count": 0
+          },
+          {
+            "day": "2026-10-27",
+            "count": 0
+          },
+          {
+            "day": "2026-10-28",
+            "count": 0
+          },
+          {
+            "day": "2026-10-29",
+            "count": 0
+          },
+          {
+            "day": "2026-10-30",
+            "count": 0
+          },
+          {
+            "day": "2026-10-31",
+            "count": 0
+          },
+          {
+            "day": "2026-11-01",
+            "count": 0
+          },
+          {
+            "day": "2026-11-02",
+            "count": 1
+          },
+          {
+            "day": "2026-11-03",
+            "count": 1
+          },
+          {
+            "day": "2026-11-04",
+            "count": 1
+          },
+          {
+            "day": "2026-11-05",
+            "count": 4
+          },
+          {
+            "day": "2026-11-06",
+            "count": 1
+          },
+          {
+            "day": "2026-11-07",
+            "count": 1
+          },
+          {
+            "day": "2026-11-08",
+            "count": 4
+          },
+          {
+            "day": "2026-11-09",
+            "count": 3
+          },
+          {
+            "day": "2026-11-10",
+            "count": 3
+          },
+          {
+            "day": "2026-11-11",
+            "count": 4
+          },
+          {
+            "day": "2026-11-12",
+            "count": 2
+          },
+          {
+            "day": "2026-11-13",
+            "count": 4
+          },
+          {
+            "day": "2026-11-14",
+            "count": 1
+          },
+          {
+            "day": "2026-11-15",
+            "count": 2
+          },
+          {
+            "day": "2026-11-16",
+            "count": 3
+          },
+          {
+            "day": "2026-11-17",
+            "count": 1
+          },
+          {
+            "day": "2026-11-18",
+            "count": 0
+          },
+          {
+            "day": "2026-11-19",
+            "count": 3
+          },
+          {
+            "day": "2026-11-20",
+            "count": 1
+          },
+          {
+            "day": "2026-11-21",
+            "count": 8
+          },
+          {
+            "day": "2026-11-22",
+            "count": 4
+          },
+          {
+            "day": "2026-11-23",
+            "count": 2
+          },
+          {
+            "day": "2026-11-24",
+            "count": 4
+          },
+          {
+            "day": "2026-11-25",
+            "count": 6
+          },
+          {
+            "day": "2026-11-26",
+            "count": 3
+          },
+          {
+            "day": "2026-11-27",
+            "count": 2
+          },
+          {
+            "day": "2026-11-28",
+            "count": 5
+          },
+          {
+            "day": "2026-11-29",
+            "count": 3
+          },
+          {
+            "day": "2026-11-30",
+            "count": 1
+          },
+          {
+            "day": "2026-12-01",
+            "count": 2
+          },
+          {
+            "day": "2026-12-02",
+            "count": 3
+          },
+          {
+            "day": "2026-12-03",
+            "count": 1
+          },
+          {
+            "day": "2026-12-04",
+            "count": 2
+          },
+          {
+            "day": "2026-12-05",
+            "count": 4
+          }
+        ],
+        "bestWorst": {
+          "best": {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          },
+          "worst": {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          }
+        },
+        "forecast": [
+          {
+            "day": "2026-12-05",
+            "count": 3
+          },
+          {
+            "day": "2026-12-06",
+            "count": 1
+          },
+          {
+            "day": "2026-12-07",
+            "count": 0
+          },
+          {
+            "day": "2026-12-08",
+            "count": 1
+          },
+          {
+            "day": "2026-12-09",
+            "count": 0
+          },
+          {
+            "day": "2026-12-10",
+            "count": 0
+          },
+          {
+            "day": "2026-12-11",
+            "count": 0
+          }
+        ],
+        "speed": [
+          {
+            "name": "Physiology",
+            "average": 67.5,
+            "timed": 12
+          },
+          {
+            "name": "Pathology",
+            "average": 55.93333333333333,
+            "timed": 15
+          },
+          {
+            "name": "Unclassified",
+            "average": 54.333333333333336,
+            "timed": 18
+          },
+          {
+            "name": "Anatomy",
+            "average": 47.19230769230769,
+            "timed": 26
+          }
+        ],
+        "speedLoose": [
+          {
+            "name": "Physiology",
+            "average": 67.5,
+            "timed": 12
+          },
+          {
+            "name": "Pathology › Cardio",
+            "average": 55.93333333333333,
+            "timed": 15
+          },
+          {
+            "name": "Unclassified",
+            "average": 54.333333333333336,
+            "timed": 18
+          },
+          {
+            "name": "Anatomy › Abdomen",
+            "average": 47.294117647058826,
+            "timed": 17
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "average": 47,
+            "timed": 9
+          }
+        ],
+        "confidence": {
+          "rows": [
+            {
+              "confidence": "sure",
+              "answered": 25,
+              "correct": 11,
+              "accuracy": 0.44
+            },
+            {
+              "confidence": "unsure",
+              "answered": 23,
+              "correct": 10,
+              "accuracy": 0.43478260869565216
+            },
+            {
+              "confidence": "guess",
+              "answered": 21,
+              "correct": 14,
+              "accuracy": 0.6666666666666666
+            }
+          ],
+          "counts": {
+            "rated": 69,
+            "solid": 11,
+            "overconfident": 14,
+            "shaky": 24,
+            "gap": 20
+          }
+        },
+        "readiness1": {
+          "level": "fair",
+          "answers": 90,
+          "estimate": 0.5602442829006976,
+          "low": 0.4749792267861761,
+          "high": 0.6420961783626646,
+          "areas": [
+            {
+              "name": "Unclassified",
+              "answers": 21,
+              "estimate": 0.4550888211173112,
+              "low": 0.29625398582680595,
+              "high": 0.6236195400757122,
+              "daysSince": 0
+            },
+            {
+              "name": "Anatomy",
+              "answers": 33,
+              "estimate": 0.4831138139851295,
+              "low": 0.34869240563837145,
+              "high": 0.6200242059513051,
+              "daysSince": 0
+            },
+            {
+              "name": "Physiology",
+              "answers": 15,
+              "estimate": 0.6747646197192876,
+              "low": 0.4766269834649345,
+              "high": 0.8253739545622573,
+              "daysSince": 0
+            },
+            {
+              "name": "Pathology",
+              "answers": 21,
+              "estimate": 0.7163737745663407,
+              "low": 0.5292369949814608,
+              "high": 0.8501793039037584,
+              "daysSince": 3
+            }
+          ]
+        },
+        "readiness2": {
+          "level": "fair",
+          "answers": 90,
+          "estimate": 0.5602442829006976,
+          "low": 0.4749792267861761,
+          "high": 0.6420961783626646,
+          "areas": [
+            {
+              "name": "Anatomy › Abdomen",
+              "answers": 21,
+              "estimate": 0.4176256702252716,
+              "low": 0.2603816441413419,
+              "high": 0.5936150237681803,
+              "daysSince": 3
+            },
+            {
+              "name": "Unclassified",
+              "answers": 21,
+              "estimate": 0.4550888211173112,
+              "low": 0.29625398582680595,
+              "high": 0.6236195400757122,
+              "daysSince": 0
+            },
+            {
+              "name": "Anatomy › Thorax",
+              "answers": 12,
+              "estimate": 0.5898246753392947,
+              "low": 0.36910474558588374,
+              "high": 0.7794631595677675,
+              "daysSince": 0
+            },
+            {
+              "name": "Physiology",
+              "answers": 15,
+              "estimate": 0.6747646197192876,
+              "low": 0.4766269834649345,
+              "high": 0.8253739545622573,
+              "daysSince": 0
+            },
+            {
+              "name": "Pathology › Cardio",
+              "answers": 21,
+              "estimate": 0.7163737745663407,
+              "low": 0.5292369949814608,
+              "high": 0.8501793039037584,
+              "daysSince": 3
+            }
+          ]
+        },
+        "readinessFew": {
+          "level": "none",
+          "answers": 12,
+          "estimate": null,
+          "low": null,
+          "high": null,
+          "areas": [
+            {
+              "name": "Pathology",
+              "answers": 3,
+              "estimate": 0.2634834887099788,
+              "low": 0.05007209540737012,
+              "high": 0.708279020589665,
+              "daysSince": 7
+            },
+            {
+              "name": "Physiology",
+              "answers": 3,
+              "estimate": 0.4705046277578579,
+              "low": 0.15304118136459666,
+              "high": 0.8137718892353724,
+              "daysSince": 0
+            },
+            {
+              "name": "Unclassified",
+              "answers": 3,
+              "estimate": 0.6613229823252368,
+              "low": 0.27378734905625446,
+              "high": 0.9100202380852783,
+              "daysSince": 6
+            },
+            {
+              "name": "Anatomy",
+              "answers": 3,
+              "estimate": 0.7564810484086762,
+              "low": 0.302234508837125,
+              "high": 0.9570428583633896,
+              "daysSince": 13
+            }
+          ]
+        },
+        "readinessEarly": {
+          "level": "early",
+          "answers": 40,
+          "estimate": 0.4974988660734564,
+          "low": 0.37230223571448773,
+          "high": 0.6230099180599176,
+          "areas": [
+            {
+              "name": "Unclassified",
+              "answers": 11,
+              "estimate": 0.2967662143044133,
+              "low": 0.13431574795632584,
+              "high": 0.5344049058008553,
+              "daysSince": 0
+            },
+            {
+              "name": "Physiology",
+              "answers": 5,
+              "estimate": 0.4784507650989862,
+              "low": 0.20346435322140832,
+              "high": 0.7671486502542537,
+              "daysSince": 0
+            },
+            {
+              "name": "Anatomy",
+              "answers": 11,
+              "estimate": 0.5519055817847277,
+              "low": 0.31893794586586316,
+              "high": 0.7641202273767873,
+              "daysSince": 6
+            },
+            {
+              "name": "Pathology",
+              "answers": 13,
+              "estimate": 0.6598466330814193,
+              "low": 0.4231778927201402,
+              "high": 0.8368483793051769,
+              "daysSince": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "today": "2026-12-20T12:00:00",
+      "expected": {
+        "overall": {
+          "answered": 90,
+          "correct": 49,
+          "accuracy": 0.5444444444444444
+        },
+        "byArea1": [
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy",
+            "correct": 16,
+            "total": 33,
+            "accuracy": 0.48484848484848486
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "byArea2": [
+          {
+            "name": "Anatomy › Abdomen",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology › Cardio",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "weak": [
+          {
+            "name": "Anatomy › Abdomen",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          }
+        ],
+        "weakLoose": [
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy",
+            "correct": 16,
+            "total": 33,
+            "accuracy": 0.48484848484848486
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "accuracy30": [
+          {
+            "day": "2026-11-21",
+            "answered": 8,
+            "correct": 4,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-22",
+            "answered": 4,
+            "correct": 1,
+            "accuracy": 0.25
+          },
+          {
+            "day": "2026-11-23",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-24",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          },
+          {
+            "day": "2026-11-25",
+            "answered": 6,
+            "correct": 2,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "day": "2026-11-26",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-11-27",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-11-28",
+            "answered": 5,
+            "correct": 3,
+            "accuracy": 0.6
+          },
+          {
+            "day": "2026-11-29",
+            "answered": 3,
+            "correct": 1,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "day": "2026-11-30",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-01",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-02",
+            "answered": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666
+          },
+          {
+            "day": "2026-12-03",
+            "answered": 1,
+            "correct": 1,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-04",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-05",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          }
+        ],
+        "accuracy7": [],
+        "answeredToday": 0,
+        "activeDays": [
+          "2026-11-01",
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06",
+          "2026-11-07",
+          "2026-11-08",
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-14",
+          "2026-11-15",
+          "2026-11-16",
+          "2026-11-17",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-21",
+          "2026-11-22",
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05"
+        ],
+        "streak": 0,
+        "exams": [
+          {
+            "title": "Mock 2",
+            "at": "2026-11-28T10:00:00",
+            "percent": 50
+          },
+          {
+            "title": "Mock 1",
+            "at": "2026-12-03T10:00:00",
+            "percent": 66.3
+          }
+        ],
+        "studyTime": [
+          {
+            "day": "2026-12-07",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-08",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-09",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-10",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-11",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-12",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-13",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-14",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-15",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-16",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-17",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-18",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-19",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-20",
+            "seconds": 0
+          }
+        ],
+        "reasons": {
+          "rows": [
+            {
+              "reason": "mixed_up",
+              "count": 10
+            },
+            {
+              "reason": "not_known",
+              "count": 5
+            },
+            {
+              "reason": "guessed",
+              "count": 5
+            },
+            {
+              "reason": "careless",
+              "count": 1
+            }
+          ],
+          "tagged": 21,
+          "missed": 41,
+          "untagged": 20
+        },
+        "activity14": [
+          {
+            "day": "2026-12-07",
+            "count": 0
+          },
+          {
+            "day": "2026-12-08",
+            "count": 0
+          },
+          {
+            "day": "2026-12-09",
+            "count": 0
+          },
+          {
+            "day": "2026-12-10",
+            "count": 0
+          },
+          {
+            "day": "2026-12-11",
+            "count": 0
+          },
+          {
+            "day": "2026-12-12",
+            "count": 0
+          },
+          {
+            "day": "2026-12-13",
+            "count": 0
+          },
+          {
+            "day": "2026-12-14",
+            "count": 0
+          },
+          {
+            "day": "2026-12-15",
+            "count": 0
+          },
+          {
+            "day": "2026-12-16",
+            "count": 0
+          },
+          {
+            "day": "2026-12-17",
+            "count": 0
+          },
+          {
+            "day": "2026-12-18",
+            "count": 0
+          },
+          {
+            "day": "2026-12-19",
+            "count": 0
+          },
+          {
+            "day": "2026-12-20",
+            "count": 0
+          }
+        ],
+        "activity84": [
+          {
+            "day": "2026-09-28",
+            "count": 0
+          },
+          {
+            "day": "2026-09-29",
+            "count": 0
+          },
+          {
+            "day": "2026-09-30",
+            "count": 0
+          },
+          {
+            "day": "2026-10-01",
+            "count": 0
+          },
+          {
+            "day": "2026-10-02",
+            "count": 0
+          },
+          {
+            "day": "2026-10-03",
+            "count": 0
+          },
+          {
+            "day": "2026-10-04",
+            "count": 0
+          },
+          {
+            "day": "2026-10-05",
+            "count": 0
+          },
+          {
+            "day": "2026-10-06",
+            "count": 0
+          },
+          {
+            "day": "2026-10-07",
+            "count": 0
+          },
+          {
+            "day": "2026-10-08",
+            "count": 0
+          },
+          {
+            "day": "2026-10-09",
+            "count": 0
+          },
+          {
+            "day": "2026-10-10",
+            "count": 0
+          },
+          {
+            "day": "2026-10-11",
+            "count": 0
+          },
+          {
+            "day": "2026-10-12",
+            "count": 0
+          },
+          {
+            "day": "2026-10-13",
+            "count": 0
+          },
+          {
+            "day": "2026-10-14",
+            "count": 0
+          },
+          {
+            "day": "2026-10-15",
+            "count": 0
+          },
+          {
+            "day": "2026-10-16",
+            "count": 0
+          },
+          {
+            "day": "2026-10-17",
+            "count": 0
+          },
+          {
+            "day": "2026-10-18",
+            "count": 0
+          },
+          {
+            "day": "2026-10-19",
+            "count": 0
+          },
+          {
+            "day": "2026-10-20",
+            "count": 0
+          },
+          {
+            "day": "2026-10-21",
+            "count": 0
+          },
+          {
+            "day": "2026-10-22",
+            "count": 0
+          },
+          {
+            "day": "2026-10-23",
+            "count": 0
+          },
+          {
+            "day": "2026-10-24",
+            "count": 0
+          },
+          {
+            "day": "2026-10-25",
+            "count": 0
+          },
+          {
+            "day": "2026-10-26",
+            "count": 0
+          },
+          {
+            "day": "2026-10-27",
+            "count": 0
+          },
+          {
+            "day": "2026-10-28",
+            "count": 0
+          },
+          {
+            "day": "2026-10-29",
+            "count": 0
+          },
+          {
+            "day": "2026-10-30",
+            "count": 0
+          },
+          {
+            "day": "2026-10-31",
+            "count": 0
+          },
+          {
+            "day": "2026-11-01",
+            "count": 0
+          },
+          {
+            "day": "2026-11-02",
+            "count": 1
+          },
+          {
+            "day": "2026-11-03",
+            "count": 1
+          },
+          {
+            "day": "2026-11-04",
+            "count": 1
+          },
+          {
+            "day": "2026-11-05",
+            "count": 4
+          },
+          {
+            "day": "2026-11-06",
+            "count": 1
+          },
+          {
+            "day": "2026-11-07",
+            "count": 1
+          },
+          {
+            "day": "2026-11-08",
+            "count": 4
+          },
+          {
+            "day": "2026-11-09",
+            "count": 3
+          },
+          {
+            "day": "2026-11-10",
+            "count": 3
+          },
+          {
+            "day": "2026-11-11",
+            "count": 4
+          },
+          {
+            "day": "2026-11-12",
+            "count": 2
+          },
+          {
+            "day": "2026-11-13",
+            "count": 4
+          },
+          {
+            "day": "2026-11-14",
+            "count": 1
+          },
+          {
+            "day": "2026-11-15",
+            "count": 2
+          },
+          {
+            "day": "2026-11-16",
+            "count": 3
+          },
+          {
+            "day": "2026-11-17",
+            "count": 1
+          },
+          {
+            "day": "2026-11-18",
+            "count": 0
+          },
+          {
+            "day": "2026-11-19",
+            "count": 3
+          },
+          {
+            "day": "2026-11-20",
+            "count": 1
+          },
+          {
+            "day": "2026-11-21",
+            "count": 8
+          },
+          {
+            "day": "2026-11-22",
+            "count": 4
+          },
+          {
+            "day": "2026-11-23",
+            "count": 2
+          },
+          {
+            "day": "2026-11-24",
+            "count": 4
+          },
+          {
+            "day": "2026-11-25",
+            "count": 6
+          },
+          {
+            "day": "2026-11-26",
+            "count": 3
+          },
+          {
+            "day": "2026-11-27",
+            "count": 2
+          },
+          {
+            "day": "2026-11-28",
+            "count": 5
+          },
+          {
+            "day": "2026-11-29",
+            "count": 3
+          },
+          {
+            "day": "2026-11-30",
+            "count": 1
+          },
+          {
+            "day": "2026-12-01",
+            "count": 2
+          },
+          {
+            "day": "2026-12-02",
+            "count": 3
+          },
+          {
+            "day": "2026-12-03",
+            "count": 1
+          },
+          {
+            "day": "2026-12-04",
+            "count": 2
+          },
+          {
+            "day": "2026-12-05",
+            "count": 4
+          },
+          {
+            "day": "2026-12-06",
+            "count": 0
+          },
+          {
+            "day": "2026-12-07",
+            "count": 0
+          },
+          {
+            "day": "2026-12-08",
+            "count": 0
+          },
+          {
+            "day": "2026-12-09",
+            "count": 0
+          },
+          {
+            "day": "2026-12-10",
+            "count": 0
+          },
+          {
+            "day": "2026-12-11",
+            "count": 0
+          },
+          {
+            "day": "2026-12-12",
+            "count": 0
+          },
+          {
+            "day": "2026-12-13",
+            "count": 0
+          },
+          {
+            "day": "2026-12-14",
+            "count": 0
+          },
+          {
+            "day": "2026-12-15",
+            "count": 0
+          },
+          {
+            "day": "2026-12-16",
+            "count": 0
+          },
+          {
+            "day": "2026-12-17",
+            "count": 0
+          },
+          {
+            "day": "2026-12-18",
+            "count": 0
+          },
+          {
+            "day": "2026-12-19",
+            "count": 0
+          },
+          {
+            "day": "2026-12-20",
+            "count": 0
+          }
+        ],
+        "bestWorst": {
+          "best": {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          },
+          "worst": {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          }
+        },
+        "forecast": [
+          {
+            "day": "2026-12-20",
+            "count": 7
+          },
+          {
+            "day": "2026-12-21",
+            "count": 0
+          },
+          {
+            "day": "2026-12-22",
+            "count": 0
+          },
+          {
+            "day": "2026-12-23",
+            "count": 0
+          },
+          {
+            "day": "2026-12-24",
+            "count": 0
+          },
+          {
+            "day": "2026-12-25",
+            "count": 0
+          },
+          {
+            "day": "2026-12-26",
+            "count": 0
+          }
+        ],
+        "speed": [
+          {
+            "name": "Physiology",
+            "average": 67.5,
+            "timed": 12
+          },
+          {
+            "name": "Pathology",
+            "average": 55.93333333333333,
+            "timed": 15
+          },
+          {
+            "name": "Unclassified",
+            "average": 54.333333333333336,
+            "timed": 18
+          },
+          {
+            "name": "Anatomy",
+            "average": 47.19230769230769,
+            "timed": 26
+          }
+        ],
+        "speedLoose": [
+          {
+            "name": "Physiology",
+            "average": 67.5,
+            "timed": 12
+          },
+          {
+            "name": "Pathology › Cardio",
+            "average": 55.93333333333333,
+            "timed": 15
+          },
+          {
+            "name": "Unclassified",
+            "average": 54.333333333333336,
+            "timed": 18
+          },
+          {
+            "name": "Anatomy › Abdomen",
+            "average": 47.294117647058826,
+            "timed": 17
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "average": 47,
+            "timed": 9
+          }
+        ],
+        "confidence": {
+          "rows": [
+            {
+              "confidence": "sure",
+              "answered": 25,
+              "correct": 11,
+              "accuracy": 0.44
+            },
+            {
+              "confidence": "unsure",
+              "answered": 23,
+              "correct": 10,
+              "accuracy": 0.43478260869565216
+            },
+            {
+              "confidence": "guess",
+              "answered": 21,
+              "correct": 14,
+              "accuracy": 0.6666666666666666
+            }
+          ],
+          "counts": {
+            "rated": 69,
+            "solid": 11,
+            "overconfident": 14,
+            "shaky": 24,
+            "gap": 20
+          }
+        },
+        "readiness1": {
+          "level": "fair",
+          "answers": 90,
+          "estimate": 0.5602442829006978,
+          "low": 0.45203116399456056,
+          "high": 0.6630183836673961,
+          "areas": [
+            {
+              "name": "Unclassified",
+              "answers": 21,
+              "estimate": 0.455088821117311,
+              "low": 0.2606323754739279,
+              "high": 0.6642794889740017,
+              "daysSince": 15
+            },
+            {
+              "name": "Anatomy",
+              "answers": 33,
+              "estimate": 0.4831138139851295,
+              "low": 0.3161058767318389,
+              "high": 0.6539810926360344,
+              "daysSince": 15
+            },
+            {
+              "name": "Physiology",
+              "answers": 15,
+              "estimate": 0.6747646197192876,
+              "low": 0.4250311214855378,
+              "high": 0.8534328308003432,
+              "daysSince": 14
+            },
+            {
+              "name": "Pathology",
+              "answers": 21,
+              "estimate": 0.7163737745663409,
+              "low": 0.47789468039629474,
+              "high": 0.8745243641910887,
+              "daysSince": 17
+            }
+          ]
+        },
+        "readiness2": {
+          "level": "fair",
+          "answers": 90,
+          "estimate": 0.5602442829006978,
+          "low": 0.45203116399456056,
+          "high": 0.6630183836673961,
+          "areas": [
+            {
+              "name": "Anatomy › Abdomen",
+              "answers": 21,
+              "estimate": 0.4176256702252717,
+              "low": 0.22660755603581131,
+              "high": 0.6370333583666973,
+              "daysSince": 17
+            },
+            {
+              "name": "Unclassified",
+              "answers": 21,
+              "estimate": 0.455088821117311,
+              "low": 0.2606323754739279,
+              "high": 0.6642794889740017,
+              "daysSince": 15
+            },
+            {
+              "name": "Anatomy › Thorax",
+              "answers": 12,
+              "estimate": 0.5898246753392947,
+              "low": 0.3184700948009822,
+              "high": 0.8156715950452822,
+              "daysSince": 15
+            },
+            {
+              "name": "Physiology",
+              "answers": 15,
+              "estimate": 0.6747646197192876,
+              "low": 0.4250311214855378,
+              "high": 0.8534328308003432,
+              "daysSince": 14
+            },
+            {
+              "name": "Pathology › Cardio",
+              "answers": 21,
+              "estimate": 0.7163737745663409,
+              "low": 0.47789468039629474,
+              "high": 0.8745243641910887,
+              "daysSince": 17
+            }
+          ]
+        },
+        "readinessFew": {
+          "level": "none",
+          "answers": 12,
+          "estimate": null,
+          "low": null,
+          "high": null,
+          "areas": [
+            {
+              "name": "Pathology",
+              "answers": 3,
+              "estimate": 0.2634834887099788,
+              "low": 0.03487459511976282,
+              "high": 0.779819963260914,
+              "daysSince": 22
+            },
+            {
+              "name": "Physiology",
+              "answers": 3,
+              "estimate": 0.4705046277578578,
+              "low": 0.11384897049099829,
+              "high": 0.8600586752135715,
+              "daysSince": 14
+            },
+            {
+              "name": "Unclassified",
+              "answers": 3,
+              "estimate": 0.6613229823252368,
+              "low": 0.21030154245879795,
+              "high": 0.9347162372616014,
+              "daysSince": 20
+            },
+            {
+              "name": "Anatomy",
+              "answers": 3,
+              "estimate": 0.7564810484086762,
+              "low": 0.2280108648403933,
+              "high": 0.9703024310704256,
+              "daysSince": 27
+            }
+          ]
+        },
+        "readinessEarly": {
+          "level": "early",
+          "answers": 40,
+          "estimate": 0.49749886607345645,
+          "low": 0.3411457792179706,
+          "high": 0.6543426478544877,
+          "areas": [
+            {
+              "name": "Unclassified",
+              "answers": 11,
+              "estimate": 0.29676621430441336,
+              "low": 0.10826554203860447,
+              "high": 0.5946186447488746,
+              "daysSince": 15
+            },
+            {
+              "name": "Physiology",
+              "answers": 5,
+              "estimate": 0.4784507650989861,
+              "low": 0.15975880306038004,
+              "high": 0.8157062056299594,
+              "daysSince": 14
+            },
+            {
+              "name": "Anatomy",
+              "answers": 11,
+              "estimate": 0.5519055817847276,
+              "low": 0.2694816067602369,
+              "high": 0.804396130812045,
+              "daysSince": 21
+            },
+            {
+              "name": "Pathology",
+              "answers": 13,
+              "estimate": 0.6598466330814194,
+              "low": 0.3660027862675387,
+              "high": 0.8669925556502075,
+              "daysSince": 21
+            }
+          ]
+        }
+      }
+    },
+    {
+      "today": "2027-01-02T12:00:00",
+      "expected": {
+        "overall": {
+          "answered": 90,
+          "correct": 49,
+          "accuracy": 0.5444444444444444
+        },
+        "byArea1": [
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy",
+            "correct": 16,
+            "total": 33,
+            "accuracy": 0.48484848484848486
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "byArea2": [
+          {
+            "name": "Anatomy › Abdomen",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology › Cardio",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "weak": [
+          {
+            "name": "Anatomy › Abdomen",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "correct": 7,
+            "total": 12,
+            "accuracy": 0.5833333333333334
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          }
+        ],
+        "weakLoose": [
+          {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "name": "Anatomy",
+            "correct": 16,
+            "total": 33,
+            "accuracy": 0.48484848484848486
+          },
+          {
+            "name": "Physiology",
+            "correct": 9,
+            "total": 15,
+            "accuracy": 0.6
+          },
+          {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          }
+        ],
+        "accuracy30": [
+          {
+            "day": "2026-12-04",
+            "answered": 2,
+            "correct": 2,
+            "accuracy": 1
+          },
+          {
+            "day": "2026-12-05",
+            "answered": 4,
+            "correct": 2,
+            "accuracy": 0.5
+          }
+        ],
+        "accuracy7": [],
+        "answeredToday": 0,
+        "activeDays": [
+          "2026-11-01",
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06",
+          "2026-11-07",
+          "2026-11-08",
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-14",
+          "2026-11-15",
+          "2026-11-16",
+          "2026-11-17",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-21",
+          "2026-11-22",
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05"
+        ],
+        "streak": 0,
+        "exams": [
+          {
+            "title": "Mock 2",
+            "at": "2026-11-28T10:00:00",
+            "percent": 50
+          },
+          {
+            "title": "Mock 1",
+            "at": "2026-12-03T10:00:00",
+            "percent": 66.3
+          }
+        ],
+        "studyTime": [
+          {
+            "day": "2026-12-20",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-21",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-22",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-23",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-24",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-25",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-26",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-27",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-28",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-29",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-30",
+            "seconds": 0
+          },
+          {
+            "day": "2026-12-31",
+            "seconds": 0
+          },
+          {
+            "day": "2027-01-01",
+            "seconds": 0
+          },
+          {
+            "day": "2027-01-02",
+            "seconds": 0
+          }
+        ],
+        "reasons": {
+          "rows": [
+            {
+              "reason": "mixed_up",
+              "count": 10
+            },
+            {
+              "reason": "not_known",
+              "count": 5
+            },
+            {
+              "reason": "guessed",
+              "count": 5
+            },
+            {
+              "reason": "careless",
+              "count": 1
+            }
+          ],
+          "tagged": 21,
+          "missed": 41,
+          "untagged": 20
+        },
+        "activity14": [
+          {
+            "day": "2026-12-20",
+            "count": 0
+          },
+          {
+            "day": "2026-12-21",
+            "count": 0
+          },
+          {
+            "day": "2026-12-22",
+            "count": 0
+          },
+          {
+            "day": "2026-12-23",
+            "count": 0
+          },
+          {
+            "day": "2026-12-24",
+            "count": 0
+          },
+          {
+            "day": "2026-12-25",
+            "count": 0
+          },
+          {
+            "day": "2026-12-26",
+            "count": 0
+          },
+          {
+            "day": "2026-12-27",
+            "count": 0
+          },
+          {
+            "day": "2026-12-28",
+            "count": 0
+          },
+          {
+            "day": "2026-12-29",
+            "count": 0
+          },
+          {
+            "day": "2026-12-30",
+            "count": 0
+          },
+          {
+            "day": "2026-12-31",
+            "count": 0
+          },
+          {
+            "day": "2027-01-01",
+            "count": 0
+          },
+          {
+            "day": "2027-01-02",
+            "count": 0
+          }
+        ],
+        "activity84": [
+          {
+            "day": "2026-10-11",
+            "count": 0
+          },
+          {
+            "day": "2026-10-12",
+            "count": 0
+          },
+          {
+            "day": "2026-10-13",
+            "count": 0
+          },
+          {
+            "day": "2026-10-14",
+            "count": 0
+          },
+          {
+            "day": "2026-10-15",
+            "count": 0
+          },
+          {
+            "day": "2026-10-16",
+            "count": 0
+          },
+          {
+            "day": "2026-10-17",
+            "count": 0
+          },
+          {
+            "day": "2026-10-18",
+            "count": 0
+          },
+          {
+            "day": "2026-10-19",
+            "count": 0
+          },
+          {
+            "day": "2026-10-20",
+            "count": 0
+          },
+          {
+            "day": "2026-10-21",
+            "count": 0
+          },
+          {
+            "day": "2026-10-22",
+            "count": 0
+          },
+          {
+            "day": "2026-10-23",
+            "count": 0
+          },
+          {
+            "day": "2026-10-24",
+            "count": 0
+          },
+          {
+            "day": "2026-10-25",
+            "count": 0
+          },
+          {
+            "day": "2026-10-26",
+            "count": 0
+          },
+          {
+            "day": "2026-10-27",
+            "count": 0
+          },
+          {
+            "day": "2026-10-28",
+            "count": 0
+          },
+          {
+            "day": "2026-10-29",
+            "count": 0
+          },
+          {
+            "day": "2026-10-30",
+            "count": 0
+          },
+          {
+            "day": "2026-10-31",
+            "count": 0
+          },
+          {
+            "day": "2026-11-01",
+            "count": 0
+          },
+          {
+            "day": "2026-11-02",
+            "count": 1
+          },
+          {
+            "day": "2026-11-03",
+            "count": 1
+          },
+          {
+            "day": "2026-11-04",
+            "count": 1
+          },
+          {
+            "day": "2026-11-05",
+            "count": 4
+          },
+          {
+            "day": "2026-11-06",
+            "count": 1
+          },
+          {
+            "day": "2026-11-07",
+            "count": 1
+          },
+          {
+            "day": "2026-11-08",
+            "count": 4
+          },
+          {
+            "day": "2026-11-09",
+            "count": 3
+          },
+          {
+            "day": "2026-11-10",
+            "count": 3
+          },
+          {
+            "day": "2026-11-11",
+            "count": 4
+          },
+          {
+            "day": "2026-11-12",
+            "count": 2
+          },
+          {
+            "day": "2026-11-13",
+            "count": 4
+          },
+          {
+            "day": "2026-11-14",
+            "count": 1
+          },
+          {
+            "day": "2026-11-15",
+            "count": 2
+          },
+          {
+            "day": "2026-11-16",
+            "count": 3
+          },
+          {
+            "day": "2026-11-17",
+            "count": 1
+          },
+          {
+            "day": "2026-11-18",
+            "count": 0
+          },
+          {
+            "day": "2026-11-19",
+            "count": 3
+          },
+          {
+            "day": "2026-11-20",
+            "count": 1
+          },
+          {
+            "day": "2026-11-21",
+            "count": 8
+          },
+          {
+            "day": "2026-11-22",
+            "count": 4
+          },
+          {
+            "day": "2026-11-23",
+            "count": 2
+          },
+          {
+            "day": "2026-11-24",
+            "count": 4
+          },
+          {
+            "day": "2026-11-25",
+            "count": 6
+          },
+          {
+            "day": "2026-11-26",
+            "count": 3
+          },
+          {
+            "day": "2026-11-27",
+            "count": 2
+          },
+          {
+            "day": "2026-11-28",
+            "count": 5
+          },
+          {
+            "day": "2026-11-29",
+            "count": 3
+          },
+          {
+            "day": "2026-11-30",
+            "count": 1
+          },
+          {
+            "day": "2026-12-01",
+            "count": 2
+          },
+          {
+            "day": "2026-12-02",
+            "count": 3
+          },
+          {
+            "day": "2026-12-03",
+            "count": 1
+          },
+          {
+            "day": "2026-12-04",
+            "count": 2
+          },
+          {
+            "day": "2026-12-05",
+            "count": 4
+          },
+          {
+            "day": "2026-12-06",
+            "count": 0
+          },
+          {
+            "day": "2026-12-07",
+            "count": 0
+          },
+          {
+            "day": "2026-12-08",
+            "count": 0
+          },
+          {
+            "day": "2026-12-09",
+            "count": 0
+          },
+          {
+            "day": "2026-12-10",
+            "count": 0
+          },
+          {
+            "day": "2026-12-11",
+            "count": 0
+          },
+          {
+            "day": "2026-12-12",
+            "count": 0
+          },
+          {
+            "day": "2026-12-13",
+            "count": 0
+          },
+          {
+            "day": "2026-12-14",
+            "count": 0
+          },
+          {
+            "day": "2026-12-15",
+            "count": 0
+          },
+          {
+            "day": "2026-12-16",
+            "count": 0
+          },
+          {
+            "day": "2026-12-17",
+            "count": 0
+          },
+          {
+            "day": "2026-12-18",
+            "count": 0
+          },
+          {
+            "day": "2026-12-19",
+            "count": 0
+          },
+          {
+            "day": "2026-12-20",
+            "count": 0
+          },
+          {
+            "day": "2026-12-21",
+            "count": 0
+          },
+          {
+            "day": "2026-12-22",
+            "count": 0
+          },
+          {
+            "day": "2026-12-23",
+            "count": 0
+          },
+          {
+            "day": "2026-12-24",
+            "count": 0
+          },
+          {
+            "day": "2026-12-25",
+            "count": 0
+          },
+          {
+            "day": "2026-12-26",
+            "count": 0
+          },
+          {
+            "day": "2026-12-27",
+            "count": 0
+          },
+          {
+            "day": "2026-12-28",
+            "count": 0
+          },
+          {
+            "day": "2026-12-29",
+            "count": 0
+          },
+          {
+            "day": "2026-12-30",
+            "count": 0
+          },
+          {
+            "day": "2026-12-31",
+            "count": 0
+          },
+          {
+            "day": "2027-01-01",
+            "count": 0
+          },
+          {
+            "day": "2027-01-02",
+            "count": 0
+          }
+        ],
+        "bestWorst": {
+          "best": {
+            "name": "Pathology",
+            "correct": 15,
+            "total": 21,
+            "accuracy": 0.7142857142857143
+          },
+          "worst": {
+            "name": "Unclassified",
+            "correct": 9,
+            "total": 21,
+            "accuracy": 0.42857142857142855
+          }
+        },
+        "forecast": [
+          {
+            "day": "2027-01-02",
+            "count": 7
+          },
+          {
+            "day": "2027-01-03",
+            "count": 0
+          },
+          {
+            "day": "2027-01-04",
+            "count": 0
+          },
+          {
+            "day": "2027-01-05",
+            "count": 0
+          },
+          {
+            "day": "2027-01-06",
+            "count": 0
+          },
+          {
+            "day": "2027-01-07",
+            "count": 0
+          },
+          {
+            "day": "2027-01-08",
+            "count": 0
+          }
+        ],
+        "speed": [
+          {
+            "name": "Physiology",
+            "average": 67.5,
+            "timed": 12
+          },
+          {
+            "name": "Pathology",
+            "average": 55.93333333333333,
+            "timed": 15
+          },
+          {
+            "name": "Unclassified",
+            "average": 54.333333333333336,
+            "timed": 18
+          },
+          {
+            "name": "Anatomy",
+            "average": 47.19230769230769,
+            "timed": 26
+          }
+        ],
+        "speedLoose": [
+          {
+            "name": "Physiology",
+            "average": 67.5,
+            "timed": 12
+          },
+          {
+            "name": "Pathology › Cardio",
+            "average": 55.93333333333333,
+            "timed": 15
+          },
+          {
+            "name": "Unclassified",
+            "average": 54.333333333333336,
+            "timed": 18
+          },
+          {
+            "name": "Anatomy › Abdomen",
+            "average": 47.294117647058826,
+            "timed": 17
+          },
+          {
+            "name": "Anatomy › Thorax",
+            "average": 47,
+            "timed": 9
+          }
+        ],
+        "confidence": {
+          "rows": [
+            {
+              "confidence": "sure",
+              "answered": 25,
+              "correct": 11,
+              "accuracy": 0.44
+            },
+            {
+              "confidence": "unsure",
+              "answered": 23,
+              "correct": 10,
+              "accuracy": 0.43478260869565216
+            },
+            {
+              "confidence": "guess",
+              "answered": 21,
+              "correct": 14,
+              "accuracy": 0.6666666666666666
+            }
+          ],
+          "counts": {
+            "rated": 69,
+            "solid": 11,
+            "overconfident": 14,
+            "shaky": 24,
+            "gap": 20
+          }
+        },
+        "readiness1": {
+          "level": "fair",
+          "answers": 90,
+          "estimate": 0.5602442829006977,
+          "low": 0.42695974287695415,
+          "high": 0.6853725435614869,
+          "areas": [
+            {
+              "name": "Unclassified",
+              "answers": 21,
+              "estimate": 0.455088821117311,
+              "low": 0.22562152441544772,
+              "high": 0.7053573784278214,
+              "daysSince": 28
+            },
+            {
+              "name": "Anatomy",
+              "answers": 33,
+              "estimate": 0.4831138139851296,
+              "low": 0.28266656516854394,
+              "high": 0.689146450223744,
+              "daysSince": 28
+            },
+            {
+              "name": "Physiology",
+              "answers": 15,
+              "estimate": 0.6747646197192876,
+              "low": 0.3721396741848205,
+              "high": 0.8789663470755821,
+              "daysSince": 27
+            },
+            {
+              "name": "Pathology",
+              "answers": 21,
+              "estimate": 0.7163737745663409,
+              "low": 0.42397725254507973,
+              "high": 0.8965584662287693,
+              "daysSince": 30
+            }
+          ]
+        },
+        "readiness2": {
+          "level": "fair",
+          "answers": 90,
+          "estimate": 0.5602442829006977,
+          "low": 0.42695974287695415,
+          "high": 0.6853725435614869,
+          "areas": [
+            {
+              "name": "Anatomy › Abdomen",
+              "answers": 21,
+              "estimate": 0.41762567022527164,
+              "low": 0.1940142984158634,
+              "high": 0.6811535926322669,
+              "daysSince": 30
+            },
+            {
+              "name": "Unclassified",
+              "answers": 21,
+              "estimate": 0.455088821117311,
+              "low": 0.22562152441544772,
+              "high": 0.7053573784278214,
+              "daysSince": 28
+            },
+            {
+              "name": "Anatomy › Thorax",
+              "answers": 12,
+              "estimate": 0.5898246753392947,
+              "low": 0.26953463991671733,
+              "high": 0.8485747637069132,
+              "daysSince": 28
+            },
+            {
+              "name": "Physiology",
+              "answers": 15,
+              "estimate": 0.6747646197192876,
+              "low": 0.3721396741848205,
+              "high": 0.8789663470755821,
+              "daysSince": 27
+            },
+            {
+              "name": "Pathology › Cardio",
+              "answers": 21,
+              "estimate": 0.7163737745663409,
+              "low": 0.42397725254507973,
+              "high": 0.8965584662287693,
+              "daysSince": 30
+            }
+          ]
+        },
+        "readinessFew": {
+          "level": "none",
+          "answers": 12,
+          "estimate": null,
+          "low": null,
+          "high": null,
+          "areas": [
+            {
+              "name": "Pathology",
+              "answers": 3,
+              "estimate": 0.2634834887099788,
+              "low": 0.024542927919836977,
+              "high": 0.8357034102879541,
+              "daysSince": 35
+            },
+            {
+              "name": "Physiology",
+              "answers": 3,
+              "estimate": 0.4705046277578579,
+              "low": 0.08416160626696623,
+              "high": 0.8957494707289334,
+              "daysSince": 27
+            },
+            {
+              "name": "Unclassified",
+              "answers": 3,
+              "estimate": 0.6613229823252368,
+              "low": 0.15933752851270094,
+              "high": 0.9526443881547897,
+              "daysSince": 33
+            },
+            {
+              "name": "Anatomy",
+              "answers": 3,
+              "estimate": 0.7564810484086762,
+              "low": 0.170044075861777,
+              "high": 0.9792101287434707,
+              "daysSince": 40
+            }
+          ]
+        },
+        "readinessEarly": {
+          "level": "early",
+          "answers": 40,
+          "estimate": 0.4974988660734565,
+          "low": 0.3086925805971171,
+          "high": 0.6870211540526073,
+          "areas": [
+            {
+              "name": "Unclassified",
+              "answers": 11,
+              "estimate": 0.2967662143044133,
+              "low": 0.0859891258560635,
+              "high": 0.6543311166232106,
+              "daysSince": 28
+            },
+            {
+              "name": "Physiology",
+              "answers": 5,
+              "estimate": 0.47845076509898615,
+              "low": 0.1236265842127704,
+              "high": 0.8564393526901747,
+              "daysSince": 27
+            },
+            {
+              "name": "Anatomy",
+              "answers": 11,
+              "estimate": 0.5519055817847276,
+              "low": 0.22335289278893272,
+              "high": 0.8406375081840989,
+              "daysSince": 34
+            },
+            {
+              "name": "Pathology",
+              "answers": 13,
+              "estimate": 0.6598466330814193,
+              "low": 0.3101632381993497,
+              "high": 0.8932691734626215,
+              "daysSince": 34
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

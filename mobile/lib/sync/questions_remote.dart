@@ -140,6 +140,12 @@ abstract class AttemptsRemote {
   Future<void> submitAttempt(String id, Map<String, dynamic> totals);
   Future<void> setMistakeReason(String attemptId, int position, String? reason);
 
+  /// The newest finished sessions (heads), newest first.
+  Future<List<Map<String, dynamic>>> fetchSubmittedAttempts(int limit);
+
+  /// All items of these sessions.
+  Future<List<Map<String, dynamic>>> fetchAttemptItems(List<String> attemptIds);
+
   /// Which of these questions still exist in the account.
   Future<Set<String>> existingQuestionIds(List<String> ids);
 }
@@ -179,6 +185,37 @@ class SupabaseAttemptsRemote implements AttemptsRemote {
     await client
         .from('attempt_items')
         .update({'mistake_reason': reason}).eq('attempt_id', attemptId).eq('position', position);
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchSubmittedAttempts(int limit) async {
+    final rows = await client
+        .from('attempts')
+        .select('id, kind, title, instant_feedback, time_limit_sec, marks_correct, marks_wrong, question_count, '
+            'score, correct_count, partial_count, wrong_count, unanswered_count, seconds_spent, started_at, submitted_at')
+        .eq('status', 'submitted')
+        .order('submitted_at', ascending: false)
+        .limit(limit);
+    return [for (final r in rows) Map<String, dynamic>.from(r)];
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchAttemptItems(List<String> attemptIds) async {
+    if (attemptIds.isEmpty) return [];
+    const page = 1000;
+    final out = <Map<String, dynamic>>[];
+    for (var from = 0;; from += page) {
+      final rows = await client
+          .from('attempt_items')
+          .select('id, attempt_id, position, question_id, snapshot, response, flagged, is_correct, marks, credit, '
+              'mistake_reason, seconds, confidence')
+          .inFilter('attempt_id', attemptIds)
+          .order('attempt_id')
+          .order('position')
+          .range(from, from + page - 1);
+      out.addAll(rows.map((r) => Map<String, dynamic>.from(r)));
+      if (rows.length < page) return out;
+    }
   }
 
   @override

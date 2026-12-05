@@ -33,7 +33,7 @@ void main() {
 
     await tester.tap(find.text('Progress').last);
     await tester.pumpAndSettle();
-    expect(find.text('Readiness, charts and achievements.'), findsOneWidget);
+    expect(find.textContaining('Nothing to show yet'), findsOneWidget);
   });
 
   testWidgets('signed out: validates, shows server error, then signs in', (tester) async {

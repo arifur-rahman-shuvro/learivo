@@ -130,6 +130,24 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, Works
   }
 
   @override
+  Future<List<Map<String, dynamic>>> fetchSubmittedAttempts(int limit) async {
+    _check();
+    return [
+      for (final e in attempts.entries)
+        if (e.value == 'submitted') {...?heads[e.key], ...?totals[e.key], 'id': e.key}
+    ].take(limit).toList();
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchAttemptItems(List<String> attemptIds) async {
+    _check();
+    return [
+      for (final id in attemptIds)
+        for (final i in (items[id] ?? {}).values) {...i, 'attempt_id': id}
+    ];
+  }
+
+  @override
   Future<void> setMistakeReason(String attemptId, int position, String? reason) async {
     _check();
     final row = items[attemptId]?[position];

@@ -7,7 +7,7 @@ String dayKey(DateTime d) {
   return '${x.year}-${p(x.month)}-${p(x.day)}';
 }
 
-String _shiftDay(String key, int days) {
+String shiftDay(String key, int days) {
   final parts = key.split('-').map(int.parse).toList();
   return dayKey(DateTime(parts[0], parts[1], parts[2] + days, 12));
 }
@@ -16,11 +16,11 @@ String _shiftDay(String key, int days) {
 /// yesterday still counts today, so it is not shown as lost before the student has studied.
 int streak(Set<String> activeDays, DateTime today) {
   var key = dayKey(today);
-  if (!activeDays.contains(key)) key = _shiftDay(key, -1);
+  if (!activeDays.contains(key)) key = shiftDay(key, -1);
   var n = 0;
   while (activeDays.contains(key)) {
     n++;
-    key = _shiftDay(key, -1);
+    key = shiftDay(key, -1);
   }
   return n;
 }

@@ -10,7 +10,24 @@ import {
   percentOfTotal,
   normalizeAnswer,
 } from "../src/modules/practice/domain/grading.ts";
-import { streak } from "../src/modules/workspace/domain/insights.ts";
+import {
+  streak,
+  byArea,
+  weakAreas,
+  accuracyByDay,
+  answeredOn,
+  activeDaySet,
+  examHistory,
+  studyTimeByDay,
+  overall,
+  byReason,
+  activityByDay,
+  bestAndWorst,
+  dueForecast,
+  speedByArea,
+  byConfidence,
+} from "../src/modules/workspace/domain/insights.ts";
+import { readiness } from "../src/modules/workspace/domain/readiness.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
@@ -485,5 +502,92 @@ const exportInputs = [
   },
 ];
 write("export.json", { questions: exportInputs, json: exportJson(exportInputs), csv: exportCsv(exportInputs), emptyCsv: exportCsv([]) });
+
+// ---- insights and readiness ----
+// Times have no zone on purpose: both sides read them as the machine's local time.
+let seed = 12345;
+const rnd = () => {
+  seed = (seed * 1103515245 + 12345) % 2147483648;
+  return seed / 2147483648;
+};
+const areas = [
+  ["Anatomy", "Thorax"],
+  ["Anatomy", "Abdomen"],
+  ["Physiology"],
+  ["Pathology", "Cardio"],
+  [],
+];
+const pad = (n) => String(n).padStart(2, "0");
+const insightFacts = [];
+for (let i = 0; i < 90; i++) {
+  const daysAgo = Math.floor(rnd() * 34);
+  const d = new Date(2026, 11, 5 - daysAgo, 8 + Math.floor(rnd() * 12), 15);
+  const path = areas[Math.floor(rnd() * areas.length)];
+  const correct = rnd() < 0.62;
+  insightFacts.push({
+    at: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:15:00`,
+    path,
+    correct,
+    reason: !correct && rnd() < 0.6 ? ["careless", "not_known", "mixed_up", "guessed"][Math.floor(rnd() * 4)] : null,
+    confidence: rnd() < 0.7 ? ["sure", "unsure", "guess"][Math.floor(rnd() * 3)] : null,
+    seconds: rnd() < 0.8 ? 10 + Math.floor(rnd() * 90) : 0,
+  });
+}
+const insightSessions = [
+  { kind: "practice", title: "Practice", submittedAt: "2026-12-05T09:00:00", questionCount: 10, marksCorrect: 1, score: 7, secondsSpent: 600, answered: 10, correct: 7 },
+  { kind: "exam", title: "Mock 1", submittedAt: "2026-12-03T10:00:00", questionCount: 20, marksCorrect: 4, score: 53, secondsSpent: 1800, answered: 18, correct: 14 },
+  { kind: "exam", title: "Mock 2", submittedAt: "2026-11-28T10:00:00", questionCount: 7, marksCorrect: 1, score: 3.5, secondsSpent: 900, answered: 7, correct: 3 },
+  { kind: "practice", title: "Skipped all", submittedAt: "2026-12-01T10:00:00", questionCount: 5, marksCorrect: 1, score: 0, secondsSpent: 30, answered: 0, correct: 0 },
+  { kind: "practice", title: "Old", submittedAt: "2026-11-01T10:00:00", questionCount: 5, marksCorrect: 1, score: 4, secondsSpent: 300, answered: 5, correct: 4 },
+];
+const insightCards = [
+  "2026-11-30T08:00:00",
+  "2026-12-05T08:00:00",
+  "2026-12-05T23:00:00",
+  "2026-12-06T08:00:00",
+  "2026-12-08T08:00:00",
+  "2026-12-12T08:00:00",
+  "2026-12-20T08:00:00",
+];
+const asFacts = (list) => list.map((f) => ({ ...f }));
+const insightCases = [
+  new Date(2026, 11, 5, 12),
+  new Date(2026, 11, 5, 20, 30),
+  new Date(2026, 11, 20, 12),
+  new Date(2027, 0, 2, 12),
+].map((today) => {
+  const f = asFacts(insightFacts);
+  const key = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}T${pad(today.getHours())}:${pad(today.getMinutes())}:00`;
+  return {
+    today: key,
+    expected: {
+      overall: overall(f),
+      byArea1: byArea(f, 1),
+      byArea2: byArea(f, 2),
+      weak: weakAreas(f),
+      weakLoose: weakAreas(f, 2, 0.9, 1),
+      accuracy30: accuracyByDay(f, today),
+      accuracy7: accuracyByDay(f, today, 7),
+      answeredToday: answeredOn(f, today),
+      activeDays: [...activeDaySet(insightSessions, f)].sort(),
+      streak: streak(activeDaySet(insightSessions, f), today),
+      exams: examHistory(insightSessions),
+      studyTime: studyTimeByDay(insightSessions, today),
+      reasons: byReason(f),
+      activity14: activityByDay(f, today, 14),
+      activity84: activityByDay(f, today, 84),
+      bestWorst: bestAndWorst(f),
+      forecast: dueForecast(insightCards.map((due) => ({ due })), today),
+      speed: speedByArea(f),
+      speedLoose: speedByArea(f, 2, 2),
+      confidence: byConfidence(f),
+      readiness1: readiness(f, today),
+      readiness2: readiness(f, today, 2),
+      readinessFew: readiness(f.slice(0, 12), today),
+      readinessEarly: readiness(f.slice(0, 40), today),
+    },
+  };
+});
+write("insights.json", { facts: insightFacts, sessions: insightSessions, cards: insightCards, cases: insightCases });
 
 console.log("fixtures written to", out);

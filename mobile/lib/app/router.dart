@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/home/home_screen.dart';
 import '../features/practice/practice_screen.dart';
+import '../features/progress/progress_screen.dart';
 import '../features/review/review_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/spike/pdf_spike_screen.dart';
@@ -42,6 +43,7 @@ GoRouter buildRouter() => GoRouter(
                 path: s.path,
                 builder: (context, state) => switch (s.path) {
                   '/home' => const HomeScreen(),
+                  '/progress' => const ProgressScreen(),
                   '/study' => const StudyScreen(),
                   '/practice' => const PracticeScreen(),
                   '/review' => const ReviewScreen(),

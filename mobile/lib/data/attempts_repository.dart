@@ -112,6 +112,18 @@ class AttemptsRepository {
     final picked = pool.take(setup.count).toList();
     final id = newId();
     final now = _now().toUtc();
+    // The subject path is frozen into each question's copy, so Progress can group by subject.
+    final nodes = {for (final n in await db.select(db.taxonomyNodes).get()) n.id: n};
+    List<String> pathOf(String? nodeId) {
+      final out = <String>[];
+      var cur = nodeId == null ? null : nodes[nodeId];
+      while (cur != null) {
+        out.insert(0, cur.name);
+        cur = cur.parentId == null ? null : nodes[cur.parentId];
+      }
+      return out;
+    }
+
     await db.transaction(() async {
       await db.into(db.attempts).insert(AttemptsCompanion.insert(
             id: id,
@@ -141,7 +153,7 @@ class AttemptsRepository {
                 'explanation': picked[i].explanation ?? '',
                 'answer': spec,
                 'difficulty': picked[i].difficulty,
-                'path': <String>[],
+                'path': pathOf(picked[i].taxonomyNodeId),
               }),
             ));
       }

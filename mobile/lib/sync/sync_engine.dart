@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 
+import '../core/ids.dart';
 import '../core/logging.dart';
 import '../data/db/app_database.dart';
 import '../data/structure_repository.dart' show nodeKinds;
@@ -434,6 +435,65 @@ class SyncEngine {
     });
   }
 
+  /// Brings finished sessions made elsewhere (the web app) down so Progress counts them.
+  /// Sessions already here, or still waiting to be sent, are left alone.
+  Future<void> pullAttempts({int limit = 200}) async {
+    final r = attempts;
+    if (r == null) return;
+    final heads = await r.fetchSubmittedAttempts(limit);
+    if (heads.isEmpty) return;
+    final have = {for (final a in await db.select(db.attempts).get()) a.id};
+    final waiting = {for (final o in await db.select(db.outbox).get()) if (o.entity == 'attempt') o.entityId};
+    final fresh = [for (final h in heads) if (!have.contains(h['id']) && !waiting.contains(h['id'])) h];
+    if (fresh.isEmpty) return;
+    final items = <Map<String, dynamic>>[];
+    for (var k = 0; k < fresh.length; k += 10) {
+      items.addAll(await r.fetchAttemptItems([for (final h in fresh.sublist(k, min(k + 10, fresh.length))) h['id'] as String]));
+    }
+    DateTime? when(Object? v) => v == null ? null : DateTime.parse(v as String).toUtc();
+    double? num_(Object? v) => (v as num?)?.toDouble();
+    await db.transaction(() async {
+      for (final h in fresh) {
+        await db.into(db.attempts).insertOnConflictUpdate(AttemptsCompanion.insert(
+              id: h['id'] as String,
+              kind: h['kind'] as String,
+              status: 'submitted',
+              questionCount: (h['question_count'] as num).toInt(),
+              title: Value((h['title'] as String?) ?? ''),
+              instantFeedback: Value(h['instant_feedback'] == true),
+              timeLimitSec: Value((h['time_limit_sec'] as num?)?.toInt()),
+              marksCorrect: Value(num_(h['marks_correct']) ?? 1),
+              marksWrong: Value(num_(h['marks_wrong']) ?? 0),
+              score: Value(num_(h['score'])),
+              correctCount: Value((h['correct_count'] as num?)?.toInt()),
+              partialCount: Value((h['partial_count'] as num?)?.toInt() ?? 0),
+              wrongCount: Value((h['wrong_count'] as num?)?.toInt() ?? 0),
+              unansweredCount: Value((h['unanswered_count'] as num?)?.toInt() ?? 0),
+              secondsSpent: Value((h['seconds_spent'] as num?)?.toInt() ?? 0),
+              startedAt: Value(when(h['started_at'])),
+              submittedAt: Value(when(h['submitted_at'])),
+            ));
+      }
+      for (final i in items) {
+        await db.into(db.attemptItems).insertOnConflictUpdate(AttemptItemsCompanion.insert(
+              id: (i['id'] as String?) ?? newId(),
+              attemptId: i['attempt_id'] as String,
+              position: (i['position'] as num).toInt(),
+              snapshot: jsonEncode(i['snapshot']),
+              questionId: Value(i['question_id'] as String?),
+              response: Value(i['response'] == null ? null : jsonEncode(i['response'])),
+              flagged: Value(i['flagged'] == true),
+              isCorrect: Value(i['is_correct'] as bool?),
+              marks: Value(num_(i['marks'])),
+              credit: Value(num_(i['credit'])),
+              mistakeReason: Value(i['mistake_reason'] as String?),
+              seconds: Value((i['seconds'] as num?)?.toInt()),
+              confidence: Value(i['confidence'] as String?),
+            ));
+      }
+    });
+  }
+
   /// Brings subjects, tags, collections and their links down, except items with a change waiting.
   Future<void> pullStructure() async {
     final r = structure;
@@ -559,6 +619,7 @@ class SyncEngine {
       await pullReview();
       await pullWorkspace();
       await pullStructure();
+      await pullAttempts();
     } catch (e) {
       if (isTransientError(e)) {
         report.transient = true;
