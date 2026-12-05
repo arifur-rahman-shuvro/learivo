@@ -26,9 +26,10 @@ void main() {
     await tester.pumpAndSettle();
 
     Future<void> add(String button, String name) async {
-      await tester.tap(find.text(button));
+      await tester.tap(find.widgetWithText(FloatingActionButton, button));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), name);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(EditableText)), name);
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
     }
