@@ -61,4 +61,4 @@ CI at last run: analyze has no errors (7 old infos), all tests pass, debug APK b
 
 ## Next
 
-Notes, Home dashboard, subjects/tags/collections, exam mode with timer. Open items from Phase 1: Google sign-in (owner steps), real staging login test, import and merge fixtures, golden screenshots.
+Phase 2 is nearly complete; Phase 3 has started (flashcards, glossary, achievements, exam target and week plan are done). Still to build: conflict resolution screen, glossary underline in question text, file pick and share for import/export, saved exam definitions, PDF reader, AI workflows, the nine games, then Phase 4 (background sync, focus timer, reminders, biometric lock, widget, share-sheet import) and Phase 5 (full test matrix, TalkBack, release signing, store checklist). Open from Phase 1: Google sign-in (owner steps, deferred), real staging login test, golden screenshots.
