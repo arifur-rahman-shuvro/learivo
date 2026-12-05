@@ -49,9 +49,9 @@ CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
 | Study screen and question editor                                           | Done (basic)                                   | Widget test. No tags, subjects, collections, import yet                                                                                 |
 | Sync engine for questions                                                  | Done, **only against a fake server**           | 11 engine tests: idempotent create, merge, conflict held, offline retry, collapse of queued edits, pull. Real staging not yet exercised |
 | Conflict resolution screen                                                 | Not started (conflicts are stored and counted) |                                                                                                                                         |
-| Sync for other tables, Practice, Review, Notes, Home                       | Not started                                    |                                                                                                                                         |
+| Notes and Home dashboard                                                   | Done, **only against a fake server**           | Notes (free + per question, one per question), daily goal 1..500, streak (10 streak cases from web code), due cards, resume. Notes/goal sync last-change-wins |
 
-CI at last run: analyze clean, 125 tests, debug APK built.
+CI at last run: analyze clean, 143 tests, debug APK built.
 
 ## Next
 
