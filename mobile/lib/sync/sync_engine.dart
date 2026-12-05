@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 
 import '../core/logging.dart';
 import '../data/db/app_database.dart';
+import '../data/structure_repository.dart' show nodeKinds;
 import '../domain/merge.dart';
 import 'questions_remote.dart';
 
