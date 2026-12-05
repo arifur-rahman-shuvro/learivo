@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/home/home_screen.dart';
 import '../features/practice/practice_screen.dart';
 import '../features/review/review_screen.dart';
 import '../features/shell/app_shell.dart';
@@ -40,6 +41,7 @@ GoRouter buildRouter() => GoRouter(
               GoRoute(
                 path: s.path,
                 builder: (context, state) => switch (s.path) {
+                  '/home' => const HomeScreen(),
                   '/study' => const StudyScreen(),
                   '/practice' => const PracticeScreen(),
                   '/review' => const ReviewScreen(),

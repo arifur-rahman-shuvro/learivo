@@ -273,3 +273,68 @@ class SupabaseReviewRemote implements ReviewRemote {
     }
   }
 }
+
+class RemoteNote {
+  const RemoteNote({required this.id, required this.questionId, required this.title, required this.body, required this.updatedAt});
+  final String id;
+  final String? questionId;
+  final String title, body;
+  final DateTime? updatedAt;
+}
+
+/// Notes and the daily goal. All calls are safe to repeat.
+abstract class WorkspaceRemote {
+  Future<List<RemoteNote>> fetchNotes();
+  Future<void> saveNote(Map<String, dynamic> note);
+  Future<void> deleteNote(String id);
+  Future<int?> fetchDailyGoal();
+  Future<void> setDailyGoal(int n);
+}
+
+class SupabaseWorkspaceRemote implements WorkspaceRemote {
+  SupabaseWorkspaceRemote(this.client, this.userId);
+  final sb.SupabaseClient client;
+  final String userId;
+
+  @override
+  Future<List<RemoteNote>> fetchNotes() async {
+    final rows = await client
+        .from('notes')
+        .select('id, question_id, title, body, updated_at')
+        .order('updated_at', ascending: false)
+        .limit(1000);
+    return [
+      for (final r in rows)
+        RemoteNote(
+          id: r['id'] as String,
+          questionId: r['question_id'] as String?,
+          title: (r['title'] as String?) ?? '',
+          body: r['body'] as String,
+          updatedAt: r['updated_at'] == null ? null : DateTime.parse(r['updated_at'] as String).toUtc(),
+        )
+    ];
+  }
+
+  @override
+  Future<void> saveNote(Map<String, dynamic> note) async {
+    final row = {...note, 'user_id': userId};
+    // One note per question: writing again replaces it, whichever device wrote the first one.
+    await client.from('notes').upsert(row, onConflict: note['question_id'] != null ? 'user_id,question_id' : 'id');
+  }
+
+  @override
+  Future<void> deleteNote(String id) async {
+    await client.from('notes').delete().eq('id', id);
+  }
+
+  @override
+  Future<int?> fetchDailyGoal() async {
+    final row = await client.from('user_preferences').select('daily_goal').maybeSingle();
+    return (row?['daily_goal'] as num?)?.toInt();
+  }
+
+  @override
+  Future<void> setDailyGoal(int n) async {
+    await client.from('user_preferences').update({'daily_goal': n}).eq('user_id', userId);
+  }
+}

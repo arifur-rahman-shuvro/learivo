@@ -10,6 +10,7 @@ import {
   percentOfTotal,
   normalizeAnswer,
 } from "../src/modules/practice/domain/grading.ts";
+import { streak } from "../src/modules/workspace/domain/insights.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import {
@@ -319,6 +320,27 @@ write(
     theirs,
     ...threeWay(base, mine, theirs),
   })),
+);
+
+// ---- streak (days in a row with at least one answer) ----
+const streakCases = [
+  [[], "2026-12-05"],
+  [["2026-12-05"], "2026-12-05"],
+  [["2026-12-04"], "2026-12-05"],
+  [["2026-12-03"], "2026-12-05"],
+  [["2026-12-05", "2026-12-04", "2026-12-03"], "2026-12-05"],
+  [["2026-12-04", "2026-12-03", "2026-12-02"], "2026-12-05"],
+  [["2026-12-05", "2026-12-03", "2026-12-02"], "2026-12-05"],
+  [["2026-12-31", "2026-12-30"], "2026-12-31"],
+  [["2026-12-31", "2027-01-01", "2027-01-02"], "2027-01-02"],
+  [["2028-02-28", "2028-02-29", "2028-03-01"], "2028-03-01"],
+];
+write(
+  "streak.json",
+  streakCases.map(([days, today]) => {
+    const [y, m, d] = today.split("-").map(Number);
+    return { days, today, expected: streak(new Set(days), new Date(y, m - 1, d, 12)) };
+  }),
 );
 
 console.log("fixtures written to", out);

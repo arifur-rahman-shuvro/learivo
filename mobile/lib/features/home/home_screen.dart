@@ -1,0 +1,152 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/db/app_database.dart';
+import '../../data/providers.dart';
+import '../../sync/sync_controller.dart';
+import '../notes/notes_screen.dart';
+import '../practice/player_screen.dart';
+import '../review/review_session_screen.dart';
+
+/// Home: today's progress, streak, due cards and the way back into an unfinished session.
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  int _answered = 0, _goal = 20, _streak = 0, _due = 0;
+  Attempt? _resume;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final ws = ref.read(workspaceRepositoryProvider);
+    final answered = await ws.answeredToday();
+    final goal = await ws.dailyGoal();
+    final streak = await ws.currentStreak();
+    final due = (await ref.read(reviewRepositoryProvider).due()).length;
+    final resume = await ref.read(attemptsRepositoryProvider).inProgress();
+    if (!mounted) return;
+    setState(() {
+      _answered = answered;
+      _goal = goal;
+      _streak = streak;
+      _due = due;
+      _resume = resume;
+      _loading = false;
+    });
+  }
+
+  Future<void> _push(Widget screen) async {
+    await Navigator.of(context, rootNavigator: true).push<void>(MaterialPageRoute(builder: (_) => screen));
+    ref.read(syncControllerProvider.notifier).kick();
+    await _load();
+  }
+
+  Future<void> _editGoal() async {
+    final c = TextEditingController(text: '$_goal');
+    final n = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Daily goal'),
+        content: TextField(
+          controller: c,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Questions per day (1 to 500)'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              final v = int.tryParse(c.text.trim());
+              if (v != null && v >= 1 && v <= 500) Navigator.pop(ctx, v);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    c.dispose();
+    if (n == null) return;
+    await ref.read(workspaceRepositoryProvider).setDailyGoal(n);
+    ref.read(syncControllerProvider.notifier).kick();
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(syncControllerProvider.select((s) => s.generation), (_, _) => _load());
+    final text = Theme.of(context).textTheme;
+    final done = _answered >= _goal;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Home')),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: () async {
+                ref.read(syncControllerProvider.notifier).kick();
+                await _load();
+              },
+              child: ListView(padding: const EdgeInsets.all(16), children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Expanded(child: Text('Today', style: text.titleMedium)),
+                        TextButton(onPressed: _editGoal, child: const Text('Change goal')),
+                      ]),
+                      Text('$_answered of $_goal answered', style: text.headlineSmall),
+                      const SizedBox(height: 8),
+                      LinearProgressIndicator(value: (_answered / _goal).clamp(0.0, 1.0)),
+                      const SizedBox(height: 8),
+                      Text(done ? 'Goal reached. Well done.' : '${_goal - _answered} to go.'),
+                    ]),
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.local_fire_department_outlined),
+                    title: Text(_streak == 0 ? 'No streak yet' : '$_streak day${_streak == 1 ? '' : 's'} in a row'),
+                    subtitle: Text(_streak == 0 ? 'Answer a question today to start one.' : 'Keep it going today.'),
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.replay),
+                    title: Text(_due == 0 ? 'No cards due' : '$_due card${_due == 1 ? '' : 's'} due'),
+                    trailing: FilledButton(
+                      onPressed: _due == 0 ? null : () => _push(const ReviewSessionScreen()),
+                      child: const Text('Start review'),
+                    ),
+                  ),
+                ),
+                if (_resume != null)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.play_circle_outline),
+                      title: const Text('Resume your session'),
+                      subtitle: Text('${_resume!.questionCount} questions'),
+                      onTap: () => _push(PlayerScreen(attemptId: _resume!.id)),
+                    ),
+                  ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.sticky_note_2_outlined),
+                    title: const Text('Notes'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _push(const NotesScreen()),
+                  ),
+                ),
+              ]),
+            ),
+    );
+  }
+}

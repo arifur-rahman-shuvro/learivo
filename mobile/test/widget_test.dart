@@ -1,13 +1,23 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:learivo/app/app.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
 
+import 'package:learivo/data/db/app_database.dart';
+import 'package:learivo/data/providers.dart';
+import 'package:learivo/sync/sync_controller.dart';
+
 import 'fake_auth.dart';
+import 'sync/fake_remote.dart';
 
 Widget appWith(FakeAuth auth) => ProviderScope(
-      overrides: [authRepositoryProvider.overrideWithValue(auth)],
+      overrides: [
+        authRepositoryProvider.overrideWithValue(auth),
+        databaseProvider.overrideWithValue(AppDatabase(NativeDatabase.memory())),
+        questionsRemoteProvider.overrideWithValue(FakeRemote()..offline = true),
+      ],
       child: const LearivoApp(),
     );
 
@@ -19,7 +29,7 @@ void main() {
     for (final label in ['Home', 'Study', 'Practice', 'Review', 'Progress']) {
       expect(find.text(label), findsWidgets);
     }
-    expect(find.text('Today, goal, streak and due cards.'), findsOneWidget);
+    expect(find.text('0 of 20 answered'), findsOneWidget);
 
     await tester.tap(find.text('Progress').last);
     await tester.pumpAndSettle();
@@ -46,7 +56,7 @@ void main() {
     await tester.enterText(find.byType(TextField).at(1), 'correct-password');
     await tester.tap(find.text('Sign in').last);
     await tester.pumpAndSettle();
-    expect(find.text('Today, goal, streak and due cards.'), findsOneWidget);
+    expect(find.text('0 of 20 answered'), findsOneWidget);
     expect(auth.calls, ['signIn:a@b.com', 'signIn:a@b.com']);
   });
 }

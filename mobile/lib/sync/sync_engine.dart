@@ -55,14 +55,16 @@ class SyncReport {
 /// Rules are the web app's: ids made on the device, create is checked before it is sent,
 /// an edit that started from an older version is merged field by field or held for the student.
 class SyncEngine {
-  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, DateTime Function()? now})
+  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, WorkspaceRemote? workspace, DateTime Function()? now})
       : attempts = attempts ?? (remote is AttemptsRemote ? remote as AttemptsRemote : null),
         review = review ?? (remote is ReviewRemote ? remote as ReviewRemote : null),
+        workspace = workspace ?? (remote is WorkspaceRemote ? remote as WorkspaceRemote : null),
         _now = now ?? DateTime.now;
   final AppDatabase db;
   final QuestionsRemote remote;
   final AttemptsRemote? attempts;
   final ReviewRemote? review;
+  final WorkspaceRemote? workspace;
   final DateTime Function() _now;
 
   static const maxAttempts = 5;
@@ -192,6 +194,12 @@ class SyncEngine {
         await _skipIfQuestionGone(() => _review.saveCard(id, p));
       case 'card_remove':
         await _review.removeCard(id);
+      case 'note_save':
+        await _skipIfQuestionGone(() => _workspace.saveNote(p));
+      case 'note_delete':
+        await _workspace.deleteNote(id);
+      case 'goal_set':
+        await _workspace.setDailyGoal((p['daily_goal'] as num).toInt());
       case 'bookmark_set':
         await _skipIfQuestionGone(() => _review.setBookmark(id, p['on'] as bool));
       default:
@@ -204,6 +212,12 @@ class SyncEngine {
     final r = review;
     if (r == null) throw StateError('Review changes cannot be sent: no connection to the account');
     return r;
+  }
+
+  WorkspaceRemote get _workspace {
+    final w = workspace;
+    if (w == null) throw StateError('Notes cannot be sent: no connection to the account');
+    return w;
   }
 
   /// A card or bookmark for a question that no longer exists in the account is dropped quietly.
@@ -368,6 +382,42 @@ class SyncEngine {
     });
   }
 
+  /// Brings notes and the daily goal down, except ones with a change still waiting.
+  Future<void> pullWorkspace() async {
+    final w = workspace;
+    if (w == null) return;
+    final notes = await w.fetchNotes();
+    final goal = await w.fetchDailyGoal();
+    final waiting = await db.select(db.outbox).get();
+    final waitingNotes = {for (final o in waiting) if (o.entity == 'note') o.entityId};
+    final goalWaiting = waiting.any((o) => o.entity == 'prefs');
+    await db.transaction(() async {
+      for (final n in notes) {
+        if (waitingNotes.contains(n.id)) continue;
+        // A question has one note; drop a local one that the account replaced under another id.
+        if (n.questionId != null) {
+          await (db.delete(db.notes)..where((t) => t.questionId.equals(n.questionId!) & t.id.equals(n.id).not())).go();
+        }
+        await db.into(db.notes).insertOnConflictUpdate(NotesCompanion.insert(
+              id: n.id,
+              questionId: Value(n.questionId),
+              title: Value(n.title),
+              body: n.body,
+              updatedAt: Value(n.updatedAt),
+            ));
+      }
+      final remoteIds = {for (final n in notes) n.id};
+      for (final l in await db.select(db.notes).get()) {
+        if (!remoteIds.contains(l.id) && !waitingNotes.contains(l.id)) {
+          await (db.delete(db.notes)..where((t) => t.id.equals(l.id))).go();
+        }
+      }
+      if (goal != null && !goalWaiting) {
+        await db.into(db.kvEntries).insertOnConflictUpdate(KvEntriesCompanion.insert(key: 'pref.daily_goal', value: '$goal'));
+      }
+    });
+  }
+
   /// Send, then receive. Safe to call at any time and as often as needed.
   Future<SyncReport> sync() async {
     final report = await flush();
@@ -375,6 +425,7 @@ class SyncEngine {
     try {
       await pull();
       await pullReview();
+      await pullWorkspace();
     } catch (e) {
       if (isTransientError(e)) {
         report.transient = true;

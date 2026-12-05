@@ -8,6 +8,7 @@ import '../../data/providers.dart';
 import '../../data/questions_repository.dart';
 import '../../domain/question_validation.dart';
 import '../../sync/sync_controller.dart';
+import '../notes/notes_screen.dart';
 import 'conflicts_screen.dart';
 import 'question_editor_screen.dart';
 
@@ -209,6 +210,10 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                 messenger.showSnackBar(
                     SnackBar(content: Text(added == 0 ? 'Already in your review list.' : 'Added to your review list.')));
                 ref.read(syncControllerProvider.notifier).kick();
+              } else if (v == 'note') {
+                await Navigator.of(context, rootNavigator: true).push<void>(
+                    MaterialPageRoute(builder: (_) => NoteEditorScreen(questionId: q.id)));
+                ref.read(syncControllerProvider.notifier).kick();
               } else if (v == 'bookmark') {
                 final review = ref.read(reviewRepositoryProvider);
                 final on = !(await review.bookmarks()).contains(q.id);
@@ -220,6 +225,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'review', child: Text('Add to review')),
               const PopupMenuItem(value: 'bookmark', child: Text('Bookmark')),
+              const PopupMenuItem(value: 'note', child: Text('Note')),
               PopupMenuItem(value: 'archive', child: Text(q.status == 'archived' ? 'Restore' : 'Archive')),
               const PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],

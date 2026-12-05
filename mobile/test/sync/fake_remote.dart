@@ -4,7 +4,9 @@ import 'package:learivo/domain/scheduler.dart';
 import 'package:learivo/sync/questions_remote.dart';
 
 /// An in-memory account that behaves like the database: version goes up on every update.
-class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote {
+class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, WorkspaceRemote {
+  final notes = <String, RemoteNote>{};
+  int? dailyGoal;
   final cards = <String, RemoteCard>{};
   final marks = <String>{};
   int cardWrites = 0;
@@ -191,5 +193,44 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote {
     } else {
       marks.remove(questionId);
     }
+  }
+
+  @override
+  Future<List<RemoteNote>> fetchNotes() async {
+    _check();
+    return notes.values.toList();
+  }
+
+  @override
+  Future<void> saveNote(Map<String, dynamic> note) async {
+    _check();
+    final qid = note['question_id'] as String?;
+    if (qid != null && !rows.containsKey(qid)) throw Exception('23503 foreign key violation');
+    // One note per question, like the account's unique index.
+    var id = note['id'] as String;
+    if (qid != null) {
+      for (final e in notes.entries) {
+        if (e.value.questionId == qid) id = e.key;
+      }
+    }
+    notes[id] = RemoteNote(id: id, questionId: qid, title: note['title'] as String, body: note['body'] as String, updatedAt: null);
+  }
+
+  @override
+  Future<void> deleteNote(String id) async {
+    _check();
+    notes.remove(id);
+  }
+
+  @override
+  Future<int?> fetchDailyGoal() async {
+    _check();
+    return dailyGoal;
+  }
+
+  @override
+  Future<void> setDailyGoal(int n) async {
+    _check();
+    dailyGoal = n;
   }
 }

@@ -5,6 +5,7 @@ import 'db/app_database.dart';
 import 'attempts_repository.dart';
 import 'questions_repository.dart';
 import 'review_repository.dart';
+import 'workspace_repository.dart';
 
 /// The signed-in user's own database file. Closed when the user signs out or changes.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -23,3 +24,6 @@ final attemptsRepositoryProvider =
 
 final reviewRepositoryProvider =
     Provider<ReviewRepository>((ref) => ReviewRepository(ref.watch(databaseProvider)));
+
+final workspaceRepositoryProvider =
+    Provider<WorkspaceRepository>((ref) => WorkspaceRepository(ref.watch(databaseProvider)));
