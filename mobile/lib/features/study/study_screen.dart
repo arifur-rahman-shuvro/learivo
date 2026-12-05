@@ -196,6 +196,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
           onTap: () => _open(q.id),
           trailing: PopupMenuButton<String>(
             onSelected: (v) async {
+              final messenger = ScaffoldMessenger.of(context);
               final repo = ref.read(questionsRepositoryProvider);
               if (v == 'archive') {
                 await repo.setArchived(q.id, q.status != 'archived');
@@ -205,16 +206,14 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                 await _confirmDelete(q);
               } else if (v == 'review') {
                 final added = await ref.read(reviewRepositoryProvider).addCards([q.id]);
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                     SnackBar(content: Text(added == 0 ? 'Already in your review list.' : 'Added to your review list.')));
                 ref.read(syncControllerProvider.notifier).kick();
               } else if (v == 'bookmark') {
                 final review = ref.read(reviewRepositoryProvider);
                 final on = !(await review.bookmarks()).contains(q.id);
                 await review.setBookmark(q.id, on);
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(on ? 'Bookmarked.' : 'Bookmark removed.')));
+                messenger.showSnackBar(SnackBar(content: Text(on ? 'Bookmarked.' : 'Bookmark removed.')));
                 ref.read(syncControllerProvider.notifier).kick();
               }
             },
