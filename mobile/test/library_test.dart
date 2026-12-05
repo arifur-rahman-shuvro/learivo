@@ -39,6 +39,8 @@ void main() {
     await add('New subject', 'anatomy');
     expect(find.textContaining('already exists'), findsOneWidget);
 
+    await tester.pump(const Duration(seconds: 6)); // let the message go so it does not cover the button
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Tags'));
     await tester.pumpAndSettle();
     await add('New tag', 'High yield');
