@@ -1,5 +1,5 @@
 // Writes shared test fixtures for the Android app from the web app's own domain code.
-// Run: node --experimental-strip-types scripts/android-fixtures.mjs
+// Run: node --experimental-transform-types scripts/android-fixtures.mjs
 // The Dart tests in mobile/test read these files, so Web and Android must agree.
 import { mkdirSync, writeFileSync } from "node:fs";
 import {
@@ -13,6 +13,12 @@ import {
 import { streak } from "../src/modules/workspace/domain/insights.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
+import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
+import {
+  analyzeImport,
+  exportJson,
+  exportCsv,
+} from "../src/modules/question-bank/domain/importExport.ts";
 import {
   newCard,
   review,
@@ -342,5 +348,142 @@ write(
     return { days, today, expected: streak(new Set(days), new Date(y, m - 1, d, 12)) };
   }),
 );
+
+// ---- hashes, import and export ----
+const hashStrings = [
+  "",
+  "a",
+  "abc",
+  "message digest",
+  "What is the aorta?",
+  "x".repeat(55),
+  "x".repeat(56),
+  "x".repeat(64),
+  "x".repeat(1000),
+  "হৃৎপিণ্ডের ভাল্ভ কয়টি?",
+  "Cafe\u0301 ✓ 😀",
+];
+write("hash.json", {
+  md5: hashStrings.map((input) => ({ input, expected: md5(input) })),
+  content: [
+    ["  What   is the\tAORTA? ", "sba"],
+    ["What is the aorta?", "sba"],
+    ["What is the aorta?", "single_choice"],
+    ["হৃৎপিণ্ড", "fill_blank"],
+  ].map(([stem, qtype]) => ({ stem, qtype, expected: contentHash(stem, qtype) })),
+});
+
+const goodRec = {
+  type: "single_choice",
+  stem: "Which vessel leaves the heart?",
+  explanation: "The aorta.",
+  options: ["Aorta", "Vena cava", "Pulmonary vein"],
+  correct: 1,
+  difficulty: 2,
+  subject: "Anatomy",
+  chapter: "Thorax",
+  tags: "high yield;cardio",
+  source: "Notes",
+};
+const fillRec = { type: "fill_blank", stem: "The {{1}} pumps blood", blanks: [["heart", "cardiac muscle"]] };
+const importCases = [
+  { format: "json", content: JSON.stringify([goodRec, fillRec]) },
+  { format: "json", content: JSON.stringify({ questions: [goodRec] }) },
+  { format: "json", content: JSON.stringify(goodRec) },
+  { format: "json", content: "```json\n" + JSON.stringify([goodRec]) + "\n```" },
+  { format: "json", content: "Here you go:\n" + JSON.stringify([goodRec]) + "\nHope it helps." },
+  { format: "json", content: "[{\"stem\": }" },
+  { format: "json", content: "" },
+  { format: "json", content: "[]" },
+  { format: "json", content: "42" },
+  { format: "json", content: JSON.stringify([{ ...goodRec, type: "essay" }]) },
+  { format: "json", content: JSON.stringify([{ ...goodRec, type: "True or False", options: ["x", "y"], correct: "1;2" }]) },
+  { format: "json", content: JSON.stringify([{ ...goodRec, difficulty: "hard", examYear: 1800 }]) },
+  { format: "json", content: JSON.stringify([{ ...goodRec, difficulty: 9 }]) },
+  { format: "json", content: JSON.stringify([{ ...goodRec, chapter: "", topic: "Heart" }]) },
+  { format: "json", content: JSON.stringify([{ ...goodRec, institution: "i".repeat(201), examName: "Final", examYear: 2024 }]) },
+  { format: "json", content: JSON.stringify([{ ...goodRec, tags: Array.from({ length: 31 }, (_, i) => "t" + i) }]) },
+  { format: "json", content: JSON.stringify([{ ...goodRec, tags: ["t".repeat(41)] }]) },
+  { format: "json", content: JSON.stringify([{ ...goodRec, correct: 5 }]) },
+  { format: "json", content: JSON.stringify([{ ...goodRec, options: [{ text: "A", correct: true }, { text: "B" }], correct: undefined }]) },
+  { format: "json", content: JSON.stringify([{ ...fillRec, stem: "No marker" }]) },
+  { format: "json", content: JSON.stringify([{ type: "fill_blank", stem: "The {{1}} and {{2}}", answer: "heart|cardiac;lung" }]) },
+  { format: "json", content: JSON.stringify([goodRec, goodRec, "not an object", {}]) },
+  { format: "json", content: JSON.stringify([{ ...goodRec, stem: "  which VESSEL leaves the heart?  " }]), existing: [{ stem: "Which vessel leaves the heart?", qtype: "single_choice" }] },
+  {
+    format: "csv",
+    content:
+      "type,stem,explanation,option1,option2,option3,correct,difficulty,subject,tags\r\n" +
+      'single_choice,"Which, exactly?",Because,A,B,C,2,3,Anatomy,x;y\r\n' +
+      "\r\n" +
+      'true_false,"Line one\nline two",,"Yes","No",,1,,,\r\n',
+  },
+  { format: "csv", content: "\ufefftype,stem,option1,option2,correct\nsba,'=Not a formula,A,B,1\n" },
+  { format: "csv", content: "Type,Question,Option 1\nsba,Q?,A\n" },
+  { format: "csv", content: "type,stem\n" },
+  { format: "csv", content: "type,stem,option1,option2,correct,exam_year\nsba,Q?,A,B,1,20x4\nsba,Q2?,A,B,1,2024\n" },
+  { format: "csv", content: 'type,stem,answer\nfill_blank,"The ""{{1}}"" is big","heart|Heart"\n' },
+  { format: "csv", content: "type,stem,option_1,option_2,correct\nsba,Q?,A,B,\"1\"\n" },
+];
+const norm = (r) =>
+  r.ok
+    ? {
+        ok: true,
+        total: r.total,
+        notice: r.notice ?? null,
+        rows: r.rows.map((x) => ({ row: x.row, input: x.input, duplicate: x.duplicate })),
+        errors: r.errors.map((e) => ({ row: e.row, field: e.field, message: e.message })),
+      }
+    : { ok: false, message: r.message.replace(/ \(line \d+, column \d+\)/, "") };
+write(
+  "import.json",
+  importCases.map((c) => {
+    const hashes = new Set((c.existing ?? []).map((e) => contentHash(e.stem, e.qtype)));
+    return { ...c, expected: norm(analyzeImport(c.content, c.format, hashes)) };
+  }),
+);
+
+const exportInputs = [
+  {
+    qtype: "single_choice",
+    stem: "Which vessel leaves the heart?",
+    explanation: "The aorta.",
+    answer: { options: [{ text: "Aorta", correct: true }, { text: "Vena cava", correct: false }, { text: " leading space", correct: false }] },
+    difficulty: 2,
+    source: "Notes",
+    institution: "",
+    examName: "Final",
+    examYear: 2024,
+    path: ["Anatomy", "Thorax"],
+    tags: ["high yield", "cardio"],
+  },
+  {
+    qtype: "fill_blank",
+    stem: "The {{1}} \"pumps\", doesn't it?\nYes",
+    explanation: "",
+    answer: { blanks: [{ accepted: ["heart", "cardiac muscle"] }, ] },
+    difficulty: null,
+    source: "=SUM(A1)",
+    institution: "+Uni",
+    examName: "",
+    examYear: null,
+    path: [],
+    tags: [],
+  },
+  {
+    qtype: "true_false",
+    stem: "হৃৎপিণ্ডের চারটি প্রকোষ্ঠ আছে",
+    explanation: "-dash start",
+    answer: { options: [{ text: "ঠিক", correct: true }, { text: "ভুল", correct: false }] },
+    difficulty: 5,
+    source: "@home",
+    institution: "",
+    examName: "",
+    examYear: null,
+    path: ["অ্যানাটমি"],
+    tags: ["x"],
+  },
+];
+write("export.json", { questions: exportInputs, json: exportJson(exportInputs), csv: exportCsv(exportInputs), emptyCsv: exportCsv([]) });
 
 console.log("fixtures written to", out);

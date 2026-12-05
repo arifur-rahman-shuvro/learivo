@@ -1,0 +1,1024 @@
+[
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"},{\"type\":\"fill_blank\",\"stem\":\"The {{1}} pumps blood\",\"blanks\":[[\"heart\",\"cardiac muscle\"]]}]",
+    "expected": {
+      "ok": true,
+      "total": 2,
+      "notice": null,
+      "rows": [
+        {
+          "row": 1,
+          "input": {
+            "qtype": "single_choice",
+            "stem": "Which vessel leaves the heart?",
+            "explanation": "The aorta.",
+            "difficulty": 2,
+            "source": "Notes",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy",
+              "Thorax"
+            ],
+            "tags": [
+              "high yield",
+              "cardio"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "Aorta",
+                  "correct": true
+                },
+                {
+                  "text": "Vena cava",
+                  "correct": false
+                },
+                {
+                  "text": "Pulmonary vein",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        },
+        {
+          "row": 2,
+          "input": {
+            "qtype": "fill_blank",
+            "stem": "The {{1}} pumps blood",
+            "explanation": "",
+            "difficulty": null,
+            "source": "",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [],
+            "tags": [],
+            "answer": {
+              "blanks": [
+                {
+                  "accepted": [
+                    "heart",
+                    "cardiac muscle"
+                  ]
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "json",
+    "content": "{\"questions\":[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"}]}",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [
+        {
+          "row": 1,
+          "input": {
+            "qtype": "single_choice",
+            "stem": "Which vessel leaves the heart?",
+            "explanation": "The aorta.",
+            "difficulty": 2,
+            "source": "Notes",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy",
+              "Thorax"
+            ],
+            "tags": [
+              "high yield",
+              "cardio"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "Aorta",
+                  "correct": true
+                },
+                {
+                  "text": "Vena cava",
+                  "correct": false
+                },
+                {
+                  "text": "Pulmonary vein",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "json",
+    "content": "{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"}",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [
+        {
+          "row": 1,
+          "input": {
+            "qtype": "single_choice",
+            "stem": "Which vessel leaves the heart?",
+            "explanation": "The aorta.",
+            "difficulty": 2,
+            "source": "Notes",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy",
+              "Thorax"
+            ],
+            "tags": [
+              "high yield",
+              "cardio"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "Aorta",
+                  "correct": true
+                },
+                {
+                  "text": "Vena cava",
+                  "correct": false
+                },
+                {
+                  "text": "Pulmonary vein",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "json",
+    "content": "```json\n[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"}]\n```",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": "Removed the code block markers around the JSON.",
+      "rows": [
+        {
+          "row": 1,
+          "input": {
+            "qtype": "single_choice",
+            "stem": "Which vessel leaves the heart?",
+            "explanation": "The aorta.",
+            "difficulty": 2,
+            "source": "Notes",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy",
+              "Thorax"
+            ],
+            "tags": [
+              "high yield",
+              "cardio"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "Aorta",
+                  "correct": true
+                },
+                {
+                  "text": "Vena cava",
+                  "correct": false
+                },
+                {
+                  "text": "Pulmonary vein",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "json",
+    "content": "Here you go:\n[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"}]\nHope it helps.",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": "Ignored the text before or after the JSON.",
+      "rows": [
+        {
+          "row": 1,
+          "input": {
+            "qtype": "single_choice",
+            "stem": "Which vessel leaves the heart?",
+            "explanation": "The aorta.",
+            "difficulty": 2,
+            "source": "Notes",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy",
+              "Thorax"
+            ],
+            "tags": [
+              "high yield",
+              "cardio"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "Aorta",
+                  "correct": true
+                },
+                {
+                  "text": "Vena cava",
+                  "correct": false
+                },
+                {
+                  "text": "Pulmonary vein",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"stem\": }",
+    "expected": {
+      "ok": false,
+      "message": "This is not valid JSON. Check for a missing comma, quote or bracket."
+    }
+  },
+  {
+    "format": "json",
+    "content": "",
+    "expected": {
+      "ok": false,
+      "message": "The file is empty."
+    }
+  },
+  {
+    "format": "json",
+    "content": "[]",
+    "expected": {
+      "ok": false,
+      "message": "The list has no questions in it."
+    }
+  },
+  {
+    "format": "json",
+    "content": "42",
+    "expected": {
+      "ok": false,
+      "message": "Expected a list of questions, or an object with a \"questions\" list."
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"essay\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [],
+      "errors": [
+        {
+          "row": 1,
+          "field": "type",
+          "message": "Type must be one of: sba, single_choice, multi_select, true_false, fill_blank."
+        }
+      ]
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"True or False\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"x\",\"y\"],\"correct\":\"1;2\",\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [
+        {
+          "row": 1,
+          "input": {
+            "qtype": "true_false",
+            "stem": "Which vessel leaves the heart?",
+            "explanation": "The aorta.",
+            "difficulty": 2,
+            "source": "Notes",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy",
+              "Thorax"
+            ],
+            "tags": [
+              "high yield",
+              "cardio"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "x",
+                  "correct": true
+                },
+                {
+                  "text": "y",
+                  "correct": true
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":\"hard\",\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\",\"examYear\":1800}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [],
+      "errors": [
+        {
+          "row": 1,
+          "field": "difficulty",
+          "message": "Difficulty must be 1 to 5."
+        },
+        {
+          "row": 1,
+          "field": "examYear",
+          "message": "Too small: expected number to be >=1900"
+        }
+      ]
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":9,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [],
+      "errors": [
+        {
+          "row": 1,
+          "field": "difficulty",
+          "message": "Too big: expected number to be <=5"
+        }
+      ]
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\",\"topic\":\"Heart\"}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [],
+      "errors": [
+        {
+          "row": 1,
+          "field": "topic",
+          "message": "chapter is empty but topic is given."
+        }
+      ]
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\",\"institution\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\",\"examName\":\"Final\",\"examYear\":2024}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [],
+      "errors": [
+        {
+          "row": 1,
+          "field": "institution",
+          "message": "Too big: expected string to have <=200 characters"
+        }
+      ]
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":[\"t0\",\"t1\",\"t2\",\"t3\",\"t4\",\"t5\",\"t6\",\"t7\",\"t8\",\"t9\",\"t10\",\"t11\",\"t12\",\"t13\",\"t14\",\"t15\",\"t16\",\"t17\",\"t18\",\"t19\",\"t20\",\"t21\",\"t22\",\"t23\",\"t24\",\"t25\",\"t26\",\"t27\",\"t28\",\"t29\",\"t30\"],\"source\":\"Notes\"}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [],
+      "errors": [
+        {
+          "row": 1,
+          "field": "tags",
+          "message": "Too big: expected array to have <=30 items"
+        }
+      ]
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":[\"ttttttttttttttttttttttttttttttttttttttttt\"],\"source\":\"Notes\"}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [],
+      "errors": [
+        {
+          "row": 1,
+          "field": "tags",
+          "message": "Too big: expected string to have <=40 characters"
+        }
+      ]
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":5,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [],
+      "errors": [
+        {
+          "row": 1,
+          "field": "answer",
+          "message": "Mark exactly one correct option."
+        }
+      ]
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[{\"text\":\"A\",\"correct\":true},{\"text\":\"B\"}],\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [
+        {
+          "row": 1,
+          "input": {
+            "qtype": "single_choice",
+            "stem": "Which vessel leaves the heart?",
+            "explanation": "The aorta.",
+            "difficulty": 2,
+            "source": "Notes",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy",
+              "Thorax"
+            ],
+            "tags": [
+              "high yield",
+              "cardio"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "A",
+                  "correct": true
+                },
+                {
+                  "text": "B",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"fill_blank\",\"stem\":\"No marker\",\"blanks\":[[\"heart\",\"cardiac muscle\"]]}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [],
+      "errors": [
+        {
+          "row": 1,
+          "field": "answer",
+          "message": "The question has 0 blank marker(s) like {{1}} but 1 answer(s)."
+        }
+      ]
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"fill_blank\",\"stem\":\"The {{1}} and {{2}}\",\"answer\":\"heart|cardiac;lung\"}]",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [
+        {
+          "row": 1,
+          "input": {
+            "qtype": "fill_blank",
+            "stem": "The {{1}} and {{2}}",
+            "explanation": "",
+            "difficulty": null,
+            "source": "",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [],
+            "tags": [],
+            "answer": {
+              "blanks": [
+                {
+                  "accepted": [
+                    "heart",
+                    "cardiac"
+                  ]
+                },
+                {
+                  "accepted": [
+                    "lung"
+                  ]
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"},{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart?\",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"},\"not an object\",{}]",
+    "expected": {
+      "ok": true,
+      "total": 4,
+      "notice": null,
+      "rows": [
+        {
+          "row": 1,
+          "input": {
+            "qtype": "single_choice",
+            "stem": "Which vessel leaves the heart?",
+            "explanation": "The aorta.",
+            "difficulty": 2,
+            "source": "Notes",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy",
+              "Thorax"
+            ],
+            "tags": [
+              "high yield",
+              "cardio"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "Aorta",
+                  "correct": true
+                },
+                {
+                  "text": "Vena cava",
+                  "correct": false
+                },
+                {
+                  "text": "Pulmonary vein",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        },
+        {
+          "row": 2,
+          "input": {
+            "qtype": "single_choice",
+            "stem": "Which vessel leaves the heart?",
+            "explanation": "The aorta.",
+            "difficulty": 2,
+            "source": "Notes",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy",
+              "Thorax"
+            ],
+            "tags": [
+              "high yield",
+              "cardio"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "Aorta",
+                  "correct": true
+                },
+                {
+                  "text": "Vena cava",
+                  "correct": false
+                },
+                {
+                  "text": "Pulmonary vein",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": "file"
+        }
+      ],
+      "errors": [
+        {
+          "row": 3,
+          "field": "type",
+          "message": "Type must be one of: sba, single_choice, multi_select, true_false, fill_blank."
+        },
+        {
+          "row": 4,
+          "field": "type",
+          "message": "Type must be one of: sba, single_choice, multi_select, true_false, fill_blank."
+        }
+      ]
+    }
+  },
+  {
+    "format": "json",
+    "content": "[{\"type\":\"single_choice\",\"stem\":\"  which VESSEL leaves the heart?  \",\"explanation\":\"The aorta.\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\"],\"correct\":1,\"difficulty\":2,\"subject\":\"Anatomy\",\"chapter\":\"Thorax\",\"tags\":\"high yield;cardio\",\"source\":\"Notes\"}]",
+    "existing": [
+      {
+        "stem": "Which vessel leaves the heart?",
+        "qtype": "single_choice"
+      }
+    ],
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [
+        {
+          "row": 1,
+          "input": {
+            "qtype": "single_choice",
+            "stem": "which VESSEL leaves the heart?",
+            "explanation": "The aorta.",
+            "difficulty": 2,
+            "source": "Notes",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy",
+              "Thorax"
+            ],
+            "tags": [
+              "high yield",
+              "cardio"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "Aorta",
+                  "correct": true
+                },
+                {
+                  "text": "Vena cava",
+                  "correct": false
+                },
+                {
+                  "text": "Pulmonary vein",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": "bank"
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "csv",
+    "content": "type,stem,explanation,option1,option2,option3,correct,difficulty,subject,tags\r\nsingle_choice,\"Which, exactly?\",Because,A,B,C,2,3,Anatomy,x;y\r\n\r\ntrue_false,\"Line one\nline two\",,\"Yes\",\"No\",,1,,,\r\n",
+    "expected": {
+      "ok": true,
+      "total": 2,
+      "notice": null,
+      "rows": [
+        {
+          "row": 2,
+          "input": {
+            "qtype": "single_choice",
+            "stem": "Which, exactly?",
+            "explanation": "Because",
+            "difficulty": 3,
+            "source": "",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [
+              "Anatomy"
+            ],
+            "tags": [
+              "x",
+              "y"
+            ],
+            "answer": {
+              "options": [
+                {
+                  "text": "A",
+                  "correct": false
+                },
+                {
+                  "text": "B",
+                  "correct": true
+                },
+                {
+                  "text": "C",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        },
+        {
+          "row": 4,
+          "input": {
+            "qtype": "true_false",
+            "stem": "Line one\nline two",
+            "explanation": "",
+            "difficulty": null,
+            "source": "",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [],
+            "tags": [],
+            "answer": {
+              "options": [
+                {
+                  "text": "Yes",
+                  "correct": true
+                },
+                {
+                  "text": "No",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "csv",
+    "content": "﻿type,stem,option1,option2,correct\nsba,'=Not a formula,A,B,1\n",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [
+        {
+          "row": 2,
+          "input": {
+            "qtype": "sba",
+            "stem": "=Not a formula",
+            "explanation": "",
+            "difficulty": null,
+            "source": "",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [],
+            "tags": [],
+            "answer": {
+              "options": [
+                {
+                  "text": "A",
+                  "correct": true
+                },
+                {
+                  "text": "B",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "csv",
+    "content": "Type,Question,Option 1\nsba,Q?,A\n",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [],
+      "errors": [
+        {
+          "row": 2,
+          "field": "answer",
+          "message": "Use 2 to 5 options."
+        }
+      ]
+    }
+  },
+  {
+    "format": "csv",
+    "content": "type,stem\n",
+    "expected": {
+      "ok": false,
+      "message": "No rows were found. The first line must be the column names."
+    }
+  },
+  {
+    "format": "csv",
+    "content": "type,stem,option1,option2,correct,exam_year\nsba,Q?,A,B,1,20x4\nsba,Q2?,A,B,1,2024\n",
+    "expected": {
+      "ok": true,
+      "total": 2,
+      "notice": null,
+      "rows": [
+        {
+          "row": 3,
+          "input": {
+            "qtype": "sba",
+            "stem": "Q2?",
+            "explanation": "",
+            "difficulty": null,
+            "source": "",
+            "institution": "",
+            "examName": "",
+            "examYear": 2024,
+            "path": [],
+            "tags": [],
+            "answer": {
+              "options": [
+                {
+                  "text": "A",
+                  "correct": true
+                },
+                {
+                  "text": "B",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": [
+        {
+          "row": 2,
+          "field": "examYear",
+          "message": "Exam year must be a whole number."
+        }
+      ]
+    }
+  },
+  {
+    "format": "csv",
+    "content": "type,stem,answer\nfill_blank,\"The \"\"{{1}}\"\" is big\",\"heart|Heart\"\n",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [
+        {
+          "row": 2,
+          "input": {
+            "qtype": "fill_blank",
+            "stem": "The \"{{1}}\" is big",
+            "explanation": "",
+            "difficulty": null,
+            "source": "",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [],
+            "tags": [],
+            "answer": {
+              "blanks": [
+                {
+                  "accepted": [
+                    "heart",
+                    "Heart"
+                  ]
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "format": "csv",
+    "content": "type,stem,option_1,option_2,correct\nsba,Q?,A,B,\"1\"\n",
+    "expected": {
+      "ok": true,
+      "total": 1,
+      "notice": null,
+      "rows": [
+        {
+          "row": 2,
+          "input": {
+            "qtype": "sba",
+            "stem": "Q?",
+            "explanation": "",
+            "difficulty": null,
+            "source": "",
+            "institution": "",
+            "examName": "",
+            "examYear": null,
+            "path": [],
+            "tags": [],
+            "answer": {
+              "options": [
+                {
+                  "text": "A",
+                  "correct": true
+                },
+                {
+                  "text": "B",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          "duplicate": null
+        }
+      ],
+      "errors": []
+    }
+  }
+]

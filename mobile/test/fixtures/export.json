@@ -1,0 +1,91 @@
+{
+  "questions": [
+    {
+      "qtype": "single_choice",
+      "stem": "Which vessel leaves the heart?",
+      "explanation": "The aorta.",
+      "answer": {
+        "options": [
+          {
+            "text": "Aorta",
+            "correct": true
+          },
+          {
+            "text": "Vena cava",
+            "correct": false
+          },
+          {
+            "text": " leading space",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 2,
+      "source": "Notes",
+      "institution": "",
+      "examName": "Final",
+      "examYear": 2024,
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "tags": [
+        "high yield",
+        "cardio"
+      ]
+    },
+    {
+      "qtype": "fill_blank",
+      "stem": "The {{1}} \"pumps\", doesn't it?\nYes",
+      "explanation": "",
+      "answer": {
+        "blanks": [
+          {
+            "accepted": [
+              "heart",
+              "cardiac muscle"
+            ]
+          }
+        ]
+      },
+      "difficulty": null,
+      "source": "=SUM(A1)",
+      "institution": "+Uni",
+      "examName": "",
+      "examYear": null,
+      "path": [],
+      "tags": []
+    },
+    {
+      "qtype": "true_false",
+      "stem": "হৃৎপিণ্ডের চারটি প্রকোষ্ঠ আছে",
+      "explanation": "-dash start",
+      "answer": {
+        "options": [
+          {
+            "text": "ঠিক",
+            "correct": true
+          },
+          {
+            "text": "ভুল",
+            "correct": false
+          }
+        ]
+      },
+      "difficulty": 5,
+      "source": "@home",
+      "institution": "",
+      "examName": "",
+      "examYear": null,
+      "path": [
+        "অ্যানাটমি"
+      ],
+      "tags": [
+        "x"
+      ]
+    }
+  ],
+  "json": "{\n  \"format\": \"learivo-questions\",\n  \"version\": 1,\n  \"questions\": [\n    {\n      \"type\": \"single_choice\",\n      \"stem\": \"Which vessel leaves the heart?\",\n      \"explanation\": \"The aorta.\",\n      \"options\": [\n        {\n          \"text\": \"Aorta\",\n          \"correct\": true\n        },\n        {\n          \"text\": \"Vena cava\",\n          \"correct\": false\n        },\n        {\n          \"text\": \" leading space\",\n          \"correct\": false\n        }\n      ],\n      \"subject\": \"Anatomy\",\n      \"chapter\": \"Thorax\",\n      \"difficulty\": 2,\n      \"tags\": [\n        \"high yield\",\n        \"cardio\"\n      ],\n      \"source\": \"Notes\",\n      \"institution\": \"\",\n      \"examName\": \"Final\",\n      \"examYear\": 2024\n    },\n    {\n      \"type\": \"fill_blank\",\n      \"stem\": \"The {{1}} \\\"pumps\\\", doesn't it?\\nYes\",\n      \"explanation\": \"\",\n      \"blanks\": [\n        [\n          \"heart\",\n          \"cardiac muscle\"\n        ]\n      ],\n      \"difficulty\": null,\n      \"tags\": [],\n      \"source\": \"=SUM(A1)\",\n      \"institution\": \"+Uni\",\n      \"examName\": \"\",\n      \"examYear\": null\n    },\n    {\n      \"type\": \"true_false\",\n      \"stem\": \"হৃৎপিণ্ডের চারটি প্রকোষ্ঠ আছে\",\n      \"explanation\": \"-dash start\",\n      \"options\": [\n        {\n          \"text\": \"ঠিক\",\n          \"correct\": true\n        },\n        {\n          \"text\": \"ভুল\",\n          \"correct\": false\n        }\n      ],\n      \"subject\": \"অ্যানাটমি\",\n      \"difficulty\": 5,\n      \"tags\": [\n        \"x\"\n      ],\n      \"source\": \"@home\",\n      \"institution\": \"\",\n      \"examName\": \"\",\n      \"examYear\": null\n    }\n  ]\n}",
+  "csv": "type,stem,explanation,option1,option2,option3,option4,option5,correct,answer,difficulty,subject,chapter,topic,subtopic,tags,source,institution,exam_name,exam_year\r\nsingle_choice,Which vessel leaves the heart?,The aorta.,Aorta,Vena cava,\" leading space\",,,1,,2,Anatomy,Thorax,,,high yield;cardio,Notes,,Final,2024\r\nfill_blank,\"The {{1}} \"\"pumps\"\", doesn't it?\nYes\",,,,,,,,heart|cardiac muscle,,,,,,,\"'=SUM(A1)\",\"'+Uni\",,\r\ntrue_false,হৃৎপিণ্ডের চারটি প্রকোষ্ঠ আছে,\"'-dash start\",ঠিক,ভুল,,,,1,,5,অ্যানাটমি,,,,x,\"'@home\",,,",
+  "emptyCsv": "type,stem,explanation,option1,option2,option3,option4,option5,correct,answer,difficulty,subject,chapter,topic,subtopic,tags,source,institution,exam_name,exam_year\r\n"
+}

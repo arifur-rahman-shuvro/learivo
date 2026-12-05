@@ -80,7 +80,7 @@ jobs:
       - name: Shared fixtures are current with the web code
         run: |
           pnpm install --frozen-lockfile --ignore-scripts
-          node --experimental-strip-types scripts/android-fixtures.mjs
+          node --experimental-transform-types scripts/android-fixtures.mjs
           git diff --exit-code -- mobile/test/fixtures
       - name: Dependencies
         working-directory: mobile

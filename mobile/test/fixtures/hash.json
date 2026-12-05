@@ -1,0 +1,70 @@
+{
+  "md5": [
+    {
+      "input": "",
+      "expected": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "input": "a",
+      "expected": "0cc175b9c0f1b6a831c399e269772661"
+    },
+    {
+      "input": "abc",
+      "expected": "900150983cd24fb0d6963f7d28e17f72"
+    },
+    {
+      "input": "message digest",
+      "expected": "f96b697d7cb7938d525a2f31aaf161d0"
+    },
+    {
+      "input": "What is the aorta?",
+      "expected": "a64ed5c0c5019024ae133d5ca203a78c"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "04364420e25c512fd958a70738aa8f72"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "668a72d5ba17f08e62dabcafad6db14b"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "c1bb4f81d892b2d57947682aeb252456"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "398533d48111e9f664b1f64cb10c4b63"
+    },
+    {
+      "input": "হৃৎপিণ্ডের ভাল্ভ কয়টি?",
+      "expected": "64386fd1bb324684b894f2721ab89ac5"
+    },
+    {
+      "input": "Café ✓ 😀",
+      "expected": "839c7ead55baf2c9b3f7dcaefdcec470"
+    }
+  ],
+  "content": [
+    {
+      "stem": "  What   is the\tAORTA? ",
+      "qtype": "sba",
+      "expected": "a7abacc82c8dfa9790e6ced5a533ca9e"
+    },
+    {
+      "stem": "What is the aorta?",
+      "qtype": "sba",
+      "expected": "a7abacc82c8dfa9790e6ced5a533ca9e"
+    },
+    {
+      "stem": "What is the aorta?",
+      "qtype": "single_choice",
+      "expected": "18e4046070bf046f629ff07d70811a25"
+    },
+    {
+      "stem": "হৃৎপিণ্ড",
+      "qtype": "fill_blank",
+      "expected": "91297a8f75e405cb3a34127a58a8233e"
+    }
+  ]
+}
