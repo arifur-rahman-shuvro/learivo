@@ -549,5 +549,6 @@ String exportCsv(List<ImportedQuestion> questions) {
     cells['exam_year'] = q.examYear ?? '';
     lines.add(_csvColumns.map((c) => _csvCell(cells[c])).join(','));
   }
-  return lines.join('\r\n');
+  // The web's CSV writer ends the header line when there are no rows.
+  return questions.isEmpty ? '${lines.first}\r\n' : lines.join('\r\n');
 }
