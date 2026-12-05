@@ -165,6 +165,10 @@ class QuestionsRepository {
       final old = await get(id);
       if (old == null) return;
       await (db.delete(db.questions)..where((t) => t.id.equals(id))).go();
+      // The account removes its cards and bookmarks with the question; do the same here.
+      await (db.delete(db.reviewCards)..where((t) => t.questionId.equals(id))).go();
+      await (db.delete(db.bookmarks)..where((t) => t.questionId.equals(id))).go();
+      await (db.delete(db.outbox)..where((t) => t.entityId.equals(id) & t.entity.isIn(['card', 'bookmark']))).go();
       await _queue('question', id, 'delete', {'id': id, 'baseVersion': old.version}, now);
     });
   }
@@ -174,7 +178,7 @@ class QuestionsRepository {
   /// reaches the server. Must run inside a transaction.
   Future<void> _queue(String entity, String id, String op, Map<String, dynamic> payload, DateTime now) async {
     final pending = await (db.select(db.outbox)
-          ..where((t) => t.entityId.equals(id))
+          ..where((t) => t.entity.equals(entity) & t.entityId.equals(id))
           ..orderBy([(t) => OrderingTerm.asc(t.seq)]))
         .get();
     OutboxData? firstOf(String o) {
@@ -207,7 +211,7 @@ class QuestionsRepository {
     }
     if (op == 'delete') {
       final hadCreate = firstOf('create') != null;
-      await (db.delete(db.outbox)..where((t) => t.entityId.equals(id))).go();
+      await (db.delete(db.outbox)..where((t) => t.entity.equals(entity) & t.entityId.equals(id))).go();
       if (hadCreate) return;
     }
     await db.into(db.outbox).insert(OutboxCompanion.insert(

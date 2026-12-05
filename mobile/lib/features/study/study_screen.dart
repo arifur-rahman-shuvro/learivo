@@ -203,9 +203,24 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                 ref.read(syncControllerProvider.notifier).kick();
               } else if (v == 'delete') {
                 await _confirmDelete(q);
+              } else if (v == 'review') {
+                final added = await ref.read(reviewRepositoryProvider).addCards([q.id]);
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(added == 0 ? 'Already in your review list.' : 'Added to your review list.')));
+                ref.read(syncControllerProvider.notifier).kick();
+              } else if (v == 'bookmark') {
+                final review = ref.read(reviewRepositoryProvider);
+                final on = !(await review.bookmarks()).contains(q.id);
+                await review.setBookmark(q.id, on);
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(on ? 'Bookmarked.' : 'Bookmark removed.')));
+                ref.read(syncControllerProvider.notifier).kick();
               }
             },
             itemBuilder: (_) => [
+              const PopupMenuItem(value: 'review', child: Text('Add to review')),
+              const PopupMenuItem(value: 'bookmark', child: Text('Bookmark')),
               PopupMenuItem(value: 'archive', child: Text(q.status == 'archived' ? 'Restore' : 'Archive')),
               const PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],

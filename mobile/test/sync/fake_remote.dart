@@ -1,9 +1,13 @@
 import 'dart:io';
 
+import 'package:learivo/domain/scheduler.dart';
 import 'package:learivo/sync/questions_remote.dart';
 
 /// An in-memory account that behaves like the database: version goes up on every update.
-class FakeRemote implements QuestionsRemote, AttemptsRemote {
+class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote {
+  final cards = <String, RemoteCard>{};
+  final marks = <String>{};
+  int cardWrites = 0;
   final attempts = <String, String>{};
   final heads = <String, Map<String, dynamic>>{};
   final items = <String, Map<int, Map<String, dynamic>>>{};
@@ -129,5 +133,63 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote {
   Future<Set<String>> existingQuestionIds(List<String> ids) async {
     _check();
     return {for (final i in ids) if (rows.containsKey(i)) i};
+  }
+
+  @override
+  Future<List<RemoteCard>> fetchCards() async {
+    _check();
+    return cards.values.toList();
+  }
+
+  @override
+  Future<Set<String>> fetchBookmarks() async {
+    _check();
+    return {...marks};
+  }
+
+  @override
+  Future<void> addCards(List<String> questionIds) async {
+    _check();
+    for (final id in questionIds) {
+      cardWrites++;
+      if (!rows.containsKey(id)) throw Exception('23503 foreign key violation');
+      cards.putIfAbsent(id, () => RemoteCard(id, newCard(DateTime.utc(2026, 1, 1))));
+    }
+  }
+
+  @override
+  Future<void> saveCard(String questionId, Map<String, dynamic> card) async {
+    _check();
+    cardWrites++;
+    if (!rows.containsKey(questionId)) throw Exception('23503 foreign key violation');
+    cards[questionId] = RemoteCard(
+      questionId,
+      FsrsCard(
+        state: card['state'] as String,
+        due: DateTime.parse(card['due'] as String),
+        stability: (card['stability'] as num).toDouble(),
+        difficulty: (card['difficulty'] as num).toDouble(),
+        reps: card['reps'] as int,
+        lapses: card['lapses'] as int,
+        lastReview: card['last_review'] == null ? null : DateTime.parse(card['last_review'] as String),
+      ),
+    );
+  }
+
+  @override
+  Future<void> removeCard(String questionId) async {
+    _check();
+    cards.remove(questionId);
+  }
+
+  @override
+  Future<void> setBookmark(String questionId, bool on) async {
+    _check();
+    if (on) {
+      if (!rows.containsKey(questionId)) throw Exception('23503 foreign key violation');
+      marks.add(questionId);
+    } else {
+      marks.remove(questionId);
+    }
   }
 }

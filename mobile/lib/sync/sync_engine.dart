@@ -55,12 +55,14 @@ class SyncReport {
 /// Rules are the web app's: ids made on the device, create is checked before it is sent,
 /// an edit that started from an older version is merged field by field or held for the student.
 class SyncEngine {
-  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, DateTime Function()? now})
+  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, DateTime Function()? now})
       : attempts = attempts ?? (remote is AttemptsRemote ? remote as AttemptsRemote : null),
+        review = review ?? (remote is ReviewRemote ? remote as ReviewRemote : null),
         _now = now ?? DateTime.now;
   final AppDatabase db;
   final QuestionsRemote remote;
   final AttemptsRemote? attempts;
+  final ReviewRemote? review;
   final DateTime Function() _now;
 
   static const maxAttempts = 5;
@@ -184,10 +186,35 @@ class SyncEngine {
         await remote.delete(id);
       case 'submit':
         await _sendAttempt(id, p);
+      case 'card_add':
+        await _skipIfQuestionGone(() => _review.addCards([id]));
+      case 'card_save':
+        await _skipIfQuestionGone(() => _review.saveCard(id, p));
+      case 'card_remove':
+        await _review.removeCard(id);
+      case 'bookmark_set':
+        await _skipIfQuestionGone(() => _review.setBookmark(id, p['on'] as bool));
       default:
         throw StateError('Unknown change: ${row.op}');
     }
     report.sent++;
+  }
+
+  ReviewRemote get _review {
+    final r = review;
+    if (r == null) throw StateError('Review changes cannot be sent: no connection to the account');
+    return r;
+  }
+
+  /// A card or bookmark for a question that no longer exists in the account is dropped quietly.
+  Future<void> _skipIfQuestionGone(Future<void> Function() send) async {
+    try {
+      await send();
+    } catch (e) {
+      final m = e.toString().toLowerCase();
+      if (m.contains('23503') || m.contains('foreign key')) return;
+      rethrow;
+    }
   }
 
   /// Records a finished session: head, then items, then the result. Each step can be repeated
@@ -268,7 +295,7 @@ class SyncEngine {
   Future<void> pull() async {
     final all = await remote.fetchAll();
     final waiting = {
-      for (final o in await db.select(db.outbox).get()) o.entityId,
+      for (final o in await (db.select(db.outbox)..where((t) => t.entity.equals('question'))).get()) o.entityId,
       for (final c in await conflicts()) c.id,
     };
     await db.transaction(() async {
@@ -300,12 +327,54 @@ class SyncEngine {
     });
   }
 
+  /// Brings revision cards and bookmarks down, except ones with a change still waiting.
+  Future<void> pullReview() async {
+    final r = review;
+    if (r == null) return;
+    final cards = await r.fetchCards();
+    final marks = await r.fetchBookmarks();
+    final waiting = await db.select(db.outbox).get();
+    final waitingCards = {for (final o in waiting) if (o.entity == 'card') o.entityId};
+    final waitingMarks = {for (final o in waiting) if (o.entity == 'bookmark') o.entityId};
+    await db.transaction(() async {
+      for (final c in cards) {
+        if (waitingCards.contains(c.questionId)) continue;
+        await db.into(db.reviewCards).insertOnConflictUpdate(ReviewCardsCompanion.insert(
+              questionId: c.questionId,
+              state: Value(c.card.state),
+              due: Value(c.card.due),
+              stability: Value(c.card.stability),
+              difficulty: Value(c.card.difficulty),
+              reps: Value(c.card.reps),
+              lapses: Value(c.card.lapses),
+              lastReview: Value(c.card.lastReview),
+            ));
+      }
+      final remoteCardIds = {for (final c in cards) c.questionId};
+      for (final l in await db.select(db.reviewCards).get()) {
+        if (!remoteCardIds.contains(l.questionId) && !waitingCards.contains(l.questionId)) {
+          await (db.delete(db.reviewCards)..where((t) => t.questionId.equals(l.questionId))).go();
+        }
+      }
+      for (final id in marks) {
+        if (waitingMarks.contains(id)) continue;
+        await db.into(db.bookmarks).insertOnConflictUpdate(BookmarksCompanion.insert(questionId: id));
+      }
+      for (final l in await db.select(db.bookmarks).get()) {
+        if (!marks.contains(l.questionId) && !waitingMarks.contains(l.questionId)) {
+          await (db.delete(db.bookmarks)..where((t) => t.questionId.equals(l.questionId))).go();
+        }
+      }
+    });
+  }
+
   /// Send, then receive. Safe to call at any time and as often as needed.
   Future<SyncReport> sync() async {
     final report = await flush();
     if (report.transient) return report;
     try {
       await pull();
+      await pullReview();
     } catch (e) {
       if (isTransientError(e)) {
         report.transient = true;

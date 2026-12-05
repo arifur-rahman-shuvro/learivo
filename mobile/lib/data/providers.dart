@@ -4,6 +4,7 @@ import '../features/auth/auth_repository.dart';
 import 'db/app_database.dart';
 import 'attempts_repository.dart';
 import 'questions_repository.dart';
+import 'review_repository.dart';
 
 /// The signed-in user's own database file. Closed when the user signs out or changes.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -19,3 +20,6 @@ final questionsRepositoryProvider =
 
 final attemptsRepositoryProvider =
     Provider<AttemptsRepository>((ref) => AttemptsRepository(ref.watch(databaseProvider)));
+
+final reviewRepositoryProvider =
+    Provider<ReviewRepository>((ref) => ReviewRepository(ref.watch(databaseProvider)));

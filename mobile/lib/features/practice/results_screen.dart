@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/attempts_repository.dart';
 import '../../data/providers.dart';
 import '../../domain/grading.dart';
+import '../../sync/sync_controller.dart';
 
 String _correctText(SessionItem i) {
   final a = i.answerJson;
@@ -40,6 +41,17 @@ class ResultsScreen extends ConsumerStatefulWidget {
 
 class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   SessionView? _view;
+  bool _added = false;
+
+  Future<void> _addMistakes() async {
+    final ids = [
+      for (final i in _view!.items)
+        if ((i.verdict == Verdict.wrong || i.verdict == Verdict.partial) && i.row.questionId != null) i.row.questionId!
+    ];
+    await ref.read(reviewRepositoryProvider).addCards(ids);
+    ref.read(syncControllerProvider.notifier).kick();
+    if (mounted) setState(() => _added = true);
+  }
 
   @override
   void initState() {
@@ -78,7 +90,17 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done')),
+          child: Row(children: [
+            if (v.items.any((i) => i.verdict == Verdict.wrong || i.verdict == Verdict.partial))
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _addMistakes,
+                  child: Text(_added ? 'Added to review' : 'Add mistakes to review'),
+                ),
+              ),
+            if (v.items.any((i) => i.verdict == Verdict.wrong || i.verdict == Verdict.partial)) const SizedBox(width: 8),
+            Expanded(child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done'))),
+          ]),
         ),
       ),
     );

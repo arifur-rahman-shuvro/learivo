@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/practice/practice_screen.dart';
+import '../features/review/review_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/spike/pdf_spike_screen.dart';
 import '../features/study/study_screen.dart';
@@ -41,6 +42,7 @@ GoRouter buildRouter() => GoRouter(
                 builder: (context, state) => switch (s.path) {
                   '/study' => const StudyScreen(),
                   '/practice' => const PracticeScreen(),
+                  '/review' => const ReviewScreen(),
                   _ => SectionScreen(section: s),
                 },
               ),

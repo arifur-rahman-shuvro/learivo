@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
+import '../domain/scheduler.dart';
+
 /// A question as it is in the account.
 class RemoteQuestion {
   const RemoteQuestion({
@@ -176,5 +178,98 @@ class SupabaseAttemptsRemote implements AttemptsRemote {
     if (ids.isEmpty) return {};
     final rows = await client.from('questions').select('id').inFilter('id', ids);
     return {for (final r in rows) r['id'] as String};
+  }
+}
+
+/// A revision card as it is in the account.
+class RemoteCard {
+  const RemoteCard(this.questionId, this.card);
+  final String questionId;
+  final FsrsCard card;
+}
+
+/// Revision cards and bookmarks. All calls are safe to repeat.
+abstract class ReviewRemote {
+  Future<List<RemoteCard>> fetchCards();
+  Future<Set<String>> fetchBookmarks();
+  Future<void> addCards(List<String> questionIds);
+  Future<void> saveCard(String questionId, Map<String, dynamic> card);
+  Future<void> removeCard(String questionId);
+  Future<void> setBookmark(String questionId, bool on);
+}
+
+class SupabaseReviewRemote implements ReviewRemote {
+  SupabaseReviewRemote(this.client, this.userId);
+  final sb.SupabaseClient client;
+  final String userId;
+
+  @override
+  Future<List<RemoteCard>> fetchCards() async {
+    const page = 1000;
+    final out = <RemoteCard>[];
+    for (var from = 0;; from += page) {
+      final rows = await client
+          .from('review_cards')
+          .select('question_id, state, due, stability, difficulty, reps, lapses, last_review')
+          .order('question_id')
+          .range(from, from + page - 1);
+      for (final r in rows) {
+        out.add(RemoteCard(
+          r['question_id'] as String,
+          FsrsCard(
+            state: r['state'] as String,
+            due: DateTime.parse(r['due'] as String).toUtc(),
+            stability: (r['stability'] as num).toDouble(),
+            difficulty: (r['difficulty'] as num).toDouble(),
+            reps: (r['reps'] as num).toInt(),
+            lapses: (r['lapses'] as num).toInt(),
+            lastReview: r['last_review'] == null ? null : DateTime.parse(r['last_review'] as String).toUtc(),
+          ),
+        ));
+      }
+      if (rows.length < page) break;
+    }
+    return out;
+  }
+
+  @override
+  Future<Set<String>> fetchBookmarks() async {
+    const page = 1000;
+    final out = <String>{};
+    for (var from = 0;; from += page) {
+      final rows = await client.from('bookmarks').select('question_id').order('question_id').range(from, from + page - 1);
+      out.addAll(rows.map((r) => r['question_id'] as String));
+      if (rows.length < page) break;
+    }
+    return out;
+  }
+
+  @override
+  Future<void> addCards(List<String> questionIds) async {
+    await client.from('review_cards').upsert(
+          [for (final id in questionIds) {'user_id': userId, 'question_id': id}],
+          onConflict: 'user_id,question_id',
+          ignoreDuplicates: true,
+        );
+  }
+
+  @override
+  Future<void> saveCard(String questionId, Map<String, dynamic> card) async {
+    await client.from('review_cards').upsert({...card, 'user_id': userId, 'question_id': questionId}, onConflict: 'user_id,question_id');
+  }
+
+  @override
+  Future<void> removeCard(String questionId) async {
+    await client.from('review_cards').delete().eq('question_id', questionId);
+  }
+
+  @override
+  Future<void> setBookmark(String questionId, bool on) async {
+    if (on) {
+      await client.from('bookmarks').upsert({'user_id': userId, 'question_id': questionId},
+          onConflict: 'user_id,question_id', ignoreDuplicates: true);
+    } else {
+      await client.from('bookmarks').delete().eq('question_id', questionId);
+    }
   }
 }
