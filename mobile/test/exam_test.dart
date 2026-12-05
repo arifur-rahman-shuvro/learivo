@@ -93,11 +93,11 @@ void main() {
     expect(() => attempts.setMistakeReason(id, 0, 'lazy'), throwsArgumentError);
 
     await engine.sync();
-    expect(remote.items[id]![0]['mistake_reason'], 'mixed_up');
+    expect(remote.items[id]![0]!['mistake_reason'], 'mixed_up');
 
     await attempts.setMistakeReason(id, 0, null);
     await engine.sync();
-    expect(remote.items[id]![0]['mistake_reason'], isNull);
+    expect(remote.items[id]![0]!['mistake_reason'], isNull);
   });
 
   test('confidence can be cleared locally', () async {
