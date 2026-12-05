@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/data/cards_repository.dart';
 import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/providers.dart';
+import 'package:learivo/domain/scheduler.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
 import 'package:learivo/features/cards/flashcards_screen.dart';
 import 'package:learivo/features/cards/glossary_screen.dart';
