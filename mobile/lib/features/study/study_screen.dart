@@ -8,6 +8,8 @@ import '../../data/providers.dart';
 import '../../data/questions_repository.dart';
 import '../../domain/question_validation.dart';
 import '../../sync/sync_controller.dart';
+import '../library/library_screen.dart';
+import '../library/organise_sheet.dart';
 import '../notes/notes_screen.dart';
 import 'conflicts_screen.dart';
 import 'question_editor_screen.dart';
@@ -27,8 +29,104 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
   int _total = 0;
   bool _loading = true;
   bool _showArchived = false;
+  List<String>? _nodeIds; // a subject and everything below it
+  String? _nodeName;
+  bool _unclassified = false;
+  String? _tagId, _tagName;
+  String? _collId, _collName;
 
-  QuestionFilter get _filter => QuestionFilter(query: _search.text, status: _showArchived ? 'archived' : 'active');
+  bool get _filtered => _nodeIds != null || _unclassified || _tagId != null || _collId != null;
+
+  QuestionFilter get _filter => QuestionFilter(
+        query: _search.text,
+        status: _showArchived ? 'archived' : 'active',
+        nodeIds: _nodeIds,
+        unclassified: _unclassified,
+        tagId: _tagId,
+        collectionId: _collId,
+      );
+
+  /// Pick what to show: a subject (with its children), unclassified, a tag or a collection.
+  Future<void> _pickFilter() async {
+    final repo = ref.read(structureRepositoryProvider);
+    final nodes = await repo.nodes();
+    final tags = await repo.tags();
+    final colls = await repo.collections();
+    if (!mounted) return;
+    String path(TaxonomyNode n) {
+      final parts = [n.name];
+      var cur = n;
+      while (cur.parentId != null) {
+        final p = nodes.where((x) => x.id == cur.parentId).firstOrNull;
+        if (p == null) break;
+        parts.insert(0, p.name);
+        cur = p;
+      }
+      return parts.join(' > ');
+    }
+
+    final entries = <(String, String, Future<void> Function())>[];
+    for (final n in nodes) {
+      entries.add(('Subject', path(n), () async {
+        final ids = await repo.subtreeIds(n.id);
+        _resetFilter();
+        _nodeIds = ids;
+        _nodeName = path(n);
+      }));
+    }
+    entries.sort((a, b) => a.$2.compareTo(b.$2));
+    final pick = await showModalBottomSheet<(String, String, Future<void> Function())>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(shrinkWrap: true, children: [
+          ListTile(
+            title: const Text('Not in any subject'),
+            onTap: () => Navigator.pop(ctx, ('Subject', 'Not in any subject', () async {
+                  _resetFilter();
+                  _unclassified = true;
+                })),
+          ),
+          for (final e in entries) ListTile(title: Text(e.$2), subtitle: Text(e.$1), onTap: () => Navigator.pop(ctx, e)),
+          for (final t in tags)
+            ListTile(
+              title: Text(t.tag.name),
+              subtitle: const Text('Tag'),
+              onTap: () => Navigator.pop(ctx, ('Tag', t.tag.name, () async {
+                    _resetFilter();
+                    _tagId = t.tag.id;
+                    _tagName = t.tag.name;
+                  })),
+            ),
+          for (final c in colls)
+            ListTile(
+              title: Text(c.collection.name),
+              subtitle: const Text('Collection'),
+              onTap: () => Navigator.pop(ctx, ('Collection', c.collection.name, () async {
+                    _resetFilter();
+                    _collId = c.collection.id;
+                    _collName = c.collection.name;
+                  })),
+            ),
+        ]),
+      ),
+    );
+    if (pick == null) return;
+    await pick.$3();
+    await _reload();
+  }
+
+  void _resetFilter() {
+    _nodeIds = null;
+    _nodeName = null;
+    _unclassified = false;
+    _tagId = _tagName = _collId = _collName = null;
+  }
+
+  void _clearFilter() {
+    _resetFilter();
+    _reload();
+  }
 
   @override
   void initState() {
@@ -102,6 +200,15 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
       appBar: AppBar(
         title: const Text('Study'),
         actions: [
+          IconButton(
+            tooltip: 'Organise subjects, tags and collections',
+            icon: const Icon(Icons.folder_outlined),
+            onPressed: () async {
+              await Navigator.of(context, rootNavigator: true)
+                  .push<void>(MaterialPageRoute(builder: (_) => const LibraryScreen()));
+              await _reload();
+            },
+          ),
           if (label != null)
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -144,6 +251,15 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
             child: Row(
               children: [
                 Expanded(child: Text('$_total question${_total == 1 ? '' : 's'}', style: text.bodySmall)),
+                if (_filtered)
+                  InputChip(
+                    key: const ValueKey('filter-chip'),
+                    label: Text(_unclassified ? 'Not in any subject' : (_nodeName ?? _tagName ?? _collName ?? '')),
+                    onDeleted: _clearFilter,
+                  )
+                else
+                  ActionChip(key: const ValueKey('filter-pick'), avatar: const Icon(Icons.filter_list, size: 18), label: const Text('Filter'), onPressed: _pickFilter),
+                const SizedBox(width: 8),
                 FilterChip(
                   label: const Text('Archived'),
                   selected: _showArchived,
@@ -214,6 +330,9 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                 await Navigator.of(context, rootNavigator: true).push<void>(
                     MaterialPageRoute(builder: (_) => NoteEditorScreen(questionId: q.id)));
                 ref.read(syncControllerProvider.notifier).kick();
+              } else if (v == 'organise') {
+                await showOrganiseSheet(context, q.id);
+                await _reload();
               } else if (v == 'bookmark') {
                 final review = ref.read(reviewRepositoryProvider);
                 final on = !(await review.bookmarks()).contains(q.id);
@@ -226,6 +345,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
               const PopupMenuItem(value: 'review', child: Text('Add to review')),
               const PopupMenuItem(value: 'bookmark', child: Text('Bookmark')),
               const PopupMenuItem(value: 'note', child: Text('Note')),
+              const PopupMenuItem(value: 'organise', child: Text('Subject, tags, collections')),
               PopupMenuItem(value: 'archive', child: Text(q.status == 'archived' ? 'Restore' : 'Archive')),
               const PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],

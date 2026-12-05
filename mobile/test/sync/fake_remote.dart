@@ -4,7 +4,13 @@ import 'package:learivo/domain/scheduler.dart';
 import 'package:learivo/sync/questions_remote.dart';
 
 /// An in-memory account that behaves like the database: version goes up on every update.
-class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, WorkspaceRemote {
+class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, WorkspaceRemote, StructureRemote {
+  final nodes = <String, Map<String, dynamic>>{};
+  final tagNames = <String, String>{};
+  final collNames = <String, ({String name, int position})>{};
+  final tagLinks = <String>{}; // 'question:tag'
+  final collLinks = <String>{}; // 'collection:question'
+  final nodeOf = <String, String?>{};
   final notes = <String, RemoteNote>{};
   int? dailyGoal;
   final cards = <String, RemoteCard>{};
@@ -73,6 +79,7 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, Works
     _check();
     inserts++;
     put(id, stem: columns['stem'] as String, explanation: columns['explanation'] as String? ?? '', difficulty: columns['difficulty'] as int? ?? 3);
+    if (columns['taxonomy_node_id'] != null) await classify(id, columns['taxonomy_node_id'] as String);
   }
 
   @override
@@ -239,5 +246,109 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, Works
   Future<void> setDailyGoal(int n) async {
     _check();
     dailyGoal = n;
+  }
+
+  @override
+  Future<RemoteStructure> fetchStructure() async {
+    _check();
+    return RemoteStructure(
+      nodes: [
+        for (final n in nodes.values)
+          RemoteNode(
+              id: n['id'] as String,
+              parentId: n['parent_id'] as String?,
+              kind: n['kind'] as String,
+              name: n['name'] as String,
+              position: n['position'] as int,
+              color: null)
+      ],
+      tags: Map.of(tagNames),
+      collections: [for (final e in collNames.entries) (id: e.key, name: e.value.name, position: e.value.position)],
+      tagLinks: [
+        for (final l in tagLinks) (questionId: l.split(':')[0], tagId: l.split(':')[1])
+      ],
+      collectionLinks: [
+        for (final l in collLinks) (collectionId: l.split(':')[0], questionId: l.split(':')[1], position: 0)
+      ],
+    );
+  }
+
+  @override
+  Future<void> saveNode(Map<String, dynamic> node) async {
+    _check();
+    final parent = node['parent_id'] as String?;
+    if (parent != null && !nodes.containsKey(parent)) throw Exception('23503 foreign key violation');
+    nodes[node['id'] as String] = node;
+  }
+
+  @override
+  Future<void> deleteNode(String id) async {
+    _check();
+    nodes.remove(id);
+    nodes.removeWhere((_, n) => n['parent_id'] == id);
+  }
+
+  @override
+  Future<void> classify(String questionId, String? nodeId) async {
+    _check();
+    if (!rows.containsKey(questionId)) throw Exception('23503 foreign key violation');
+    nodeOf[questionId] = nodeId;
+    final o = rows[questionId]!;
+    rows[questionId] = RemoteQuestion(
+      id: o.id, qtype: o.qtype, stem: o.stem, explanation: o.explanation, answerSpec: o.answerSpec,
+      difficulty: o.difficulty, taxonomyNodeId: nodeId, source: o.source, status: o.status,
+      version: o.version, contentHash: o.contentHash, createdAt: o.createdAt, updatedAt: o.updatedAt,
+    );
+  }
+
+  @override
+  Future<void> saveTag(String id, String name) async {
+    _check();
+    if (tagNames.entries.any((e) => e.key != id && e.value.toLowerCase() == name.toLowerCase())) {
+      throw Exception('23505 duplicate key value');
+    }
+    tagNames[id] = name;
+  }
+
+  @override
+  Future<void> deleteTag(String id) async {
+    _check();
+    tagNames.remove(id);
+    tagLinks.removeWhere((l) => l.endsWith(':$id'));
+  }
+
+  @override
+  Future<void> setTagLink(String questionId, String tagId, bool on) async {
+    _check();
+    if (!on) {
+      tagLinks.remove('$questionId:$tagId');
+      return;
+    }
+    if (!rows.containsKey(questionId) || !tagNames.containsKey(tagId)) throw Exception('23503 foreign key violation');
+    tagLinks.add('$questionId:$tagId');
+  }
+
+  @override
+  Future<void> saveCollection(String id, String name, int position) async {
+    _check();
+    collNames[id] = (name: name, position: position);
+  }
+
+  @override
+  Future<void> deleteCollection(String id) async {
+    _check();
+    collNames.remove(id);
+    collLinks.removeWhere((l) => l.startsWith('$id:'));
+  }
+
+  @override
+  Future<void> setCollectionLink(String collectionId, String questionId, bool on, int position) async {
+    _check();
+    if (!on) {
+      collLinks.remove('$collectionId:$questionId');
+      return;
+    }
+    if (!rows.containsKey(questionId) || !collNames.containsKey(collectionId)) throw Exception('23503 foreign key violation');
+    collLinks.add('$collectionId:$questionId');
   }
 }

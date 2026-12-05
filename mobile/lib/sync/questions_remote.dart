@@ -346,3 +346,149 @@ class SupabaseWorkspaceRemote implements WorkspaceRemote {
     await client.from('user_preferences').update({'daily_goal': n}).eq('user_id', userId);
   }
 }
+
+class RemoteNode {
+  const RemoteNode({required this.id, required this.parentId, required this.kind, required this.name, required this.position, required this.color});
+  final String id, kind, name;
+  final String? parentId, color;
+  final int position;
+}
+
+/// Everything fetched from the account's structure tables.
+class RemoteStructure {
+  const RemoteStructure({
+    required this.nodes,
+    required this.tags,
+    required this.collections,
+    required this.tagLinks,
+    required this.collectionLinks,
+  });
+  final List<RemoteNode> nodes;
+  final Map<String, String> tags; // id -> name
+  final List<({String id, String name, int position})> collections;
+  final List<({String questionId, String tagId})> tagLinks;
+  final List<({String collectionId, String questionId, int position})> collectionLinks;
+}
+
+/// Subjects, tags, collections and their links. All calls are safe to repeat.
+abstract class StructureRemote {
+  Future<RemoteStructure> fetchStructure();
+  Future<void> saveNode(Map<String, dynamic> node);
+  Future<void> deleteNode(String id);
+  Future<void> classify(String questionId, String? nodeId);
+  Future<void> saveTag(String id, String name);
+  Future<void> deleteTag(String id);
+  Future<void> setTagLink(String questionId, String tagId, bool on);
+  Future<void> saveCollection(String id, String name, int position);
+  Future<void> deleteCollection(String id);
+  Future<void> setCollectionLink(String collectionId, String questionId, bool on, int position);
+}
+
+class SupabaseStructureRemote implements StructureRemote {
+  SupabaseStructureRemote(this.client, this.userId);
+  final sb.SupabaseClient client;
+  final String userId;
+
+  Future<List<Map<String, dynamic>>> _all(String table, String columns, String order) async {
+    const page = 1000;
+    final out = <Map<String, dynamic>>[];
+    for (var from = 0;; from += page) {
+      final rows = await client.from(table).select(columns).order(order).range(from, from + page - 1);
+      out.addAll(rows.map((r) => Map<String, dynamic>.from(r)));
+      if (rows.length < page) return out;
+    }
+  }
+
+  @override
+  Future<RemoteStructure> fetchStructure() async {
+    final nodes = await _all('taxonomy_nodes', 'id, parent_id, kind, name, position, color', 'id');
+    final tags = await _all('tags', 'id, name', 'id');
+    final colls = await _all('collections', 'id, name, position', 'id');
+    final tagLinks = await _all('question_tags', 'question_id, tag_id', 'question_id');
+    final collLinks = await _all('collection_questions', 'collection_id, question_id, position', 'question_id');
+    return RemoteStructure(
+      nodes: [
+        for (final r in nodes)
+          RemoteNode(
+            id: r['id'] as String,
+            parentId: r['parent_id'] as String?,
+            kind: r['kind'] as String,
+            name: r['name'] as String,
+            position: (r['position'] as num?)?.toInt() ?? 0,
+            color: r['color'] as String?,
+          )
+      ],
+      tags: {for (final r in tags) r['id'] as String: r['name'] as String},
+      collections: [
+        for (final r in colls) (id: r['id'] as String, name: r['name'] as String, position: (r['position'] as num?)?.toInt() ?? 0)
+      ],
+      tagLinks: [for (final r in tagLinks) (questionId: r['question_id'] as String, tagId: r['tag_id'] as String)],
+      collectionLinks: [
+        for (final r in collLinks)
+          (
+            collectionId: r['collection_id'] as String,
+            questionId: r['question_id'] as String,
+            position: (r['position'] as num?)?.toInt() ?? 0
+          )
+      ],
+    );
+  }
+
+  @override
+  Future<void> saveNode(Map<String, dynamic> node) async {
+    await client.from('taxonomy_nodes').upsert({...node, 'user_id': userId}, onConflict: 'id');
+  }
+
+  @override
+  Future<void> deleteNode(String id) async {
+    await client.from('taxonomy_nodes').delete().eq('id', id);
+  }
+
+  @override
+  Future<void> classify(String questionId, String? nodeId) async {
+    await client.from('questions').update({'taxonomy_node_id': nodeId}).eq('id', questionId);
+  }
+
+  @override
+  Future<void> saveTag(String id, String name) async {
+    await client.from('tags').upsert({'id': id, 'user_id': userId, 'name': name}, onConflict: 'id');
+  }
+
+  @override
+  Future<void> deleteTag(String id) async {
+    await client.from('tags').delete().eq('id', id);
+  }
+
+  @override
+  Future<void> setTagLink(String questionId, String tagId, bool on) async {
+    if (on) {
+      await client.from('question_tags').upsert({'question_id': questionId, 'tag_id': tagId, 'user_id': userId},
+          onConflict: 'question_id,tag_id', ignoreDuplicates: true);
+    } else {
+      await client.from('question_tags').delete().eq('question_id', questionId).eq('tag_id', tagId);
+    }
+  }
+
+  @override
+  Future<void> saveCollection(String id, String name, int position) async {
+    await client
+        .from('collections')
+        .upsert({'id': id, 'user_id': userId, 'name': name, 'position': position}, onConflict: 'id');
+  }
+
+  @override
+  Future<void> deleteCollection(String id) async {
+    await client.from('collections').delete().eq('id', id);
+  }
+
+  @override
+  Future<void> setCollectionLink(String collectionId, String questionId, bool on, int position) async {
+    if (on) {
+      await client.from('collection_questions').upsert(
+          {'collection_id': collectionId, 'question_id': questionId, 'user_id': userId, 'position': position},
+          onConflict: 'collection_id,question_id', ignoreDuplicates: true);
+    } else {
+      await client.from('collection_questions').delete().eq('collection_id', collectionId).eq('question_id', questionId);
+    }
+  }
+}

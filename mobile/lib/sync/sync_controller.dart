@@ -34,13 +34,19 @@ final workspaceRemoteProvider = Provider<WorkspaceRemote>((ref) {
   return SupabaseWorkspaceRemote(Supabase.instance.client, uid);
 });
 
+final structureRemoteProvider = Provider<StructureRemote>((ref) {
+  final uid = ref.watch(userIdProvider).value;
+  if (uid == null) throw StateError('No signed-in user');
+  return SupabaseStructureRemote(Supabase.instance.client, uid);
+});
+
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final questions = ref.watch(questionsRemoteProvider);
   // A remote that does both jobs (used in tests) is taken as it is.
   final attempts = questions is AttemptsRemote ? questions as AttemptsRemote : ref.watch(attemptsRemoteProvider);
   final review = questions is ReviewRemote ? questions as ReviewRemote : ref.watch(reviewRemoteProvider);
   final workspace = questions is WorkspaceRemote ? questions as WorkspaceRemote : ref.watch(workspaceRemoteProvider);
-  return SyncEngine(ref.watch(databaseProvider), questions, attempts: attempts, review: review, workspace: workspace);
+  return SyncEngine(ref.watch(databaseProvider), questions, attempts: attempts, review: review, workspace: workspace, structure: questions is StructureRemote ? questions as StructureRemote : ref.watch(structureRemoteProvider));
 });
 
 class SyncStatus {

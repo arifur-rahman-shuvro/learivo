@@ -36,9 +36,23 @@ class QuestionDraft {
 }
 
 class QuestionFilter {
-  const QuestionFilter({this.query = '', this.taxonomyNodeId, this.difficulty, this.status = 'active'});
+  const QuestionFilter({
+    this.query = '',
+    this.taxonomyNodeId,
+    this.nodeIds,
+    this.unclassified = false,
+    this.tagId,
+    this.collectionId,
+    this.difficulty,
+    this.status = 'active',
+  });
   final String query;
   final String? taxonomyNodeId;
+
+  /// A subject and everything below it.
+  final List<String>? nodeIds;
+  final bool unclassified;
+  final String? tagId, collectionId;
   final int? difficulty;
   final String status;
 }
@@ -65,6 +79,20 @@ class QuestionsRepository {
       cond = cond & (t.stem.like(pattern, escapeChar: r'\') | t.explanation.like(pattern, escapeChar: r'\'));
     }
     if (f.taxonomyNodeId != null) cond = cond & t.taxonomyNodeId.equals(f.taxonomyNodeId!);
+    if (f.nodeIds != null) cond = cond & t.taxonomyNodeId.isIn(f.nodeIds!);
+    if (f.unclassified) cond = cond & t.taxonomyNodeId.isNull();
+    if (f.tagId != null) {
+      final links = db.selectOnly(db.questionTags)
+        ..addColumns([db.questionTags.questionId])
+        ..where(db.questionTags.tagId.equals(f.tagId!));
+      cond = cond & t.id.isInQuery(links);
+    }
+    if (f.collectionId != null) {
+      final links = db.selectOnly(db.collectionQuestions)
+        ..addColumns([db.collectionQuestions.questionId])
+        ..where(db.collectionQuestions.collectionId.equals(f.collectionId!));
+      cond = cond & t.id.isInQuery(links);
+    }
     if (f.difficulty != null) cond = cond & t.difficulty.equals(f.difficulty!);
     return cond;
   }
@@ -168,7 +196,16 @@ class QuestionsRepository {
       // The account removes its cards and bookmarks with the question; do the same here.
       await (db.delete(db.reviewCards)..where((t) => t.questionId.equals(id))).go();
       await (db.delete(db.bookmarks)..where((t) => t.questionId.equals(id))).go();
-      await (db.delete(db.outbox)..where((t) => t.entityId.equals(id) & t.entity.isIn(['card', 'bookmark']))).go();
+      await (db.delete(db.outbox)..where((t) => t.entityId.equals(id) & t.entity.isIn(['card', 'bookmark', 'qnode']))).go();
+      // Its tag and collection links go with it (the account does the same).
+      for (final l in await (db.select(db.questionTags)..where((t) => t.questionId.equals(id))).get()) {
+        await (db.delete(db.outbox)..where((t) => t.entity.equals('qtag') & t.entityId.equals('$id:${l.tagId}'))).go();
+      }
+      for (final l in await (db.select(db.collectionQuestions)..where((t) => t.questionId.equals(id))).get()) {
+        await (db.delete(db.outbox)..where((t) => t.entity.equals('qcoll') & t.entityId.equals('${l.collectionId}:$id'))).go();
+      }
+      await (db.delete(db.questionTags)..where((t) => t.questionId.equals(id))).go();
+      await (db.delete(db.collectionQuestions)..where((t) => t.questionId.equals(id))).go();
       await _queue('question', id, 'delete', {'id': id, 'baseVersion': old.version}, now);
     });
   }

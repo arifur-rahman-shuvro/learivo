@@ -55,16 +55,18 @@ class SyncReport {
 /// Rules are the web app's: ids made on the device, create is checked before it is sent,
 /// an edit that started from an older version is merged field by field or held for the student.
 class SyncEngine {
-  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, WorkspaceRemote? workspace, DateTime Function()? now})
+  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, WorkspaceRemote? workspace, StructureRemote? structure, DateTime Function()? now})
       : attempts = attempts ?? (remote is AttemptsRemote ? remote as AttemptsRemote : null),
         review = review ?? (remote is ReviewRemote ? remote as ReviewRemote : null),
         workspace = workspace ?? (remote is WorkspaceRemote ? remote as WorkspaceRemote : null),
+        structure = structure ?? (remote is StructureRemote ? remote as StructureRemote : null),
         _now = now ?? DateTime.now;
   final AppDatabase db;
   final QuestionsRemote remote;
   final AttemptsRemote? attempts;
   final ReviewRemote? review;
   final WorkspaceRemote? workspace;
+  final StructureRemote? structure;
   final DateTime Function() _now;
 
   static const maxAttempts = 5;
@@ -96,7 +98,8 @@ class SyncEngine {
 
   Future<SyncReport> flush() async {
     final report = SyncReport();
-    final rows = await (db.select(db.outbox)..orderBy([(t) => OrderingTerm.asc(t.seq)])).get();
+    final rows = (await (db.select(db.outbox)..orderBy([(t) => OrderingTerm.asc(t.seq)])).get())
+      ..sort(_byPriority);
     for (final row in rows) {
       if (row.attempts >= maxAttempts) {
         report.failed++;
@@ -116,6 +119,27 @@ class SyncEngine {
       }
     }
     return report;
+  }
+
+  /// Subjects, tags and collections go first (parents before children), so questions and links
+  /// never point at something the account does not have yet; links go last.
+  static int _byPriority(OutboxData a, OutboxData b) {
+    int rank(OutboxData o) => switch (o.entity) {
+          'node' || 'tag' || 'collection' => 0,
+          'qtag' || 'qcoll' || 'qnode' => 2,
+          _ => 1,
+        };
+    int depth(OutboxData o) {
+      if (o.entity != 'node') return 0;
+      if (o.op == 'node_delete') return -1;
+      final kind = (jsonDecode(o.payload) as Map<String, dynamic>)['kind'] as String;
+      return nodeKinds.indexOf(kind);
+    }
+
+    final byRank = rank(a).compareTo(rank(b));
+    if (byRank != 0) return byRank;
+    final byDepth = depth(a).compareTo(depth(b));
+    return byDepth != 0 ? byDepth : a.seq.compareTo(b.seq);
   }
 
   Map<String, dynamic> _columns(Map<String, dynamic> f) => {
@@ -190,6 +214,25 @@ class SyncEngine {
         await _sendAttempt(id, p);
       case 'reason_set':
         await (attempts ?? (throw StateError('Sessions cannot be sent: no connection to the account'))).setMistakeReason(p['attempt_id'] as String, (p['position'] as num).toInt(), p['mistake_reason'] as String?);
+      case 'node_save':
+        await _skipIfQuestionGone(() => _structure.saveNode(p));
+      case 'node_delete':
+        await _structure.deleteNode(id);
+      case 'classify':
+        await _skipIfQuestionGone(() => _structure.classify(p['question_id'] as String, p['taxonomy_node_id'] as String?));
+      case 'tag_save':
+        await _structure.saveTag(id, p['name'] as String);
+      case 'tag_delete':
+        await _structure.deleteTag(id);
+      case 'qtag_set':
+        await _skipIfQuestionGone(() => _structure.setTagLink(p['question_id'] as String, p['tag_id'] as String, p['on'] as bool));
+      case 'coll_save':
+        await _structure.saveCollection(id, p['name'] as String, (p['position'] as num).toInt());
+      case 'coll_delete':
+        await _structure.deleteCollection(id);
+      case 'qcoll_set':
+        await _skipIfQuestionGone(() => _structure.setCollectionLink(p['collection_id'] as String,
+            p['question_id'] as String, p['on'] as bool, (p['position'] as num).toInt()));
       case 'card_add':
         await _skipIfQuestionGone(() => _review.addCards([id]));
       case 'card_save':
@@ -213,6 +256,12 @@ class SyncEngine {
   ReviewRemote get _review {
     final r = review;
     if (r == null) throw StateError('Review changes cannot be sent: no connection to the account');
+    return r;
+  }
+
+  StructureRemote get _structure {
+    final r = structure;
+    if (r == null) throw StateError('Subjects and tags cannot be sent: no connection to the account');
     return r;
   }
 
@@ -384,6 +433,86 @@ class SyncEngine {
     });
   }
 
+  /// Brings subjects, tags, collections and their links down, except items with a change waiting.
+  Future<void> pullStructure() async {
+    final r = structure;
+    if (r == null) return;
+    final remoteData = await r.fetchStructure();
+    final waiting = await db.select(db.outbox).get();
+    Set<String> ids(String entity) => {for (final o in waiting) if (o.entity == entity) o.entityId};
+    final wNodes = ids('node'), wTags = ids('tag'), wColls = ids('collection');
+    final wTagLinks = ids('qtag'), wCollLinks = ids('qcoll'), wClassify = ids('qnode');
+    await db.transaction(() async {
+      for (final n in remoteData.nodes) {
+        if (wNodes.contains(n.id)) continue;
+        await db.into(db.taxonomyNodes).insertOnConflictUpdate(TaxonomyNodesCompanion.insert(
+            id: n.id, kind: n.kind, name: n.name, parentId: Value(n.parentId), position: Value(n.position), color: Value(n.color)));
+      }
+      final nodeIds = {for (final n in remoteData.nodes) n.id};
+      for (final l in await db.select(db.taxonomyNodes).get()) {
+        if (!nodeIds.contains(l.id) && !wNodes.contains(l.id)) {
+          await (db.delete(db.taxonomyNodes)..where((t) => t.id.equals(l.id))).go();
+        }
+      }
+      for (final e in remoteData.tags.entries) {
+        if (wTags.contains(e.key)) continue;
+        await db.into(db.tags).insertOnConflictUpdate(TagsCompanion.insert(id: e.key, name: e.value));
+      }
+      for (final l in await db.select(db.tags).get()) {
+        if (!remoteData.tags.containsKey(l.id) && !wTags.contains(l.id)) {
+          await (db.delete(db.tags)..where((t) => t.id.equals(l.id))).go();
+        }
+      }
+      for (final c in remoteData.collections) {
+        if (wColls.contains(c.id)) continue;
+        await db.into(db.collections).insertOnConflictUpdate(
+            CollectionsCompanion.insert(id: c.id, name: c.name, position: Value(c.position)));
+      }
+      final collIds = {for (final c in remoteData.collections) c.id};
+      for (final l in await db.select(db.collections).get()) {
+        if (!collIds.contains(l.id) && !wColls.contains(l.id)) {
+          await (db.delete(db.collections)..where((t) => t.id.equals(l.id))).go();
+        }
+      }
+      // Links
+      final remoteTagPairs = {for (final l in remoteData.tagLinks) '${l.questionId}:${l.tagId}'};
+      for (final l in remoteData.tagLinks) {
+        if (wTagLinks.contains('${l.questionId}:${l.tagId}')) continue;
+        await db.into(db.questionTags).insertOnConflictUpdate(
+            QuestionTagsCompanion.insert(questionId: l.questionId, tagId: l.tagId));
+      }
+      for (final l in await db.select(db.questionTags).get()) {
+        final key = '${l.questionId}:${l.tagId}';
+        if (!remoteTagPairs.contains(key) && !wTagLinks.contains(key)) {
+          await (db.delete(db.questionTags)..where((t) => t.questionId.equals(l.questionId) & t.tagId.equals(l.tagId))).go();
+        }
+      }
+      final remoteCollPairs = {for (final l in remoteData.collectionLinks) '${l.collectionId}:${l.questionId}'};
+      for (final l in remoteData.collectionLinks) {
+        if (wCollLinks.contains('${l.collectionId}:${l.questionId}')) continue;
+        await db.into(db.collectionQuestions).insertOnConflictUpdate(CollectionQuestionsCompanion.insert(
+            collectionId: l.collectionId, questionId: l.questionId, position: Value(l.position)));
+      }
+      for (final l in await db.select(db.collectionQuestions).get()) {
+        final key = '${l.collectionId}:${l.questionId}';
+        if (!remoteCollPairs.contains(key) && !wCollLinks.contains(key)) {
+          await (db.delete(db.collectionQuestions)
+                ..where((t) => t.collectionId.equals(l.collectionId) & t.questionId.equals(l.questionId)))
+              .go();
+        }
+      }
+      // A question keeps the subject chosen here until that change has been sent.
+      if (wClassify.isNotEmpty) {
+        // pull() has already written the account's subject; put back the waiting ones.
+        for (final o in waiting.where((o) => o.entity == 'qnode')) {
+          final pl = jsonDecode(o.payload) as Map<String, dynamic>;
+          await (db.update(db.questions)..where((t) => t.id.equals(o.entityId)))
+              .write(QuestionsCompanion(taxonomyNodeId: Value(pl['taxonomy_node_id'] as String?)));
+        }
+      }
+    });
+  }
+
   /// Brings notes and the daily goal down, except ones with a change still waiting.
   Future<void> pullWorkspace() async {
     final w = workspace;
@@ -428,6 +557,7 @@ class SyncEngine {
       await pull();
       await pullReview();
       await pullWorkspace();
+      await pullStructure();
     } catch (e) {
       if (isTransientError(e)) {
         report.transient = true;
