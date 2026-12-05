@@ -8,6 +8,7 @@ import '../../data/providers.dart';
 import '../../domain/grading.dart';
 import 'response_input.dart';
 import 'results_screen.dart';
+import '../cards/glossary_text.dart';
 
 /// Answers a session one question at a time. Every change is saved at once.
 class PlayerScreen extends ConsumerStatefulWidget {
@@ -274,7 +275,7 @@ class _Feedback extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
-            if (item.explanation.isNotEmpty) ...[const SizedBox(height: 8), Text(item.explanation)],
+            if (item.explanation.isNotEmpty) ...[const SizedBox(height: 8), GlossaryText(item.explanation)],
           ]),
         ),
       ),

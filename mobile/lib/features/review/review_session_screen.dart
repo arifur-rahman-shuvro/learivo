@@ -7,6 +7,7 @@ import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/review_repository.dart';
 import '../../domain/scheduler.dart';
+import '../cards/glossary_text.dart';
 
 String correctAnswerText(Map<String, dynamic> answer) {
   if (answer['options'] is List) {
@@ -98,7 +99,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
         const SizedBox(height: 16),
         if (_shown) ...[
           Text(correctAnswerText(Map<String, dynamic>.from(jsonDecode(q.answerSpec) as Map))),
-          if ((q.explanation ?? '').isNotEmpty) ...[const SizedBox(height: 12), Text(q.explanation!)],
+          if ((q.explanation ?? '').isNotEmpty) ...[const SizedBox(height: 12), GlossaryText(q.explanation!)],
         ],
       ]),
       bottomNavigationBar: SafeArea(

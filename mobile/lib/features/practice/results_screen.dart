@@ -5,6 +5,7 @@ import '../../data/attempts_repository.dart';
 import '../../data/providers.dart';
 import '../../domain/grading.dart';
 import '../../sync/sync_controller.dart';
+import '../cards/glossary_text.dart';
 
 String _correctText(SessionItem i) {
   final a = i.answerJson;
@@ -143,7 +144,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
         Text('Your answer: ${_givenText(item)}'),
         const SizedBox(height: 4),
         Text('Correct answer: ${_correctText(item)}'),
-        if (item.explanation.isNotEmpty) ...[const SizedBox(height: 8), Text(item.explanation)],
+        if (item.explanation.isNotEmpty) ...[const SizedBox(height: 8), GlossaryText(item.explanation)],
         if (verdict == Verdict.wrong || verdict == Verdict.partial) ...[
           const SizedBox(height: 12),
           const Text('Why did you miss it?'),
