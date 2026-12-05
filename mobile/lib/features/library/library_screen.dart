@@ -35,7 +35,7 @@ Future<String?> askName(BuildContext context, String title, {String initial = ''
         FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('Save')),
       ],
     ),
-  ).whenComplete(c.dispose);
+  );
 }
 
 Future<bool> confirm(BuildContext context, String title, String body) async =>

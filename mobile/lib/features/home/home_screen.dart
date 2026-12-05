@@ -73,7 +73,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
     );
-    c.dispose();
     if (n == null) return;
     await ref.read(workspaceRepositoryProvider).setDailyGoal(n);
     ref.read(syncControllerProvider.notifier).kick();
