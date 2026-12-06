@@ -72,6 +72,22 @@ class PracticePicker {
 
   Future<Set<String>> _bookmarks() async => {for (final b in await db.select(db.bookmarks).get()) b.questionId};
 
+  /// The subject or chapter a Progress label like "Maths › Algebra" stands for, if it still exists.
+  Future<String?> nodeForLabel(String label) async {
+    final nodes = await _nodes();
+    final byId = {for (final n in nodes) n.id: n};
+    for (final n in nodes) {
+      final parts = <String>[];
+      TaxonomyNode? cur = n;
+      while (cur != null) {
+        parts.insert(0, cur.name);
+        cur = cur.parentId == null ? null : byId[cur.parentId];
+      }
+      if (parts.join(' › ') == label) return n.id;
+    }
+    return null;
+  }
+
   // ---------- pools ----------
 
   Future<List<TaxonomyNode>> _nodes() => db.select(db.taxonomyNodes).get();

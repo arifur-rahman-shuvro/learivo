@@ -142,4 +142,12 @@ void main() {
     expect((await attempts.get(id!))!.items.map((i) => i.row.questionId), [qa]);
     expect(await attempts.start(const PracticeSetup(filter: 'incorrect')), isNull);
   });
+
+  test('a Progress label finds its chapter, and a renamed one finds nothing', () async {
+    final math = await structure.addNode(null, 'Maths');
+    final algebra = await structure.addNode(math, 'Algebra');
+    expect(await picker.nodeForLabel('Maths › Algebra'), algebra);
+    expect(await picker.nodeForLabel('Maths'), math);
+    expect(await picker.nodeForLabel('Maths › Geometry'), isNull);
+  });
 }

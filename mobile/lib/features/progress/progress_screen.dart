@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/attempts_repository.dart';
 import '../../data/providers.dart';
+import '../practice/player_screen.dart';
 import '../../data/stats_repository.dart';
 import '../../domain/insights.dart';
 import '../../domain/streak.dart';
@@ -33,6 +35,30 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   Future<void> _load() async {
     final d = await ref.read(statsRepositoryProvider).load();
     if (mounted) setState(() => _data = d);
+  }
+
+  /// Starts a 10 question session on a weak chapter, favouring the ones missed before.
+  Future<void> _practise(String label) async {
+    final picker = ref.read(practicePickerProvider);
+    final node = await picker.nodeForLabel(label);
+    final messenger = ScaffoldMessenger.of(context);
+    if (node == null) {
+      messenger.showSnackBar(const SnackBar(content: Text('That chapter was renamed or removed.')));
+      return;
+    }
+    final repo = ref.read(attemptsRepositoryProvider);
+    var id = await repo.start(PracticeSetup(nodeId: node, filter: 'incorrect', title: 'Practise $label'));
+    // Nothing missed there any more (or only older sessions are known): use the whole chapter.
+    id ??= await repo.start(PracticeSetup(nodeId: node, title: 'Practise $label'));
+    if (id == null) {
+      messenger.showSnackBar(const SnackBar(content: Text('No questions in that chapter.')));
+      return;
+    }
+    if (!mounted) return;
+    final attemptId = id;
+    await Navigator.of(context, rootNavigator: true)
+        .push<void>(MaterialPageRoute(builder: (_) => PlayerScreen(attemptId: attemptId)));
+    await _load();
   }
 
   @override
@@ -122,7 +148,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       ]),
       if (weak.isNotEmpty)
         _Section('Needs work (chapters under 70%)', [
-          for (final a in weak) _BarRow(label: a.name, value: a.accuracy, trailing: '${percent(a.accuracy)} · ${a.total}'),
+          for (final a in weak) ...[
+            _BarRow(label: a.name, value: a.accuracy, trailing: '${percent(a.accuracy)} · ${a.total}'),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: ValueKey('practise-${a.name}'),
+                onPressed: () => _practise(a.name),
+                icon: const Icon(Icons.play_arrow),
+                label: Text('Practise ${a.name}', overflow: TextOverflow.ellipsis),
+              ),
+            ),
+          ],
         ]),
       if (reasons.missed > 0)
         _Section('Why you miss questions', [
