@@ -80,12 +80,14 @@ void main() {
 
   testWidgets('sharing with no questions says so; with questions sends a named file', (tester) async {
     await tester.pumpWidget(app());
-    await tester.scrollUntilVisible(find.text('Share JSON file'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Share JSON file'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Share JSON file'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView), const Offset(0, -2000));
     await tester.pumpAndSettle();
+    debugPrint('TEXTS: ${[for (final t in tester.widgetList<Text>(find.byType(Text, skipOffstage: false))) t.data ?? t.textSpan?.toPlainText()]}');
     expect(find.text('There are no questions to export.', skipOffstage: false), findsOneWidget);
     expect(files.shared, isEmpty);
 
