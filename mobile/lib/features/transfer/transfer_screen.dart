@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/file_gateway.dart';
 import '../../data/providers.dart';
 import '../../domain/import_export.dart';
 import '../../sync/sync_controller.dart';
@@ -46,6 +47,39 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
       _report = null;
       _message = null;
     });
+  }
+
+  Future<void> _pickFile() async {
+    try {
+      final f = await ref.read(fileGatewayProvider).pickText();
+      if (f == null || !mounted) return;
+      final lower = f.name.toLowerCase();
+      setState(() {
+        _text.text = f.text;
+        _format = lower.endsWith('.csv') ? 'csv' : lower.endsWith('.json') ? 'json' : _guess(f.text);
+        _report = null;
+        _message = 'Loaded ${f.name}. Check the questions next.';
+      });
+    } on FormatException catch (e) {
+      if (mounted) setState(() => _message = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _message = 'The file could not be opened. Try another file.');
+    }
+  }
+
+  Future<void> _share(String format) async {
+    final qs = await ref.read(importExportRepositoryProvider).exportable();
+    if (qs.isEmpty) {
+      setState(() => _message = 'There are no questions to export.');
+      return;
+    }
+    try {
+      final json = format == 'json';
+      await ref.read(fileGatewayProvider).shareText(
+          json ? 'learivo-questions.json' : 'learivo-questions.csv', json ? 'application/json' : 'text/csv', json ? exportJson(qs) : exportCsv(qs));
+    } catch (_) {
+      if (mounted) setState(() => _message = 'Sharing did not work. Use Copy instead.');
+    }
   }
 
   Future<void> _check() async {
@@ -101,10 +135,12 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text('Import questions', style: text.titleMedium),
         const SizedBox(height: 4),
-        const Text('Paste JSON or CSV in the same format as the web app. Questions from an AI chat work too.'),
+        const Text('Choose a JSON or CSV file, or paste the text, in the same format as the web app. Questions from an AI chat work too.'),
         const SizedBox(height: 8),
         Row(children: [
-          OutlinedButton.icon(onPressed: _paste, icon: const Icon(Icons.content_paste), label: const Text('Paste from clipboard')),
+          OutlinedButton.icon(onPressed: _pickFile, icon: const Icon(Icons.folder_open), label: const Text('Choose file')),
+          const SizedBox(width: 8),
+          OutlinedButton.icon(onPressed: _paste, icon: const Icon(Icons.content_paste), label: const Text('Paste')),
           const Spacer(),
           SegmentedButton<String>(
             segments: const [ButtonSegment(value: 'json', label: Text('JSON')), ButtonSegment(value: 'csv', label: Text('CSV'))],
@@ -169,6 +205,12 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           Expanded(child: OutlinedButton(onPressed: () => _copy('json'), child: const Text('Copy as JSON'))),
           const SizedBox(width: 8),
           Expanded(child: OutlinedButton(onPressed: () => _copy('csv'), child: const Text('Copy as CSV'))),
+        ]),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: FilledButton.tonalIcon(onPressed: () => _share('json'), icon: const Icon(Icons.share), label: const Text('Share JSON file'))),
+          const SizedBox(width: 8),
+          Expanded(child: FilledButton.tonalIcon(onPressed: () => _share('csv'), icon: const Icon(Icons.share), label: const Text('Share CSV file'))),
         ]),
         if (_message != null) Padding(padding: const EdgeInsets.only(top: 16), child: Text(_message!)),
       ]),
