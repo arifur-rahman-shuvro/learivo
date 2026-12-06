@@ -82,6 +82,7 @@ void main() {
     await tester.pumpWidget(app());
     await tester.scrollUntilVisible(find.text('Share JSON file'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Share JSON file'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
     expect(find.text('There are no questions to export.', skipOffstage: false), findsOneWidget);
     expect(files.shared, isEmpty);
@@ -97,6 +98,7 @@ void main() {
           },
         )));
     await tester.tap(find.text('Share CSV file'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
     expect(files.shared.single.$1, 'learivo-questions.csv');
     expect(files.shared.single.$2, 'text/csv');
