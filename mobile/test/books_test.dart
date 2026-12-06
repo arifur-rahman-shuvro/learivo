@@ -8,6 +8,7 @@ import 'package:learivo/data/books_repository.dart';
 import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/file_gateway.dart';
 import 'package:learivo/data/providers.dart';
+import 'package:learivo/domain/pdf_marks.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
 import 'package:learivo/features/books/books_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -90,7 +91,35 @@ void main() {
     expect(files.stored, isEmpty);
   });
 
-  test('a version 3 database upgrades to add the books table', () async {
+  test('bookmarks toggle per page and highlights keep their boxes, note and colour', () async {
+    final a = await books.add('a.pdf', pdf());
+    expect(await books.toggleBookmark(a.id, 5), isTrue);
+    expect(await books.toggleBookmark(a.id, 2), isTrue);
+    expect((await books.bookmarks(a.id)).map((b) => (b.page, b.label)), [(2, 'Page 2'), (5, 'Page 5')]);
+    expect(await books.toggleBookmark(a.id, 5), isFalse);
+    expect((await books.bookmarks(a.id)).map((b) => b.page), [2]);
+
+    expect(await books.addHighlight(a.id, 3, const [], 'nothing'), isNull);
+    final id = await books.addHighlight(a.id, 3, const [PageRect(0.1, 0.2, 0.3, 0.01)], '  Some\n  marked   text ', color: 'nope');
+    var h = (await books.highlights(a.id)).single;
+    expect(h.text, 'Some marked text');
+    expect(h.color, 'yellow', reason: 'an unknown colour falls back to yellow');
+    expect(BooksRepository.rectsOf(h).single.w, 0.3);
+    await books.updateHighlight(id!, note: 'remember', color: 'pink');
+    h = (await books.highlights(a.id)).single;
+    expect([h.note, h.color], ['remember', 'pink']);
+    await expectLater(books.updateHighlight(id, note: 'x' * 1001), throwsA(isA<FormatException>()));
+
+    // Marks belong to their book and go with it.
+    final b = await books.add('b.pdf', pdf());
+    await books.toggleBookmark(b.id, 1);
+    await books.remove(a.id);
+    expect(await books.highlights(a.id), isEmpty);
+    expect(await books.bookmarks(a.id), isEmpty);
+    expect(await books.bookmarks(b.id), hasLength(1));
+  });
+
+  test('a version 3 database upgrades to add the books tables', () async {
     final raw = NativeDatabase.memory(setup: (d) {
       d.execute('PRAGMA user_version = 3');
     });
@@ -99,6 +128,8 @@ void main() {
     // The file says version 3, so opening it runs the upgrade, which must create the books table.
     await old.into(old.books).insert(BooksCompanion.insert(id: 'x', title: 'T', fileName: 'T.pdf', sizeBytes: 1, addedAt: DateTime.utc(2026)));
     expect((await old.select(old.books).get()).single.lastPage, 1);
+    expect(await old.select(old.bookBookmarks).get(), isEmpty);
+    expect(await old.select(old.bookHighlights).get(), isEmpty);
   });
 
   testWidgets('Books screen: add a PDF, see it listed, and remove it', (tester) async {

@@ -1,10 +1,14 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../data/book_files.dart';
+import '../../data/books_repository.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
+import '../../domain/pdf_marks.dart';
 
 /// Reads one book: scroll, zoom, select text, search. Remembers the page. Highlights and pen are not here yet.
 class ReaderScreen extends ConsumerStatefulWidget {
@@ -23,6 +27,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   bool _loaded = false;
   bool _searching = false;
   int? _page;
+  List<BookBookmark> _bookmarks = [];
+  List<BookHighlight> _highlights = [];
+  final Map<String, List<PageRect>> _rects = {};
+  PdfTextSelection? _selection;
 
   @override
   void initState() {
@@ -39,8 +47,118 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       _path = path;
       _loaded = true;
     });
-    if (book != null && path != null) await ref.read(booksRepositoryProvider).saveProgress(book.id, book.lastPage);
+    if (book != null && path != null) {
+      await ref.read(booksRepositoryProvider).saveProgress(book.id, book.lastPage);
+      await _reloadMarks();
+    }
   }
+
+  Future<void> _reloadMarks() async {
+    final repo = ref.read(booksRepositoryProvider);
+    final b = await repo.bookmarks(widget.bookId);
+    final h = await repo.highlights(widget.bookId);
+    if (!mounted) return;
+    setState(() {
+      _bookmarks = b;
+      _highlights = h;
+      _rects
+        ..clear()
+        ..addAll({for (final x in h) x.id: BooksRepository.rectsOf(x)});
+    });
+  }
+
+  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  Future<void> _toggleBookmark() async {
+    final page = _page ?? _book!.lastPage;
+    final on = await ref.read(booksRepositoryProvider).toggleBookmark(widget.bookId, page);
+    await _reloadMarks();
+    _toast(on ? 'Bookmarked page $page' : 'Bookmark removed from page $page');
+  }
+
+  /// Marks the selected text in the chosen colour, one highlight per page it touches.
+  Future<void> _highlight(String color) async {
+    final sel = _selection;
+    final doc = _controller.document;
+    if (sel == null || !sel.hasSelectedText) return;
+    final ranges = await sel.getSelectedTextRanges();
+    final repo = ref.read(booksRepositoryProvider);
+    var made = 0;
+    for (final range in ranges) {
+      final page = doc.pages[range.pageNumber - 1];
+      final boxes = <PageRect>[];
+      for (var i = range.start; i < range.end && i < range.pageText.charRects.length; i++) {
+        final c = range.pageText.charRects[i];
+        final r = fromPdfBox(c.left, c.top, c.right, c.bottom, page.width, page.height);
+        if (r != null) boxes.add(r);
+      }
+      final id = await repo.addHighlight(widget.bookId, range.pageNumber, tighten(boxes), range.text, color: color);
+      if (id != null) made++;
+    }
+    await _reloadMarks();
+    _toast(made == 0 ? 'Nothing to highlight there' : 'Highlighted');
+  }
+
+  void _paintHighlights(ui.Canvas canvas, ui.Rect pageRect, PdfPage page) {
+    for (final h in _highlights) {
+      if (h.page != page.pageNumber) continue;
+      final paint = ui.Paint()..color = ui.Color(highlightArgb[h.color] ?? highlightArgb['yellow']!);
+      for (final r in _rects[h.id] ?? const <PageRect>[]) {
+        canvas.drawRect(
+          ui.Rect.fromLTWH(pageRect.left + r.x * pageRect.width, pageRect.top + r.y * pageRect.height, r.w * pageRect.width, r.h * pageRect.height),
+          paint,
+        );
+      }
+    }
+  }
+
+  Future<void> _showMarks() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => _MarksSheet(
+        bookmarks: _bookmarks,
+        highlights: _highlights,
+        onGo: (page) {
+          Navigator.pop(ctx);
+          _controller.goToPage(pageNumber: page);
+        },
+        onDeleteBookmark: (b) async {
+          await ref.read(booksRepositoryProvider).deleteBookmark(b.id);
+          await _reloadMarks();
+          if (ctx.mounted) Navigator.pop(ctx);
+        },
+        onDeleteHighlight: (h) async {
+          await ref.read(booksRepositoryProvider).deleteHighlight(h.id);
+          await _reloadMarks();
+          if (ctx.mounted) Navigator.pop(ctx);
+        },
+        onNote: (h) async {
+          Navigator.pop(ctx);
+          await _editNote(h);
+        },
+      ),
+    );
+  }
+
+  Future<void> _editNote(BookHighlight h) async {
+    final c = TextEditingController(text: h.note);
+    final text = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Note on this highlight'),
+        content: TextField(controller: c, autofocus: true, maxLines: 4, maxLength: BooksRepository.noteLimit),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('Save')),
+        ],
+      ),
+    );
+    if (text == null) return;
+    await ref.read(booksRepositoryProvider).updateHighlight(h.id, note: text.trim());
+    await _reloadMarks();
+  }
+
 
   void _onSearch() {
     if (mounted) setState(() {});
@@ -99,6 +217,20 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             IconButton(tooltip: 'Previous match', icon: const Icon(Icons.keyboard_arrow_up), onPressed: _searcher.matches.isEmpty ? null : _searcher.goToPrevMatch),
             IconButton(tooltip: 'Next match', icon: const Icon(Icons.keyboard_arrow_down), onPressed: _searcher.matches.isEmpty ? null : _searcher.goToNextMatch),
           ],
+          if (!_searching) ...[
+            IconButton(
+              key: const Key('bookmark-page'),
+              tooltip: 'Bookmark this page',
+              icon: Icon(_bookmarks.any((b) => b.page == (_page ?? book.lastPage)) ? Icons.bookmark : Icons.bookmark_border),
+              onPressed: _toggleBookmark,
+            ),
+            IconButton(
+              key: const Key('open-marks'),
+              tooltip: 'Bookmarks and highlights',
+              icon: const Icon(Icons.list_alt),
+              onPressed: _showMarks,
+            ),
+          ],
           IconButton(
             tooltip: _searching ? 'Close search' : 'Search',
             icon: Icon(_searching ? Icons.close : Icons.search),
@@ -117,8 +249,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           _path!,
           controller: _controller,
           params: PdfViewerParams(
-            textSelectionParams: const PdfTextSelectionParams(),
-            pagePaintCallbacks: [_searcher.pageTextMatchPaintCallback],
+            textSelectionParams: PdfTextSelectionParams(
+              onTextSelectionChange: (sel) {
+                final had = _selection?.hasSelectedText ?? false;
+                _selection = sel;
+                if (had != sel.hasSelectedText && mounted) setState(() {});
+              },
+            ),
+            pagePaintCallbacks: [_paintHighlights, _searcher.pageTextMatchPaintCallback],
             calculateInitialPageNumber: (doc, controller) => book.lastPage.clamp(1, doc.pages.length),
             onViewerReady: (doc, controller) {
               if (mounted) setState(() {});
@@ -131,6 +269,29 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             },
           ),
         ),
+        if (_selection?.hasSelectedText ?? false)
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 56,
+            child: Material(
+              elevation: 3,
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(24),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                  for (final c in highlightColors)
+                    IconButton(
+                      key: Key('highlight-$c'),
+                      tooltip: 'Highlight $c',
+                      onPressed: () => _highlight(c),
+                      icon: CircleAvatar(radius: 12, backgroundColor: Color(highlightArgb[c]! | 0xFF000000)),
+                    ),
+                ]),
+              ),
+            ),
+          ),
         if (_page != null && total != null)
           Positioned(
             right: 12,
@@ -142,6 +303,69 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             ),
           ),
       ]),
+    );
+  }
+}
+
+class _MarksSheet extends StatelessWidget {
+  const _MarksSheet({
+    required this.bookmarks,
+    required this.highlights,
+    required this.onGo,
+    required this.onDeleteBookmark,
+    required this.onDeleteHighlight,
+    required this.onNote,
+  });
+  final List<BookBookmark> bookmarks;
+  final List<BookHighlight> highlights;
+  final void Function(int page) onGo;
+  final void Function(BookBookmark) onDeleteBookmark;
+  final void Function(BookHighlight) onDeleteHighlight;
+  final void Function(BookHighlight) onNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.6,
+      maxChildSize: 0.9,
+      builder: (ctx, scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text('Bookmarks', style: text.titleMedium),
+          if (bookmarks.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('None yet. Tap the bookmark icon on a page.')),
+          for (final b in bookmarks)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.bookmark),
+              title: Text(b.label),
+              onTap: () => onGo(b.page),
+              trailing: IconButton(tooltip: 'Remove bookmark on page ${b.page}', icon: const Icon(Icons.delete_outline), onPressed: () => onDeleteBookmark(b)),
+            ),
+          const SizedBox(height: 16),
+          Text('Highlights', style: text.titleMedium),
+          if (highlights.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('None yet. Select some text and pick a colour.')),
+          for (final h in highlights)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(radius: 10, backgroundColor: Color((highlightArgb[h.color] ?? highlightArgb['yellow']!) | 0xFF000000)),
+              title: Text(h.text, maxLines: 3, overflow: TextOverflow.ellipsis),
+              subtitle: Text('Page ${h.page}${h.note.isEmpty ? '' : '\n${h.note}'}'),
+              isThreeLine: h.note.isNotEmpty,
+              onTap: () => onGo(h.page),
+              trailing: PopupMenuButton<String>(
+                tooltip: 'More for this highlight',
+                onSelected: (v) => v == 'note' ? onNote(h) : onDeleteHighlight(h),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'note', child: Text('Add or edit note')),
+                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

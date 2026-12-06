@@ -37,6 +37,7 @@ import {
 } from "../src/modules/workspace/domain/cards.ts";
 import { achievements, longestStreak } from "../src/modules/workspace/domain/achievements.ts";
 import { cleanExamTarget, daysUntil, studyPlan, paceFor, liveSubjects } from "../src/modules/workspace/domain/examTarget.ts";
+import { tighten } from "../src/modules/pdf/ui/marks.ts";
 import { paperHtml } from "../src/modules/question-bank/domain/paper.ts";
 import { checkRules, mulberry32, shuffled, applyFilter, focusedDraw, composeSmart, composeSmartFocused } from "../src/modules/practice/domain/session.ts";
 import { weekPlan } from "../src/modules/workspace/domain/weekPlan.ts";
@@ -820,4 +821,19 @@ write("goals.json", {
   write("paper.json", {
     cases: cases.map((c) => ({ name: c.name, questions: c.q, opts: c.opts, expected: paperHtml(c.q, c.opts) })),
   });
+}
+
+// PDF highlight boxes: slim each text box and join the ones on one line.
+{
+  const r = (x, y, w, h) => ({ x, y, w, h });
+  const sets = [
+    [],
+    [r(0.1, 0.2, 0.3, 0.02)],
+    [r(0.1, 0.2, 0.1, 0.02), r(0.21, 0.2, 0.1, 0.02), r(0.32, 0.2, 0.05, 0.02)],
+    [r(0.5, 0.3, 0.2, 0.02), r(0.1, 0.2, 0.2, 0.02), r(0.1, 0.25, 0.4, 0.02)],
+    [r(0.1, 0.2, 0.1, 0.02), r(0.6, 0.2, 0.1, 0.02)],
+    [r(0.1, 0.2, 0.3, 0.02), r(0.2, 0.205, 0.3, 0.025), r(0.7, 0.2, 0.1, 0.02)],
+    [r(0.1, 0.2, 0.1, 0.02), r(0.1, 0.2, 0.1, 0.02)],
+  ];
+  write("pdf_marks.json", { cases: sets.map((boxes) => ({ boxes, expected: tighten(boxes) })) });
 }

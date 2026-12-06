@@ -23,6 +23,8 @@ part 'app_database.g.dart';
   GlossaryTerms,
   FocusSessions,
   Books,
+  BookBookmarks,
+  BookHighlights,
   KvEntries,
   Outbox,
 ])
@@ -34,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase(driftDatabase(name: 'learivo_${userId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -58,6 +60,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 4) {
             // v4: PDF books kept on this phone.
             await m.createTable(books);
+          }
+          if (from < 5) {
+            // v5: bookmarks and highlights in books.
+            await m.createTable(bookBookmarks);
+            await m.createTable(bookHighlights);
           }
         },
       );

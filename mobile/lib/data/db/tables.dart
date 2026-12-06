@@ -227,3 +227,29 @@ class Books extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// A page the student marked in a book.
+class BookBookmarks extends Table {
+  TextColumn get id => text()();
+  TextColumn get bookId => text()();
+  IntColumn get page => integer()();
+  TextColumn get label => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Marked text in a book. `rects` is JSON: a list of {x,y,w,h} as fractions of the page.
+class BookHighlights extends Table {
+  TextColumn get id => text()();
+  TextColumn get bookId => text()();
+  IntColumn get page => integer()();
+  TextColumn get rects => text()();
+  TextColumn get text => text()();
+  TextColumn get color => text().withDefault(const Constant('yellow'))();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
