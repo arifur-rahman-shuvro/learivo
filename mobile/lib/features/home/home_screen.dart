@@ -6,6 +6,8 @@ import '../../data/providers.dart';
 import '../../sync/sync_controller.dart';
 import '../../domain/goals.dart';
 import '../../domain/insights.dart' show dueForecast;
+import '../../domain/reminder.dart';
+import '../../platform/notifier.dart';
 import '../notes/notes_screen.dart';
 import '../progress/achievements_screen.dart';
 import '../focus/focus_screen.dart';
@@ -27,6 +29,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _examTotal = 0, _examSeen = 0;
   List<PlanDay> _plan = [];
   bool _loading = true;
+  ReminderSettings _reminder = const ReminderSettings();
 
   @override
   void initState() {
@@ -50,8 +53,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final dues = (await ref.read(statsRepositoryProvider).load()).dues;
       plan = weekPlan(exam.date, scope.total, scope.seen, dueForecast(dues, now), now);
     }
+    final reminders = ref.read(reminderServiceProvider);
+    final reminder = await reminders.load();
+    if (reminder.enabled) await reminders.refresh(reminder, practisedToday: answered > 0);
     if (!mounted) return;
     setState(() {
+      _reminder = reminder;
       _exam = exam;
       _examTotal = scope.total;
       _examSeen = scope.seen;
@@ -108,6 +115,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     await _load();
   }
 
+  Future<void> _applyReminder(ReminderSettings s) async {
+    final svc = ref.read(reminderServiceProvider);
+    await svc.save(s);
+    await svc.refresh(s, practisedToday: _answered > 0);
+    if (mounted) setState(() => _reminder = s);
+  }
+
+  Future<void> _setReminder(bool on) async {
+    if (on) {
+      var allowed = false;
+      try {
+        allowed = await ref.read(notifierProvider).requestPermission();
+      } catch (_) {}
+      if (!allowed) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Alerts are off. Turn on notifications for Learivo in the phone settings, then try again.')));
+        }
+        return;
+      }
+    }
+    await _applyReminder(_reminder.copyWith(enabled: on));
+  }
+
+  Future<void> _pickTime() async {
+    final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: _reminder.hour, minute: _reminder.minute));
+    if (t == null) return;
+    await _applyReminder(_reminder.copyWith(hour: t.hour, minute: t.minute));
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(syncControllerProvider.select((s) => s.generation), (_, _) => _load());
@@ -140,6 +176,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 ExamCard(exam: _exam, total: _examTotal, seen: _examSeen, plan: _plan, now: DateTime.now(), onEdit: _editExam),
+                Card(
+                  child: SwitchListTile(
+                    key: const Key('reminder-switch'),
+                    secondary: const Icon(Icons.notifications_outlined),
+                    title: const Text('Daily study reminder'),
+                    subtitle: Text(_reminder.enabled ? 'Every day at ${timeText(_reminder.hour, _reminder.minute)}. Tap to change the time.' : 'Off'),
+                    value: _reminder.enabled,
+                    onChanged: _setReminder,
+                  ),
+                ),
+                if (_reminder.enabled)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const Key('reminder-time'),
+                      onPressed: _pickTime,
+                      icon: const Icon(Icons.schedule),
+                      label: Text('Reminder time: ${timeText(_reminder.hour, _reminder.minute)}'),
+                    ),
+                  ),
                 Card(
                   child: ListTile(
                     key: const Key('open-focus'),
