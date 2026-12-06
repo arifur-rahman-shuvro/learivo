@@ -154,12 +154,12 @@ void main() {
       child: const MaterialApp(home: ExamEditorScreen()),
     ));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Save exam'), 300);
+    await tester.scrollUntilVisible(find.text('Save exam'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Save exam'));
     await tester.pumpAndSettle();
     expect(find.text('Give the exam a title.', skipOffstage: false), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.byType(EditableText).first, -300);
+    await tester.scrollUntilVisible(find.byType(EditableText).first, -300, scrollable: find.byType(Scrollable).first);
     await tester.enterText(find.byType(EditableText).first, 'Quick quiz');
     await tester.ensureVisible(find.text('Add rule'));
     await tester.pumpAndSettle();
