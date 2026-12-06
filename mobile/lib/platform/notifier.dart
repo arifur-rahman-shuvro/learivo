@@ -1,0 +1,75 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+/// Phone alerts, behind a small interface so screens and tests need no phone.
+abstract class Notifier {
+  /// Asks for permission to show alerts. False when the student said no.
+  Future<bool> requestPermission();
+
+  /// Shows an alert at [at] (also when the app is closed), replacing any alert with the same [id].
+  Future<void> schedule({required int id, required String title, required String body, required DateTime at});
+
+  Future<void> cancel(int id);
+}
+
+class LocalNotifier implements Notifier {
+  final _plugin = FlutterLocalNotificationsPlugin();
+  bool _ready = false;
+
+  Future<void> _init() async {
+    if (_ready) return;
+    tzdata.initializeTimeZones();
+    await _plugin.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+    _ready = true;
+  }
+
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  @override
+  Future<bool> requestPermission() async {
+    await _init();
+    return await _android?.requestNotificationsPermission() ?? false;
+  }
+
+  static const _details = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'focus',
+      'Focus timer',
+      channelDescription: 'Tells you when a focus session or break ends',
+      importance: Importance.high,
+      priority: Priority.high,
+    ),
+  );
+
+  @override
+  Future<void> schedule({required int id, required String title, required String body, required DateTime at}) async {
+    await _init();
+    // An exact moment needs no time zone arithmetic, so UTC is enough here.
+    final when = tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, at.millisecondsSinceEpoch);
+    Future<void> go(AndroidScheduleMode mode) => _plugin.zonedSchedule(
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: when,
+          notificationDetails: _details,
+          androidScheduleMode: mode,
+        );
+    try {
+      await go(AndroidScheduleMode.exactAllowWhileIdle);
+    } on PlatformException {
+      // Exact alarms are not allowed on this phone: a slightly late alert is better than none.
+      await go(AndroidScheduleMode.inexactAllowWhileIdle);
+    }
+  }
+
+  @override
+  Future<void> cancel(int id) async {
+    await _init();
+    await _plugin.cancel(id: id);
+  }
+}
+
+final notifierProvider = Provider<Notifier>((ref) => LocalNotifier());

@@ -71,6 +71,17 @@ jobs:
             git commit -m "mobile: add pdfrx for the PDF spike (resolved by CI) [skip ci]"
             git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
           fi
+      - name: Add notifications packages once
+        working-directory: mobile
+        run: |
+          if ! grep -q "flutter_local_notifications" pubspec.yaml; then
+            flutter pub add flutter_local_notifications timezone
+            git config user.name "learivo-ci"
+            git config user.email "learivo-ci@users.noreply.github.com"
+            git add pubspec.yaml pubspec.lock
+            git commit -m "mobile: add notifications packages (resolved by CI) [skip ci]"
+            git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+          fi
       - uses: pnpm/action-setup@v4
         with:
           version: 10

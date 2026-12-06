@@ -7,6 +7,7 @@ import 'package:learivo/data/providers.dart';
 import 'package:learivo/domain/focus.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
 import 'package:learivo/features/focus/focus_screen.dart';
+import 'package:learivo/platform/notifier.dart';
 import 'package:learivo/sync/questions_remote.dart';
 import 'package:learivo/sync/sync_controller.dart';
 import 'package:learivo/sync/sync_engine.dart';
@@ -14,6 +15,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_auth.dart';
 import 'sync/fake_remote.dart';
+
+class FakeNotifier implements Notifier {
+  bool allow = true;
+  final scheduled = <({int id, String title, DateTime at})>[];
+  final cancelled = <int>[];
+  @override
+  Future<bool> requestPermission() async => allow;
+  @override
+  Future<void> schedule({required int id, required String title, required String body, required DateTime at}) async => scheduled.add((id: id, title: title, at: at));
+  @override
+  Future<void> cancel(int id) async => cancelled.add(id);
+}
 
 FocusRecord rec(String id, {int minutes = 25, String status = 'completed', DateTime? at}) {
   final start = at ?? DateTime.utc(2026, 12, 6, 8);
@@ -120,6 +133,7 @@ void main() {
   });
 
   testWidgets('focus screen: start shows the clock, stopping under a minute saves nothing', (tester) async {
+    final notifier = FakeNotifier();
     await tester.binding.setSurfaceSize(const Size(420, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(ProviderScope(
@@ -127,6 +141,7 @@ void main() {
         authRepositoryProvider.overrideWithValue(FakeAuth(user: 'u1')),
         databaseProvider.overrideWithValue(db),
         questionsRemoteProvider.overrideWithValue(FakeRemote()..offline = true),
+        notifierProvider.overrideWithValue(notifier),
       ],
       child: const MaterialApp(home: FocusScreen()),
     ));
@@ -139,11 +154,17 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('focus-clock')), findsOneWidget);
     expect(find.text('25:00'), findsOneWidget);
+    // One alert, 25 minutes from now.
+    expect(notifier.scheduled, hasLength(1));
+    final inMin = notifier.scheduled.single.at.difference(DateTime.now()).inMinutes;
+    expect(inMin, inInclusiveRange(24, 25));
+    expect(notifier.scheduled.single.title, 'Focus session finished');
 
     await tester.tap(find.byKey(const Key('focus-pause')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pump();
     expect(find.byKey(const Key('focus-resume')), findsOneWidget);
+    expect(notifier.cancelled, isNotEmpty, reason: 'pausing cancels the alert');
 
     await tester.tap(find.byKey(const Key('focus-stop')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
@@ -151,6 +172,29 @@ void main() {
     expect(find.text('Under a minute is not saved.'), findsOneWidget);
     expect(await tester.runAsync(() => repo.sessions()), isEmpty);
     expect(await tester.runAsync(() => repo.loadActive()), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('focus screen: when alerts are refused the timer still starts and says how to turn them on', (tester) async {
+    final notifier = FakeNotifier()..allow = false;
+    await tester.binding.setSurfaceSize(const Size(420, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(FakeAuth(user: 'u1')),
+        databaseProvider.overrideWithValue(db),
+        questionsRemoteProvider.overrideWithValue(FakeRemote()..offline = true),
+        notifierProvider.overrideWithValue(notifier),
+      ],
+      child: const MaterialApp(home: FocusScreen()),
+    ));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('focus-start')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    expect(find.byKey(const Key('focus-clock')), findsOneWidget);
+    expect(find.textContaining('Alerts are off'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

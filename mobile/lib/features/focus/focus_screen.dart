@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/focus.dart' as f;
+import '../../platform/notifier.dart';
 import '../../sync/sync_controller.dart';
 
 const _modeLabels = {
@@ -37,6 +38,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   bool _loaded = false;
   bool _busy = false;
   String? _message;
+  static const _alertId = 7301;
 
   int get _now => DateTime.now().millisecondsSinceEpoch;
 
@@ -53,6 +55,26 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     super.dispose();
   }
 
+  /// One alert at the end of the running phase; none while paused or finished.
+  Future<void> _syncAlert(f.ActiveTimer? t) async {
+    final n = ref.read(notifierProvider);
+    try {
+      final end = t == null || !f.isRunning(t) ? null : f.endedAtMs(t);
+      if (t == null || end == null) {
+        await n.cancel(_alertId);
+        return;
+      }
+      await n.schedule(
+        id: _alertId,
+        title: t.phase == f.Phase.focus ? 'Focus session finished' : 'Break is over',
+        body: t.phase == f.Phase.focus ? 'Well done. Time for a break.' : 'Ready for the next focus session?',
+        at: DateTime.fromMillisecondsSinceEpoch(end),
+      );
+    } catch (_) {
+      // An alert that cannot be set must never stop the timer.
+    }
+  }
+
   Future<void> _load() async {
     final repo = ref.read(focusRepositoryProvider);
     final active = await repo.loadActive();
@@ -65,6 +87,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       _sessions = sessions;
       _loaded = true;
     });
+    await _syncAlert(active);
     await _tick();
   }
 
@@ -88,6 +111,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         final step = f.finishPhase(a, _now, repo.newSessionId());
         if (step.record != null) await repo.save(step.record!);
         await repo.saveActive(step.next);
+        await _syncAlert(step.next);
         if (!mounted) return;
         setState(() {
           _active = step.next;
@@ -104,6 +128,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
   Future<void> _set(f.ActiveTimer? t, {String? message}) async {
     await ref.read(focusRepositoryProvider).saveActive(t);
+    await _syncAlert(t);
     if (mounted) {
       setState(() {
         _active = t;
@@ -115,7 +140,16 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   Future<void> _start() async {
     final repo = ref.read(focusRepositoryProvider);
     await repo.savePlan(_plan);
-    await _set(f.startTimer(_plan, _now, repo.newSessionId()));
+    bool allowed = true;
+    try {
+      allowed = await ref.read(notifierProvider).requestPermission();
+    } catch (_) {
+      allowed = false;
+    }
+    await _set(
+      f.startTimer(_plan, _now, repo.newSessionId()),
+      message: allowed ? null : 'Alerts are off. Turn on notifications for Learivo in the phone settings to hear when a phase ends.',
+    );
   }
 
   Future<void> _stop() async {
@@ -197,7 +231,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                   trailing: IconButton(tooltip: 'Delete session ${_when(s.startedAt)}', icon: const Icon(Icons.delete_outline), onPressed: () => _delete(s)),
                 ),
               const SizedBox(height: 8),
-              Text('No alert yet when a phase ends while the app is closed. Keep the screen on, or check back.', style: text.bodySmall),
+              Text('You get an alert when a phase ends, even if the app is closed. In a pomodoro, the next phase starts when you open the app again.', style: text.bodySmall),
             ]),
     );
   }
