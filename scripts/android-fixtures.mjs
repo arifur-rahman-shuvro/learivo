@@ -37,7 +37,7 @@ import {
 } from "../src/modules/workspace/domain/cards.ts";
 import { achievements, longestStreak } from "../src/modules/workspace/domain/achievements.ts";
 import { cleanExamTarget, daysUntil, studyPlan, paceFor, liveSubjects } from "../src/modules/workspace/domain/examTarget.ts";
-import { checkRules } from "../src/modules/practice/domain/session.ts";
+import { checkRules, mulberry32, shuffled, applyFilter, focusedDraw, composeSmart, composeSmartFocused } from "../src/modules/practice/domain/session.ts";
 import { weekPlan } from "../src/modules/workspace/domain/weekPlan.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
@@ -749,5 +749,45 @@ write("goals.json", {
       rules,
       expected: checkRules(rules, pool, inside).map((c) => ({ nodeId: c.rule.nodeId, count: c.rule.count, available: c.available, short: c.short })),
     })),
+  });
+}
+
+// ---- practice picking ----
+{
+  const ids = Array.from({ length: 12 }, (_, i) => `q${i + 1}`);
+  const pool = ids.map((id) => ({ id }));
+  const past = new Map([
+    ["q1", { last: "correct", times: 3, reason: null, confidence: "sure" }],
+    ["q2", { last: "wrong", times: 2, reason: "careless", confidence: "sure" }],
+    ["q3", { last: "wrong", times: 1, reason: "not_known", confidence: "guess" }],
+    ["q4", { last: "correct", times: 1, reason: null, confidence: "unsure" }],
+    ["q5", { last: "correct", times: 2, reason: null, confidence: "guess" }],
+    ["q6", { last: "wrong", times: 4, reason: "mixed_up", confidence: null }],
+    ["q7", { last: "wrong", times: 1, reason: "guessed", confidence: "unsure" }],
+    ["q8", { last: "correct", times: 1, reason: null, confidence: null }],
+  ]);
+  const bookmarks = new Set(["q1", "q9", "q12"]);
+  const skipped = new Set(["q8", "q10"]);
+  const filters = ["all", "unattempted", "bookmarked", "skipped", "incorrect", "careless", "not_known", "mixed_up", "guessed", "overconfident", "shaky"];
+  const rands = [1, 2, 7, 12345];
+  const items = ids.map((id, i) => ({ id, focus: i % 3 === 0 }));
+  const pools = { due: ["q2", "q3"], weak: ["q3", "q6", "q7", "q9"], fresh: ["q9", "q10", "q11", "q12"], rest: ids };
+  write("practice_pick.json", {
+    ids,
+    past: [...past].map(([id, p]) => ({ id, ...p })),
+    bookmarks: [...bookmarks],
+    skipped: [...skipped],
+    filters: filters.map((f) => ({ filter: f, expected: applyFilter(pool, f, past, bookmarks, skipped).map((q) => q.id) })),
+    shuffles: rands.flatMap((seed) => [0, 1, 2, 5, 12].map((n) => ({ seed, n, expected: shuffled(ids.slice(0, n), mulberry32(seed)) }))),
+    focused: rands.flatMap((seed) => [[4, 0.5], [6, 0.5], [12, 0.5], [3, 1], [5, 0], [20, 0.5]].map(([count, share]) => ({
+      seed, count, share, focus: items.filter((i) => i.focus).map((i) => i.id),
+      expected: focusedDraw(ids, count, (id) => items.find((i) => i.id === id).focus, share, mulberry32(seed)),
+    }))),
+    smart: rands.flatMap((seed) => [1, 5, 10, 20].map((count) => ({
+      seed, count, pools,
+      expected: composeSmart(pools, count, (xs) => shuffled(xs, mulberry32(seed))),
+      focus: ["q1", "q2", "q3", "q9"],
+      expectedFocused: composeSmartFocused(pools, count, (id) => ["q1", "q2", "q3", "q9"].includes(id), 0.5, (xs) => shuffled(xs, mulberry32(seed))),
+    }))),
   });
 }

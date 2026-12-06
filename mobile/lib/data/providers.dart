@@ -1,3 +1,4 @@
+import 'practice_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/auth/auth_repository.dart';
@@ -49,3 +50,5 @@ final cardsRepositoryProvider =
 
 final examsRepositoryProvider = Provider<ExamsRepository>(
     (ref) => ExamsRepository(ref.watch(databaseProvider), ref.watch(attemptsRepositoryProvider)));
+
+final practicePickerProvider = Provider<PracticePicker>((ref) => PracticePicker(ref.watch(databaseProvider)));

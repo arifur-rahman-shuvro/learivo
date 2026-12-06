@@ -5,7 +5,9 @@ import '../../data/attempts_repository.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../sync/sync_controller.dart';
+import '../../data/practice_picker.dart';
 import '../../domain/grading.dart';
+import '../../domain/practice_pick.dart';
 import '../../data/exams_repository.dart';
 import 'exam_editor_screen.dart';
 import 'player_screen.dart';
@@ -31,6 +33,13 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   Attempt? _resume;
   List<Attempt> _recent = [];
   List<SavedExam> _saved = [];
+  String? _nodeId, _tagId, _collectionId;
+  String _filter = 'all';
+  List<({String id, String label})> _subjects = [];
+  List<Tag> _tags = [];
+  List<Collection> _collections = [];
+  int? _available;
+  SmartPreview? _smart;
 
   @override
   void initState() {
@@ -43,12 +52,58 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     final resume = await repo.inProgress();
     final recent = await repo.recent(limit: 5);
     final saved = await ref.read(examsRepositoryProvider).exams();
+    final structure = ref.read(structureRepositoryProvider);
+    final nodes = await structure.nodes();
+    final tags = [for (final t in await structure.tags()) t.tag];
+    final collections = [for (final c in await structure.collections()) c.collection];
+    final smart = await ref.read(practicePickerProvider).smartPreview();
     if (!mounted) return;
+    final byId = {for (final n in nodes) n.id: n};
+    String label(TaxonomyNode n) {
+      final parts = <String>[];
+      TaxonomyNode? cur = n;
+      while (cur != null) {
+        parts.insert(0, cur.name);
+        cur = cur.parentId == null ? null : byId[cur.parentId];
+      }
+      return parts.join(' › ');
+    }
+
+    final subjects = [for (final n in nodes) (id: n.id, label: label(n))]..sort((a, b) => a.label.compareTo(b.label));
     setState(() {
       _resume = resume;
       _recent = recent;
       _saved = saved;
+      _subjects = subjects;
+      _tags = tags;
+      _collections = collections;
+      _smart = smart;
+      if (_nodeId != null && !byId.containsKey(_nodeId)) _nodeId = null;
+      if (_tagId != null && !tags.any((t) => t.id == _tagId)) _tagId = null;
+      if (_collectionId != null && !collections.any((c) => c.id == _collectionId)) _collectionId = null;
     });
+    await _recount();
+  }
+
+  Future<void> _recount() async {
+    final n = await ref.read(practicePickerProvider).countAvailable(
+        nodeId: _nodeId, tagId: _tagId, collectionId: _collectionId, difficulty: _difficulty, filter: _filter);
+    if (mounted) setState(() => _available = n);
+  }
+
+  Future<void> _startSmart() async {
+    final picked = await ref.read(practicePickerProvider).smartPick();
+    if (picked.isEmpty) {
+      setState(() => _message = 'No questions yet. Add questions in Study first.');
+      return;
+    }
+    final id = await ref.read(attemptsRepositoryProvider).start(
+          const PracticeSetup(count: PracticePicker.smartSize, title: 'Smart mix', shuffleOptions: true),
+          picked: picked,
+        );
+    if (id == null) return;
+    setState(() => _message = null);
+    await _open(id);
   }
 
   @override
@@ -66,6 +121,10 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       shuffleOptions: _shuffle,
       exam: _exam,
       title: _title.text,
+      nodeId: _nodeId,
+      tagId: _tagId,
+      collectionId: _collectionId,
+      filter: _filter,
       timeLimitSec: _exam && _minutes != null ? _minutes! * 60 : null,
       marksCorrect: _exam ? _correctMarks : 1,
       marksWrong: _exam ? _wrongMarks : 0,
@@ -77,11 +136,23 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     }
     final id = await repo.start(setup);
     if (id == null) {
-      setState(() => _message = 'No questions match. Add questions in Study, or change the difficulty.');
+      setState(() => _message = 'No questions match. Add questions in Study, or loosen the subject, filter or difficulty.');
       return;
     }
     setState(() => _message = null);
     await _open(id);
+  }
+
+  String _smartLine() {
+    final p = _smart;
+    if (p == null) return 'Due reviews, weak spots, then new questions.';
+    final parts = [
+      if (p.due > 0) '${p.due} due',
+      if (p.weak > 0) '${p.weak} weak',
+      if (p.fresh > 0) '${p.fresh} new',
+    ];
+    final base = parts.isEmpty ? 'Due reviews, weak spots, then new questions.' : parts.join(', ');
+    return p.focus ? '$base, leaning to your exam' : base;
   }
 
   Future<void> _editExam([SavedExam? e]) async {
@@ -162,6 +233,90 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
             ]),
             const SizedBox(height: 16),
           ],
+          if (!_exam) ...[
+            Card(
+              child: ListTile(
+                key: const Key('smart-mix'),
+                leading: const Icon(Icons.auto_awesome),
+                title: const Text('Smart mix'),
+                subtitle: Text(_smartLine()),
+                trailing: const Icon(Icons.play_arrow),
+                onTap: _startSmart,
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          Text('What to practise', style: text.titleSmall),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String?>(
+            key: const Key('pick-subject'),
+            isExpanded: true,
+            initialValue: _nodeId,
+            decoration: const InputDecoration(labelText: 'Subject or chapter', border: OutlineInputBorder()),
+            items: [
+              const DropdownMenuItem(value: null, child: Text('Everything')),
+              for (final s in _subjects) DropdownMenuItem(value: s.id, child: Text(s.label, overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (v) {
+              setState(() => _nodeId = v);
+              _recount();
+            },
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String?>(
+            key: const Key('pick-tag'),
+            isExpanded: true,
+            initialValue: _tagId,
+            decoration: const InputDecoration(labelText: 'Tag', border: OutlineInputBorder()),
+            items: [
+              const DropdownMenuItem(value: null, child: Text('Any tag')),
+              for (final t in _tags) DropdownMenuItem(value: t.id, child: Text(t.name, overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (v) {
+              setState(() => _tagId = v);
+              _recount();
+            },
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String?>(
+            key: const Key('pick-collection'),
+            isExpanded: true,
+            initialValue: _collectionId,
+            decoration: const InputDecoration(labelText: 'Collection', border: OutlineInputBorder()),
+            items: [
+              const DropdownMenuItem(value: null, child: Text('Any collection')),
+              for (final c in _collections) DropdownMenuItem(value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (v) {
+              setState(() => _collectionId = v);
+              _recount();
+            },
+          ),
+          const SizedBox(height: 12),
+          Text('Which questions', style: text.titleSmall),
+          Wrap(spacing: 8, children: [
+            for (final f in practiceFilters)
+              ChoiceChip(
+                key: Key('filter-${f.$1}'),
+                label: Text(f.$2),
+                selected: _filter == f.$1,
+                onSelected: (_) {
+                  setState(() => _filter = f.$1);
+                  _recount();
+                },
+              ),
+          ]),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              key: const Key('available'),
+              _available == null ? '' : '$_available question${_available == 1 ? '' : 's'} available',
+              style: text.bodySmall,
+            ),
+          ),
+          if (_nodeId == null && _tagId == null && _collectionId == null)
+            Text('Your exam subjects get more questions when an exam date is set.', style: text.bodySmall),
+          const SizedBox(height: 16),
           Text('How many questions', style: text.titleSmall),
           Wrap(spacing: 8, children: [
             for (final n in const [5, 10, 20, 50])
@@ -170,9 +325,15 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           const SizedBox(height: 16),
           Text('Difficulty', style: text.titleSmall),
           Wrap(spacing: 8, children: [
-            ChoiceChip(label: const Text('Any'), selected: _difficulty == null, onSelected: (_) => setState(() => _difficulty = null)),
+            ChoiceChip(label: const Text('Any'), selected: _difficulty == null, onSelected: (_) {
+                setState(() => _difficulty = null);
+                _recount();
+              }),
             for (var d = 1; d <= 5; d++)
-              ChoiceChip(label: Text('$d'), selected: _difficulty == d, onSelected: (_) => setState(() => _difficulty = d)),
+              ChoiceChip(label: Text('$d'), selected: _difficulty == d, onSelected: (_) {
+                  setState(() => _difficulty = d);
+                  _recount();
+                }),
           ]),
           if (!_exam)
             SwitchListTile(

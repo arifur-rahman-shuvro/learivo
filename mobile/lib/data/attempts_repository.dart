@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import '../core/ids.dart';
 import '../domain/grading.dart';
 import 'db/app_database.dart';
+import 'practice_picker.dart';
 
 class PracticeSetup {
   const PracticeSetup({
@@ -18,7 +19,15 @@ class PracticeSetup {
     this.timeLimitSec,
     this.marksCorrect = 1,
     this.marksWrong = 0,
+    this.nodeId,
+    this.tagId,
+    this.collectionId,
+    this.filter = 'all',
   });
+  final String? nodeId, tagId, collectionId;
+
+  /// One of the filters in practice_pick.dart; 'all' draws from everything chosen.
+  final String filter;
   final bool exam;
   final String title;
   final int? timeLimitSec;
@@ -109,12 +118,17 @@ class AttemptsRepository {
       if (picked.isEmpty) return null;
       chosen = picked;
     } else {
-      final q = db.select(db.questions)..where((t) => t.status.equals('active'));
-      if (setup.difficulty != null) q.where((t) => t.difficulty.equals(setup.difficulty!));
-      final pool = await q.get();
-      if (pool.isEmpty) return null;
-      pool.shuffle(r);
-      chosen = pool.take(setup.count).toList();
+      final drawn = await PracticePicker(db, now: _now).pick(
+        nodeId: setup.nodeId,
+        tagId: setup.tagId,
+        collectionId: setup.collectionId,
+        difficulty: setup.difficulty,
+        filter: setup.filter,
+        count: setup.count,
+        rng: r,
+      );
+      if (drawn.isEmpty) return null;
+      chosen = drawn;
     }
     final id = newId();
     final now = _now().toUtc();
