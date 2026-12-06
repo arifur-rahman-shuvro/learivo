@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "app.learivo"
-    compileSdk = flutter.compileSdkVersion
+    // The notifications plugin needs Android 37 APIs to compile; this does not change which phones can install it.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
