@@ -8,6 +8,7 @@ import '../../data/providers.dart';
 import '../../data/questions_repository.dart';
 import '../../domain/question_validation.dart';
 import '../../sync/sync_controller.dart';
+import '../books/books_screen.dart';
 import '../library/library_screen.dart';
 import '../library/organise_sheet.dart';
 import '../notes/notes_screen.dart';
@@ -210,6 +211,12 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
               await _reload();
               ref.read(syncControllerProvider.notifier).kick();
             },
+          ),
+          IconButton(
+            tooltip: 'Books (PDF)',
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            onPressed: () => Navigator.of(context, rootNavigator: true)
+                .push<void>(MaterialPageRoute(builder: (_) => const BooksScreen())),
           ),
           IconButton(
             tooltip: 'Organise subjects, tags and collections',

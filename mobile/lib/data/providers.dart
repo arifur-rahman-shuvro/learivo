@@ -10,6 +10,8 @@ import 'import_export_repository.dart';
 import 'stats_repository.dart';
 import 'structure_repository.dart';
 import 'cards_repository.dart';
+import 'book_files.dart';
+import 'books_repository.dart';
 import 'exams_repository.dart';
 import 'workspace_repository.dart';
 
@@ -52,3 +54,6 @@ final examsRepositoryProvider = Provider<ExamsRepository>(
     (ref) => ExamsRepository(ref.watch(databaseProvider), ref.watch(attemptsRepositoryProvider)));
 
 final practicePickerProvider = Provider<PracticePicker>((ref) => PracticePicker(ref.watch(databaseProvider)));
+
+final booksRepositoryProvider =
+    Provider<BooksRepository>((ref) => BooksRepository(ref.watch(databaseProvider), ref.watch(bookFilesProvider)));

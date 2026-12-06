@@ -22,6 +22,7 @@ part 'app_database.g.dart';
   Flashcards,
   GlossaryTerms,
   FocusSessions,
+  Books,
   KvEntries,
   Outbox,
 ])
@@ -33,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase(driftDatabase(name: 'learivo_${userId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +54,10 @@ class AppDatabase extends _$AppDatabase {
             // v3: saved exams keep their instructions and last change time.
             await m.addColumn(exams, exams.instructions);
             await m.addColumn(exams, exams.updatedAt);
+          }
+          if (from < 4) {
+            // v4: PDF books kept on this phone.
+            await m.createTable(books);
           }
         },
       );

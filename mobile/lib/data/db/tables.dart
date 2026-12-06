@@ -212,3 +212,18 @@ class Outbox extends Table {
   IntColumn get attempts => integer().withDefault(const Constant(0))();
   TextColumn get lastError => text().nullable()();
 }
+
+/// PDF books kept on this phone only (the files are too big for the cloud database, same as the web).
+class Books extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get fileName => text()();
+  IntColumn get sizeBytes => integer()();
+  DateTimeColumn get addedAt => dateTime()();
+  DateTimeColumn get openedAt => dateTime().nullable()();
+
+  /// 1-based page where the student stopped.
+  IntColumn get lastPage => integer().withDefault(const Constant(1))();
+  @override
+  Set<Column> get primaryKey => {id};
+}

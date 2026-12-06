@@ -26,6 +26,9 @@ class FakeFiles implements FileGateway {
 
   @override
   Future<void> shareText(String fileName, String mimeType, String content) async => shared.add((fileName, mimeType, content));
+
+  @override
+  Future<PickedBytes?> pickPdf() async => null;
 }
 
 const csv = 'type,stem,option1,option2,correct\nsingle_choice,Which is a vessel?,Aorta,Femur,1\n';
