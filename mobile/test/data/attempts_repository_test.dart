@@ -109,6 +109,13 @@ void main() {
           score REAL NULL, correct_count INTEGER NULL, seconds_spent INTEGER NOT NULL DEFAULT 0,
           started_at INTEGER NULL, submitted_at INTEGER NULL
         )''');
+      raw.execute('''
+        CREATE TABLE exams (
+          id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, time_limit_sec INTEGER NULL,
+          marks_correct REAL NOT NULL DEFAULT 1, marks_wrong REAL NOT NULL DEFAULT 0,
+          randomize INTEGER NOT NULL DEFAULT 0, rules TEXT NOT NULL DEFAULT '[]'
+        )''');
+      raw.execute("INSERT INTO exams (id, title) VALUES ('e1', 'Old exam')");
       raw.execute("INSERT INTO attempts (id, kind, status, question_count) VALUES ('old1', 'practice', 'submitted', 5)");
       raw.execute('PRAGMA user_version = 1');
     }));
@@ -118,5 +125,9 @@ void main() {
     expect(row.title, '');
     expect(row.marksCorrect, 1);
     expect(row.wrongCount, 0);
+    final exam = await (upgraded.select(upgraded.exams)..where((t) => t.id.equals('e1'))).getSingle();
+    expect(exam.title, 'Old exam');
+    expect(exam.instructions, '');
+    expect(exam.updatedAt, isNull);
   });
 }
