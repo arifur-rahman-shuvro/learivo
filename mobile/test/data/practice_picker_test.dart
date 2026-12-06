@@ -20,6 +20,7 @@ void main() {
   late PracticePicker picker;
   final now = DateTime.utc(2026, 12, 6, 12);
   var n = 0;
+  var tick = 0;
 
   QuestionDraft draft(String stem, {String? node}) => QuestionDraft(
         qtype: 'single_choice',
@@ -41,15 +42,15 @@ void main() {
       await attempts.patchItem(id, 0, response: Response.choices([right ? 0 : 1]));
     }
     await attempts.submit(id);
-    // Sessions are ordered by start time; keep them apart.
-    await Future<void>.delayed(const Duration(milliseconds: 5));
   }
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     n = 0;
     questions = QuestionsRepository(db, idFactory: () => 'q${++n}');
-    attempts = AttemptsRepository(db);
+    tick = 0;
+    // Sessions are stored to the second, so each one gets its own second.
+    attempts = AttemptsRepository(db, now: () => now.add(Duration(seconds: ++tick)));
     structure = StructureRepository(db);
     picker = PracticePicker(db, now: () => now);
   });
