@@ -213,12 +213,6 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
             },
           ),
           IconButton(
-            tooltip: 'Books (PDF)',
-            icon: const Icon(Icons.picture_as_pdf_outlined),
-            onPressed: () => Navigator.of(context, rootNavigator: true)
-                .push<void>(MaterialPageRoute(builder: (_) => const BooksScreen())),
-          ),
-          IconButton(
             tooltip: 'Organise subjects, tags and collections',
             icon: const Icon(Icons.folder_outlined),
             onPressed: () async {
@@ -252,8 +246,21 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
       ),
       body: Column(
         children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: TextButton.icon(
+                key: const Key('open-books'),
+                onPressed: () => Navigator.of(context, rootNavigator: true)
+                    .push<void>(MaterialPageRoute(builder: (_) => const BooksScreen())),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: const Text('Books (PDF)'),
+              ),
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
             child: TextField(
               controller: _search,
               onChanged: _onSearchChanged,
