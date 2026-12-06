@@ -84,6 +84,8 @@ void main() {
     await tester.tap(find.text('Share JSON file'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
     expect(find.text('There are no questions to export.', skipOffstage: false), findsOneWidget);
     expect(files.shared, isEmpty);
 
