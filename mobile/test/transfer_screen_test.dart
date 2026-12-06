@@ -87,7 +87,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView), const Offset(0, -2000));
     await tester.pumpAndSettle();
-    debugPrint('TEXTS: ${[for (final t in tester.widgetList<Text>(find.byType(Text, skipOffstage: false))) t.data ?? t.textSpan?.toPlainText()]}');
     expect(find.text('There are no questions to export.', skipOffstage: false), findsOneWidget);
     expect(files.shared, isEmpty);
 
