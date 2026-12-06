@@ -142,6 +142,9 @@ void main() {
   });
 
   testWidgets('the editor adds a rule, warns when short, and saves', (tester) async {
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.runAsync(() async {
       await questions.create(q('Only', null));
     });
@@ -154,15 +157,11 @@ void main() {
       child: const MaterialApp(home: ExamEditorScreen()),
     ));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Save exam'), 300, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
     await tester.tap(find.text('Save exam'));
     await tester.pumpAndSettle();
     expect(find.text('Give the exam a title.', skipOffstage: false), findsOneWidget);
 
-    await tester.drag(find.byType(ListView), const Offset(0, 3000));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText).first, 'Quick quiz');
-    await tester.scrollUntilVisible(find.text('Add rule'), 300, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add rule'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
@@ -170,7 +169,6 @@ void main() {
     expect(find.textContaining('Only 1 question available', skipOffstage: false), findsOneWidget);
     expect(find.textContaining('10 questions requested, 1 can be drawn', skipOffstage: false), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Save exam'), 300, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save exam'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
