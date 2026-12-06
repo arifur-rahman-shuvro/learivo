@@ -102,7 +102,7 @@ void main() {
     expect(await books.addHighlight(a.id, 3, const [], 'nothing'), isNull);
     final id = await books.addHighlight(a.id, 3, const [PageRect(0.1, 0.2, 0.3, 0.01)], '  Some\n  marked   text ', color: 'nope');
     var h = (await books.highlights(a.id)).single;
-    expect(h.text, 'Some marked text');
+    expect(h.quote, 'Some marked text');
     expect(h.color, 'yellow', reason: 'an unknown colour falls back to yellow');
     expect(BooksRepository.rectsOf(h).single.w, 0.3);
     await books.updateHighlight(id!, note: 'remember', color: 'pink');

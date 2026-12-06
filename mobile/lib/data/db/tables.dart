@@ -245,7 +245,7 @@ class BookHighlights extends Table {
   TextColumn get bookId => text()();
   IntColumn get page => integer()();
   TextColumn get rects => text()();
-  TextColumn get text => text()();
+  TextColumn get quote => text()();
   TextColumn get color => text().withDefault(const Constant('yellow'))();
   TextColumn get note => text().withDefault(const Constant(''))();
   DateTimeColumn get createdAt => dateTime()();

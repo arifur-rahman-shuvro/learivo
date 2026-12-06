@@ -351,7 +351,7 @@ class _MarksSheet extends StatelessWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(radius: 10, backgroundColor: Color((highlightArgb[h.color] ?? highlightArgb['yellow']!) | 0xFF000000)),
-              title: Text(h.text, maxLines: 3, overflow: TextOverflow.ellipsis),
+              title: Text(h.quote, maxLines: 3, overflow: TextOverflow.ellipsis),
               subtitle: Text('Page ${h.page}${h.note.isEmpty ? '' : '\n${h.note}'}'),
               isThreeLine: h.note.isNotEmpty,
               onTap: () => onGo(h.page),

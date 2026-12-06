@@ -124,7 +124,7 @@ class BooksRepository {
           bookId: bookId,
           page: page,
           rects: jsonEncode([for (final r in rects) {'x': r.x, 'y': r.y, 'w': r.w, 'h': r.h}]),
-          text: clean.length > 500 ? clean.substring(0, 500) : clean,
+          quote: clean.length > 500 ? clean.substring(0, 500) : clean,
           color: Value(highlightColors.contains(color) ? color : 'yellow'),
           createdAt: _now().toUtc(),
         ));
