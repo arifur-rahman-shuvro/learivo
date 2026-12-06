@@ -37,6 +37,7 @@ import {
 } from "../src/modules/workspace/domain/cards.ts";
 import { achievements, longestStreak } from "../src/modules/workspace/domain/achievements.ts";
 import { cleanExamTarget, daysUntil, studyPlan, paceFor, liveSubjects } from "../src/modules/workspace/domain/examTarget.ts";
+import * as E from "../src/modules/focus/domain/engine.ts";
 import { tighten } from "../src/modules/pdf/ui/marks.ts";
 import { paperHtml } from "../src/modules/question-bank/domain/paper.ts";
 import { checkRules, mulberry32, shuffled, applyFilter, focusedDraw, composeSmart, composeSmartFocused } from "../src/modules/practice/domain/session.ts";
@@ -836,4 +837,111 @@ write("goals.json", {
     [r(0.1, 0.2, 0.1, 0.02), r(0.1, 0.2, 0.1, 0.02)],
   ];
   write("pdf_marks.json", { cases: sets.map((boxes) => ({ boxes, expected: tighten(boxes) })) });
+}
+
+// Focus timer engine: scripted runs, with every state and answer after each step.
+{
+  const MIN = 60000;
+  const plan = (o = {}) => ({ mode: "pomodoro", focusMin: 25, shortMin: 5, longMin: 15, cycles: 2, autoBreak: true, autoFocus: false, ...o });
+  const T0 = 1_700_000_000_000;
+  const run = (name, steps) => {
+    let t = null;
+    const out = [];
+    for (const s of steps) {
+      let record = null;
+      switch (s.op) {
+        case "start": t = E.start(s.plan, s.now, s.id); break;
+        case "pause": t = E.pause(t, s.now); break;
+        case "resume": t = E.resume(t, s.now); break;
+        case "reset": t = E.reset(t, s.now, s.id); break;
+        case "restart": t = E.restart(t, s.now, s.id); break;
+        case "skipBreak": t = E.skipBreak(t, s.now, s.id); break;
+        case "finish": { const r = E.finishPhase(t, s.now, s.id); t = r.next; record = r.record; break; }
+        case "next": { const r = E.nextSession(t, s.now, s.id); t = r.next; record = r.record; break; }
+        case "stop": record = E.stop(t, s.now); break;
+      }
+      const q = t ? { elapsed: E.elapsedMs(t, s.now), remaining: E.remainingMs(t, s.now), progress: E.progress(t, s.now), running: E.isRunning(t), finished: E.isFinished(t, s.now), endedAt: E.endedAtMs(t), planned: E.plannedMs(t) } : null;
+      out.push({ step: s, timer: t, record: record ? { ...record, localDay: undefined } : null, q });
+    }
+    return { name, steps: out };
+  };
+  const scenarios = [
+    run("pomodoro full cycle", [
+      { op: "start", now: T0, id: "id-focus-1", plan: plan() },
+      { op: "pause", now: T0 + 10 * MIN },
+      { op: "resume", now: T0 + 12 * MIN },
+      { op: "finish", now: T0 + 27 * MIN, id: "id-break-1" },
+      { op: "finish", now: T0 + 33 * MIN, id: "id-focus-2" },
+      { op: "resume", now: T0 + 34 * MIN },
+      { op: "finish", now: T0 + 60 * MIN, id: "id-long-1" },
+      { op: "skipBreak", now: T0 + 61 * MIN, id: "id-focus-3" },
+    ]),
+    run("pomodoro closed past the end", [
+      { op: "start", now: T0, id: "id-a", plan: plan({ focusMin: 10 }) },
+      { op: "finish", now: T0 + 3 * 60 * MIN, id: "id-b" },
+    ]),
+    run("pomodoro stopped early and under a minute", [
+      { op: "start", now: T0, id: "id-a", plan: plan() },
+      { op: "stop", now: T0 + 30_000 },
+      { op: "stop", now: T0 + 7 * MIN },
+      { op: "next", now: T0 + 7 * MIN, id: "id-b" },
+      { op: "next", now: T0 + 8 * MIN, id: "id-c" },
+    ]),
+    run("pomodoro auto both ways", [
+      { op: "start", now: T0, id: "id-a", plan: plan({ autoBreak: false, autoFocus: true, cycles: 1 }) },
+      { op: "finish", now: T0 + 25 * MIN, id: "id-b" },
+      { op: "resume", now: T0 + 26 * MIN },
+      { op: "finish", now: T0 + 40 * MIN, id: "id-c" },
+    ]),
+    run("stopwatch", [
+      { op: "start", now: T0, id: "id-sw", plan: plan({ mode: "stopwatch" }) },
+      { op: "pause", now: T0 + 90 * MIN },
+      { op: "resume", now: T0 + 95 * MIN },
+      { op: "stop", now: T0 + 100 * MIN },
+      { op: "restart", now: T0 + 101 * MIN, id: "id-y" },
+      { op: "reset", now: T0 + 102 * MIN, id: "id-z" },
+      { op: "next", now: T0 + 103 * MIN, id: "id-x" },
+    ]),
+    run("stopwatch over a day is capped", [
+      { op: "start", now: T0, id: "id-sw", plan: plan({ mode: "stopwatch" }) },
+      { op: "stop", now: T0 + 30 * 60 * MIN },
+    ]),
+    run("countdown and custom end the run", [
+      { op: "start", now: T0, id: "id-c1", plan: plan({ mode: "countdown", focusMin: 20 }) },
+      { op: "finish", now: T0 + 20 * MIN, id: "id-n" },
+      { op: "start", now: T0, id: "id-c2", plan: plan({ mode: "custom", focusMin: 45 }) },
+      { op: "pause", now: T0 + 5 * MIN },
+      { op: "stop", now: T0 + 30 * MIN },
+    ]),
+    run("clock jumps backwards", [
+      { op: "start", now: T0, id: "id-a", plan: plan() },
+      { op: "pause", now: T0 - 5 * MIN },
+      { op: "resume", now: T0 - 4 * MIN },
+      { op: "stop", now: T0 + 3 * MIN },
+    ]),
+  ];
+  const plans = [
+    null, 5, "x", {}, { mode: "zzz" },
+    { mode: "pomodoro" },
+    { mode: "pomodoro", focusMin: 0, shortMin: 999, longMin: -3, cycles: 99.6, autoBreak: false, autoFocus: 1 },
+    { mode: "stopwatch", focusMin: "9", shortMin: NaN },
+    { mode: "custom", focusMin: 12.4, autoFocus: true },
+  ];
+  const actives = [
+    null, 7, {},
+    { id: "short", plan: plan(), phase: "focus", done: 0, startedAt: 1, runningSince: null, carriedMs: 0 },
+    { id: "long-enough-id", plan: plan(), phase: "focus", done: 1.7, startedAt: 5, runningSince: null, carriedMs: 10 },
+    { id: "long-enough-id", plan: plan(), phase: "long", done: 0, startedAt: 5, runningSince: 9, carriedMs: 0 },
+    { id: "long-enough-id", plan: plan(), phase: "nope", done: 0, startedAt: 5, runningSince: null, carriedMs: 0 },
+    { id: "long-enough-id", plan: plan(), phase: "short", done: 0, startedAt: 5, runningSince: "x", carriedMs: 0 },
+    { id: "long-enough-id", plan: plan(), phase: "short", done: 0, startedAt: 5, runningSince: null, carriedMs: -1 },
+    { id: "long-enough-id", plan: { mode: "bad" }, phase: "short", done: 0, startedAt: 5, runningSince: null, carriedMs: 0 },
+  ];
+  write("focus_engine.json", {
+    scenarios,
+    plans: plans.map((p) => ({ input: p === null ? null : (typeof p === "number" && Number.isNaN(p) ? null : p), expected: E.cleanPlan(p) })),
+    actives: actives.map((a) => ({ input: a, expected: E.cleanActive(a) })),
+    clocks: [0, 999, 1000, 59_999, 60_000, 3_599_999, 3_600_000, 3_661_000, 86_399_000].flatMap((ms) => [{ ms, round: "down", expected: E.clock(ms) }, { ms, round: "up", expected: E.clock(ms, "up") }]),
+    durations: [0, 5, 59, 60, 61, 3599, 3600, 3660, 7325, 90061].map((sec) => ({ sec, expected: E.duration(sec) })),
+  });
 }

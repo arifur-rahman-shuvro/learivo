@@ -1,0 +1,1828 @@
+{
+  "scenarios": [
+    {
+      "name": "pomodoro full cycle",
+      "steps": [
+        {
+          "step": {
+            "op": "start",
+            "now": 1700000000000,
+            "id": "id-focus-1",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            }
+          },
+          "timer": {
+            "id": "id-focus-1",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001500000,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "pause",
+            "now": 1700000600000
+          },
+          "timer": {
+            "id": "id-focus-1",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": null,
+            "carriedMs": 600000
+          },
+          "record": null,
+          "q": {
+            "elapsed": 600000,
+            "remaining": 900000,
+            "progress": 0.4,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "resume",
+            "now": 1700000720000
+          },
+          "timer": {
+            "id": "id-focus-1",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000720000,
+            "carriedMs": 600000
+          },
+          "record": null,
+          "q": {
+            "elapsed": 600000,
+            "remaining": 900000,
+            "progress": 0.4,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001620000,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "finish",
+            "now": 1700001620000,
+            "id": "id-break-1"
+          },
+          "timer": {
+            "id": "id-break-1",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "short",
+            "done": 1,
+            "startedAt": 1700001620000,
+            "runningSince": 1700001620000,
+            "carriedMs": 0
+          },
+          "record": {
+            "id": "id-focus-1",
+            "kind": "pomodoro",
+            "status": "completed",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-14T22:40:20.000Z",
+            "focusSeconds": 1500,
+            "plannedSeconds": 1500
+          },
+          "q": {
+            "elapsed": 0,
+            "remaining": 300000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001920000,
+            "planned": 300000
+          }
+        },
+        {
+          "step": {
+            "op": "finish",
+            "now": 1700001980000,
+            "id": "id-focus-2"
+          },
+          "timer": {
+            "id": "id-focus-2",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 1,
+            "startedAt": 1700001980000,
+            "runningSince": null,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "resume",
+            "now": 1700002040000
+          },
+          "timer": {
+            "id": "id-focus-2",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 1,
+            "startedAt": 1700001980000,
+            "runningSince": 1700002040000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700003540000,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "finish",
+            "now": 1700003600000,
+            "id": "id-long-1"
+          },
+          "timer": {
+            "id": "id-long-1",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "long",
+            "done": 2,
+            "startedAt": 1700003600000,
+            "runningSince": 1700003600000,
+            "carriedMs": 0
+          },
+          "record": {
+            "id": "id-focus-2",
+            "kind": "pomodoro",
+            "status": "completed",
+            "startedAt": "2023-11-14T22:46:20.000Z",
+            "endedAt": "2023-11-14T23:12:20.000Z",
+            "focusSeconds": 1500,
+            "plannedSeconds": 1500
+          },
+          "q": {
+            "elapsed": 0,
+            "remaining": 900000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700004500000,
+            "planned": 900000
+          }
+        },
+        {
+          "step": {
+            "op": "skipBreak",
+            "now": 1700003660000,
+            "id": "id-focus-3"
+          },
+          "timer": {
+            "id": "id-focus-3",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 2,
+            "startedAt": 1700003660000,
+            "runningSince": null,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": 1500000
+          }
+        }
+      ]
+    },
+    {
+      "name": "pomodoro closed past the end",
+      "steps": [
+        {
+          "step": {
+            "op": "start",
+            "now": 1700000000000,
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 10,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            }
+          },
+          "timer": {
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 10,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 600000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700000600000,
+            "planned": 600000
+          }
+        },
+        {
+          "step": {
+            "op": "finish",
+            "now": 1700010800000,
+            "id": "id-b"
+          },
+          "timer": {
+            "id": "id-b",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 10,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "short",
+            "done": 1,
+            "startedAt": 1700010800000,
+            "runningSince": 1700010800000,
+            "carriedMs": 0
+          },
+          "record": {
+            "id": "id-a",
+            "kind": "pomodoro",
+            "status": "completed",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-14T22:23:20.000Z",
+            "focusSeconds": 600,
+            "plannedSeconds": 600
+          },
+          "q": {
+            "elapsed": 0,
+            "remaining": 300000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700011100000,
+            "planned": 300000
+          }
+        }
+      ]
+    },
+    {
+      "name": "pomodoro stopped early and under a minute",
+      "steps": [
+        {
+          "step": {
+            "op": "start",
+            "now": 1700000000000,
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            }
+          },
+          "timer": {
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001500000,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "stop",
+            "now": 1700000030000
+          },
+          "timer": {
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": {
+            "id": "id-a",
+            "kind": "pomodoro",
+            "status": "cancelled",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-14T22:13:50.000Z",
+            "focusSeconds": 30,
+            "plannedSeconds": 1500
+          },
+          "q": {
+            "elapsed": 30000,
+            "remaining": 1470000,
+            "progress": 0.02,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001500000,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "stop",
+            "now": 1700000420000
+          },
+          "timer": {
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": {
+            "id": "id-a",
+            "kind": "pomodoro",
+            "status": "interrupted",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-14T22:20:20.000Z",
+            "focusSeconds": 420,
+            "plannedSeconds": 1500
+          },
+          "q": {
+            "elapsed": 420000,
+            "remaining": 1080000,
+            "progress": 0.28,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001500000,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "next",
+            "now": 1700000420000,
+            "id": "id-b"
+          },
+          "timer": {
+            "id": "id-b",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "short",
+            "done": 1,
+            "startedAt": 1700000420000,
+            "runningSince": null,
+            "carriedMs": 0
+          },
+          "record": {
+            "id": "id-a",
+            "kind": "pomodoro",
+            "status": "interrupted",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-14T22:20:20.000Z",
+            "focusSeconds": 420,
+            "plannedSeconds": 1500
+          },
+          "q": {
+            "elapsed": 0,
+            "remaining": 300000,
+            "progress": 0,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": 300000
+          }
+        },
+        {
+          "step": {
+            "op": "next",
+            "now": 1700000480000,
+            "id": "id-c"
+          },
+          "timer": {
+            "id": "id-c",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 1,
+            "startedAt": 1700000480000,
+            "runningSince": null,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": 1500000
+          }
+        }
+      ]
+    },
+    {
+      "name": "pomodoro auto both ways",
+      "steps": [
+        {
+          "step": {
+            "op": "start",
+            "now": 1700000000000,
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 1,
+              "autoBreak": false,
+              "autoFocus": true
+            }
+          },
+          "timer": {
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 1,
+              "autoBreak": false,
+              "autoFocus": true
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001500000,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "finish",
+            "now": 1700001500000,
+            "id": "id-b"
+          },
+          "timer": {
+            "id": "id-b",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 1,
+              "autoBreak": false,
+              "autoFocus": true
+            },
+            "phase": "long",
+            "done": 1,
+            "startedAt": 1700001500000,
+            "runningSince": null,
+            "carriedMs": 0
+          },
+          "record": {
+            "id": "id-a",
+            "kind": "pomodoro",
+            "status": "completed",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-14T22:38:20.000Z",
+            "focusSeconds": 1500,
+            "plannedSeconds": 1500
+          },
+          "q": {
+            "elapsed": 0,
+            "remaining": 900000,
+            "progress": 0,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": 900000
+          }
+        },
+        {
+          "step": {
+            "op": "resume",
+            "now": 1700001560000
+          },
+          "timer": {
+            "id": "id-b",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 1,
+              "autoBreak": false,
+              "autoFocus": true
+            },
+            "phase": "long",
+            "done": 1,
+            "startedAt": 1700001500000,
+            "runningSince": 1700001560000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 900000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700002460000,
+            "planned": 900000
+          }
+        },
+        {
+          "step": {
+            "op": "finish",
+            "now": 1700002400000,
+            "id": "id-c"
+          },
+          "timer": {
+            "id": "id-c",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 1,
+              "autoBreak": false,
+              "autoFocus": true
+            },
+            "phase": "focus",
+            "done": 1,
+            "startedAt": 1700002400000,
+            "runningSince": 1700002400000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700003900000,
+            "planned": 1500000
+          }
+        }
+      ]
+    },
+    {
+      "name": "stopwatch",
+      "steps": [
+        {
+          "step": {
+            "op": "start",
+            "now": 1700000000000,
+            "id": "id-sw",
+            "plan": {
+              "mode": "stopwatch",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            }
+          },
+          "timer": {
+            "id": "id-sw",
+            "plan": {
+              "mode": "stopwatch",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": null,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": null,
+            "planned": null
+          }
+        },
+        {
+          "step": {
+            "op": "pause",
+            "now": 1700005400000
+          },
+          "timer": {
+            "id": "id-sw",
+            "plan": {
+              "mode": "stopwatch",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": null,
+            "carriedMs": 5400000
+          },
+          "record": null,
+          "q": {
+            "elapsed": 5400000,
+            "remaining": null,
+            "progress": 0.5,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": null
+          }
+        },
+        {
+          "step": {
+            "op": "resume",
+            "now": 1700005700000
+          },
+          "timer": {
+            "id": "id-sw",
+            "plan": {
+              "mode": "stopwatch",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700005700000,
+            "carriedMs": 5400000
+          },
+          "record": null,
+          "q": {
+            "elapsed": 5400000,
+            "remaining": null,
+            "progress": 0.5,
+            "running": true,
+            "finished": false,
+            "endedAt": null,
+            "planned": null
+          }
+        },
+        {
+          "step": {
+            "op": "stop",
+            "now": 1700006000000
+          },
+          "timer": {
+            "id": "id-sw",
+            "plan": {
+              "mode": "stopwatch",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700005700000,
+            "carriedMs": 5400000
+          },
+          "record": {
+            "id": "id-sw",
+            "kind": "stopwatch",
+            "status": "completed",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-14T23:53:20.000Z",
+            "focusSeconds": 5700,
+            "plannedSeconds": null
+          },
+          "q": {
+            "elapsed": 5700000,
+            "remaining": null,
+            "progress": 0.5833333333333334,
+            "running": true,
+            "finished": false,
+            "endedAt": null,
+            "planned": null
+          }
+        },
+        {
+          "step": {
+            "op": "restart",
+            "now": 1700006060000,
+            "id": "id-y"
+          },
+          "timer": {
+            "id": "id-y",
+            "plan": {
+              "mode": "stopwatch",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700006060000,
+            "runningSince": 1700006060000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": null,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": null,
+            "planned": null
+          }
+        },
+        {
+          "step": {
+            "op": "reset",
+            "now": 1700006120000,
+            "id": "id-z"
+          },
+          "timer": {
+            "id": "id-z",
+            "plan": {
+              "mode": "stopwatch",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700006120000,
+            "runningSince": null,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": null,
+            "progress": 0,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": null
+          }
+        },
+        {
+          "step": {
+            "op": "next",
+            "now": 1700006180000,
+            "id": "id-x"
+          },
+          "timer": null,
+          "record": {
+            "id": "id-z",
+            "kind": "stopwatch",
+            "status": "cancelled",
+            "startedAt": "2023-11-14T23:55:20.000Z",
+            "endedAt": "2023-11-14T23:56:20.000Z",
+            "focusSeconds": 0,
+            "plannedSeconds": null
+          },
+          "q": null
+        }
+      ]
+    },
+    {
+      "name": "stopwatch over a day is capped",
+      "steps": [
+        {
+          "step": {
+            "op": "start",
+            "now": 1700000000000,
+            "id": "id-sw",
+            "plan": {
+              "mode": "stopwatch",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            }
+          },
+          "timer": {
+            "id": "id-sw",
+            "plan": {
+              "mode": "stopwatch",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": null,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": null,
+            "planned": null
+          }
+        },
+        {
+          "step": {
+            "op": "stop",
+            "now": 1700108000000
+          },
+          "timer": {
+            "id": "id-sw",
+            "plan": {
+              "mode": "stopwatch",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": {
+            "id": "id-sw",
+            "kind": "stopwatch",
+            "status": "completed",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-16T04:13:20.000Z",
+            "focusSeconds": 86400,
+            "plannedSeconds": null
+          },
+          "q": {
+            "elapsed": 86400000,
+            "remaining": null,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": null,
+            "planned": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "countdown and custom end the run",
+      "steps": [
+        {
+          "step": {
+            "op": "start",
+            "now": 1700000000000,
+            "id": "id-c1",
+            "plan": {
+              "mode": "countdown",
+              "focusMin": 20,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            }
+          },
+          "timer": {
+            "id": "id-c1",
+            "plan": {
+              "mode": "countdown",
+              "focusMin": 20,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1200000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001200000,
+            "planned": 1200000
+          }
+        },
+        {
+          "step": {
+            "op": "finish",
+            "now": 1700001200000,
+            "id": "id-n"
+          },
+          "timer": null,
+          "record": {
+            "id": "id-c1",
+            "kind": "countdown",
+            "status": "completed",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-14T22:33:20.000Z",
+            "focusSeconds": 1200,
+            "plannedSeconds": 1200
+          },
+          "q": null
+        },
+        {
+          "step": {
+            "op": "start",
+            "now": 1700000000000,
+            "id": "id-c2",
+            "plan": {
+              "mode": "custom",
+              "focusMin": 45,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            }
+          },
+          "timer": {
+            "id": "id-c2",
+            "plan": {
+              "mode": "custom",
+              "focusMin": 45,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 2700000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700002700000,
+            "planned": 2700000
+          }
+        },
+        {
+          "step": {
+            "op": "pause",
+            "now": 1700000300000
+          },
+          "timer": {
+            "id": "id-c2",
+            "plan": {
+              "mode": "custom",
+              "focusMin": 45,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": null,
+            "carriedMs": 300000
+          },
+          "record": null,
+          "q": {
+            "elapsed": 300000,
+            "remaining": 2400000,
+            "progress": 0.1111111111111111,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": 2700000
+          }
+        },
+        {
+          "step": {
+            "op": "stop",
+            "now": 1700001800000
+          },
+          "timer": {
+            "id": "id-c2",
+            "plan": {
+              "mode": "custom",
+              "focusMin": 45,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": null,
+            "carriedMs": 300000
+          },
+          "record": {
+            "id": "id-c2",
+            "kind": "custom",
+            "status": "interrupted",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-14T22:43:20.000Z",
+            "focusSeconds": 300,
+            "plannedSeconds": 2700
+          },
+          "q": {
+            "elapsed": 300000,
+            "remaining": 2400000,
+            "progress": 0.1111111111111111,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": 2700000
+          }
+        }
+      ]
+    },
+    {
+      "name": "clock jumps backwards",
+      "steps": [
+        {
+          "step": {
+            "op": "start",
+            "now": 1700000000000,
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            }
+          },
+          "timer": {
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1700000000000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001500000,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "pause",
+            "now": 1699999700000
+          },
+          "timer": {
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": null,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": false,
+            "finished": false,
+            "endedAt": null,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "resume",
+            "now": 1699999760000
+          },
+          "timer": {
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1699999760000,
+            "carriedMs": 0
+          },
+          "record": null,
+          "q": {
+            "elapsed": 0,
+            "remaining": 1500000,
+            "progress": 0,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001260000,
+            "planned": 1500000
+          }
+        },
+        {
+          "step": {
+            "op": "stop",
+            "now": 1700000180000
+          },
+          "timer": {
+            "id": "id-a",
+            "plan": {
+              "mode": "pomodoro",
+              "focusMin": 25,
+              "shortMin": 5,
+              "longMin": 15,
+              "cycles": 2,
+              "autoBreak": true,
+              "autoFocus": false
+            },
+            "phase": "focus",
+            "done": 0,
+            "startedAt": 1700000000000,
+            "runningSince": 1699999760000,
+            "carriedMs": 0
+          },
+          "record": {
+            "id": "id-a",
+            "kind": "pomodoro",
+            "status": "interrupted",
+            "startedAt": "2023-11-14T22:13:20.000Z",
+            "endedAt": "2023-11-14T22:16:20.000Z",
+            "focusSeconds": 420,
+            "plannedSeconds": 1500
+          },
+          "q": {
+            "elapsed": 420000,
+            "remaining": 1080000,
+            "progress": 0.28,
+            "running": true,
+            "finished": false,
+            "endedAt": 1700001260000,
+            "planned": 1500000
+          }
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "input": null,
+      "expected": null
+    },
+    {
+      "input": 5,
+      "expected": null
+    },
+    {
+      "input": "x",
+      "expected": null
+    },
+    {
+      "input": {},
+      "expected": null
+    },
+    {
+      "input": {
+        "mode": "zzz"
+      },
+      "expected": null
+    },
+    {
+      "input": {
+        "mode": "pomodoro"
+      },
+      "expected": {
+        "mode": "pomodoro",
+        "focusMin": 25,
+        "shortMin": 5,
+        "longMin": 15,
+        "cycles": 4,
+        "autoBreak": true,
+        "autoFocus": false
+      }
+    },
+    {
+      "input": {
+        "mode": "pomodoro",
+        "focusMin": 0,
+        "shortMin": 999,
+        "longMin": -3,
+        "cycles": 99.6,
+        "autoBreak": false,
+        "autoFocus": 1
+      },
+      "expected": {
+        "mode": "pomodoro",
+        "focusMin": 1,
+        "shortMin": 120,
+        "longMin": 1,
+        "cycles": 12,
+        "autoBreak": false,
+        "autoFocus": false
+      }
+    },
+    {
+      "input": {
+        "mode": "stopwatch",
+        "focusMin": "9",
+        "shortMin": null
+      },
+      "expected": {
+        "mode": "stopwatch",
+        "focusMin": 25,
+        "shortMin": 5,
+        "longMin": 15,
+        "cycles": 4,
+        "autoBreak": true,
+        "autoFocus": false
+      }
+    },
+    {
+      "input": {
+        "mode": "custom",
+        "focusMin": 12.4,
+        "autoFocus": true
+      },
+      "expected": {
+        "mode": "custom",
+        "focusMin": 12,
+        "shortMin": 5,
+        "longMin": 15,
+        "cycles": 4,
+        "autoBreak": true,
+        "autoFocus": true
+      }
+    }
+  ],
+  "actives": [
+    {
+      "input": null,
+      "expected": null
+    },
+    {
+      "input": 7,
+      "expected": null
+    },
+    {
+      "input": {},
+      "expected": null
+    },
+    {
+      "input": {
+        "id": "short",
+        "plan": {
+          "mode": "pomodoro",
+          "focusMin": 25,
+          "shortMin": 5,
+          "longMin": 15,
+          "cycles": 2,
+          "autoBreak": true,
+          "autoFocus": false
+        },
+        "phase": "focus",
+        "done": 0,
+        "startedAt": 1,
+        "runningSince": null,
+        "carriedMs": 0
+      },
+      "expected": null
+    },
+    {
+      "input": {
+        "id": "long-enough-id",
+        "plan": {
+          "mode": "pomodoro",
+          "focusMin": 25,
+          "shortMin": 5,
+          "longMin": 15,
+          "cycles": 2,
+          "autoBreak": true,
+          "autoFocus": false
+        },
+        "phase": "focus",
+        "done": 1.7,
+        "startedAt": 5,
+        "runningSince": null,
+        "carriedMs": 10
+      },
+      "expected": {
+        "id": "long-enough-id",
+        "plan": {
+          "mode": "pomodoro",
+          "focusMin": 25,
+          "shortMin": 5,
+          "longMin": 15,
+          "cycles": 2,
+          "autoBreak": true,
+          "autoFocus": false
+        },
+        "phase": "focus",
+        "done": 1,
+        "startedAt": 5,
+        "runningSince": null,
+        "carriedMs": 10
+      }
+    },
+    {
+      "input": {
+        "id": "long-enough-id",
+        "plan": {
+          "mode": "pomodoro",
+          "focusMin": 25,
+          "shortMin": 5,
+          "longMin": 15,
+          "cycles": 2,
+          "autoBreak": true,
+          "autoFocus": false
+        },
+        "phase": "long",
+        "done": 0,
+        "startedAt": 5,
+        "runningSince": 9,
+        "carriedMs": 0
+      },
+      "expected": {
+        "id": "long-enough-id",
+        "plan": {
+          "mode": "pomodoro",
+          "focusMin": 25,
+          "shortMin": 5,
+          "longMin": 15,
+          "cycles": 2,
+          "autoBreak": true,
+          "autoFocus": false
+        },
+        "phase": "long",
+        "done": 0,
+        "startedAt": 5,
+        "runningSince": 9,
+        "carriedMs": 0
+      }
+    },
+    {
+      "input": {
+        "id": "long-enough-id",
+        "plan": {
+          "mode": "pomodoro",
+          "focusMin": 25,
+          "shortMin": 5,
+          "longMin": 15,
+          "cycles": 2,
+          "autoBreak": true,
+          "autoFocus": false
+        },
+        "phase": "nope",
+        "done": 0,
+        "startedAt": 5,
+        "runningSince": null,
+        "carriedMs": 0
+      },
+      "expected": null
+    },
+    {
+      "input": {
+        "id": "long-enough-id",
+        "plan": {
+          "mode": "pomodoro",
+          "focusMin": 25,
+          "shortMin": 5,
+          "longMin": 15,
+          "cycles": 2,
+          "autoBreak": true,
+          "autoFocus": false
+        },
+        "phase": "short",
+        "done": 0,
+        "startedAt": 5,
+        "runningSince": "x",
+        "carriedMs": 0
+      },
+      "expected": null
+    },
+    {
+      "input": {
+        "id": "long-enough-id",
+        "plan": {
+          "mode": "pomodoro",
+          "focusMin": 25,
+          "shortMin": 5,
+          "longMin": 15,
+          "cycles": 2,
+          "autoBreak": true,
+          "autoFocus": false
+        },
+        "phase": "short",
+        "done": 0,
+        "startedAt": 5,
+        "runningSince": null,
+        "carriedMs": -1
+      },
+      "expected": null
+    },
+    {
+      "input": {
+        "id": "long-enough-id",
+        "plan": {
+          "mode": "bad"
+        },
+        "phase": "short",
+        "done": 0,
+        "startedAt": 5,
+        "runningSince": null,
+        "carriedMs": 0
+      },
+      "expected": null
+    }
+  ],
+  "clocks": [
+    {
+      "ms": 0,
+      "round": "down",
+      "expected": "00:00"
+    },
+    {
+      "ms": 0,
+      "round": "up",
+      "expected": "00:00"
+    },
+    {
+      "ms": 999,
+      "round": "down",
+      "expected": "00:00"
+    },
+    {
+      "ms": 999,
+      "round": "up",
+      "expected": "00:01"
+    },
+    {
+      "ms": 1000,
+      "round": "down",
+      "expected": "00:01"
+    },
+    {
+      "ms": 1000,
+      "round": "up",
+      "expected": "00:01"
+    },
+    {
+      "ms": 59999,
+      "round": "down",
+      "expected": "00:59"
+    },
+    {
+      "ms": 59999,
+      "round": "up",
+      "expected": "01:00"
+    },
+    {
+      "ms": 60000,
+      "round": "down",
+      "expected": "01:00"
+    },
+    {
+      "ms": 60000,
+      "round": "up",
+      "expected": "01:00"
+    },
+    {
+      "ms": 3599999,
+      "round": "down",
+      "expected": "59:59"
+    },
+    {
+      "ms": 3599999,
+      "round": "up",
+      "expected": "1:00:00"
+    },
+    {
+      "ms": 3600000,
+      "round": "down",
+      "expected": "1:00:00"
+    },
+    {
+      "ms": 3600000,
+      "round": "up",
+      "expected": "1:00:00"
+    },
+    {
+      "ms": 3661000,
+      "round": "down",
+      "expected": "1:01:01"
+    },
+    {
+      "ms": 3661000,
+      "round": "up",
+      "expected": "1:01:01"
+    },
+    {
+      "ms": 86399000,
+      "round": "down",
+      "expected": "23:59:59"
+    },
+    {
+      "ms": 86399000,
+      "round": "up",
+      "expected": "23:59:59"
+    }
+  ],
+  "durations": [
+    {
+      "sec": 0,
+      "expected": "0 s"
+    },
+    {
+      "sec": 5,
+      "expected": "5 s"
+    },
+    {
+      "sec": 59,
+      "expected": "59 s"
+    },
+    {
+      "sec": 60,
+      "expected": "1 min"
+    },
+    {
+      "sec": 61,
+      "expected": "1 min"
+    },
+    {
+      "sec": 3599,
+      "expected": "59 min"
+    },
+    {
+      "sec": 3600,
+      "expected": "1h 00m"
+    },
+    {
+      "sec": 3660,
+      "expected": "1h 01m"
+    },
+    {
+      "sec": 7325,
+      "expected": "2h 02m"
+    },
+    {
+      "sec": 90061,
+      "expected": "25h 01m"
+    }
+  ]
+}

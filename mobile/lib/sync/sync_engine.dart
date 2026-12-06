@@ -58,16 +58,18 @@ class SyncReport {
 /// Rules are the web app's: ids made on the device, create is checked before it is sent,
 /// an edit that started from an older version is merged field by field or held for the student.
 class SyncEngine {
-  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, WorkspaceRemote? workspace, StructureRemote? structure, CardsRemote? cards, ExamsRemote? exams, DateTime Function()? now})
+  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, WorkspaceRemote? workspace, StructureRemote? structure, CardsRemote? cards, ExamsRemote? exams, FocusRemote? focus, DateTime Function()? now})
       : attempts = attempts ?? (remote is AttemptsRemote ? remote as AttemptsRemote : null),
         review = review ?? (remote is ReviewRemote ? remote as ReviewRemote : null),
         workspace = workspace ?? (remote is WorkspaceRemote ? remote as WorkspaceRemote : null),
         structure = structure ?? (remote is StructureRemote ? remote as StructureRemote : null),
         exams = exams ?? (remote is ExamsRemote ? remote as ExamsRemote : null),
+        focus = focus ?? (remote is FocusRemote ? remote as FocusRemote : null),
         cards = cards ?? (remote is CardsRemote ? remote as CardsRemote : null),
         _now = now ?? DateTime.now;
   final CardsRemote? cards;
   final ExamsRemote? exams;
+  final FocusRemote? focus;
   final AppDatabase db;
   final QuestionsRemote remote;
   final AttemptsRemote? attempts;
@@ -266,6 +268,10 @@ class SyncEngine {
         await _exams.saveExam(id, p);
       case 'examdef_delete':
         await _exams.deleteExam(id);
+      case 'focus_save':
+        await _focus.saveFocus(id, p);
+      case 'focus_delete':
+        await _focus.deleteFocus(id);
       case 'exam_set':
         await _workspace.setExamTarget(cleanExamTarget({
           'title': p['title'],
@@ -324,6 +330,47 @@ class SyncEngine {
         if (!ids.contains(e.id) && !waiting.contains(e.id)) {
           await (db.delete(db.exams)..where((t) => t.id.equals(e.id))).go();
         }
+      }
+    });
+  }
+
+  FocusRemote get _focus {
+    final c = focus;
+    if (c == null) throw StateError('Focus sessions cannot be sent: no connection to the account');
+    return c;
+  }
+
+  /// Brings focus sessions down. A session is never edited, so only new ones are added, and ones
+  /// removed on another device go. A session with a change waiting here is left alone.
+  Future<void> pullFocus() async {
+    final c = focus;
+    if (c == null) return;
+    final remoteRows = await c.fetchFocus();
+    final waiting = {for (final o in await db.select(db.outbox).get()) if (o.entity == 'focus') o.entityId};
+    await db.transaction(() async {
+      for (final r in remoteRows) {
+        if (waiting.contains(r.id)) continue;
+        await db.into(db.focusSessions).insert(
+              FocusSessionsCompanion.insert(
+                id: r.id,
+                kind: r.kind,
+                status: r.status,
+                startedAt: r.startedAt,
+                endedAt: r.endedAt,
+                focusSeconds: r.focusSeconds,
+                plannedSeconds: Value(r.plannedSeconds),
+                localDay: r.localDay,
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+      }
+      final ids = {for (final r in remoteRows) r.id};
+      // Only the newest 3000 come down, so an older local session is not proof it was removed.
+      final oldest = remoteRows.isEmpty ? null : remoteRows.map((r) => r.startedAt).reduce((a, b) => a.isBefore(b) ? a : b);
+      for (final s in await db.select(db.focusSessions).get()) {
+        if (ids.contains(s.id) || waiting.contains(s.id)) continue;
+        if (remoteRows.length >= 3000 && oldest != null && s.startedAt.isBefore(oldest)) continue;
+        await (db.delete(db.focusSessions)..where((t) => t.id.equals(s.id))).go();
       }
     });
   }
@@ -753,6 +800,7 @@ class SyncEngine {
       await pullAttempts();
       await pullCards();
       await pullExams();
+      await pullFocus();
     } catch (e) {
       if (isTransientError(e)) {
         report.transient = true;

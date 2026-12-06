@@ -13,6 +13,7 @@ import 'cards_repository.dart';
 import 'book_files.dart';
 import 'books_repository.dart';
 import 'exams_repository.dart';
+import 'focus_repository.dart';
 import 'workspace_repository.dart';
 
 /// The signed-in user's own database file. Closed when the user signs out or changes.
@@ -57,3 +58,5 @@ final practicePickerProvider = Provider<PracticePicker>((ref) => PracticePicker(
 
 final booksRepositoryProvider =
     Provider<BooksRepository>((ref) => BooksRepository(ref.watch(databaseProvider), ref.watch(bookFilesProvider)));
+
+final focusRepositoryProvider = Provider<FocusRepository>((ref) => FocusRepository(ref.watch(databaseProvider)));

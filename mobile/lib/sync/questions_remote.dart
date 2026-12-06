@@ -704,3 +704,70 @@ class SupabaseExamsRemote implements ExamsRemote {
     await client.from('exams').delete().eq('id', id);
   }
 }
+
+/// A finished focus session as the account holds it.
+class RemoteFocus {
+  const RemoteFocus({
+    required this.id,
+    required this.kind,
+    required this.status,
+    required this.startedAt,
+    required this.endedAt,
+    required this.focusSeconds,
+    required this.plannedSeconds,
+    required this.localDay,
+  });
+  final String id, kind, status, localDay;
+  final DateTime startedAt, endedAt;
+  final int focusSeconds;
+  final int? plannedSeconds;
+}
+
+abstract class FocusRemote {
+  Future<List<RemoteFocus>> fetchFocus();
+
+  /// [row] has kind, status, started_at, ended_at, focus_seconds, planned_seconds, local_day.
+  /// Sending the same id again changes nothing.
+  Future<void> saveFocus(String id, Map<String, dynamic> row);
+  Future<void> deleteFocus(String id);
+}
+
+class SupabaseFocusRemote implements FocusRemote {
+  SupabaseFocusRemote(this.client, this.userId);
+  final sb.SupabaseClient client;
+  final String userId;
+
+  @override
+  Future<List<RemoteFocus>> fetchFocus() async {
+    final rows = await client
+        .from('focus_sessions')
+        .select('id, kind, status, started_at, ended_at, focus_seconds, planned_seconds, local_day')
+        .order('started_at', ascending: false)
+        .limit(3000);
+    return [
+      for (final r in rows)
+        RemoteFocus(
+          id: r['id'] as String,
+          kind: r['kind'] as String,
+          status: r['status'] as String,
+          startedAt: DateTime.parse(r['started_at'] as String).toUtc(),
+          endedAt: DateTime.parse(r['ended_at'] as String).toUtc(),
+          focusSeconds: (r['focus_seconds'] as num).toInt(),
+          plannedSeconds: (r['planned_seconds'] as num?)?.toInt(),
+          localDay: r['local_day'] as String,
+        )
+    ];
+  }
+
+  @override
+  Future<void> saveFocus(String id, Map<String, dynamic> row) async {
+    // "Do nothing on conflict": a retry of a session that already arrived adds no second row.
+    await client.from('focus_sessions').upsert({...row, 'id': id, 'user_id': userId}, onConflict: 'id', ignoreDuplicates: true);
+  }
+
+  @override
+  Future<void> deleteFocus(String id) async {
+    await client.from('focus_sessions').delete().eq('id', id);
+  }
+}
+

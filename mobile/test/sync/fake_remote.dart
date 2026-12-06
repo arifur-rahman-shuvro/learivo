@@ -5,7 +5,8 @@ import 'package:learivo/domain/scheduler.dart';
 import 'package:learivo/sync/questions_remote.dart';
 
 /// An in-memory account that behaves like the database: version goes up on every update.
-class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, WorkspaceRemote, StructureRemote, CardsRemote, ExamsRemote {
+class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, WorkspaceRemote, StructureRemote, CardsRemote, ExamsRemote, FocusRemote {
+  final focusRows = <String, RemoteFocus>{};
   final examRows = <String, RemoteExam>{};
   final flashcardRows = <String, RemoteFlashcard>{};
   final termRows = <String, RemoteTerm>{};
@@ -474,5 +475,35 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, Works
   Future<void> deleteExam(String id) async {
     _check();
     examRows.remove(id);
+  }
+
+  @override
+  Future<List<RemoteFocus>> fetchFocus() async {
+    _check();
+    return focusRows.values.toList();
+  }
+
+  @override
+  Future<void> saveFocus(String id, Map<String, dynamic> row) async {
+    _check();
+    focusRows.putIfAbsent(
+      id,
+      () => RemoteFocus(
+        id: id,
+        kind: row['kind'] as String,
+        status: row['status'] as String,
+        startedAt: DateTime.parse(row['started_at'] as String).toUtc(),
+        endedAt: DateTime.parse(row['ended_at'] as String).toUtc(),
+        focusSeconds: row['focus_seconds'] as int,
+        plannedSeconds: row['planned_seconds'] as int?,
+        localDay: row['local_day'] as String,
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteFocus(String id) async {
+    _check();
+    focusRows.remove(id);
   }
 }

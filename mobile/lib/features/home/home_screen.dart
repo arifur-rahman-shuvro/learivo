@@ -8,6 +8,7 @@ import '../../domain/goals.dart';
 import '../../domain/insights.dart' show dueForecast;
 import '../notes/notes_screen.dart';
 import '../progress/achievements_screen.dart';
+import '../focus/focus_screen.dart';
 import 'exam_card.dart';
 import '../practice/player_screen.dart';
 import '../review/review_session_screen.dart';
@@ -139,6 +140,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 ExamCard(exam: _exam, total: _examTotal, seen: _examSeen, plan: _plan, now: DateTime.now(), onEdit: _editExam),
+                Card(
+                  child: ListTile(
+                    key: const Key('open-focus'),
+                    leading: const Icon(Icons.timer_outlined),
+                    title: const Text('Focus timer'),
+                    subtitle: const Text('Pomodoro, stopwatch or countdown. Study time is saved.'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context, rootNavigator: true).push<void>(MaterialPageRoute(builder: (_) => const FocusScreen())),
+                  ),
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.local_fire_department_outlined),
