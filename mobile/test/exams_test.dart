@@ -162,7 +162,7 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, 3000));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText).first, 'Quick quiz');
-    await tester.ensureVisible(find.text('Add rule'));
+    await tester.scrollUntilVisible(find.text('Add rule'), 300, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add rule'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
@@ -170,7 +170,7 @@ void main() {
     expect(find.textContaining('Only 1 question available', skipOffstage: false), findsOneWidget);
     expect(find.textContaining('10 questions requested, 1 can be drawn', skipOffstage: false), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Save exam'));
+    await tester.scrollUntilVisible(find.text('Save exam'), 300, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save exam'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
