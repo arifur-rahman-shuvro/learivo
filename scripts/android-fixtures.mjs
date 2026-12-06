@@ -37,6 +37,7 @@ import {
 } from "../src/modules/workspace/domain/cards.ts";
 import { achievements, longestStreak } from "../src/modules/workspace/domain/achievements.ts";
 import { cleanExamTarget, daysUntil, studyPlan, paceFor, liveSubjects } from "../src/modules/workspace/domain/examTarget.ts";
+import { checkRules } from "../src/modules/practice/domain/session.ts";
 import { weekPlan } from "../src/modules/workspace/domain/weekPlan.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
@@ -726,3 +727,27 @@ write("goals.json", {
     planArgs.map(([date, total, seen, due]) => ({ now: stamp(now), date, total, seen, due, expected: weekPlan(date, total, seen, due, now) })),
   ),
 });
+
+// ---- saved exam rules ----
+{
+  const ids = (n, prefix) => Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`);
+  const pool = [...ids(4, "a"), ...ids(3, "b"), ...ids(2, "c")].map((id) => ({ id }));
+  const sets = { anatomy: new Set([...ids(4, "a"), "c1"]), physio: new Set(ids(3, "b")), empty: new Set() };
+  const inside = (nodeId, q) => nodeId === null || (sets[nodeId]?.has(q.id) ?? false);
+  const ruleSets = [
+    [],
+    [{ nodeId: "anatomy", count: 2 }],
+    [{ nodeId: "anatomy", count: 10 }],
+    [{ nodeId: null, count: 5 }, { nodeId: "anatomy", count: 3 }],
+    [{ nodeId: "anatomy", count: 3 }, { nodeId: "anatomy", count: 3 }, { nodeId: "physio", count: 3 }],
+    [{ nodeId: "empty", count: 1 }, { nodeId: "gone", count: 2 }],
+  ];
+  write("exam_rules.json", {
+    pool: pool.map((q) => q.id),
+    sets: Object.fromEntries(Object.entries(sets).map(([k, v]) => [k, [...v]])),
+    checks: ruleSets.map((rules) => ({
+      rules,
+      expected: checkRules(rules, pool, inside).map((c) => ({ nodeId: c.rule.nodeId, count: c.rule.count, available: c.available, short: c.short })),
+    })),
+  });
+}

@@ -33,7 +33,7 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase(driftDatabase(name: 'learivo_${userId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -48,6 +48,11 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(attempts, attempts.partialCount);
             await m.addColumn(attempts, attempts.wrongCount);
             await m.addColumn(attempts, attempts.unansweredCount);
+          }
+          if (from < 3) {
+            // v3: saved exams keep their instructions and last change time.
+            await m.addColumn(exams, exams.instructions);
+            await m.addColumn(exams, exams.updatedAt);
           }
         },
       );

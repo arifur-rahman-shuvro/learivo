@@ -5,7 +5,8 @@ import 'package:learivo/domain/scheduler.dart';
 import 'package:learivo/sync/questions_remote.dart';
 
 /// An in-memory account that behaves like the database: version goes up on every update.
-class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, WorkspaceRemote, StructureRemote, CardsRemote {
+class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, WorkspaceRemote, StructureRemote, CardsRemote, ExamsRemote {
+  final examRows = <String, RemoteExam>{};
   final flashcardRows = <String, RemoteFlashcard>{};
   final termRows = <String, RemoteTerm>{};
   final nodes = <String, Map<String, dynamic>>{};
@@ -445,5 +446,33 @@ class FakeRemote implements QuestionsRemote, AttemptsRemote, ReviewRemote, Works
   Future<void> deleteTerm(String id) async {
     _check();
     termRows.remove(id);
+  }
+
+  @override
+  Future<List<RemoteExam>> fetchExams() async {
+    _check();
+    return examRows.values.toList();
+  }
+
+  @override
+  Future<void> saveExam(String id, Map<String, dynamic> row) async {
+    _check();
+    examRows[id] = RemoteExam(
+      id: id,
+      title: row['title'] as String,
+      instructions: row['instructions'] as String,
+      timeLimitSec: row['time_limit_sec'] as int?,
+      marksCorrect: (row['marks_correct'] as num).toDouble(),
+      marksWrong: (row['marks_wrong'] as num).toDouble(),
+      randomize: row['randomize'] as bool,
+      rules: [for (final x in row['rules'] as List) Map<String, dynamic>.from(x as Map)],
+      updatedAt: DateTime.utc(2026, 12, 6),
+    );
+  }
+
+  @override
+  Future<void> deleteExam(String id) async {
+    _check();
+    examRows.remove(id);
   }
 }

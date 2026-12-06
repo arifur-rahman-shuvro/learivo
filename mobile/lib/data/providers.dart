@@ -9,6 +9,7 @@ import 'import_export_repository.dart';
 import 'stats_repository.dart';
 import 'structure_repository.dart';
 import 'cards_repository.dart';
+import 'exams_repository.dart';
 import 'workspace_repository.dart';
 
 /// The signed-in user's own database file. Closed when the user signs out or changes.
@@ -45,3 +46,6 @@ final statsRepositoryProvider = Provider<StatsRepository>((ref) => StatsReposito
 
 final cardsRepositoryProvider =
     Provider<CardsRepository>((ref) => CardsRepository(ref.watch(databaseProvider)));
+
+final examsRepositoryProvider = Provider<ExamsRepository>(
+    (ref) => ExamsRepository(ref.watch(databaseProvider), ref.watch(attemptsRepositoryProvider)));

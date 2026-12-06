@@ -636,3 +636,71 @@ class SupabaseCardsRemote implements CardsRemote {
     await client.from('glossary_terms').delete().eq('id', id);
   }
 }
+
+/// A saved exam as the account holds it.
+class RemoteExam {
+  const RemoteExam({
+    required this.id,
+    required this.title,
+    required this.instructions,
+    required this.timeLimitSec,
+    required this.marksCorrect,
+    required this.marksWrong,
+    required this.randomize,
+    required this.rules,
+    required this.updatedAt,
+  });
+  final String id, title, instructions;
+  final int? timeLimitSec;
+  final double marksCorrect, marksWrong;
+  final bool randomize;
+  final List<Map<String, dynamic>> rules;
+  final DateTime? updatedAt;
+}
+
+abstract class ExamsRemote {
+  Future<List<RemoteExam>> fetchExams();
+
+  /// [row] has title, instructions, time_limit_sec, marks_correct, marks_wrong, randomize, rules.
+  Future<void> saveExam(String id, Map<String, dynamic> row);
+  Future<void> deleteExam(String id);
+}
+
+class SupabaseExamsRemote implements ExamsRemote {
+  SupabaseExamsRemote(this.client, this.userId);
+  final sb.SupabaseClient client;
+  final String userId;
+
+  @override
+  Future<List<RemoteExam>> fetchExams() async {
+    final rows = await client
+        .from('exams')
+        .select('id, title, instructions, time_limit_sec, marks_correct, marks_wrong, randomize, rules, updated_at')
+        .order('updated_at', ascending: false)
+        .limit(1000);
+    return [
+      for (final r in rows)
+        RemoteExam(
+          id: r['id'] as String,
+          title: r['title'] as String,
+          instructions: (r['instructions'] as String?) ?? '',
+          timeLimitSec: (r['time_limit_sec'] as num?)?.toInt(),
+          marksCorrect: (r['marks_correct'] as num).toDouble(),
+          marksWrong: (r['marks_wrong'] as num).toDouble(),
+          randomize: r['randomize'] as bool,
+          rules: [for (final x in (r['rules'] as List? ?? const [])) Map<String, dynamic>.from(x as Map)],
+          updatedAt: r['updated_at'] == null ? null : DateTime.parse(r['updated_at'] as String).toUtc(),
+        )
+    ];
+  }
+
+  @override
+  Future<void> saveExam(String id, Map<String, dynamic> row) async {
+    await client.from('exams').upsert({...row, 'id': id, 'user_id': userId}, onConflict: 'id');
+  }
+
+  @override
+  Future<void> deleteExam(String id) async {
+    await client.from('exams').delete().eq('id', id);
+  }
+}

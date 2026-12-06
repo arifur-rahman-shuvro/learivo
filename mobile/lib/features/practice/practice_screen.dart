@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/attempts_repository.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
+import '../../sync/sync_controller.dart';
 import '../../domain/grading.dart';
+import '../../data/exams_repository.dart';
+import 'exam_editor_screen.dart';
 import 'player_screen.dart';
 import 'results_screen.dart';
 
@@ -27,6 +30,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   String? _message;
   Attempt? _resume;
   List<Attempt> _recent = [];
+  List<SavedExam> _saved = [];
 
   @override
   void initState() {
@@ -38,10 +42,12 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     final repo = ref.read(attemptsRepositoryProvider);
     final resume = await repo.inProgress();
     final recent = await repo.recent(limit: 5);
+    final saved = await ref.read(examsRepositoryProvider).exams();
     if (!mounted) return;
     setState(() {
       _resume = resume;
       _recent = recent;
+      _saved = saved;
     });
   }
 
@@ -72,6 +78,25 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     final id = await repo.start(setup);
     if (id == null) {
       setState(() => _message = 'No questions match. Add questions in Study, or change the difficulty.');
+      return;
+    }
+    setState(() => _message = null);
+    await _open(id);
+  }
+
+  Future<void> _editExam([SavedExam? e]) async {
+    final saved = await Navigator.of(context, rootNavigator: true)
+        .push<bool>(MaterialPageRoute(builder: (_) => ExamEditorScreen(exam: e)));
+    if (saved == true) {
+      ref.read(syncControllerProvider.notifier).kick();
+      await _load();
+    }
+  }
+
+  Future<void> _startSaved(SavedExam e) async {
+    final id = await ref.read(examsRepositoryProvider).start(e.id);
+    if (id == null) {
+      setState(() => _message = 'No questions could be drawn for "${e.title}". Add questions, or change its rules.');
       return;
     }
     setState(() => _message = null);
@@ -169,6 +194,21 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
             ),
           const SizedBox(height: 8),
           FilledButton(onPressed: _start, child: Text(_exam ? 'Start exam' : 'Start practice')),
+          const SizedBox(height: 24),
+          Text('Saved exams', style: text.titleSmall),
+          if (_saved.isEmpty) const Text('Save an exam with rules, like 20 from Anatomy and 10 from Physiology, and take it again any time.'),
+          for (final e in _saved)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(e.title),
+              subtitle: Text('${e.total} question${e.total == 1 ? '' : 's'}, ${e.timeLimitSec == null ? 'no time limit' : '${e.timeLimitSec! ~/ 60} min'}'),
+              onTap: () => _startSaved(e),
+              trailing: IconButton(tooltip: 'Edit ${e.title}', icon: const Icon(Icons.edit_outlined), onPressed: () => _editExam(e)),
+            ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(onPressed: () => _editExam(), icon: const Icon(Icons.add), label: const Text('New saved exam')),
+          ),
           if (_recent.isNotEmpty) ...[
             const SizedBox(height: 24),
             Text('Recent sessions', style: text.titleSmall),

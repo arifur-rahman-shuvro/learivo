@@ -1,0 +1,154 @@
+{
+  "pool": [
+    "a1",
+    "a2",
+    "a3",
+    "a4",
+    "b1",
+    "b2",
+    "b3",
+    "c1",
+    "c2"
+  ],
+  "sets": {
+    "anatomy": [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "c1"
+    ],
+    "physio": [
+      "b1",
+      "b2",
+      "b3"
+    ],
+    "empty": []
+  },
+  "checks": [
+    {
+      "rules": [],
+      "expected": []
+    },
+    {
+      "rules": [
+        {
+          "nodeId": "anatomy",
+          "count": 2
+        }
+      ],
+      "expected": [
+        {
+          "nodeId": "anatomy",
+          "count": 2,
+          "available": 5,
+          "short": false
+        }
+      ]
+    },
+    {
+      "rules": [
+        {
+          "nodeId": "anatomy",
+          "count": 10
+        }
+      ],
+      "expected": [
+        {
+          "nodeId": "anatomy",
+          "count": 10,
+          "available": 5,
+          "short": true
+        }
+      ]
+    },
+    {
+      "rules": [
+        {
+          "nodeId": null,
+          "count": 5
+        },
+        {
+          "nodeId": "anatomy",
+          "count": 3
+        }
+      ],
+      "expected": [
+        {
+          "nodeId": null,
+          "count": 5,
+          "available": 9,
+          "short": false
+        },
+        {
+          "nodeId": "anatomy",
+          "count": 3,
+          "available": 1,
+          "short": true
+        }
+      ]
+    },
+    {
+      "rules": [
+        {
+          "nodeId": "anatomy",
+          "count": 3
+        },
+        {
+          "nodeId": "anatomy",
+          "count": 3
+        },
+        {
+          "nodeId": "physio",
+          "count": 3
+        }
+      ],
+      "expected": [
+        {
+          "nodeId": "anatomy",
+          "count": 3,
+          "available": 5,
+          "short": false
+        },
+        {
+          "nodeId": "anatomy",
+          "count": 3,
+          "available": 2,
+          "short": true
+        },
+        {
+          "nodeId": "physio",
+          "count": 3,
+          "available": 3,
+          "short": false
+        }
+      ]
+    },
+    {
+      "rules": [
+        {
+          "nodeId": "empty",
+          "count": 1
+        },
+        {
+          "nodeId": "gone",
+          "count": 2
+        }
+      ],
+      "expected": [
+        {
+          "nodeId": "empty",
+          "count": 1,
+          "available": 0,
+          "short": true
+        },
+        {
+          "nodeId": "gone",
+          "count": 2,
+          "available": 0,
+          "short": true
+        }
+      ]
+    }
+  ]
+}

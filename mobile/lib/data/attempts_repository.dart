@@ -98,18 +98,24 @@ class AttemptsRepository {
   final DateTime Function() _now;
 
   /// Draws questions from the bank and starts a session. Returns null when no question matches.
-  Future<String?> start(PracticeSetup setup, {Random? rng}) async {
+  Future<String?> start(PracticeSetup setup, {Random? rng, List<Question>? picked, String? examId}) async {
     final r = rng ?? Random();
     if (setup.exam) {
       final problem = validateExamSetup(setup);
       if (problem != null) throw ArgumentError(problem);
     }
-    final q = db.select(db.questions)..where((t) => t.status.equals('active'));
-    if (setup.difficulty != null) q.where((t) => t.difficulty.equals(setup.difficulty!));
-    final pool = await q.get();
-    if (pool.isEmpty) return null;
-    pool.shuffle(r);
-    final picked = pool.take(setup.count).toList();
+    final List<Question> chosen;
+    if (picked != null) {
+      if (picked.isEmpty) return null;
+      chosen = picked;
+    } else {
+      final q = db.select(db.questions)..where((t) => t.status.equals('active'));
+      if (setup.difficulty != null) q.where((t) => t.difficulty.equals(setup.difficulty!));
+      final pool = await q.get();
+      if (pool.isEmpty) return null;
+      pool.shuffle(r);
+      chosen = pool.take(setup.count).toList();
+    }
     final id = newId();
     final now = _now().toUtc();
     // The subject path is frozen into each question's copy, so Progress can group by subject.
@@ -129,16 +135,17 @@ class AttemptsRepository {
             id: id,
             kind: setup.exam ? 'exam' : 'practice',
             status: 'in_progress',
-            questionCount: picked.length,
+            questionCount: chosen.length,
             title: Value(setup.title.trim().isNotEmpty ? setup.title.trim() : (setup.exam ? 'Exam' : 'Practice')),
             instantFeedback: Value(setup.exam ? false : setup.instantFeedback),
             timeLimitSec: Value(setup.timeLimitSec),
             marksCorrect: Value(setup.marksCorrect),
             marksWrong: Value(setup.marksWrong),
             startedAt: Value(now),
+            examId: Value(examId),
           ));
-      for (var i = 0; i < picked.length; i++) {
-        final spec = jsonDecode(picked[i].answerSpec) as Map<String, dynamic>;
+      for (var i = 0; i < chosen.length; i++) {
+        final spec = jsonDecode(chosen[i].answerSpec) as Map<String, dynamic>;
         if (setup.shuffleOptions && spec['options'] is List) {
           spec['options'] = ([...(spec['options'] as List)]..shuffle(r));
         }
@@ -146,14 +153,14 @@ class AttemptsRepository {
               id: newId(),
               attemptId: id,
               position: i,
-              questionId: Value(picked[i].id),
+              questionId: Value(chosen[i].id),
               snapshot: jsonEncode({
-                'qtype': picked[i].qtype,
-                'stem': picked[i].stem,
-                'explanation': picked[i].explanation ?? '',
+                'qtype': chosen[i].qtype,
+                'stem': chosen[i].stem,
+                'explanation': chosen[i].explanation ?? '',
                 'answer': spec,
-                'difficulty': picked[i].difficulty,
-                'path': pathOf(picked[i].taxonomyNodeId),
+                'difficulty': chosen[i].difficulty,
+                'path': pathOf(chosen[i].taxonomyNodeId),
               }),
             ));
       }
@@ -250,6 +257,7 @@ class AttemptsRepository {
             payload: jsonEncode({
               'attempt': {
                 'id': attemptId,
+                'exam_id': a.examId,
                 'kind': a.kind,
                 'title': a.title.trim().isEmpty ? 'Practice' : a.title,
                 'instant_feedback': a.instantFeedback,

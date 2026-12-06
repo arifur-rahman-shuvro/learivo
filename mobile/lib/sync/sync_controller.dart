@@ -40,6 +40,12 @@ final cardsRemoteProvider = Provider<CardsRemote>((ref) {
   return SupabaseCardsRemote(Supabase.instance.client, uid);
 });
 
+final examsRemoteProvider = Provider<ExamsRemote>((ref) {
+  final uid = ref.watch(userIdProvider).value;
+  if (uid == null) throw StateError('No signed-in user');
+  return SupabaseExamsRemote(Supabase.instance.client, uid);
+});
+
 final structureRemoteProvider = Provider<StructureRemote>((ref) {
   final uid = ref.watch(userIdProvider).value;
   if (uid == null) throw StateError('No signed-in user');
@@ -52,7 +58,7 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
   final attempts = questions is AttemptsRemote ? questions as AttemptsRemote : ref.watch(attemptsRemoteProvider);
   final review = questions is ReviewRemote ? questions as ReviewRemote : ref.watch(reviewRemoteProvider);
   final workspace = questions is WorkspaceRemote ? questions as WorkspaceRemote : ref.watch(workspaceRemoteProvider);
-  return SyncEngine(ref.watch(databaseProvider), questions, attempts: attempts, review: review, workspace: workspace, structure: questions is StructureRemote ? questions as StructureRemote : ref.watch(structureRemoteProvider), cards: questions is CardsRemote ? questions as CardsRemote : ref.watch(cardsRemoteProvider));
+  return SyncEngine(ref.watch(databaseProvider), questions, attempts: attempts, review: review, workspace: workspace, structure: questions is StructureRemote ? questions as StructureRemote : ref.watch(structureRemoteProvider), cards: questions is CardsRemote ? questions as CardsRemote : ref.watch(cardsRemoteProvider), exams: questions is ExamsRemote ? questions as ExamsRemote : ref.watch(examsRemoteProvider));
 });
 
 class SyncStatus {

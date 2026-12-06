@@ -58,14 +58,16 @@ class SyncReport {
 /// Rules are the web app's: ids made on the device, create is checked before it is sent,
 /// an edit that started from an older version is merged field by field or held for the student.
 class SyncEngine {
-  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, WorkspaceRemote? workspace, StructureRemote? structure, CardsRemote? cards, DateTime Function()? now})
+  SyncEngine(this.db, this.remote, {AttemptsRemote? attempts, ReviewRemote? review, WorkspaceRemote? workspace, StructureRemote? structure, CardsRemote? cards, ExamsRemote? exams, DateTime Function()? now})
       : attempts = attempts ?? (remote is AttemptsRemote ? remote as AttemptsRemote : null),
         review = review ?? (remote is ReviewRemote ? remote as ReviewRemote : null),
         workspace = workspace ?? (remote is WorkspaceRemote ? remote as WorkspaceRemote : null),
         structure = structure ?? (remote is StructureRemote ? remote as StructureRemote : null),
+        exams = exams ?? (remote is ExamsRemote ? remote as ExamsRemote : null),
         cards = cards ?? (remote is CardsRemote ? remote as CardsRemote : null),
         _now = now ?? DateTime.now;
   final CardsRemote? cards;
+  final ExamsRemote? exams;
   final AppDatabase db;
   final QuestionsRemote remote;
   final AttemptsRemote? attempts;
@@ -130,7 +132,7 @@ class SyncEngine {
   /// never point at something the account does not have yet; links go last.
   static int _byPriority(OutboxData a, OutboxData b) {
     int rank(OutboxData o) => switch (o.entity) {
-          'node' || 'tag' || 'collection' || 'flashcard' || 'term' => 0,
+          'node' || 'tag' || 'collection' || 'flashcard' || 'term' || 'examdef' => 0,
           'qtag' || 'qcoll' || 'qnode' => 2,
           _ => 1,
         };
@@ -260,6 +262,10 @@ class SyncEngine {
         await _cards.saveTerm(id, p['term'] as String, p['definition'] as String);
       case 'term_delete':
         await _cards.deleteTerm(id);
+      case 'examdef_save':
+        await _exams.saveExam(id, p);
+      case 'examdef_delete':
+        await _exams.deleteExam(id);
       case 'exam_set':
         await _workspace.setExamTarget(cleanExamTarget({
           'title': p['title'],
@@ -284,6 +290,42 @@ class SyncEngine {
     final r = structure;
     if (r == null) throw StateError('Subjects and tags cannot be sent: no connection to the account');
     return r;
+  }
+
+  ExamsRemote get _exams {
+    final c = exams;
+    if (c == null) throw StateError('Exams cannot be sent: no connection to the account');
+    return c;
+  }
+
+  /// Brings saved exams down. Exams with a change waiting keep what the device has.
+  Future<void> pullExams() async {
+    final c = exams;
+    if (c == null) return;
+    final remoteRows = await c.fetchExams();
+    final waiting = {for (final o in await db.select(db.outbox).get()) if (o.entity == 'examdef') o.entityId};
+    await db.transaction(() async {
+      for (final r in remoteRows) {
+        if (waiting.contains(r.id)) continue;
+        await db.into(db.exams).insertOnConflictUpdate(ExamsCompanion.insert(
+              id: r.id,
+              title: r.title,
+              timeLimitSec: Value(r.timeLimitSec),
+              marksCorrect: Value(r.marksCorrect),
+              marksWrong: Value(r.marksWrong),
+              randomize: Value(r.randomize),
+              rules: Value(jsonEncode(r.rules)),
+              instructions: Value(r.instructions),
+              updatedAt: Value(r.updatedAt),
+            ));
+      }
+      final ids = {for (final r in remoteRows) r.id};
+      for (final e in await db.select(db.exams).get()) {
+        if (!ids.contains(e.id) && !waiting.contains(e.id)) {
+          await (db.delete(db.exams)..where((t) => t.id.equals(e.id))).go();
+        }
+      }
+    });
   }
 
   CardsRemote get _cards {
@@ -318,6 +360,11 @@ class SyncEngine {
     if (status == 'submitted') return;
     final head = Map<String, dynamic>.from(p['attempt'] as Map);
     final totals = Map<String, dynamic>.from(p['totals'] as Map);
+    // A saved exam deleted on this phone since the session must not block it; the account would refuse the link.
+    final examId = head['exam_id'] as String?;
+    if (examId != null && await (db.select(db.exams)..where((t) => t.id.equals(examId))).getSingleOrNull() == null) {
+      head['exam_id'] = null;
+    }
     if (status == null) await remoteAttempts.insertAttemptHead({...head, 'status': 'in_progress'});
     final items = [for (final i in p['items'] as List) Map<String, dynamic>.from(i as Map)];
     final qids = [for (final i in items) if (i['question_id'] != null) i['question_id'] as String];
@@ -705,6 +752,7 @@ class SyncEngine {
       await pullStructure();
       await pullAttempts();
       await pullCards();
+      await pullExams();
     } catch (e) {
       if (isTransientError(e)) {
         report.transient = true;

@@ -80,6 +80,8 @@ class Exams extends Table {
   RealColumn get marksWrong => real().withDefault(const Constant(0))();
   BoolColumn get randomize => boolean().withDefault(const Constant(false))();
   TextColumn get rules => text().withDefault(const Constant('[]'))();
+  TextColumn get instructions => text().withDefault(const Constant(''))();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
   @override
   Set<Column> get primaryKey => {id};
 }
