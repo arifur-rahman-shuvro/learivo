@@ -118,7 +118,7 @@ void main() {
       await (db.update(db.attempts)..where((t) => t.id.equals(id)))
           .write(AttemptsCompanion(startedAt: Value(DateTime.now().toUtc().subtract(const Duration(hours: 2)))));
     });
-    await tester.binding.setSurfaceSize(const Size(420, 900));
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(ProviderScope(
       overrides: [
