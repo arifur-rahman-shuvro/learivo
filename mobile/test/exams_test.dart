@@ -125,6 +125,25 @@ void main() {
     expect(remote.heads[sid]!['exam_id'], id);
   });
 
+  test('a printable paper carries the exam details, its sections and an answer key', () async {
+    final a = await structure.addNode(null, 'Anatomy');
+    for (var i = 0; i < 3; i++) {
+      await questions.create(q('Q$i', a));
+    }
+    final id = await exams.save(title: 'Final <1>', instructions: 'Be quick.', timeLimitSec: 1800, marksWrong: 0.5, randomize: false, rules: [ExamRule(a, 5)]);
+    final exam = (await exams.get(id))!;
+    final html = (await exams.paperFor(exam, key: true, explanations: false, rng: Random(1)))!;
+    expect(html, contains('<h1>Final &lt;1&gt;</h1>'));
+    expect(html, contains('Time: <b>30 minutes</b>'));
+    expect(html, contains('Be quick.'));
+    expect(html, contains('Answer key'));
+    expect(html, contains('0.5 deducted for each wrong answer'));
+    expect(RegExp('class="q live"').allMatches(html), hasLength(3), reason: 'only the 3 questions that exist');
+
+    final empty = await exams.save(title: 'Empty', rules: const [ExamRule('nope', 2)]);
+    expect(await exams.paperFor((await exams.get(empty))!, key: false, explanations: false), isNull);
+  });
+
   test('a session of an exam deleted on this phone still syncs, without the link', () async {
     await questions.create(q('One', null));
     final id = await exams.save(title: 'Gone soon', rules: const [ExamRule(null, 1)]);

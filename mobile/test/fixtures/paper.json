@@ -1,0 +1,923 @@
+{
+  "cases": [
+    {
+      "name": "plain list",
+      "questions": [
+        {
+          "qtype": "single_choice",
+          "stem": "Which vessel leaves the heart?",
+          "explanation": "The aorta carries blood out.",
+          "answer": {
+            "options": [
+              {
+                "text": "Aorta",
+                "correct": true
+              },
+              {
+                "text": "Vena cava",
+                "correct": false
+              },
+              {
+                "text": "Pulmonary vein",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "sba",
+          "stem": "Best <b>answer</b> & \"quoted\"?",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "A < B",
+                "correct": false
+              },
+              {
+                "text": "A > B",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "multi_select",
+          "stem": "Pick all primes",
+          "explanation": "2, 3 and 5.",
+          "answer": {
+            "options": [
+              {
+                "text": "2",
+                "correct": true
+              },
+              {
+                "text": "3",
+                "correct": true
+              },
+              {
+                "text": "4",
+                "correct": false
+              },
+              {
+                "text": "5",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "true_false",
+          "stem": "Judge each",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "The sun is a star",
+                "correct": true
+              },
+              {
+                "text": "Water boils at 50 C",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "fill_blank",
+          "stem": "The {{1}} pumps blood to the {{ 2 }}.",
+          "explanation": "Heart and body.",
+          "answer": {
+            "blanks": [
+              {
+                "accepted": [
+                  "heart",
+                  "cor"
+                ]
+              },
+              {
+                "accepted": [
+                  "body",
+                  ""
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "single_choice",
+          "stem": "বাংলা প্রশ্ন: রাজধানী কোনটি?",
+          "explanation": "ঢাকা",
+          "answer": {
+            "options": [
+              {
+                "text": "ঢাকা",
+                "correct": true
+              },
+              {
+                "text": "চট্টগ্রাম",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "multi_select",
+          "stem": "No right answer chosen",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "x",
+                "correct": false
+              },
+              {
+                "text": "y",
+                "correct": false
+              }
+            ]
+          }
+        }
+      ],
+      "opts": {
+        "title": "  ",
+        "key": false,
+        "explanations": false
+      },
+      "expected": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Question paper</title><style>:root{--foot:\"Question paper\"}\n:root { --ink: #16243f; --gold: #b7791f; --tint: #eef1f7; --rule: #c4cbdb; --soft: #5b667d; }\n@page { size: A4; margin: 18mm 14mm 20mm; @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); font: 9pt system-ui, sans-serif; color: #5b667d; } @bottom-left { content: var(--foot); font: 9pt system-ui, sans-serif; color: #5b667d; } }\n* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\nbody { font-family: Georgia, \"Times New Roman\", \"Noto Serif Bengali\", \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, serif; color: #111827; background: #fff; font-size: 12pt; line-height: 1.45; margin: 0; padding: 0 14px 24px; }\n.sans, .bar, .chips, .box, .sec, .bub, .cell, .num, .grade { font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, sans-serif; }\n.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 0 0 10px; font-size: 13px; }\n.bar a, .bar button { font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; text-decoration: none; cursor: pointer; min-height: 32px; }\n.bar button.go { background: var(--ink); color: #fff; border-color: var(--ink); }\n.bar .prog { margin-left: auto; color: var(--soft); }\n.cover { background: var(--ink); color: #fff; padding: 18px 22px 16px; border-radius: 6px; border-bottom: 5px solid var(--gold); break-inside: avoid; }\n.cover h1 { font-size: 23pt; line-height: 1.15; margin: 0; letter-spacing: .01em; }\n.cover .kind { margin: 0 0 6px; font: 600 9.5pt system-ui, sans-serif; color: #e9c46a; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 10.5pt; }\n.chips li { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 3px 12px; }\n.chips b { color: #e9c46a; }\n.info { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }\n.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 4px 9px 18px; font-size: 8.5pt; color: var(--soft); min-height: 44px; }\n.box.score { border-style: dashed; }\n.instr { border-left: 5px solid var(--gold); background: var(--tint); padding: 8px 14px; margin: 0 0 14px; font-size: 12pt; white-space: pre-wrap; break-inside: avoid; }\n.instr h2 { font: 700 10.5pt system-ui, sans-serif; margin: 0 0 3px; }\n.scheme { width: 100%; border-collapse: collapse; margin: 0 0 14px; font: 10pt system-ui, sans-serif; break-inside: avoid; }\n.scheme td { border: 1px solid var(--rule); padding: 5px 10px; }\n.scheme td:first-child { background: var(--tint); font-weight: 600; width: 34%; }\n.sec { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; padding: 7px 12px; background: var(--tint); border-left: 6px solid var(--ink); border-radius: 0 5px 5px 0; break-after: avoid; break-inside: avoid; }\n.sec .ltr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; }\n.sec h3 { margin: 0; font: 700 13pt system-ui, sans-serif; }\n.sec p { margin: 0; font: 10.5pt system-ui, sans-serif; color: var(--soft); }\n.sec .pts { margin-left: auto; text-align: right; font: 700 10pt system-ui, sans-serif; white-space: nowrap; }\n.cols { column-count: 2; column-gap: 12mm; column-rule: 1.5px solid var(--rule); }\n.q { display: flex; gap: 9px; break-inside: avoid; margin: 0 0 4px; padding: 7px 0 9px; border-bottom: 1px dotted var(--rule); }\n.q .num { flex: none; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; font-size: 11pt; display: grid; place-items: center; }\n.qb { flex: 1; min-width: 0; }\n.stem { margin: 2px 0 6px; white-space: pre-wrap; }\n.hint { margin: 0 0 6px; font: italic 11pt Georgia, serif; color: var(--soft); }\n.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }\n.opts li { display: flex; gap: 9px; align-items: flex-start; padding: 2px 4px; border-radius: 5px; }\n.opts .ot { white-space: pre-wrap; padding-top: 1px; flex: 1; }\n.bub { flex: none; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 10.5pt; font-weight: 600; color: var(--ink); background: #fff; }\n.opts .tl { flex: none; width: 16px; font: 600 11pt system-ui, sans-serif; color: var(--soft); }\n.tfs { display: flex; gap: 6px; }\n.on .bub, li.on > .bub, .bub.on { background: var(--ink); color: #fff; }\n.wait li, .wait .bub { cursor: pointer; }\n.q.good { border-color: #2f855a; box-shadow: inset 5px 0 0 #2f855a; }\n.q.bad { border-color: #c53030; box-shadow: inset 5px 0 0 #c53030; }\nli.right > .bub, .bub.right { background: #2f855a !important; border-color: #2f855a; color: #fff !important; }\nli.wrong > .bub, .bub.wrong { background: #c53030 !important; border-color: #c53030; color: #fff !important; }\n.work { margin: 18px 0 0; min-height: 52mm; border: 1.5px dashed var(--rule); border-radius: 6px; padding: 6px 12px; font: 9pt system-ui, sans-serif; color: var(--soft); break-inside: avoid; background-image: radial-gradient(#c4cbdb 1px, transparent 1.2px); background-size: 7mm 7mm; }\n.keypage { break-before: page; }\n.keypage .cover { padding: 14px 22px; }\n.keypage .cover h1 { font-size: 19pt; }\n.keypage h3 { margin: 18px 0 8px; font: 700 11.5pt system-ui, sans-serif; color: var(--ink); border-bottom: 2px solid var(--gold); padding-bottom: 3px; break-after: avoid; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34mm, 1fr)); gap: 6px; }\n.cell { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 5px; padding: 4px 8px; break-inside: avoid; font-size: 12pt; }\n.cell.wide { grid-column: span 2; }\n.cell b { flex: none; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: var(--ink); color: #fff; font-size: 9.5pt; }\n.cell span { font-weight: 700; }\n.whypage { break-before: page; }\n.whypage li { margin: 0 0 8px; break-inside: avoid; }\n.whypage .ans { font: 700 10pt system-ui, sans-serif; color: var(--ink); }\n.why { display: block; white-space: pre-wrap; font-size: 12pt; color: #374151; }\n@media screen { body { max-width: 820px; margin: 0 auto; background: #f3f4f8; padding: 0 14px 40px; } .page { background: #fff; padding: 4px 4px 8px; } .keypage, .whypage { margin-top: 28px; padding-top: 14px; border-top: 3px dashed var(--rule); } .q.live:hover { border-color: var(--ink); } }\n@media print { .bar, .noprint { display: none !important; } body { background: #fff; padding: 0; max-width: none; font-size: 10pt; line-height: 1.4; }\n  .instr, .cell { font-size: 10pt; } .why { font-size: 9.5pt; } .hint { font-size: 9.5pt; } .opts { gap: 2px; } .stem { margin: 1px 0 4px; }\n  .q { padding: 5px 0 7px; gap: 7px; } .q .num { min-width: 22px; height: 22px; font-size: 9.5pt; } .bub { width: 20px; height: 20px; font-size: 9pt; } .opts .tl { font-size: 9.5pt; } .opts li { gap: 7px; padding: 1px 3px; } }\n@media screen and (max-width: 640px) { .cols { column-count: 1; column-rule: 0; } }\n@media (max-width: 520px) { .info { grid-template-columns: 1fr; } .cover h1 { font-size: 18pt; } .sec { flex-wrap: wrap; } }\n</style></head><body data-check=\"0\"><nav class=\"bar noprint\" aria-label=\"Paper tools\"><button type=\"button\" id=\"reset\">Clear</button><span class=\"prog\" id=\"prog\" aria-live=\"polite\"></span></nav><main class=\"page\"><header class=\"cover\"><p class=\"kind\">Question paper</p><h1>Question paper</h1><ul class=\"chips\"><li><b>7</b> questions</li></ul></header><div class=\"info\"><div class=\"box\">Name</div><div class=\"box\">Roll / ID</div><div class=\"box\">Date</div></div><div class=\"cols\"><section class=\"q live\" id=\"q1\"><span class=\"num\">1</span><div class=\"qb\"><p class=\"stem\">Which vessel leaves the heart?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">Aorta</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">Vena cava</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">Pulmonary vein</span></li></ol></div></section>\n<section class=\"q live\" id=\"q2\"><span class=\"num\">2</span><div class=\"qb\"><p class=\"stem\">Best &lt;b&gt;answer&lt;/b&gt; &amp; &quot;quoted&quot;?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">A &lt; B</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">A &gt; B</span></li></ol></div></section>\n<section class=\"q live\" id=\"q3\" data-multi=\"1\"><span class=\"num\">3</span><div class=\"qb\"><p class=\"stem\">Pick all primes</p><p class=\"hint\">Choose all that apply.</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">2</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">3</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">4</span></li><li data-k=\"D\"><b class=\"bub\">D</b><span class=\"ot\">5</span></li></ol></div></section>\n<section class=\"q live\" id=\"q4\" data-tf=\"1\"><span class=\"num\">4</span><div class=\"qb\"><p class=\"stem\">Judge each</p><ol class=\"opts tf\"><li><span class=\"tl\">a</span><span class=\"ot\">The sun is a star</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li><li><span class=\"tl\">b</span><span class=\"ot\">Water boils at 50 C</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li></ol></div></section>\n<section class=\"q\" id=\"q5\"><span class=\"num\">5</span><div class=\"qb\"><p class=\"stem\">The __________ pumps blood to the __________.</p></div></section>\n<section class=\"q live\" id=\"q6\"><span class=\"num\">6</span><div class=\"qb\"><p class=\"stem\">বাংলা প্রশ্ন: রাজধানী কোনটি?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">ঢাকা</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">চট্টগ্রাম</span></li></ol></div></section>\n<section class=\"q live\" id=\"q7\" data-multi=\"1\"><span class=\"num\">7</span><div class=\"qb\"><p class=\"stem\">No right answer chosen</p><p class=\"hint\">Choose all that apply.</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">x</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">y</span></li></ol></div></section></div></main><script>\n(function () {\n  var d = document, qs = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };\n  var body = d.body, checking = false, ready = body.getAttribute(\"data-check\") === \"1\";\n  var qsAll = qs(\".q.live\");\n  function clear() { qs(\".on,.right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"on\", \"right\", \"wrong\", \"good\", \"bad\"); }); checking = false; body.classList.add(\"wait\"); }\n  function progress() {\n    var done = qsAll.filter(function (q) { return q.querySelector(\".on\"); }).length;\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = done + \" of \" + qsAll.length + \" answered\";\n  }\n  body.classList.add(\"wait\");\n  qsAll.forEach(function (q) {\n    var multi = q.getAttribute(\"data-multi\") === \"1\";\n    qs(\".opts li\", q).forEach(function (li) {\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".bub\", li).forEach(function (b) { b.addEventListener(\"click\", function () {\n          if (checking) return; var on = b.classList.contains(\"on\");\n          qs(\".bub\", li).forEach(function (x) { x.classList.remove(\"on\"); }); if (!on) b.classList.add(\"on\"); progress(); }); });\n      } else li.addEventListener(\"click\", function () {\n        if (checking) return; var on = li.classList.contains(\"on\");\n        if (!multi) qs(\".opts li\", q).forEach(function (x) { x.classList.remove(\"on\"); });\n        li.classList.toggle(\"on\", !on); progress(); });\n    });\n  });\n  var chk = d.getElementById(\"check\"), rst = d.getElementById(\"reset\");\n  if (rst) rst.addEventListener(\"click\", function () { clear(); progress(); });\n  if (chk && ready) chk.addEventListener(\"click\", function () {\n    qs(\".right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"right\", \"wrong\", \"good\", \"bad\"); }); checking = true; var good = 0;\n    qsAll.forEach(function (q) {\n      var ok = true;\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".opts li\", q).forEach(function (li) {\n          var want = li.getAttribute(\"data-ok\"), pick = qs(\".bub.on\", li)[0];\n          if (!pick || pick.getAttribute(\"data-k\") !== want) ok = false;\n          qs(\".bub\", li).forEach(function (b) { if (b.getAttribute(\"data-k\") === want) b.classList.add(\"right\"); else if (b.classList.contains(\"on\")) b.classList.add(\"wrong\"); });\n        });\n      } else {\n        var want = (q.getAttribute(\"data-ok\") || \"\").split(\",\");\n        qs(\".opts li\", q).forEach(function (li) {\n          var k = li.getAttribute(\"data-k\"), isRight = want.indexOf(k) >= 0, picked = false;\n          picked = li.classList.contains(\"on\");\n          if (isRight !== picked) ok = false;\n          li.classList.remove(\"on\");\n          if (isRight) li.classList.add(\"right\"); else if (picked) li.classList.add(\"wrong\");\n        });\n      }\n      q.classList.add(ok ? \"good\" : \"bad\"); if (ok) good++;\n    });\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = good + \" of \" + qsAll.length + \" correct\";\n  });\n  progress();\n})();\n</script></body></html>"
+    },
+    {
+      "name": "plain with key",
+      "questions": [
+        {
+          "qtype": "single_choice",
+          "stem": "Which vessel leaves the heart?",
+          "explanation": "The aorta carries blood out.",
+          "answer": {
+            "options": [
+              {
+                "text": "Aorta",
+                "correct": true
+              },
+              {
+                "text": "Vena cava",
+                "correct": false
+              },
+              {
+                "text": "Pulmonary vein",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "sba",
+          "stem": "Best <b>answer</b> & \"quoted\"?",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "A < B",
+                "correct": false
+              },
+              {
+                "text": "A > B",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "multi_select",
+          "stem": "Pick all primes",
+          "explanation": "2, 3 and 5.",
+          "answer": {
+            "options": [
+              {
+                "text": "2",
+                "correct": true
+              },
+              {
+                "text": "3",
+                "correct": true
+              },
+              {
+                "text": "4",
+                "correct": false
+              },
+              {
+                "text": "5",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "true_false",
+          "stem": "Judge each",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "The sun is a star",
+                "correct": true
+              },
+              {
+                "text": "Water boils at 50 C",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "fill_blank",
+          "stem": "The {{1}} pumps blood to the {{ 2 }}.",
+          "explanation": "Heart and body.",
+          "answer": {
+            "blanks": [
+              {
+                "accepted": [
+                  "heart",
+                  "cor"
+                ]
+              },
+              {
+                "accepted": [
+                  "body",
+                  ""
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "single_choice",
+          "stem": "বাংলা প্রশ্ন: রাজধানী কোনটি?",
+          "explanation": "ঢাকা",
+          "answer": {
+            "options": [
+              {
+                "text": "ঢাকা",
+                "correct": true
+              },
+              {
+                "text": "চট্টগ্রাম",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "multi_select",
+          "stem": "No right answer chosen",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "x",
+                "correct": false
+              },
+              {
+                "text": "y",
+                "correct": false
+              }
+            ]
+          }
+        }
+      ],
+      "opts": {
+        "title": "Quiz \"1\" <x>",
+        "key": true,
+        "explanations": false
+      },
+      "expected": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Quiz &quot;1&quot; &lt;x&gt;</title><style>:root{--foot:\"Quiz \\\"1\\\" \\3c x>\"}\n:root { --ink: #16243f; --gold: #b7791f; --tint: #eef1f7; --rule: #c4cbdb; --soft: #5b667d; }\n@page { size: A4; margin: 18mm 14mm 20mm; @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); font: 9pt system-ui, sans-serif; color: #5b667d; } @bottom-left { content: var(--foot); font: 9pt system-ui, sans-serif; color: #5b667d; } }\n* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\nbody { font-family: Georgia, \"Times New Roman\", \"Noto Serif Bengali\", \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, serif; color: #111827; background: #fff; font-size: 12pt; line-height: 1.45; margin: 0; padding: 0 14px 24px; }\n.sans, .bar, .chips, .box, .sec, .bub, .cell, .num, .grade { font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, sans-serif; }\n.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 0 0 10px; font-size: 13px; }\n.bar a, .bar button { font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; text-decoration: none; cursor: pointer; min-height: 32px; }\n.bar button.go { background: var(--ink); color: #fff; border-color: var(--ink); }\n.bar .prog { margin-left: auto; color: var(--soft); }\n.cover { background: var(--ink); color: #fff; padding: 18px 22px 16px; border-radius: 6px; border-bottom: 5px solid var(--gold); break-inside: avoid; }\n.cover h1 { font-size: 23pt; line-height: 1.15; margin: 0; letter-spacing: .01em; }\n.cover .kind { margin: 0 0 6px; font: 600 9.5pt system-ui, sans-serif; color: #e9c46a; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 10.5pt; }\n.chips li { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 3px 12px; }\n.chips b { color: #e9c46a; }\n.info { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }\n.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 4px 9px 18px; font-size: 8.5pt; color: var(--soft); min-height: 44px; }\n.box.score { border-style: dashed; }\n.instr { border-left: 5px solid var(--gold); background: var(--tint); padding: 8px 14px; margin: 0 0 14px; font-size: 12pt; white-space: pre-wrap; break-inside: avoid; }\n.instr h2 { font: 700 10.5pt system-ui, sans-serif; margin: 0 0 3px; }\n.scheme { width: 100%; border-collapse: collapse; margin: 0 0 14px; font: 10pt system-ui, sans-serif; break-inside: avoid; }\n.scheme td { border: 1px solid var(--rule); padding: 5px 10px; }\n.scheme td:first-child { background: var(--tint); font-weight: 600; width: 34%; }\n.sec { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; padding: 7px 12px; background: var(--tint); border-left: 6px solid var(--ink); border-radius: 0 5px 5px 0; break-after: avoid; break-inside: avoid; }\n.sec .ltr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; }\n.sec h3 { margin: 0; font: 700 13pt system-ui, sans-serif; }\n.sec p { margin: 0; font: 10.5pt system-ui, sans-serif; color: var(--soft); }\n.sec .pts { margin-left: auto; text-align: right; font: 700 10pt system-ui, sans-serif; white-space: nowrap; }\n.cols { column-count: 2; column-gap: 12mm; column-rule: 1.5px solid var(--rule); }\n.q { display: flex; gap: 9px; break-inside: avoid; margin: 0 0 4px; padding: 7px 0 9px; border-bottom: 1px dotted var(--rule); }\n.q .num { flex: none; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; font-size: 11pt; display: grid; place-items: center; }\n.qb { flex: 1; min-width: 0; }\n.stem { margin: 2px 0 6px; white-space: pre-wrap; }\n.hint { margin: 0 0 6px; font: italic 11pt Georgia, serif; color: var(--soft); }\n.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }\n.opts li { display: flex; gap: 9px; align-items: flex-start; padding: 2px 4px; border-radius: 5px; }\n.opts .ot { white-space: pre-wrap; padding-top: 1px; flex: 1; }\n.bub { flex: none; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 10.5pt; font-weight: 600; color: var(--ink); background: #fff; }\n.opts .tl { flex: none; width: 16px; font: 600 11pt system-ui, sans-serif; color: var(--soft); }\n.tfs { display: flex; gap: 6px; }\n.on .bub, li.on > .bub, .bub.on { background: var(--ink); color: #fff; }\n.wait li, .wait .bub { cursor: pointer; }\n.q.good { border-color: #2f855a; box-shadow: inset 5px 0 0 #2f855a; }\n.q.bad { border-color: #c53030; box-shadow: inset 5px 0 0 #c53030; }\nli.right > .bub, .bub.right { background: #2f855a !important; border-color: #2f855a; color: #fff !important; }\nli.wrong > .bub, .bub.wrong { background: #c53030 !important; border-color: #c53030; color: #fff !important; }\n.work { margin: 18px 0 0; min-height: 52mm; border: 1.5px dashed var(--rule); border-radius: 6px; padding: 6px 12px; font: 9pt system-ui, sans-serif; color: var(--soft); break-inside: avoid; background-image: radial-gradient(#c4cbdb 1px, transparent 1.2px); background-size: 7mm 7mm; }\n.keypage { break-before: page; }\n.keypage .cover { padding: 14px 22px; }\n.keypage .cover h1 { font-size: 19pt; }\n.keypage h3 { margin: 18px 0 8px; font: 700 11.5pt system-ui, sans-serif; color: var(--ink); border-bottom: 2px solid var(--gold); padding-bottom: 3px; break-after: avoid; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34mm, 1fr)); gap: 6px; }\n.cell { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 5px; padding: 4px 8px; break-inside: avoid; font-size: 12pt; }\n.cell.wide { grid-column: span 2; }\n.cell b { flex: none; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: var(--ink); color: #fff; font-size: 9.5pt; }\n.cell span { font-weight: 700; }\n.whypage { break-before: page; }\n.whypage li { margin: 0 0 8px; break-inside: avoid; }\n.whypage .ans { font: 700 10pt system-ui, sans-serif; color: var(--ink); }\n.why { display: block; white-space: pre-wrap; font-size: 12pt; color: #374151; }\n@media screen { body { max-width: 820px; margin: 0 auto; background: #f3f4f8; padding: 0 14px 40px; } .page { background: #fff; padding: 4px 4px 8px; } .keypage, .whypage { margin-top: 28px; padding-top: 14px; border-top: 3px dashed var(--rule); } .q.live:hover { border-color: var(--ink); } }\n@media print { .bar, .noprint { display: none !important; } body { background: #fff; padding: 0; max-width: none; font-size: 10pt; line-height: 1.4; }\n  .instr, .cell { font-size: 10pt; } .why { font-size: 9.5pt; } .hint { font-size: 9.5pt; } .opts { gap: 2px; } .stem { margin: 1px 0 4px; }\n  .q { padding: 5px 0 7px; gap: 7px; } .q .num { min-width: 22px; height: 22px; font-size: 9.5pt; } .bub { width: 20px; height: 20px; font-size: 9pt; } .opts .tl { font-size: 9.5pt; } .opts li { gap: 7px; padding: 1px 3px; } }\n@media screen and (max-width: 640px) { .cols { column-count: 1; column-rule: 0; } }\n@media (max-width: 520px) { .info { grid-template-columns: 1fr; } .cover h1 { font-size: 18pt; } .sec { flex-wrap: wrap; } }\n</style></head><body data-check=\"1\"><nav class=\"bar noprint\" aria-label=\"Paper tools\"><button type=\"button\" class=\"go\" id=\"check\">Check my answers</button><button type=\"button\" id=\"reset\">Clear</button><span class=\"prog\" id=\"prog\" aria-live=\"polite\"></span></nav><main class=\"page\"><header class=\"cover\"><p class=\"kind\">Question paper</p><h1>Quiz &quot;1&quot; &lt;x&gt;</h1><ul class=\"chips\"><li><b>7</b> questions</li></ul></header><div class=\"info\"><div class=\"box\">Name</div><div class=\"box\">Roll / ID</div><div class=\"box\">Date</div></div><div class=\"cols\"><section class=\"q live\" id=\"q1\" data-ok=\"A\"><span class=\"num\">1</span><div class=\"qb\"><p class=\"stem\">Which vessel leaves the heart?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">Aorta</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">Vena cava</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">Pulmonary vein</span></li></ol></div></section>\n<section class=\"q live\" id=\"q2\" data-ok=\"B\"><span class=\"num\">2</span><div class=\"qb\"><p class=\"stem\">Best &lt;b&gt;answer&lt;/b&gt; &amp; &quot;quoted&quot;?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">A &lt; B</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">A &gt; B</span></li></ol></div></section>\n<section class=\"q live\" id=\"q3\" data-multi=\"1\" data-ok=\"A,B,D\"><span class=\"num\">3</span><div class=\"qb\"><p class=\"stem\">Pick all primes</p><p class=\"hint\">Choose all that apply.</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">2</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">3</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">4</span></li><li data-k=\"D\"><b class=\"bub\">D</b><span class=\"ot\">5</span></li></ol></div></section>\n<section class=\"q live\" id=\"q4\" data-tf=\"1\"><span class=\"num\">4</span><div class=\"qb\"><p class=\"stem\">Judge each</p><ol class=\"opts tf\"><li data-ok=\"T\"><span class=\"tl\">a</span><span class=\"ot\">The sun is a star</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li><li data-ok=\"F\"><span class=\"tl\">b</span><span class=\"ot\">Water boils at 50 C</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li></ol></div></section>\n<section class=\"q\" id=\"q5\"><span class=\"num\">5</span><div class=\"qb\"><p class=\"stem\">The __________ pumps blood to the __________.</p></div></section>\n<section class=\"q live\" id=\"q6\" data-ok=\"A\"><span class=\"num\">6</span><div class=\"qb\"><p class=\"stem\">বাংলা প্রশ্ন: রাজধানী কোনটি?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">ঢাকা</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">চট্টগ্রাম</span></li></ol></div></section>\n<section class=\"q live\" id=\"q7\" data-multi=\"1\" data-ok=\"\"><span class=\"num\">7</span><div class=\"qb\"><p class=\"stem\">No right answer chosen</p><p class=\"hint\">Choose all that apply.</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">x</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">y</span></li></ol></div></section></div></main><main class=\"keypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Answer key</h1><ul class=\"chips\"><li>Quiz &quot;1&quot; &lt;x&gt;</li></ul></header><div class=\"grid\"><div class=\"cell\"><b>1</b><span>A</span></div><div class=\"cell\"><b>2</b><span>B</span></div><div class=\"cell\"><b>3</b><span>A, B, D</span></div><div class=\"cell wide\"><b>4</b><span>a) True   b) False</span></div><div class=\"cell wide\"><b>5</b><span>1) heart / cor   2) body</span></div><div class=\"cell\"><b>6</b><span>A</span></div><div class=\"cell\"><b>7</b><span>-</span></div></div></main><script>\n(function () {\n  var d = document, qs = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };\n  var body = d.body, checking = false, ready = body.getAttribute(\"data-check\") === \"1\";\n  var qsAll = qs(\".q.live\");\n  function clear() { qs(\".on,.right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"on\", \"right\", \"wrong\", \"good\", \"bad\"); }); checking = false; body.classList.add(\"wait\"); }\n  function progress() {\n    var done = qsAll.filter(function (q) { return q.querySelector(\".on\"); }).length;\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = done + \" of \" + qsAll.length + \" answered\";\n  }\n  body.classList.add(\"wait\");\n  qsAll.forEach(function (q) {\n    var multi = q.getAttribute(\"data-multi\") === \"1\";\n    qs(\".opts li\", q).forEach(function (li) {\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".bub\", li).forEach(function (b) { b.addEventListener(\"click\", function () {\n          if (checking) return; var on = b.classList.contains(\"on\");\n          qs(\".bub\", li).forEach(function (x) { x.classList.remove(\"on\"); }); if (!on) b.classList.add(\"on\"); progress(); }); });\n      } else li.addEventListener(\"click\", function () {\n        if (checking) return; var on = li.classList.contains(\"on\");\n        if (!multi) qs(\".opts li\", q).forEach(function (x) { x.classList.remove(\"on\"); });\n        li.classList.toggle(\"on\", !on); progress(); });\n    });\n  });\n  var chk = d.getElementById(\"check\"), rst = d.getElementById(\"reset\");\n  if (rst) rst.addEventListener(\"click\", function () { clear(); progress(); });\n  if (chk && ready) chk.addEventListener(\"click\", function () {\n    qs(\".right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"right\", \"wrong\", \"good\", \"bad\"); }); checking = true; var good = 0;\n    qsAll.forEach(function (q) {\n      var ok = true;\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".opts li\", q).forEach(function (li) {\n          var want = li.getAttribute(\"data-ok\"), pick = qs(\".bub.on\", li)[0];\n          if (!pick || pick.getAttribute(\"data-k\") !== want) ok = false;\n          qs(\".bub\", li).forEach(function (b) { if (b.getAttribute(\"data-k\") === want) b.classList.add(\"right\"); else if (b.classList.contains(\"on\")) b.classList.add(\"wrong\"); });\n        });\n      } else {\n        var want = (q.getAttribute(\"data-ok\") || \"\").split(\",\");\n        qs(\".opts li\", q).forEach(function (li) {\n          var k = li.getAttribute(\"data-k\"), isRight = want.indexOf(k) >= 0, picked = false;\n          picked = li.classList.contains(\"on\");\n          if (isRight !== picked) ok = false;\n          li.classList.remove(\"on\");\n          if (isRight) li.classList.add(\"right\"); else if (picked) li.classList.add(\"wrong\");\n        });\n      }\n      q.classList.add(ok ? \"good\" : \"bad\"); if (ok) good++;\n    });\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = good + \" of \" + qsAll.length + \" correct\";\n  });\n  progress();\n})();\n</script></body></html>"
+    },
+    {
+      "name": "plain with key and explanations",
+      "questions": [
+        {
+          "qtype": "single_choice",
+          "stem": "Which vessel leaves the heart?",
+          "explanation": "The aorta carries blood out.",
+          "answer": {
+            "options": [
+              {
+                "text": "Aorta",
+                "correct": true
+              },
+              {
+                "text": "Vena cava",
+                "correct": false
+              },
+              {
+                "text": "Pulmonary vein",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "sba",
+          "stem": "Best <b>answer</b> & \"quoted\"?",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "A < B",
+                "correct": false
+              },
+              {
+                "text": "A > B",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "multi_select",
+          "stem": "Pick all primes",
+          "explanation": "2, 3 and 5.",
+          "answer": {
+            "options": [
+              {
+                "text": "2",
+                "correct": true
+              },
+              {
+                "text": "3",
+                "correct": true
+              },
+              {
+                "text": "4",
+                "correct": false
+              },
+              {
+                "text": "5",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "true_false",
+          "stem": "Judge each",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "The sun is a star",
+                "correct": true
+              },
+              {
+                "text": "Water boils at 50 C",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "fill_blank",
+          "stem": "The {{1}} pumps blood to the {{ 2 }}.",
+          "explanation": "Heart and body.",
+          "answer": {
+            "blanks": [
+              {
+                "accepted": [
+                  "heart",
+                  "cor"
+                ]
+              },
+              {
+                "accepted": [
+                  "body",
+                  ""
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "single_choice",
+          "stem": "বাংলা প্রশ্ন: রাজধানী কোনটি?",
+          "explanation": "ঢাকা",
+          "answer": {
+            "options": [
+              {
+                "text": "ঢাকা",
+                "correct": true
+              },
+              {
+                "text": "চট্টগ্রাম",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "multi_select",
+          "stem": "No right answer chosen",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "x",
+                "correct": false
+              },
+              {
+                "text": "y",
+                "correct": false
+              }
+            ]
+          }
+        }
+      ],
+      "opts": {
+        "title": "Quiz",
+        "key": true,
+        "explanations": true
+      },
+      "expected": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Quiz</title><style>:root{--foot:\"Quiz\"}\n:root { --ink: #16243f; --gold: #b7791f; --tint: #eef1f7; --rule: #c4cbdb; --soft: #5b667d; }\n@page { size: A4; margin: 18mm 14mm 20mm; @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); font: 9pt system-ui, sans-serif; color: #5b667d; } @bottom-left { content: var(--foot); font: 9pt system-ui, sans-serif; color: #5b667d; } }\n* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\nbody { font-family: Georgia, \"Times New Roman\", \"Noto Serif Bengali\", \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, serif; color: #111827; background: #fff; font-size: 12pt; line-height: 1.45; margin: 0; padding: 0 14px 24px; }\n.sans, .bar, .chips, .box, .sec, .bub, .cell, .num, .grade { font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, sans-serif; }\n.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 0 0 10px; font-size: 13px; }\n.bar a, .bar button { font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; text-decoration: none; cursor: pointer; min-height: 32px; }\n.bar button.go { background: var(--ink); color: #fff; border-color: var(--ink); }\n.bar .prog { margin-left: auto; color: var(--soft); }\n.cover { background: var(--ink); color: #fff; padding: 18px 22px 16px; border-radius: 6px; border-bottom: 5px solid var(--gold); break-inside: avoid; }\n.cover h1 { font-size: 23pt; line-height: 1.15; margin: 0; letter-spacing: .01em; }\n.cover .kind { margin: 0 0 6px; font: 600 9.5pt system-ui, sans-serif; color: #e9c46a; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 10.5pt; }\n.chips li { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 3px 12px; }\n.chips b { color: #e9c46a; }\n.info { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }\n.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 4px 9px 18px; font-size: 8.5pt; color: var(--soft); min-height: 44px; }\n.box.score { border-style: dashed; }\n.instr { border-left: 5px solid var(--gold); background: var(--tint); padding: 8px 14px; margin: 0 0 14px; font-size: 12pt; white-space: pre-wrap; break-inside: avoid; }\n.instr h2 { font: 700 10.5pt system-ui, sans-serif; margin: 0 0 3px; }\n.scheme { width: 100%; border-collapse: collapse; margin: 0 0 14px; font: 10pt system-ui, sans-serif; break-inside: avoid; }\n.scheme td { border: 1px solid var(--rule); padding: 5px 10px; }\n.scheme td:first-child { background: var(--tint); font-weight: 600; width: 34%; }\n.sec { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; padding: 7px 12px; background: var(--tint); border-left: 6px solid var(--ink); border-radius: 0 5px 5px 0; break-after: avoid; break-inside: avoid; }\n.sec .ltr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; }\n.sec h3 { margin: 0; font: 700 13pt system-ui, sans-serif; }\n.sec p { margin: 0; font: 10.5pt system-ui, sans-serif; color: var(--soft); }\n.sec .pts { margin-left: auto; text-align: right; font: 700 10pt system-ui, sans-serif; white-space: nowrap; }\n.cols { column-count: 2; column-gap: 12mm; column-rule: 1.5px solid var(--rule); }\n.q { display: flex; gap: 9px; break-inside: avoid; margin: 0 0 4px; padding: 7px 0 9px; border-bottom: 1px dotted var(--rule); }\n.q .num { flex: none; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; font-size: 11pt; display: grid; place-items: center; }\n.qb { flex: 1; min-width: 0; }\n.stem { margin: 2px 0 6px; white-space: pre-wrap; }\n.hint { margin: 0 0 6px; font: italic 11pt Georgia, serif; color: var(--soft); }\n.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }\n.opts li { display: flex; gap: 9px; align-items: flex-start; padding: 2px 4px; border-radius: 5px; }\n.opts .ot { white-space: pre-wrap; padding-top: 1px; flex: 1; }\n.bub { flex: none; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 10.5pt; font-weight: 600; color: var(--ink); background: #fff; }\n.opts .tl { flex: none; width: 16px; font: 600 11pt system-ui, sans-serif; color: var(--soft); }\n.tfs { display: flex; gap: 6px; }\n.on .bub, li.on > .bub, .bub.on { background: var(--ink); color: #fff; }\n.wait li, .wait .bub { cursor: pointer; }\n.q.good { border-color: #2f855a; box-shadow: inset 5px 0 0 #2f855a; }\n.q.bad { border-color: #c53030; box-shadow: inset 5px 0 0 #c53030; }\nli.right > .bub, .bub.right { background: #2f855a !important; border-color: #2f855a; color: #fff !important; }\nli.wrong > .bub, .bub.wrong { background: #c53030 !important; border-color: #c53030; color: #fff !important; }\n.work { margin: 18px 0 0; min-height: 52mm; border: 1.5px dashed var(--rule); border-radius: 6px; padding: 6px 12px; font: 9pt system-ui, sans-serif; color: var(--soft); break-inside: avoid; background-image: radial-gradient(#c4cbdb 1px, transparent 1.2px); background-size: 7mm 7mm; }\n.keypage { break-before: page; }\n.keypage .cover { padding: 14px 22px; }\n.keypage .cover h1 { font-size: 19pt; }\n.keypage h3 { margin: 18px 0 8px; font: 700 11.5pt system-ui, sans-serif; color: var(--ink); border-bottom: 2px solid var(--gold); padding-bottom: 3px; break-after: avoid; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34mm, 1fr)); gap: 6px; }\n.cell { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 5px; padding: 4px 8px; break-inside: avoid; font-size: 12pt; }\n.cell.wide { grid-column: span 2; }\n.cell b { flex: none; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: var(--ink); color: #fff; font-size: 9.5pt; }\n.cell span { font-weight: 700; }\n.whypage { break-before: page; }\n.whypage li { margin: 0 0 8px; break-inside: avoid; }\n.whypage .ans { font: 700 10pt system-ui, sans-serif; color: var(--ink); }\n.why { display: block; white-space: pre-wrap; font-size: 12pt; color: #374151; }\n@media screen { body { max-width: 820px; margin: 0 auto; background: #f3f4f8; padding: 0 14px 40px; } .page { background: #fff; padding: 4px 4px 8px; } .keypage, .whypage { margin-top: 28px; padding-top: 14px; border-top: 3px dashed var(--rule); } .q.live:hover { border-color: var(--ink); } }\n@media print { .bar, .noprint { display: none !important; } body { background: #fff; padding: 0; max-width: none; font-size: 10pt; line-height: 1.4; }\n  .instr, .cell { font-size: 10pt; } .why { font-size: 9.5pt; } .hint { font-size: 9.5pt; } .opts { gap: 2px; } .stem { margin: 1px 0 4px; }\n  .q { padding: 5px 0 7px; gap: 7px; } .q .num { min-width: 22px; height: 22px; font-size: 9.5pt; } .bub { width: 20px; height: 20px; font-size: 9pt; } .opts .tl { font-size: 9.5pt; } .opts li { gap: 7px; padding: 1px 3px; } }\n@media screen and (max-width: 640px) { .cols { column-count: 1; column-rule: 0; } }\n@media (max-width: 520px) { .info { grid-template-columns: 1fr; } .cover h1 { font-size: 18pt; } .sec { flex-wrap: wrap; } }\n</style></head><body data-check=\"1\"><nav class=\"bar noprint\" aria-label=\"Paper tools\"><button type=\"button\" class=\"go\" id=\"check\">Check my answers</button><button type=\"button\" id=\"reset\">Clear</button><span class=\"prog\" id=\"prog\" aria-live=\"polite\"></span></nav><main class=\"page\"><header class=\"cover\"><p class=\"kind\">Question paper</p><h1>Quiz</h1><ul class=\"chips\"><li><b>7</b> questions</li></ul></header><div class=\"info\"><div class=\"box\">Name</div><div class=\"box\">Roll / ID</div><div class=\"box\">Date</div></div><div class=\"cols\"><section class=\"q live\" id=\"q1\" data-ok=\"A\"><span class=\"num\">1</span><div class=\"qb\"><p class=\"stem\">Which vessel leaves the heart?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">Aorta</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">Vena cava</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">Pulmonary vein</span></li></ol></div></section>\n<section class=\"q live\" id=\"q2\" data-ok=\"B\"><span class=\"num\">2</span><div class=\"qb\"><p class=\"stem\">Best &lt;b&gt;answer&lt;/b&gt; &amp; &quot;quoted&quot;?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">A &lt; B</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">A &gt; B</span></li></ol></div></section>\n<section class=\"q live\" id=\"q3\" data-multi=\"1\" data-ok=\"A,B,D\"><span class=\"num\">3</span><div class=\"qb\"><p class=\"stem\">Pick all primes</p><p class=\"hint\">Choose all that apply.</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">2</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">3</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">4</span></li><li data-k=\"D\"><b class=\"bub\">D</b><span class=\"ot\">5</span></li></ol></div></section>\n<section class=\"q live\" id=\"q4\" data-tf=\"1\"><span class=\"num\">4</span><div class=\"qb\"><p class=\"stem\">Judge each</p><ol class=\"opts tf\"><li data-ok=\"T\"><span class=\"tl\">a</span><span class=\"ot\">The sun is a star</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li><li data-ok=\"F\"><span class=\"tl\">b</span><span class=\"ot\">Water boils at 50 C</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li></ol></div></section>\n<section class=\"q\" id=\"q5\"><span class=\"num\">5</span><div class=\"qb\"><p class=\"stem\">The __________ pumps blood to the __________.</p></div></section>\n<section class=\"q live\" id=\"q6\" data-ok=\"A\"><span class=\"num\">6</span><div class=\"qb\"><p class=\"stem\">বাংলা প্রশ্ন: রাজধানী কোনটি?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">ঢাকা</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">চট্টগ্রাম</span></li></ol></div></section>\n<section class=\"q live\" id=\"q7\" data-multi=\"1\" data-ok=\"\"><span class=\"num\">7</span><div class=\"qb\"><p class=\"stem\">No right answer chosen</p><p class=\"hint\">Choose all that apply.</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">x</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">y</span></li></ol></div></section></div></main><main class=\"keypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Answer key</h1><ul class=\"chips\"><li>Quiz</li></ul></header><div class=\"grid\"><div class=\"cell\"><b>1</b><span>A</span></div><div class=\"cell\"><b>2</b><span>B</span></div><div class=\"cell\"><b>3</b><span>A, B, D</span></div><div class=\"cell wide\"><b>4</b><span>a) True   b) False</span></div><div class=\"cell wide\"><b>5</b><span>1) heart / cor   2) body</span></div><div class=\"cell\"><b>6</b><span>A</span></div><div class=\"cell\"><b>7</b><span>-</span></div></div></main><main class=\"whypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Explanations</h1><ul class=\"chips\"><li>Quiz</li></ul></header><ol style=\"list-style:none;padding:0;margin-top:14px\"><li value=\"1\"><span class=\"ans\">Q1: A</span><span class=\"why\">The aorta carries blood out.</span></li><li value=\"3\"><span class=\"ans\">Q3: A, B, D</span><span class=\"why\">2, 3 and 5.</span></li><li value=\"5\"><span class=\"ans\">Q5: 1) heart / cor   2) body</span><span class=\"why\">Heart and body.</span></li><li value=\"6\"><span class=\"ans\">Q6: A</span><span class=\"why\">ঢাকা</span></li></ol></main><script>\n(function () {\n  var d = document, qs = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };\n  var body = d.body, checking = false, ready = body.getAttribute(\"data-check\") === \"1\";\n  var qsAll = qs(\".q.live\");\n  function clear() { qs(\".on,.right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"on\", \"right\", \"wrong\", \"good\", \"bad\"); }); checking = false; body.classList.add(\"wait\"); }\n  function progress() {\n    var done = qsAll.filter(function (q) { return q.querySelector(\".on\"); }).length;\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = done + \" of \" + qsAll.length + \" answered\";\n  }\n  body.classList.add(\"wait\");\n  qsAll.forEach(function (q) {\n    var multi = q.getAttribute(\"data-multi\") === \"1\";\n    qs(\".opts li\", q).forEach(function (li) {\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".bub\", li).forEach(function (b) { b.addEventListener(\"click\", function () {\n          if (checking) return; var on = b.classList.contains(\"on\");\n          qs(\".bub\", li).forEach(function (x) { x.classList.remove(\"on\"); }); if (!on) b.classList.add(\"on\"); progress(); }); });\n      } else li.addEventListener(\"click\", function () {\n        if (checking) return; var on = li.classList.contains(\"on\");\n        if (!multi) qs(\".opts li\", q).forEach(function (x) { x.classList.remove(\"on\"); });\n        li.classList.toggle(\"on\", !on); progress(); });\n    });\n  });\n  var chk = d.getElementById(\"check\"), rst = d.getElementById(\"reset\");\n  if (rst) rst.addEventListener(\"click\", function () { clear(); progress(); });\n  if (chk && ready) chk.addEventListener(\"click\", function () {\n    qs(\".right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"right\", \"wrong\", \"good\", \"bad\"); }); checking = true; var good = 0;\n    qsAll.forEach(function (q) {\n      var ok = true;\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".opts li\", q).forEach(function (li) {\n          var want = li.getAttribute(\"data-ok\"), pick = qs(\".bub.on\", li)[0];\n          if (!pick || pick.getAttribute(\"data-k\") !== want) ok = false;\n          qs(\".bub\", li).forEach(function (b) { if (b.getAttribute(\"data-k\") === want) b.classList.add(\"right\"); else if (b.classList.contains(\"on\")) b.classList.add(\"wrong\"); });\n        });\n      } else {\n        var want = (q.getAttribute(\"data-ok\") || \"\").split(\",\");\n        qs(\".opts li\", q).forEach(function (li) {\n          var k = li.getAttribute(\"data-k\"), isRight = want.indexOf(k) >= 0, picked = false;\n          picked = li.classList.contains(\"on\");\n          if (isRight !== picked) ok = false;\n          li.classList.remove(\"on\");\n          if (isRight) li.classList.add(\"right\"); else if (picked) li.classList.add(\"wrong\");\n        });\n      }\n      q.classList.add(ok ? \"good\" : \"bad\"); if (ok) good++;\n    });\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = good + \" of \" + qsAll.length + \" correct\";\n  });\n  progress();\n})();\n</script></body></html>"
+    },
+    {
+      "name": "exam full",
+      "questions": [
+        {
+          "qtype": "single_choice",
+          "stem": "Which vessel leaves the heart?",
+          "explanation": "The aorta carries blood out.",
+          "answer": {
+            "options": [
+              {
+                "text": "Aorta",
+                "correct": true
+              },
+              {
+                "text": "Vena cava",
+                "correct": false
+              },
+              {
+                "text": "Pulmonary vein",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "sba",
+          "stem": "Best <b>answer</b> & \"quoted\"?",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "A < B",
+                "correct": false
+              },
+              {
+                "text": "A > B",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "multi_select",
+          "stem": "Pick all primes",
+          "explanation": "2, 3 and 5.",
+          "answer": {
+            "options": [
+              {
+                "text": "2",
+                "correct": true
+              },
+              {
+                "text": "3",
+                "correct": true
+              },
+              {
+                "text": "4",
+                "correct": false
+              },
+              {
+                "text": "5",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "true_false",
+          "stem": "Judge each",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "The sun is a star",
+                "correct": true
+              },
+              {
+                "text": "Water boils at 50 C",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "fill_blank",
+          "stem": "The {{1}} pumps blood to the {{ 2 }}.",
+          "explanation": "Heart and body.",
+          "answer": {
+            "blanks": [
+              {
+                "accepted": [
+                  "heart",
+                  "cor"
+                ]
+              },
+              {
+                "accepted": [
+                  "body",
+                  ""
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "single_choice",
+          "stem": "বাংলা প্রশ্ন: রাজধানী কোনটি?",
+          "explanation": "ঢাকা",
+          "answer": {
+            "options": [
+              {
+                "text": "ঢাকা",
+                "correct": true
+              },
+              {
+                "text": "চট্টগ্রাম",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "multi_select",
+          "stem": "No right answer chosen",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "x",
+                "correct": false
+              },
+              {
+                "text": "y",
+                "correct": false
+              }
+            ]
+          }
+        }
+      ],
+      "opts": {
+        "title": "Final exam",
+        "key": true,
+        "explanations": true,
+        "exam": {
+          "instructions": "Read each question.\nUse a <pen>.",
+          "minutes": 45,
+          "marksCorrect": 1,
+          "marksWrong": 0.25
+        }
+      },
+      "expected": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Final exam</title><style>:root{--foot:\"Final exam\"}\n:root { --ink: #16243f; --gold: #b7791f; --tint: #eef1f7; --rule: #c4cbdb; --soft: #5b667d; }\n@page { size: A4; margin: 18mm 14mm 20mm; @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); font: 9pt system-ui, sans-serif; color: #5b667d; } @bottom-left { content: var(--foot); font: 9pt system-ui, sans-serif; color: #5b667d; } }\n* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\nbody { font-family: Georgia, \"Times New Roman\", \"Noto Serif Bengali\", \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, serif; color: #111827; background: #fff; font-size: 12pt; line-height: 1.45; margin: 0; padding: 0 14px 24px; }\n.sans, .bar, .chips, .box, .sec, .bub, .cell, .num, .grade { font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, sans-serif; }\n.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 0 0 10px; font-size: 13px; }\n.bar a, .bar button { font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; text-decoration: none; cursor: pointer; min-height: 32px; }\n.bar button.go { background: var(--ink); color: #fff; border-color: var(--ink); }\n.bar .prog { margin-left: auto; color: var(--soft); }\n.cover { background: var(--ink); color: #fff; padding: 18px 22px 16px; border-radius: 6px; border-bottom: 5px solid var(--gold); break-inside: avoid; }\n.cover h1 { font-size: 23pt; line-height: 1.15; margin: 0; letter-spacing: .01em; }\n.cover .kind { margin: 0 0 6px; font: 600 9.5pt system-ui, sans-serif; color: #e9c46a; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 10.5pt; }\n.chips li { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 3px 12px; }\n.chips b { color: #e9c46a; }\n.info { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }\n.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 4px 9px 18px; font-size: 8.5pt; color: var(--soft); min-height: 44px; }\n.box.score { border-style: dashed; }\n.instr { border-left: 5px solid var(--gold); background: var(--tint); padding: 8px 14px; margin: 0 0 14px; font-size: 12pt; white-space: pre-wrap; break-inside: avoid; }\n.instr h2 { font: 700 10.5pt system-ui, sans-serif; margin: 0 0 3px; }\n.scheme { width: 100%; border-collapse: collapse; margin: 0 0 14px; font: 10pt system-ui, sans-serif; break-inside: avoid; }\n.scheme td { border: 1px solid var(--rule); padding: 5px 10px; }\n.scheme td:first-child { background: var(--tint); font-weight: 600; width: 34%; }\n.sec { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; padding: 7px 12px; background: var(--tint); border-left: 6px solid var(--ink); border-radius: 0 5px 5px 0; break-after: avoid; break-inside: avoid; }\n.sec .ltr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; }\n.sec h3 { margin: 0; font: 700 13pt system-ui, sans-serif; }\n.sec p { margin: 0; font: 10.5pt system-ui, sans-serif; color: var(--soft); }\n.sec .pts { margin-left: auto; text-align: right; font: 700 10pt system-ui, sans-serif; white-space: nowrap; }\n.cols { column-count: 2; column-gap: 12mm; column-rule: 1.5px solid var(--rule); }\n.q { display: flex; gap: 9px; break-inside: avoid; margin: 0 0 4px; padding: 7px 0 9px; border-bottom: 1px dotted var(--rule); }\n.q .num { flex: none; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; font-size: 11pt; display: grid; place-items: center; }\n.qb { flex: 1; min-width: 0; }\n.stem { margin: 2px 0 6px; white-space: pre-wrap; }\n.hint { margin: 0 0 6px; font: italic 11pt Georgia, serif; color: var(--soft); }\n.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }\n.opts li { display: flex; gap: 9px; align-items: flex-start; padding: 2px 4px; border-radius: 5px; }\n.opts .ot { white-space: pre-wrap; padding-top: 1px; flex: 1; }\n.bub { flex: none; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 10.5pt; font-weight: 600; color: var(--ink); background: #fff; }\n.opts .tl { flex: none; width: 16px; font: 600 11pt system-ui, sans-serif; color: var(--soft); }\n.tfs { display: flex; gap: 6px; }\n.on .bub, li.on > .bub, .bub.on { background: var(--ink); color: #fff; }\n.wait li, .wait .bub { cursor: pointer; }\n.q.good { border-color: #2f855a; box-shadow: inset 5px 0 0 #2f855a; }\n.q.bad { border-color: #c53030; box-shadow: inset 5px 0 0 #c53030; }\nli.right > .bub, .bub.right { background: #2f855a !important; border-color: #2f855a; color: #fff !important; }\nli.wrong > .bub, .bub.wrong { background: #c53030 !important; border-color: #c53030; color: #fff !important; }\n.work { margin: 18px 0 0; min-height: 52mm; border: 1.5px dashed var(--rule); border-radius: 6px; padding: 6px 12px; font: 9pt system-ui, sans-serif; color: var(--soft); break-inside: avoid; background-image: radial-gradient(#c4cbdb 1px, transparent 1.2px); background-size: 7mm 7mm; }\n.keypage { break-before: page; }\n.keypage .cover { padding: 14px 22px; }\n.keypage .cover h1 { font-size: 19pt; }\n.keypage h3 { margin: 18px 0 8px; font: 700 11.5pt system-ui, sans-serif; color: var(--ink); border-bottom: 2px solid var(--gold); padding-bottom: 3px; break-after: avoid; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34mm, 1fr)); gap: 6px; }\n.cell { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 5px; padding: 4px 8px; break-inside: avoid; font-size: 12pt; }\n.cell.wide { grid-column: span 2; }\n.cell b { flex: none; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: var(--ink); color: #fff; font-size: 9.5pt; }\n.cell span { font-weight: 700; }\n.whypage { break-before: page; }\n.whypage li { margin: 0 0 8px; break-inside: avoid; }\n.whypage .ans { font: 700 10pt system-ui, sans-serif; color: var(--ink); }\n.why { display: block; white-space: pre-wrap; font-size: 12pt; color: #374151; }\n@media screen { body { max-width: 820px; margin: 0 auto; background: #f3f4f8; padding: 0 14px 40px; } .page { background: #fff; padding: 4px 4px 8px; } .keypage, .whypage { margin-top: 28px; padding-top: 14px; border-top: 3px dashed var(--rule); } .q.live:hover { border-color: var(--ink); } }\n@media print { .bar, .noprint { display: none !important; } body { background: #fff; padding: 0; max-width: none; font-size: 10pt; line-height: 1.4; }\n  .instr, .cell { font-size: 10pt; } .why { font-size: 9.5pt; } .hint { font-size: 9.5pt; } .opts { gap: 2px; } .stem { margin: 1px 0 4px; }\n  .q { padding: 5px 0 7px; gap: 7px; } .q .num { min-width: 22px; height: 22px; font-size: 9.5pt; } .bub { width: 20px; height: 20px; font-size: 9pt; } .opts .tl { font-size: 9.5pt; } .opts li { gap: 7px; padding: 1px 3px; } }\n@media screen and (max-width: 640px) { .cols { column-count: 1; column-rule: 0; } }\n@media (max-width: 520px) { .info { grid-template-columns: 1fr; } .cover h1 { font-size: 18pt; } .sec { flex-wrap: wrap; } }\n</style></head><body data-check=\"1\"><nav class=\"bar noprint\" aria-label=\"Paper tools\"><a href=\"#s0\">Section A</a><a href=\"#s1\">Section B</a><a href=\"#s2\">Section C</a><a href=\"#s3\">Section D</a><a href=\"#s4\">Section E</a><button type=\"button\" class=\"go\" id=\"check\">Check my answers</button><button type=\"button\" id=\"reset\">Clear</button><span class=\"prog\" id=\"prog\" aria-live=\"polite\"></span></nav><main class=\"page\"><header class=\"cover\"><p class=\"kind\">Exam paper</p><h1>Final exam</h1><ul class=\"chips\"><li><b>7</b> questions</li><li>Total marks: <b>7</b></li><li>Time: <b>45 minutes</b></li></ul></header><div class=\"info\"><div class=\"box\">Name</div><div class=\"box\">Roll / ID</div><div class=\"box\">Date</div></div><div class=\"instr\"><h2>Instructions</h2>Read each question.\nUse a &lt;pen&gt;.</div><table class=\"scheme\"><tr><td>Each correct answer</td><td>1 mark</td></tr><tr><td>Wrong answers</td><td>0.25 deducted for each wrong answer.</td></tr></table><div class=\"sec\" id=\"s0\"><span class=\"ltr\">A</span><div><h3>Section A: Single best answer</h3><p>Choose the single best answer.</p></div><span class=\"pts\">1 question<br>1 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q1\" data-ok=\"B\"><span class=\"num\">1</span><div class=\"qb\"><p class=\"stem\">Best &lt;b&gt;answer&lt;/b&gt; &amp; &quot;quoted&quot;?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">A &lt; B</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">A &gt; B</span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s1\"><span class=\"ltr\">B</span><div><h3>Section B: Single choice</h3><p>Choose the one correct answer.</p></div><span class=\"pts\">2 questions<br>1 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q2\" data-ok=\"A\"><span class=\"num\">2</span><div class=\"qb\"><p class=\"stem\">Which vessel leaves the heart?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">Aorta</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">Vena cava</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">Pulmonary vein</span></li></ol></div></section>\n<section class=\"q live\" id=\"q3\" data-ok=\"A\"><span class=\"num\">3</span><div class=\"qb\"><p class=\"stem\">বাংলা প্রশ্ন: রাজধানী কোনটি?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">ঢাকা</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">চট্টগ্রাম</span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s2\"><span class=\"ltr\">C</span><div><h3>Section C: Multiple select</h3><p>Choose all the correct answers.</p></div><span class=\"pts\">2 questions<br>1 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q4\" data-multi=\"1\" data-ok=\"A,B,D\"><span class=\"num\">4</span><div class=\"qb\"><p class=\"stem\">Pick all primes</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">2</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">3</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">4</span></li><li data-k=\"D\"><b class=\"bub\">D</b><span class=\"ot\">5</span></li></ol></div></section>\n<section class=\"q live\" id=\"q5\" data-multi=\"1\" data-ok=\"\"><span class=\"num\">5</span><div class=\"qb\"><p class=\"stem\">No right answer chosen</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">x</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">y</span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s3\"><span class=\"ltr\">D</span><div><h3>Section D: True or false</h3><p>Mark each statement True or False.</p></div><span class=\"pts\">1 question<br>1 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q6\" data-tf=\"1\"><span class=\"num\">6</span><div class=\"qb\"><p class=\"stem\">Judge each</p><ol class=\"opts tf\"><li data-ok=\"T\"><span class=\"tl\">a</span><span class=\"ot\">The sun is a star</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li><li data-ok=\"F\"><span class=\"tl\">b</span><span class=\"ot\">Water boils at 50 C</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s4\"><span class=\"ltr\">E</span><div><h3>Section E: Fill in the blank</h3><p>Write the missing word or words in each blank.</p></div><span class=\"pts\">1 question<br>1 each</span></div>\n<div class=\"cols\"><section class=\"q\" id=\"q7\"><span class=\"num\">7</span><div class=\"qb\"><p class=\"stem\">The __________ pumps blood to the __________.</p></div></section></div><div class=\"work\">Rough work</div></main><main class=\"keypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Answer key</h1><ul class=\"chips\"><li>Final exam</li></ul></header><h3>Section A: Single best answer</h3><div class=\"grid\"><div class=\"cell\"><b>1</b><span>B</span></div></div><h3>Section B: Single choice</h3><div class=\"grid\"><div class=\"cell\"><b>2</b><span>A</span></div><div class=\"cell\"><b>3</b><span>A</span></div></div><h3>Section C: Multiple select</h3><div class=\"grid\"><div class=\"cell\"><b>4</b><span>A, B, D</span></div><div class=\"cell\"><b>5</b><span>-</span></div></div><h3>Section D: True or false</h3><div class=\"grid\"><div class=\"cell wide\"><b>6</b><span>a) True   b) False</span></div></div><h3>Section E: Fill in the blank</h3><div class=\"grid\"><div class=\"cell wide\"><b>7</b><span>1) heart / cor   2) body</span></div></div></main><main class=\"whypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Explanations</h1><ul class=\"chips\"><li>Final exam</li></ul></header><ol style=\"list-style:none;padding:0;margin-top:14px\"><li value=\"2\"><span class=\"ans\">Q2: A</span><span class=\"why\">The aorta carries blood out.</span></li><li value=\"3\"><span class=\"ans\">Q3: A</span><span class=\"why\">ঢাকা</span></li><li value=\"4\"><span class=\"ans\">Q4: A, B, D</span><span class=\"why\">2, 3 and 5.</span></li><li value=\"7\"><span class=\"ans\">Q7: 1) heart / cor   2) body</span><span class=\"why\">Heart and body.</span></li></ol></main><script>\n(function () {\n  var d = document, qs = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };\n  var body = d.body, checking = false, ready = body.getAttribute(\"data-check\") === \"1\";\n  var qsAll = qs(\".q.live\");\n  function clear() { qs(\".on,.right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"on\", \"right\", \"wrong\", \"good\", \"bad\"); }); checking = false; body.classList.add(\"wait\"); }\n  function progress() {\n    var done = qsAll.filter(function (q) { return q.querySelector(\".on\"); }).length;\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = done + \" of \" + qsAll.length + \" answered\";\n  }\n  body.classList.add(\"wait\");\n  qsAll.forEach(function (q) {\n    var multi = q.getAttribute(\"data-multi\") === \"1\";\n    qs(\".opts li\", q).forEach(function (li) {\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".bub\", li).forEach(function (b) { b.addEventListener(\"click\", function () {\n          if (checking) return; var on = b.classList.contains(\"on\");\n          qs(\".bub\", li).forEach(function (x) { x.classList.remove(\"on\"); }); if (!on) b.classList.add(\"on\"); progress(); }); });\n      } else li.addEventListener(\"click\", function () {\n        if (checking) return; var on = li.classList.contains(\"on\");\n        if (!multi) qs(\".opts li\", q).forEach(function (x) { x.classList.remove(\"on\"); });\n        li.classList.toggle(\"on\", !on); progress(); });\n    });\n  });\n  var chk = d.getElementById(\"check\"), rst = d.getElementById(\"reset\");\n  if (rst) rst.addEventListener(\"click\", function () { clear(); progress(); });\n  if (chk && ready) chk.addEventListener(\"click\", function () {\n    qs(\".right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"right\", \"wrong\", \"good\", \"bad\"); }); checking = true; var good = 0;\n    qsAll.forEach(function (q) {\n      var ok = true;\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".opts li\", q).forEach(function (li) {\n          var want = li.getAttribute(\"data-ok\"), pick = qs(\".bub.on\", li)[0];\n          if (!pick || pick.getAttribute(\"data-k\") !== want) ok = false;\n          qs(\".bub\", li).forEach(function (b) { if (b.getAttribute(\"data-k\") === want) b.classList.add(\"right\"); else if (b.classList.contains(\"on\")) b.classList.add(\"wrong\"); });\n        });\n      } else {\n        var want = (q.getAttribute(\"data-ok\") || \"\").split(\",\");\n        qs(\".opts li\", q).forEach(function (li) {\n          var k = li.getAttribute(\"data-k\"), isRight = want.indexOf(k) >= 0, picked = false;\n          picked = li.classList.contains(\"on\");\n          if (isRight !== picked) ok = false;\n          li.classList.remove(\"on\");\n          if (isRight) li.classList.add(\"right\"); else if (picked) li.classList.add(\"wrong\");\n        });\n      }\n      q.classList.add(ok ? \"good\" : \"bad\"); if (ok) good++;\n    });\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = good + \" of \" + qsAll.length + \" correct\";\n  });\n  progress();\n})();\n</script></body></html>"
+    },
+    {
+      "name": "exam no key",
+      "questions": [
+        {
+          "qtype": "single_choice",
+          "stem": "Which vessel leaves the heart?",
+          "explanation": "The aorta carries blood out.",
+          "answer": {
+            "options": [
+              {
+                "text": "Aorta",
+                "correct": true
+              },
+              {
+                "text": "Vena cava",
+                "correct": false
+              },
+              {
+                "text": "Pulmonary vein",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "sba",
+          "stem": "Best <b>answer</b> & \"quoted\"?",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "A < B",
+                "correct": false
+              },
+              {
+                "text": "A > B",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "multi_select",
+          "stem": "Pick all primes",
+          "explanation": "2, 3 and 5.",
+          "answer": {
+            "options": [
+              {
+                "text": "2",
+                "correct": true
+              },
+              {
+                "text": "3",
+                "correct": true
+              },
+              {
+                "text": "4",
+                "correct": false
+              },
+              {
+                "text": "5",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "true_false",
+          "stem": "Judge each",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "The sun is a star",
+                "correct": true
+              },
+              {
+                "text": "Water boils at 50 C",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "fill_blank",
+          "stem": "The {{1}} pumps blood to the {{ 2 }}.",
+          "explanation": "Heart and body.",
+          "answer": {
+            "blanks": [
+              {
+                "accepted": [
+                  "heart",
+                  "cor"
+                ]
+              },
+              {
+                "accepted": [
+                  "body",
+                  ""
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "single_choice",
+          "stem": "বাংলা প্রশ্ন: রাজধানী কোনটি?",
+          "explanation": "ঢাকা",
+          "answer": {
+            "options": [
+              {
+                "text": "ঢাকা",
+                "correct": true
+              },
+              {
+                "text": "চট্টগ্রাম",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "multi_select",
+          "stem": "No right answer chosen",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "x",
+                "correct": false
+              },
+              {
+                "text": "y",
+                "correct": false
+              }
+            ]
+          }
+        }
+      ],
+      "opts": {
+        "title": "Mock",
+        "key": false,
+        "explanations": true,
+        "exam": {
+          "instructions": "Read each question.\nUse a <pen>.",
+          "minutes": 45,
+          "marksCorrect": 1,
+          "marksWrong": 0.25
+        }
+      },
+      "expected": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Mock</title><style>:root{--foot:\"Mock\"}\n:root { --ink: #16243f; --gold: #b7791f; --tint: #eef1f7; --rule: #c4cbdb; --soft: #5b667d; }\n@page { size: A4; margin: 18mm 14mm 20mm; @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); font: 9pt system-ui, sans-serif; color: #5b667d; } @bottom-left { content: var(--foot); font: 9pt system-ui, sans-serif; color: #5b667d; } }\n* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\nbody { font-family: Georgia, \"Times New Roman\", \"Noto Serif Bengali\", \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, serif; color: #111827; background: #fff; font-size: 12pt; line-height: 1.45; margin: 0; padding: 0 14px 24px; }\n.sans, .bar, .chips, .box, .sec, .bub, .cell, .num, .grade { font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, sans-serif; }\n.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 0 0 10px; font-size: 13px; }\n.bar a, .bar button { font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; text-decoration: none; cursor: pointer; min-height: 32px; }\n.bar button.go { background: var(--ink); color: #fff; border-color: var(--ink); }\n.bar .prog { margin-left: auto; color: var(--soft); }\n.cover { background: var(--ink); color: #fff; padding: 18px 22px 16px; border-radius: 6px; border-bottom: 5px solid var(--gold); break-inside: avoid; }\n.cover h1 { font-size: 23pt; line-height: 1.15; margin: 0; letter-spacing: .01em; }\n.cover .kind { margin: 0 0 6px; font: 600 9.5pt system-ui, sans-serif; color: #e9c46a; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 10.5pt; }\n.chips li { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 3px 12px; }\n.chips b { color: #e9c46a; }\n.info { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }\n.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 4px 9px 18px; font-size: 8.5pt; color: var(--soft); min-height: 44px; }\n.box.score { border-style: dashed; }\n.instr { border-left: 5px solid var(--gold); background: var(--tint); padding: 8px 14px; margin: 0 0 14px; font-size: 12pt; white-space: pre-wrap; break-inside: avoid; }\n.instr h2 { font: 700 10.5pt system-ui, sans-serif; margin: 0 0 3px; }\n.scheme { width: 100%; border-collapse: collapse; margin: 0 0 14px; font: 10pt system-ui, sans-serif; break-inside: avoid; }\n.scheme td { border: 1px solid var(--rule); padding: 5px 10px; }\n.scheme td:first-child { background: var(--tint); font-weight: 600; width: 34%; }\n.sec { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; padding: 7px 12px; background: var(--tint); border-left: 6px solid var(--ink); border-radius: 0 5px 5px 0; break-after: avoid; break-inside: avoid; }\n.sec .ltr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; }\n.sec h3 { margin: 0; font: 700 13pt system-ui, sans-serif; }\n.sec p { margin: 0; font: 10.5pt system-ui, sans-serif; color: var(--soft); }\n.sec .pts { margin-left: auto; text-align: right; font: 700 10pt system-ui, sans-serif; white-space: nowrap; }\n.cols { column-count: 2; column-gap: 12mm; column-rule: 1.5px solid var(--rule); }\n.q { display: flex; gap: 9px; break-inside: avoid; margin: 0 0 4px; padding: 7px 0 9px; border-bottom: 1px dotted var(--rule); }\n.q .num { flex: none; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; font-size: 11pt; display: grid; place-items: center; }\n.qb { flex: 1; min-width: 0; }\n.stem { margin: 2px 0 6px; white-space: pre-wrap; }\n.hint { margin: 0 0 6px; font: italic 11pt Georgia, serif; color: var(--soft); }\n.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }\n.opts li { display: flex; gap: 9px; align-items: flex-start; padding: 2px 4px; border-radius: 5px; }\n.opts .ot { white-space: pre-wrap; padding-top: 1px; flex: 1; }\n.bub { flex: none; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 10.5pt; font-weight: 600; color: var(--ink); background: #fff; }\n.opts .tl { flex: none; width: 16px; font: 600 11pt system-ui, sans-serif; color: var(--soft); }\n.tfs { display: flex; gap: 6px; }\n.on .bub, li.on > .bub, .bub.on { background: var(--ink); color: #fff; }\n.wait li, .wait .bub { cursor: pointer; }\n.q.good { border-color: #2f855a; box-shadow: inset 5px 0 0 #2f855a; }\n.q.bad { border-color: #c53030; box-shadow: inset 5px 0 0 #c53030; }\nli.right > .bub, .bub.right { background: #2f855a !important; border-color: #2f855a; color: #fff !important; }\nli.wrong > .bub, .bub.wrong { background: #c53030 !important; border-color: #c53030; color: #fff !important; }\n.work { margin: 18px 0 0; min-height: 52mm; border: 1.5px dashed var(--rule); border-radius: 6px; padding: 6px 12px; font: 9pt system-ui, sans-serif; color: var(--soft); break-inside: avoid; background-image: radial-gradient(#c4cbdb 1px, transparent 1.2px); background-size: 7mm 7mm; }\n.keypage { break-before: page; }\n.keypage .cover { padding: 14px 22px; }\n.keypage .cover h1 { font-size: 19pt; }\n.keypage h3 { margin: 18px 0 8px; font: 700 11.5pt system-ui, sans-serif; color: var(--ink); border-bottom: 2px solid var(--gold); padding-bottom: 3px; break-after: avoid; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34mm, 1fr)); gap: 6px; }\n.cell { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 5px; padding: 4px 8px; break-inside: avoid; font-size: 12pt; }\n.cell.wide { grid-column: span 2; }\n.cell b { flex: none; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: var(--ink); color: #fff; font-size: 9.5pt; }\n.cell span { font-weight: 700; }\n.whypage { break-before: page; }\n.whypage li { margin: 0 0 8px; break-inside: avoid; }\n.whypage .ans { font: 700 10pt system-ui, sans-serif; color: var(--ink); }\n.why { display: block; white-space: pre-wrap; font-size: 12pt; color: #374151; }\n@media screen { body { max-width: 820px; margin: 0 auto; background: #f3f4f8; padding: 0 14px 40px; } .page { background: #fff; padding: 4px 4px 8px; } .keypage, .whypage { margin-top: 28px; padding-top: 14px; border-top: 3px dashed var(--rule); } .q.live:hover { border-color: var(--ink); } }\n@media print { .bar, .noprint { display: none !important; } body { background: #fff; padding: 0; max-width: none; font-size: 10pt; line-height: 1.4; }\n  .instr, .cell { font-size: 10pt; } .why { font-size: 9.5pt; } .hint { font-size: 9.5pt; } .opts { gap: 2px; } .stem { margin: 1px 0 4px; }\n  .q { padding: 5px 0 7px; gap: 7px; } .q .num { min-width: 22px; height: 22px; font-size: 9.5pt; } .bub { width: 20px; height: 20px; font-size: 9pt; } .opts .tl { font-size: 9.5pt; } .opts li { gap: 7px; padding: 1px 3px; } }\n@media screen and (max-width: 640px) { .cols { column-count: 1; column-rule: 0; } }\n@media (max-width: 520px) { .info { grid-template-columns: 1fr; } .cover h1 { font-size: 18pt; } .sec { flex-wrap: wrap; } }\n</style></head><body data-check=\"0\"><nav class=\"bar noprint\" aria-label=\"Paper tools\"><a href=\"#s0\">Section A</a><a href=\"#s1\">Section B</a><a href=\"#s2\">Section C</a><a href=\"#s3\">Section D</a><a href=\"#s4\">Section E</a><button type=\"button\" id=\"reset\">Clear</button><span class=\"prog\" id=\"prog\" aria-live=\"polite\"></span></nav><main class=\"page\"><header class=\"cover\"><p class=\"kind\">Exam paper</p><h1>Mock</h1><ul class=\"chips\"><li><b>7</b> questions</li><li>Total marks: <b>7</b></li><li>Time: <b>45 minutes</b></li></ul></header><div class=\"info\"><div class=\"box\">Name</div><div class=\"box\">Roll / ID</div><div class=\"box\">Date</div></div><div class=\"instr\"><h2>Instructions</h2>Read each question.\nUse a &lt;pen&gt;.</div><table class=\"scheme\"><tr><td>Each correct answer</td><td>1 mark</td></tr><tr><td>Wrong answers</td><td>0.25 deducted for each wrong answer.</td></tr></table><div class=\"sec\" id=\"s0\"><span class=\"ltr\">A</span><div><h3>Section A: Single best answer</h3><p>Choose the single best answer.</p></div><span class=\"pts\">1 question<br>1 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q1\"><span class=\"num\">1</span><div class=\"qb\"><p class=\"stem\">Best &lt;b&gt;answer&lt;/b&gt; &amp; &quot;quoted&quot;?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">A &lt; B</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">A &gt; B</span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s1\"><span class=\"ltr\">B</span><div><h3>Section B: Single choice</h3><p>Choose the one correct answer.</p></div><span class=\"pts\">2 questions<br>1 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q2\"><span class=\"num\">2</span><div class=\"qb\"><p class=\"stem\">Which vessel leaves the heart?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">Aorta</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">Vena cava</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">Pulmonary vein</span></li></ol></div></section>\n<section class=\"q live\" id=\"q3\"><span class=\"num\">3</span><div class=\"qb\"><p class=\"stem\">বাংলা প্রশ্ন: রাজধানী কোনটি?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">ঢাকা</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">চট্টগ্রাম</span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s2\"><span class=\"ltr\">C</span><div><h3>Section C: Multiple select</h3><p>Choose all the correct answers.</p></div><span class=\"pts\">2 questions<br>1 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q4\" data-multi=\"1\"><span class=\"num\">4</span><div class=\"qb\"><p class=\"stem\">Pick all primes</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">2</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">3</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">4</span></li><li data-k=\"D\"><b class=\"bub\">D</b><span class=\"ot\">5</span></li></ol></div></section>\n<section class=\"q live\" id=\"q5\" data-multi=\"1\"><span class=\"num\">5</span><div class=\"qb\"><p class=\"stem\">No right answer chosen</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">x</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">y</span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s3\"><span class=\"ltr\">D</span><div><h3>Section D: True or false</h3><p>Mark each statement True or False.</p></div><span class=\"pts\">1 question<br>1 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q6\" data-tf=\"1\"><span class=\"num\">6</span><div class=\"qb\"><p class=\"stem\">Judge each</p><ol class=\"opts tf\"><li><span class=\"tl\">a</span><span class=\"ot\">The sun is a star</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li><li><span class=\"tl\">b</span><span class=\"ot\">Water boils at 50 C</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s4\"><span class=\"ltr\">E</span><div><h3>Section E: Fill in the blank</h3><p>Write the missing word or words in each blank.</p></div><span class=\"pts\">1 question<br>1 each</span></div>\n<div class=\"cols\"><section class=\"q\" id=\"q7\"><span class=\"num\">7</span><div class=\"qb\"><p class=\"stem\">The __________ pumps blood to the __________.</p></div></section></div><div class=\"work\">Rough work</div></main><script>\n(function () {\n  var d = document, qs = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };\n  var body = d.body, checking = false, ready = body.getAttribute(\"data-check\") === \"1\";\n  var qsAll = qs(\".q.live\");\n  function clear() { qs(\".on,.right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"on\", \"right\", \"wrong\", \"good\", \"bad\"); }); checking = false; body.classList.add(\"wait\"); }\n  function progress() {\n    var done = qsAll.filter(function (q) { return q.querySelector(\".on\"); }).length;\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = done + \" of \" + qsAll.length + \" answered\";\n  }\n  body.classList.add(\"wait\");\n  qsAll.forEach(function (q) {\n    var multi = q.getAttribute(\"data-multi\") === \"1\";\n    qs(\".opts li\", q).forEach(function (li) {\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".bub\", li).forEach(function (b) { b.addEventListener(\"click\", function () {\n          if (checking) return; var on = b.classList.contains(\"on\");\n          qs(\".bub\", li).forEach(function (x) { x.classList.remove(\"on\"); }); if (!on) b.classList.add(\"on\"); progress(); }); });\n      } else li.addEventListener(\"click\", function () {\n        if (checking) return; var on = li.classList.contains(\"on\");\n        if (!multi) qs(\".opts li\", q).forEach(function (x) { x.classList.remove(\"on\"); });\n        li.classList.toggle(\"on\", !on); progress(); });\n    });\n  });\n  var chk = d.getElementById(\"check\"), rst = d.getElementById(\"reset\");\n  if (rst) rst.addEventListener(\"click\", function () { clear(); progress(); });\n  if (chk && ready) chk.addEventListener(\"click\", function () {\n    qs(\".right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"right\", \"wrong\", \"good\", \"bad\"); }); checking = true; var good = 0;\n    qsAll.forEach(function (q) {\n      var ok = true;\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".opts li\", q).forEach(function (li) {\n          var want = li.getAttribute(\"data-ok\"), pick = qs(\".bub.on\", li)[0];\n          if (!pick || pick.getAttribute(\"data-k\") !== want) ok = false;\n          qs(\".bub\", li).forEach(function (b) { if (b.getAttribute(\"data-k\") === want) b.classList.add(\"right\"); else if (b.classList.contains(\"on\")) b.classList.add(\"wrong\"); });\n        });\n      } else {\n        var want = (q.getAttribute(\"data-ok\") || \"\").split(\",\");\n        qs(\".opts li\", q).forEach(function (li) {\n          var k = li.getAttribute(\"data-k\"), isRight = want.indexOf(k) >= 0, picked = false;\n          picked = li.classList.contains(\"on\");\n          if (isRight !== picked) ok = false;\n          li.classList.remove(\"on\");\n          if (isRight) li.classList.add(\"right\"); else if (picked) li.classList.add(\"wrong\");\n        });\n      }\n      q.classList.add(ok ? \"good\" : \"bad\"); if (ok) good++;\n    });\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = good + \" of \" + qsAll.length + \" correct\";\n  });\n  progress();\n})();\n</script></body></html>"
+    },
+    {
+      "name": "exam untimed no instructions",
+      "questions": [
+        {
+          "qtype": "single_choice",
+          "stem": "Which vessel leaves the heart?",
+          "explanation": "The aorta carries blood out.",
+          "answer": {
+            "options": [
+              {
+                "text": "Aorta",
+                "correct": true
+              },
+              {
+                "text": "Vena cava",
+                "correct": false
+              },
+              {
+                "text": "Pulmonary vein",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "sba",
+          "stem": "Best <b>answer</b> & \"quoted\"?",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "A < B",
+                "correct": false
+              },
+              {
+                "text": "A > B",
+                "correct": true
+              }
+            ]
+          }
+        }
+      ],
+      "opts": {
+        "title": "Short",
+        "key": true,
+        "explanations": false,
+        "exam": {
+          "instructions": "   ",
+          "minutes": null,
+          "marksCorrect": 2,
+          "marksWrong": 0
+        }
+      },
+      "expected": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Short</title><style>:root{--foot:\"Short\"}\n:root { --ink: #16243f; --gold: #b7791f; --tint: #eef1f7; --rule: #c4cbdb; --soft: #5b667d; }\n@page { size: A4; margin: 18mm 14mm 20mm; @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); font: 9pt system-ui, sans-serif; color: #5b667d; } @bottom-left { content: var(--foot); font: 9pt system-ui, sans-serif; color: #5b667d; } }\n* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\nbody { font-family: Georgia, \"Times New Roman\", \"Noto Serif Bengali\", \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, serif; color: #111827; background: #fff; font-size: 12pt; line-height: 1.45; margin: 0; padding: 0 14px 24px; }\n.sans, .bar, .chips, .box, .sec, .bub, .cell, .num, .grade { font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, sans-serif; }\n.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 0 0 10px; font-size: 13px; }\n.bar a, .bar button { font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; text-decoration: none; cursor: pointer; min-height: 32px; }\n.bar button.go { background: var(--ink); color: #fff; border-color: var(--ink); }\n.bar .prog { margin-left: auto; color: var(--soft); }\n.cover { background: var(--ink); color: #fff; padding: 18px 22px 16px; border-radius: 6px; border-bottom: 5px solid var(--gold); break-inside: avoid; }\n.cover h1 { font-size: 23pt; line-height: 1.15; margin: 0; letter-spacing: .01em; }\n.cover .kind { margin: 0 0 6px; font: 600 9.5pt system-ui, sans-serif; color: #e9c46a; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 10.5pt; }\n.chips li { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 3px 12px; }\n.chips b { color: #e9c46a; }\n.info { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }\n.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 4px 9px 18px; font-size: 8.5pt; color: var(--soft); min-height: 44px; }\n.box.score { border-style: dashed; }\n.instr { border-left: 5px solid var(--gold); background: var(--tint); padding: 8px 14px; margin: 0 0 14px; font-size: 12pt; white-space: pre-wrap; break-inside: avoid; }\n.instr h2 { font: 700 10.5pt system-ui, sans-serif; margin: 0 0 3px; }\n.scheme { width: 100%; border-collapse: collapse; margin: 0 0 14px; font: 10pt system-ui, sans-serif; break-inside: avoid; }\n.scheme td { border: 1px solid var(--rule); padding: 5px 10px; }\n.scheme td:first-child { background: var(--tint); font-weight: 600; width: 34%; }\n.sec { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; padding: 7px 12px; background: var(--tint); border-left: 6px solid var(--ink); border-radius: 0 5px 5px 0; break-after: avoid; break-inside: avoid; }\n.sec .ltr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; }\n.sec h3 { margin: 0; font: 700 13pt system-ui, sans-serif; }\n.sec p { margin: 0; font: 10.5pt system-ui, sans-serif; color: var(--soft); }\n.sec .pts { margin-left: auto; text-align: right; font: 700 10pt system-ui, sans-serif; white-space: nowrap; }\n.cols { column-count: 2; column-gap: 12mm; column-rule: 1.5px solid var(--rule); }\n.q { display: flex; gap: 9px; break-inside: avoid; margin: 0 0 4px; padding: 7px 0 9px; border-bottom: 1px dotted var(--rule); }\n.q .num { flex: none; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; font-size: 11pt; display: grid; place-items: center; }\n.qb { flex: 1; min-width: 0; }\n.stem { margin: 2px 0 6px; white-space: pre-wrap; }\n.hint { margin: 0 0 6px; font: italic 11pt Georgia, serif; color: var(--soft); }\n.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }\n.opts li { display: flex; gap: 9px; align-items: flex-start; padding: 2px 4px; border-radius: 5px; }\n.opts .ot { white-space: pre-wrap; padding-top: 1px; flex: 1; }\n.bub { flex: none; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 10.5pt; font-weight: 600; color: var(--ink); background: #fff; }\n.opts .tl { flex: none; width: 16px; font: 600 11pt system-ui, sans-serif; color: var(--soft); }\n.tfs { display: flex; gap: 6px; }\n.on .bub, li.on > .bub, .bub.on { background: var(--ink); color: #fff; }\n.wait li, .wait .bub { cursor: pointer; }\n.q.good { border-color: #2f855a; box-shadow: inset 5px 0 0 #2f855a; }\n.q.bad { border-color: #c53030; box-shadow: inset 5px 0 0 #c53030; }\nli.right > .bub, .bub.right { background: #2f855a !important; border-color: #2f855a; color: #fff !important; }\nli.wrong > .bub, .bub.wrong { background: #c53030 !important; border-color: #c53030; color: #fff !important; }\n.work { margin: 18px 0 0; min-height: 52mm; border: 1.5px dashed var(--rule); border-radius: 6px; padding: 6px 12px; font: 9pt system-ui, sans-serif; color: var(--soft); break-inside: avoid; background-image: radial-gradient(#c4cbdb 1px, transparent 1.2px); background-size: 7mm 7mm; }\n.keypage { break-before: page; }\n.keypage .cover { padding: 14px 22px; }\n.keypage .cover h1 { font-size: 19pt; }\n.keypage h3 { margin: 18px 0 8px; font: 700 11.5pt system-ui, sans-serif; color: var(--ink); border-bottom: 2px solid var(--gold); padding-bottom: 3px; break-after: avoid; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34mm, 1fr)); gap: 6px; }\n.cell { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 5px; padding: 4px 8px; break-inside: avoid; font-size: 12pt; }\n.cell.wide { grid-column: span 2; }\n.cell b { flex: none; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: var(--ink); color: #fff; font-size: 9.5pt; }\n.cell span { font-weight: 700; }\n.whypage { break-before: page; }\n.whypage li { margin: 0 0 8px; break-inside: avoid; }\n.whypage .ans { font: 700 10pt system-ui, sans-serif; color: var(--ink); }\n.why { display: block; white-space: pre-wrap; font-size: 12pt; color: #374151; }\n@media screen { body { max-width: 820px; margin: 0 auto; background: #f3f4f8; padding: 0 14px 40px; } .page { background: #fff; padding: 4px 4px 8px; } .keypage, .whypage { margin-top: 28px; padding-top: 14px; border-top: 3px dashed var(--rule); } .q.live:hover { border-color: var(--ink); } }\n@media print { .bar, .noprint { display: none !important; } body { background: #fff; padding: 0; max-width: none; font-size: 10pt; line-height: 1.4; }\n  .instr, .cell { font-size: 10pt; } .why { font-size: 9.5pt; } .hint { font-size: 9.5pt; } .opts { gap: 2px; } .stem { margin: 1px 0 4px; }\n  .q { padding: 5px 0 7px; gap: 7px; } .q .num { min-width: 22px; height: 22px; font-size: 9.5pt; } .bub { width: 20px; height: 20px; font-size: 9pt; } .opts .tl { font-size: 9.5pt; } .opts li { gap: 7px; padding: 1px 3px; } }\n@media screen and (max-width: 640px) { .cols { column-count: 1; column-rule: 0; } }\n@media (max-width: 520px) { .info { grid-template-columns: 1fr; } .cover h1 { font-size: 18pt; } .sec { flex-wrap: wrap; } }\n</style></head><body data-check=\"1\"><nav class=\"bar noprint\" aria-label=\"Paper tools\"><a href=\"#s0\">Section A</a><a href=\"#s1\">Section B</a><button type=\"button\" class=\"go\" id=\"check\">Check my answers</button><button type=\"button\" id=\"reset\">Clear</button><span class=\"prog\" id=\"prog\" aria-live=\"polite\"></span></nav><main class=\"page\"><header class=\"cover\"><p class=\"kind\">Exam paper</p><h1>Short</h1><ul class=\"chips\"><li><b>2</b> questions</li><li>Total marks: <b>4</b></li><li><b>No time limit</b></li></ul></header><div class=\"info\"><div class=\"box\">Name</div><div class=\"box\">Roll / ID</div><div class=\"box\">Date</div></div><table class=\"scheme\"><tr><td>Each correct answer</td><td>2 marks</td></tr><tr><td>Wrong answers</td><td>No marks are lost for a wrong answer.</td></tr></table><div class=\"sec\" id=\"s0\"><span class=\"ltr\">A</span><div><h3>Section A: Single best answer</h3><p>Choose the single best answer.</p></div><span class=\"pts\">1 question<br>2 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q1\" data-ok=\"B\"><span class=\"num\">1</span><div class=\"qb\"><p class=\"stem\">Best &lt;b&gt;answer&lt;/b&gt; &amp; &quot;quoted&quot;?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">A &lt; B</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">A &gt; B</span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s1\"><span class=\"ltr\">B</span><div><h3>Section B: Single choice</h3><p>Choose the one correct answer.</p></div><span class=\"pts\">1 question<br>2 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q2\" data-ok=\"A\"><span class=\"num\">2</span><div class=\"qb\"><p class=\"stem\">Which vessel leaves the heart?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">Aorta</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">Vena cava</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">Pulmonary vein</span></li></ol></div></section></div><div class=\"work\">Rough work</div></main><main class=\"keypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Answer key</h1><ul class=\"chips\"><li>Short</li></ul></header><h3>Section A: Single best answer</h3><div class=\"grid\"><div class=\"cell\"><b>1</b><span>B</span></div></div><h3>Section B: Single choice</h3><div class=\"grid\"><div class=\"cell\"><b>2</b><span>A</span></div></div></main><script>\n(function () {\n  var d = document, qs = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };\n  var body = d.body, checking = false, ready = body.getAttribute(\"data-check\") === \"1\";\n  var qsAll = qs(\".q.live\");\n  function clear() { qs(\".on,.right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"on\", \"right\", \"wrong\", \"good\", \"bad\"); }); checking = false; body.classList.add(\"wait\"); }\n  function progress() {\n    var done = qsAll.filter(function (q) { return q.querySelector(\".on\"); }).length;\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = done + \" of \" + qsAll.length + \" answered\";\n  }\n  body.classList.add(\"wait\");\n  qsAll.forEach(function (q) {\n    var multi = q.getAttribute(\"data-multi\") === \"1\";\n    qs(\".opts li\", q).forEach(function (li) {\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".bub\", li).forEach(function (b) { b.addEventListener(\"click\", function () {\n          if (checking) return; var on = b.classList.contains(\"on\");\n          qs(\".bub\", li).forEach(function (x) { x.classList.remove(\"on\"); }); if (!on) b.classList.add(\"on\"); progress(); }); });\n      } else li.addEventListener(\"click\", function () {\n        if (checking) return; var on = li.classList.contains(\"on\");\n        if (!multi) qs(\".opts li\", q).forEach(function (x) { x.classList.remove(\"on\"); });\n        li.classList.toggle(\"on\", !on); progress(); });\n    });\n  });\n  var chk = d.getElementById(\"check\"), rst = d.getElementById(\"reset\");\n  if (rst) rst.addEventListener(\"click\", function () { clear(); progress(); });\n  if (chk && ready) chk.addEventListener(\"click\", function () {\n    qs(\".right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"right\", \"wrong\", \"good\", \"bad\"); }); checking = true; var good = 0;\n    qsAll.forEach(function (q) {\n      var ok = true;\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".opts li\", q).forEach(function (li) {\n          var want = li.getAttribute(\"data-ok\"), pick = qs(\".bub.on\", li)[0];\n          if (!pick || pick.getAttribute(\"data-k\") !== want) ok = false;\n          qs(\".bub\", li).forEach(function (b) { if (b.getAttribute(\"data-k\") === want) b.classList.add(\"right\"); else if (b.classList.contains(\"on\")) b.classList.add(\"wrong\"); });\n        });\n      } else {\n        var want = (q.getAttribute(\"data-ok\") || \"\").split(\",\");\n        qs(\".opts li\", q).forEach(function (li) {\n          var k = li.getAttribute(\"data-k\"), isRight = want.indexOf(k) >= 0, picked = false;\n          picked = li.classList.contains(\"on\");\n          if (isRight !== picked) ok = false;\n          li.classList.remove(\"on\");\n          if (isRight) li.classList.add(\"right\"); else if (picked) li.classList.add(\"wrong\");\n        });\n      }\n      q.classList.add(ok ? \"good\" : \"bad\"); if (ok) good++;\n    });\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = good + \" of \" + qsAll.length + \" correct\";\n  });\n  progress();\n})();\n</script></body></html>"
+    },
+    {
+      "name": "exam fractional marks",
+      "questions": [
+        {
+          "qtype": "multi_select",
+          "stem": "Pick all primes",
+          "explanation": "2, 3 and 5.",
+          "answer": {
+            "options": [
+              {
+                "text": "2",
+                "correct": true
+              },
+              {
+                "text": "3",
+                "correct": true
+              },
+              {
+                "text": "4",
+                "correct": false
+              },
+              {
+                "text": "5",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "true_false",
+          "stem": "Judge each",
+          "explanation": "",
+          "answer": {
+            "options": [
+              {
+                "text": "The sun is a star",
+                "correct": true
+              },
+              {
+                "text": "Water boils at 50 C",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "qtype": "fill_blank",
+          "stem": "The {{1}} pumps blood to the {{ 2 }}.",
+          "explanation": "Heart and body.",
+          "answer": {
+            "blanks": [
+              {
+                "accepted": [
+                  "heart",
+                  "cor"
+                ]
+              },
+              {
+                "accepted": [
+                  "body",
+                  ""
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "opts": {
+        "title": "Marks",
+        "key": true,
+        "explanations": true,
+        "exam": {
+          "instructions": "Read each question.\nUse a <pen>.",
+          "minutes": 45,
+          "marksCorrect": 0.5,
+          "marksWrong": 1.5
+        }
+      },
+      "expected": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Marks</title><style>:root{--foot:\"Marks\"}\n:root { --ink: #16243f; --gold: #b7791f; --tint: #eef1f7; --rule: #c4cbdb; --soft: #5b667d; }\n@page { size: A4; margin: 18mm 14mm 20mm; @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); font: 9pt system-ui, sans-serif; color: #5b667d; } @bottom-left { content: var(--foot); font: 9pt system-ui, sans-serif; color: #5b667d; } }\n* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\nbody { font-family: Georgia, \"Times New Roman\", \"Noto Serif Bengali\", \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, serif; color: #111827; background: #fff; font-size: 12pt; line-height: 1.45; margin: 0; padding: 0 14px 24px; }\n.sans, .bar, .chips, .box, .sec, .bub, .cell, .num, .grade { font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, sans-serif; }\n.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 0 0 10px; font-size: 13px; }\n.bar a, .bar button { font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; text-decoration: none; cursor: pointer; min-height: 32px; }\n.bar button.go { background: var(--ink); color: #fff; border-color: var(--ink); }\n.bar .prog { margin-left: auto; color: var(--soft); }\n.cover { background: var(--ink); color: #fff; padding: 18px 22px 16px; border-radius: 6px; border-bottom: 5px solid var(--gold); break-inside: avoid; }\n.cover h1 { font-size: 23pt; line-height: 1.15; margin: 0; letter-spacing: .01em; }\n.cover .kind { margin: 0 0 6px; font: 600 9.5pt system-ui, sans-serif; color: #e9c46a; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 10.5pt; }\n.chips li { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 3px 12px; }\n.chips b { color: #e9c46a; }\n.info { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }\n.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 4px 9px 18px; font-size: 8.5pt; color: var(--soft); min-height: 44px; }\n.box.score { border-style: dashed; }\n.instr { border-left: 5px solid var(--gold); background: var(--tint); padding: 8px 14px; margin: 0 0 14px; font-size: 12pt; white-space: pre-wrap; break-inside: avoid; }\n.instr h2 { font: 700 10.5pt system-ui, sans-serif; margin: 0 0 3px; }\n.scheme { width: 100%; border-collapse: collapse; margin: 0 0 14px; font: 10pt system-ui, sans-serif; break-inside: avoid; }\n.scheme td { border: 1px solid var(--rule); padding: 5px 10px; }\n.scheme td:first-child { background: var(--tint); font-weight: 600; width: 34%; }\n.sec { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; padding: 7px 12px; background: var(--tint); border-left: 6px solid var(--ink); border-radius: 0 5px 5px 0; break-after: avoid; break-inside: avoid; }\n.sec .ltr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; }\n.sec h3 { margin: 0; font: 700 13pt system-ui, sans-serif; }\n.sec p { margin: 0; font: 10.5pt system-ui, sans-serif; color: var(--soft); }\n.sec .pts { margin-left: auto; text-align: right; font: 700 10pt system-ui, sans-serif; white-space: nowrap; }\n.cols { column-count: 2; column-gap: 12mm; column-rule: 1.5px solid var(--rule); }\n.q { display: flex; gap: 9px; break-inside: avoid; margin: 0 0 4px; padding: 7px 0 9px; border-bottom: 1px dotted var(--rule); }\n.q .num { flex: none; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; font-size: 11pt; display: grid; place-items: center; }\n.qb { flex: 1; min-width: 0; }\n.stem { margin: 2px 0 6px; white-space: pre-wrap; }\n.hint { margin: 0 0 6px; font: italic 11pt Georgia, serif; color: var(--soft); }\n.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }\n.opts li { display: flex; gap: 9px; align-items: flex-start; padding: 2px 4px; border-radius: 5px; }\n.opts .ot { white-space: pre-wrap; padding-top: 1px; flex: 1; }\n.bub { flex: none; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 10.5pt; font-weight: 600; color: var(--ink); background: #fff; }\n.opts .tl { flex: none; width: 16px; font: 600 11pt system-ui, sans-serif; color: var(--soft); }\n.tfs { display: flex; gap: 6px; }\n.on .bub, li.on > .bub, .bub.on { background: var(--ink); color: #fff; }\n.wait li, .wait .bub { cursor: pointer; }\n.q.good { border-color: #2f855a; box-shadow: inset 5px 0 0 #2f855a; }\n.q.bad { border-color: #c53030; box-shadow: inset 5px 0 0 #c53030; }\nli.right > .bub, .bub.right { background: #2f855a !important; border-color: #2f855a; color: #fff !important; }\nli.wrong > .bub, .bub.wrong { background: #c53030 !important; border-color: #c53030; color: #fff !important; }\n.work { margin: 18px 0 0; min-height: 52mm; border: 1.5px dashed var(--rule); border-radius: 6px; padding: 6px 12px; font: 9pt system-ui, sans-serif; color: var(--soft); break-inside: avoid; background-image: radial-gradient(#c4cbdb 1px, transparent 1.2px); background-size: 7mm 7mm; }\n.keypage { break-before: page; }\n.keypage .cover { padding: 14px 22px; }\n.keypage .cover h1 { font-size: 19pt; }\n.keypage h3 { margin: 18px 0 8px; font: 700 11.5pt system-ui, sans-serif; color: var(--ink); border-bottom: 2px solid var(--gold); padding-bottom: 3px; break-after: avoid; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34mm, 1fr)); gap: 6px; }\n.cell { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 5px; padding: 4px 8px; break-inside: avoid; font-size: 12pt; }\n.cell.wide { grid-column: span 2; }\n.cell b { flex: none; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: var(--ink); color: #fff; font-size: 9.5pt; }\n.cell span { font-weight: 700; }\n.whypage { break-before: page; }\n.whypage li { margin: 0 0 8px; break-inside: avoid; }\n.whypage .ans { font: 700 10pt system-ui, sans-serif; color: var(--ink); }\n.why { display: block; white-space: pre-wrap; font-size: 12pt; color: #374151; }\n@media screen { body { max-width: 820px; margin: 0 auto; background: #f3f4f8; padding: 0 14px 40px; } .page { background: #fff; padding: 4px 4px 8px; } .keypage, .whypage { margin-top: 28px; padding-top: 14px; border-top: 3px dashed var(--rule); } .q.live:hover { border-color: var(--ink); } }\n@media print { .bar, .noprint { display: none !important; } body { background: #fff; padding: 0; max-width: none; font-size: 10pt; line-height: 1.4; }\n  .instr, .cell { font-size: 10pt; } .why { font-size: 9.5pt; } .hint { font-size: 9.5pt; } .opts { gap: 2px; } .stem { margin: 1px 0 4px; }\n  .q { padding: 5px 0 7px; gap: 7px; } .q .num { min-width: 22px; height: 22px; font-size: 9.5pt; } .bub { width: 20px; height: 20px; font-size: 9pt; } .opts .tl { font-size: 9.5pt; } .opts li { gap: 7px; padding: 1px 3px; } }\n@media screen and (max-width: 640px) { .cols { column-count: 1; column-rule: 0; } }\n@media (max-width: 520px) { .info { grid-template-columns: 1fr; } .cover h1 { font-size: 18pt; } .sec { flex-wrap: wrap; } }\n</style></head><body data-check=\"1\"><nav class=\"bar noprint\" aria-label=\"Paper tools\"><a href=\"#s0\">Section A</a><a href=\"#s1\">Section B</a><a href=\"#s2\">Section C</a><button type=\"button\" class=\"go\" id=\"check\">Check my answers</button><button type=\"button\" id=\"reset\">Clear</button><span class=\"prog\" id=\"prog\" aria-live=\"polite\"></span></nav><main class=\"page\"><header class=\"cover\"><p class=\"kind\">Exam paper</p><h1>Marks</h1><ul class=\"chips\"><li><b>3</b> questions</li><li>Total marks: <b>1.5</b></li><li>Time: <b>45 minutes</b></li></ul></header><div class=\"info\"><div class=\"box\">Name</div><div class=\"box\">Roll / ID</div><div class=\"box\">Date</div></div><div class=\"instr\"><h2>Instructions</h2>Read each question.\nUse a &lt;pen&gt;.</div><table class=\"scheme\"><tr><td>Each correct answer</td><td>0.5 marks</td></tr><tr><td>Wrong answers</td><td>1.5 deducted for each wrong answer.</td></tr></table><div class=\"sec\" id=\"s0\"><span class=\"ltr\">A</span><div><h3>Section A: Multiple select</h3><p>Choose all the correct answers.</p></div><span class=\"pts\">1 question<br>0.5 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q1\" data-multi=\"1\" data-ok=\"A,B,D\"><span class=\"num\">1</span><div class=\"qb\"><p class=\"stem\">Pick all primes</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">2</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">3</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">4</span></li><li data-k=\"D\"><b class=\"bub\">D</b><span class=\"ot\">5</span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s1\"><span class=\"ltr\">B</span><div><h3>Section B: True or false</h3><p>Mark each statement True or False.</p></div><span class=\"pts\">1 question<br>0.5 each</span></div>\n<div class=\"cols\"><section class=\"q live\" id=\"q2\" data-tf=\"1\"><span class=\"num\">2</span><div class=\"qb\"><p class=\"stem\">Judge each</p><ol class=\"opts tf\"><li data-ok=\"T\"><span class=\"tl\">a</span><span class=\"ot\">The sun is a star</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li><li data-ok=\"F\"><span class=\"tl\">b</span><span class=\"ot\">Water boils at 50 C</span><span class=\"tfs\"><b class=\"bub\" data-k=\"T\">T</b><b class=\"bub\" data-k=\"F\">F</b></span></li></ol></div></section></div>\n<div class=\"sec\" id=\"s2\"><span class=\"ltr\">C</span><div><h3>Section C: Fill in the blank</h3><p>Write the missing word or words in each blank.</p></div><span class=\"pts\">1 question<br>0.5 each</span></div>\n<div class=\"cols\"><section class=\"q\" id=\"q3\"><span class=\"num\">3</span><div class=\"qb\"><p class=\"stem\">The __________ pumps blood to the __________.</p></div></section></div><div class=\"work\">Rough work</div></main><main class=\"keypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Answer key</h1><ul class=\"chips\"><li>Marks</li></ul></header><h3>Section A: Multiple select</h3><div class=\"grid\"><div class=\"cell\"><b>1</b><span>A, B, D</span></div></div><h3>Section B: True or false</h3><div class=\"grid\"><div class=\"cell wide\"><b>2</b><span>a) True   b) False</span></div></div><h3>Section C: Fill in the blank</h3><div class=\"grid\"><div class=\"cell wide\"><b>3</b><span>1) heart / cor   2) body</span></div></div></main><main class=\"whypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Explanations</h1><ul class=\"chips\"><li>Marks</li></ul></header><ol style=\"list-style:none;padding:0;margin-top:14px\"><li value=\"1\"><span class=\"ans\">Q1: A, B, D</span><span class=\"why\">2, 3 and 5.</span></li><li value=\"3\"><span class=\"ans\">Q3: 1) heart / cor   2) body</span><span class=\"why\">Heart and body.</span></li></ol></main><script>\n(function () {\n  var d = document, qs = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };\n  var body = d.body, checking = false, ready = body.getAttribute(\"data-check\") === \"1\";\n  var qsAll = qs(\".q.live\");\n  function clear() { qs(\".on,.right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"on\", \"right\", \"wrong\", \"good\", \"bad\"); }); checking = false; body.classList.add(\"wait\"); }\n  function progress() {\n    var done = qsAll.filter(function (q) { return q.querySelector(\".on\"); }).length;\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = done + \" of \" + qsAll.length + \" answered\";\n  }\n  body.classList.add(\"wait\");\n  qsAll.forEach(function (q) {\n    var multi = q.getAttribute(\"data-multi\") === \"1\";\n    qs(\".opts li\", q).forEach(function (li) {\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".bub\", li).forEach(function (b) { b.addEventListener(\"click\", function () {\n          if (checking) return; var on = b.classList.contains(\"on\");\n          qs(\".bub\", li).forEach(function (x) { x.classList.remove(\"on\"); }); if (!on) b.classList.add(\"on\"); progress(); }); });\n      } else li.addEventListener(\"click\", function () {\n        if (checking) return; var on = li.classList.contains(\"on\");\n        if (!multi) qs(\".opts li\", q).forEach(function (x) { x.classList.remove(\"on\"); });\n        li.classList.toggle(\"on\", !on); progress(); });\n    });\n  });\n  var chk = d.getElementById(\"check\"), rst = d.getElementById(\"reset\");\n  if (rst) rst.addEventListener(\"click\", function () { clear(); progress(); });\n  if (chk && ready) chk.addEventListener(\"click\", function () {\n    qs(\".right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"right\", \"wrong\", \"good\", \"bad\"); }); checking = true; var good = 0;\n    qsAll.forEach(function (q) {\n      var ok = true;\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".opts li\", q).forEach(function (li) {\n          var want = li.getAttribute(\"data-ok\"), pick = qs(\".bub.on\", li)[0];\n          if (!pick || pick.getAttribute(\"data-k\") !== want) ok = false;\n          qs(\".bub\", li).forEach(function (b) { if (b.getAttribute(\"data-k\") === want) b.classList.add(\"right\"); else if (b.classList.contains(\"on\")) b.classList.add(\"wrong\"); });\n        });\n      } else {\n        var want = (q.getAttribute(\"data-ok\") || \"\").split(\",\");\n        qs(\".opts li\", q).forEach(function (li) {\n          var k = li.getAttribute(\"data-k\"), isRight = want.indexOf(k) >= 0, picked = false;\n          picked = li.classList.contains(\"on\");\n          if (isRight !== picked) ok = false;\n          li.classList.remove(\"on\");\n          if (isRight) li.classList.add(\"right\"); else if (picked) li.classList.add(\"wrong\");\n        });\n      }\n      q.classList.add(ok ? \"good\" : \"bad\"); if (ok) good++;\n    });\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = good + \" of \" + qsAll.length + \" correct\";\n  });\n  progress();\n})();\n</script></body></html>"
+    },
+    {
+      "name": "one question",
+      "questions": [
+        {
+          "qtype": "single_choice",
+          "stem": "Which vessel leaves the heart?",
+          "explanation": "The aorta carries blood out.",
+          "answer": {
+            "options": [
+              {
+                "text": "Aorta",
+                "correct": true
+              },
+              {
+                "text": "Vena cava",
+                "correct": false
+              },
+              {
+                "text": "Pulmonary vein",
+                "correct": false
+              }
+            ]
+          }
+        }
+      ],
+      "opts": {
+        "title": "One",
+        "key": true,
+        "explanations": true
+      },
+      "expected": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>One</title><style>:root{--foot:\"One\"}\n:root { --ink: #16243f; --gold: #b7791f; --tint: #eef1f7; --rule: #c4cbdb; --soft: #5b667d; }\n@page { size: A4; margin: 18mm 14mm 20mm; @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); font: 9pt system-ui, sans-serif; color: #5b667d; } @bottom-left { content: var(--foot); font: 9pt system-ui, sans-serif; color: #5b667d; } }\n* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\nbody { font-family: Georgia, \"Times New Roman\", \"Noto Serif Bengali\", \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, serif; color: #111827; background: #fff; font-size: 12pt; line-height: 1.45; margin: 0; padding: 0 14px 24px; }\n.sans, .bar, .chips, .box, .sec, .bub, .cell, .num, .grade { font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, sans-serif; }\n.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 0 0 10px; font-size: 13px; }\n.bar a, .bar button { font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; text-decoration: none; cursor: pointer; min-height: 32px; }\n.bar button.go { background: var(--ink); color: #fff; border-color: var(--ink); }\n.bar .prog { margin-left: auto; color: var(--soft); }\n.cover { background: var(--ink); color: #fff; padding: 18px 22px 16px; border-radius: 6px; border-bottom: 5px solid var(--gold); break-inside: avoid; }\n.cover h1 { font-size: 23pt; line-height: 1.15; margin: 0; letter-spacing: .01em; }\n.cover .kind { margin: 0 0 6px; font: 600 9.5pt system-ui, sans-serif; color: #e9c46a; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 10.5pt; }\n.chips li { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 3px 12px; }\n.chips b { color: #e9c46a; }\n.info { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }\n.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 4px 9px 18px; font-size: 8.5pt; color: var(--soft); min-height: 44px; }\n.box.score { border-style: dashed; }\n.instr { border-left: 5px solid var(--gold); background: var(--tint); padding: 8px 14px; margin: 0 0 14px; font-size: 12pt; white-space: pre-wrap; break-inside: avoid; }\n.instr h2 { font: 700 10.5pt system-ui, sans-serif; margin: 0 0 3px; }\n.scheme { width: 100%; border-collapse: collapse; margin: 0 0 14px; font: 10pt system-ui, sans-serif; break-inside: avoid; }\n.scheme td { border: 1px solid var(--rule); padding: 5px 10px; }\n.scheme td:first-child { background: var(--tint); font-weight: 600; width: 34%; }\n.sec { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; padding: 7px 12px; background: var(--tint); border-left: 6px solid var(--ink); border-radius: 0 5px 5px 0; break-after: avoid; break-inside: avoid; }\n.sec .ltr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; }\n.sec h3 { margin: 0; font: 700 13pt system-ui, sans-serif; }\n.sec p { margin: 0; font: 10.5pt system-ui, sans-serif; color: var(--soft); }\n.sec .pts { margin-left: auto; text-align: right; font: 700 10pt system-ui, sans-serif; white-space: nowrap; }\n.cols { column-count: 2; column-gap: 12mm; column-rule: 1.5px solid var(--rule); }\n.q { display: flex; gap: 9px; break-inside: avoid; margin: 0 0 4px; padding: 7px 0 9px; border-bottom: 1px dotted var(--rule); }\n.q .num { flex: none; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; font-size: 11pt; display: grid; place-items: center; }\n.qb { flex: 1; min-width: 0; }\n.stem { margin: 2px 0 6px; white-space: pre-wrap; }\n.hint { margin: 0 0 6px; font: italic 11pt Georgia, serif; color: var(--soft); }\n.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }\n.opts li { display: flex; gap: 9px; align-items: flex-start; padding: 2px 4px; border-radius: 5px; }\n.opts .ot { white-space: pre-wrap; padding-top: 1px; flex: 1; }\n.bub { flex: none; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 10.5pt; font-weight: 600; color: var(--ink); background: #fff; }\n.opts .tl { flex: none; width: 16px; font: 600 11pt system-ui, sans-serif; color: var(--soft); }\n.tfs { display: flex; gap: 6px; }\n.on .bub, li.on > .bub, .bub.on { background: var(--ink); color: #fff; }\n.wait li, .wait .bub { cursor: pointer; }\n.q.good { border-color: #2f855a; box-shadow: inset 5px 0 0 #2f855a; }\n.q.bad { border-color: #c53030; box-shadow: inset 5px 0 0 #c53030; }\nli.right > .bub, .bub.right { background: #2f855a !important; border-color: #2f855a; color: #fff !important; }\nli.wrong > .bub, .bub.wrong { background: #c53030 !important; border-color: #c53030; color: #fff !important; }\n.work { margin: 18px 0 0; min-height: 52mm; border: 1.5px dashed var(--rule); border-radius: 6px; padding: 6px 12px; font: 9pt system-ui, sans-serif; color: var(--soft); break-inside: avoid; background-image: radial-gradient(#c4cbdb 1px, transparent 1.2px); background-size: 7mm 7mm; }\n.keypage { break-before: page; }\n.keypage .cover { padding: 14px 22px; }\n.keypage .cover h1 { font-size: 19pt; }\n.keypage h3 { margin: 18px 0 8px; font: 700 11.5pt system-ui, sans-serif; color: var(--ink); border-bottom: 2px solid var(--gold); padding-bottom: 3px; break-after: avoid; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34mm, 1fr)); gap: 6px; }\n.cell { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 5px; padding: 4px 8px; break-inside: avoid; font-size: 12pt; }\n.cell.wide { grid-column: span 2; }\n.cell b { flex: none; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: var(--ink); color: #fff; font-size: 9.5pt; }\n.cell span { font-weight: 700; }\n.whypage { break-before: page; }\n.whypage li { margin: 0 0 8px; break-inside: avoid; }\n.whypage .ans { font: 700 10pt system-ui, sans-serif; color: var(--ink); }\n.why { display: block; white-space: pre-wrap; font-size: 12pt; color: #374151; }\n@media screen { body { max-width: 820px; margin: 0 auto; background: #f3f4f8; padding: 0 14px 40px; } .page { background: #fff; padding: 4px 4px 8px; } .keypage, .whypage { margin-top: 28px; padding-top: 14px; border-top: 3px dashed var(--rule); } .q.live:hover { border-color: var(--ink); } }\n@media print { .bar, .noprint { display: none !important; } body { background: #fff; padding: 0; max-width: none; font-size: 10pt; line-height: 1.4; }\n  .instr, .cell { font-size: 10pt; } .why { font-size: 9.5pt; } .hint { font-size: 9.5pt; } .opts { gap: 2px; } .stem { margin: 1px 0 4px; }\n  .q { padding: 5px 0 7px; gap: 7px; } .q .num { min-width: 22px; height: 22px; font-size: 9.5pt; } .bub { width: 20px; height: 20px; font-size: 9pt; } .opts .tl { font-size: 9.5pt; } .opts li { gap: 7px; padding: 1px 3px; } }\n@media screen and (max-width: 640px) { .cols { column-count: 1; column-rule: 0; } }\n@media (max-width: 520px) { .info { grid-template-columns: 1fr; } .cover h1 { font-size: 18pt; } .sec { flex-wrap: wrap; } }\n</style></head><body data-check=\"1\"><nav class=\"bar noprint\" aria-label=\"Paper tools\"><button type=\"button\" class=\"go\" id=\"check\">Check my answers</button><button type=\"button\" id=\"reset\">Clear</button><span class=\"prog\" id=\"prog\" aria-live=\"polite\"></span></nav><main class=\"page\"><header class=\"cover\"><p class=\"kind\">Question paper</p><h1>One</h1><ul class=\"chips\"><li><b>1</b> question</li></ul></header><div class=\"info\"><div class=\"box\">Name</div><div class=\"box\">Roll / ID</div><div class=\"box\">Date</div></div><div class=\"cols\"><section class=\"q live\" id=\"q1\" data-ok=\"A\"><span class=\"num\">1</span><div class=\"qb\"><p class=\"stem\">Which vessel leaves the heart?</p><ol class=\"opts\"><li data-k=\"A\"><b class=\"bub\">A</b><span class=\"ot\">Aorta</span></li><li data-k=\"B\"><b class=\"bub\">B</b><span class=\"ot\">Vena cava</span></li><li data-k=\"C\"><b class=\"bub\">C</b><span class=\"ot\">Pulmonary vein</span></li></ol></div></section></div></main><main class=\"keypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Answer key</h1><ul class=\"chips\"><li>One</li></ul></header><div class=\"grid\"><div class=\"cell\"><b>1</b><span>A</span></div></div></main><main class=\"whypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Explanations</h1><ul class=\"chips\"><li>One</li></ul></header><ol style=\"list-style:none;padding:0;margin-top:14px\"><li value=\"1\"><span class=\"ans\">Q1: A</span><span class=\"why\">The aorta carries blood out.</span></li></ol></main><script>\n(function () {\n  var d = document, qs = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };\n  var body = d.body, checking = false, ready = body.getAttribute(\"data-check\") === \"1\";\n  var qsAll = qs(\".q.live\");\n  function clear() { qs(\".on,.right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"on\", \"right\", \"wrong\", \"good\", \"bad\"); }); checking = false; body.classList.add(\"wait\"); }\n  function progress() {\n    var done = qsAll.filter(function (q) { return q.querySelector(\".on\"); }).length;\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = done + \" of \" + qsAll.length + \" answered\";\n  }\n  body.classList.add(\"wait\");\n  qsAll.forEach(function (q) {\n    var multi = q.getAttribute(\"data-multi\") === \"1\";\n    qs(\".opts li\", q).forEach(function (li) {\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".bub\", li).forEach(function (b) { b.addEventListener(\"click\", function () {\n          if (checking) return; var on = b.classList.contains(\"on\");\n          qs(\".bub\", li).forEach(function (x) { x.classList.remove(\"on\"); }); if (!on) b.classList.add(\"on\"); progress(); }); });\n      } else li.addEventListener(\"click\", function () {\n        if (checking) return; var on = li.classList.contains(\"on\");\n        if (!multi) qs(\".opts li\", q).forEach(function (x) { x.classList.remove(\"on\"); });\n        li.classList.toggle(\"on\", !on); progress(); });\n    });\n  });\n  var chk = d.getElementById(\"check\"), rst = d.getElementById(\"reset\");\n  if (rst) rst.addEventListener(\"click\", function () { clear(); progress(); });\n  if (chk && ready) chk.addEventListener(\"click\", function () {\n    qs(\".right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"right\", \"wrong\", \"good\", \"bad\"); }); checking = true; var good = 0;\n    qsAll.forEach(function (q) {\n      var ok = true;\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".opts li\", q).forEach(function (li) {\n          var want = li.getAttribute(\"data-ok\"), pick = qs(\".bub.on\", li)[0];\n          if (!pick || pick.getAttribute(\"data-k\") !== want) ok = false;\n          qs(\".bub\", li).forEach(function (b) { if (b.getAttribute(\"data-k\") === want) b.classList.add(\"right\"); else if (b.classList.contains(\"on\")) b.classList.add(\"wrong\"); });\n        });\n      } else {\n        var want = (q.getAttribute(\"data-ok\") || \"\").split(\",\");\n        qs(\".opts li\", q).forEach(function (li) {\n          var k = li.getAttribute(\"data-k\"), isRight = want.indexOf(k) >= 0, picked = false;\n          picked = li.classList.contains(\"on\");\n          if (isRight !== picked) ok = false;\n          li.classList.remove(\"on\");\n          if (isRight) li.classList.add(\"right\"); else if (picked) li.classList.add(\"wrong\");\n        });\n      }\n      q.classList.add(ok ? \"good\" : \"bad\"); if (ok) good++;\n    });\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = good + \" of \" + qsAll.length + \" correct\";\n  });\n  progress();\n})();\n</script></body></html>"
+    },
+    {
+      "name": "empty",
+      "questions": [],
+      "opts": {
+        "title": "Empty",
+        "key": true,
+        "explanations": true
+      },
+      "expected": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Empty</title><style>:root{--foot:\"Empty\"}\n:root { --ink: #16243f; --gold: #b7791f; --tint: #eef1f7; --rule: #c4cbdb; --soft: #5b667d; }\n@page { size: A4; margin: 18mm 14mm 20mm; @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); font: 9pt system-ui, sans-serif; color: #5b667d; } @bottom-left { content: var(--foot); font: 9pt system-ui, sans-serif; color: #5b667d; } }\n* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\nbody { font-family: Georgia, \"Times New Roman\", \"Noto Serif Bengali\", \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, serif; color: #111827; background: #fff; font-size: 12pt; line-height: 1.45; margin: 0; padding: 0 14px 24px; }\n.sans, .bar, .chips, .box, .sec, .bub, .cell, .num, .grade { font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans Bengali\", \"Nirmala UI\", Kalpurush, sans-serif; }\n.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 0 0 10px; font-size: 13px; }\n.bar a, .bar button { font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; text-decoration: none; cursor: pointer; min-height: 32px; }\n.bar button.go { background: var(--ink); color: #fff; border-color: var(--ink); }\n.bar .prog { margin-left: auto; color: var(--soft); }\n.cover { background: var(--ink); color: #fff; padding: 18px 22px 16px; border-radius: 6px; border-bottom: 5px solid var(--gold); break-inside: avoid; }\n.cover h1 { font-size: 23pt; line-height: 1.15; margin: 0; letter-spacing: .01em; }\n.cover .kind { margin: 0 0 6px; font: 600 9.5pt system-ui, sans-serif; color: #e9c46a; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 10.5pt; }\n.chips li { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 3px 12px; }\n.chips b { color: #e9c46a; }\n.info { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }\n.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 4px 9px 18px; font-size: 8.5pt; color: var(--soft); min-height: 44px; }\n.box.score { border-style: dashed; }\n.instr { border-left: 5px solid var(--gold); background: var(--tint); padding: 8px 14px; margin: 0 0 14px; font-size: 12pt; white-space: pre-wrap; break-inside: avoid; }\n.instr h2 { font: 700 10.5pt system-ui, sans-serif; margin: 0 0 3px; }\n.scheme { width: 100%; border-collapse: collapse; margin: 0 0 14px; font: 10pt system-ui, sans-serif; break-inside: avoid; }\n.scheme td { border: 1px solid var(--rule); padding: 5px 10px; }\n.scheme td:first-child { background: var(--tint); font-weight: 600; width: 34%; }\n.sec { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; padding: 7px 12px; background: var(--tint); border-left: 6px solid var(--ink); border-radius: 0 5px 5px 0; break-after: avoid; break-inside: avoid; }\n.sec .ltr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; }\n.sec h3 { margin: 0; font: 700 13pt system-ui, sans-serif; }\n.sec p { margin: 0; font: 10.5pt system-ui, sans-serif; color: var(--soft); }\n.sec .pts { margin-left: auto; text-align: right; font: 700 10pt system-ui, sans-serif; white-space: nowrap; }\n.cols { column-count: 2; column-gap: 12mm; column-rule: 1.5px solid var(--rule); }\n.q { display: flex; gap: 9px; break-inside: avoid; margin: 0 0 4px; padding: 7px 0 9px; border-bottom: 1px dotted var(--rule); }\n.q .num { flex: none; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; font-size: 11pt; display: grid; place-items: center; }\n.qb { flex: 1; min-width: 0; }\n.stem { margin: 2px 0 6px; white-space: pre-wrap; }\n.hint { margin: 0 0 6px; font: italic 11pt Georgia, serif; color: var(--soft); }\n.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }\n.opts li { display: flex; gap: 9px; align-items: flex-start; padding: 2px 4px; border-radius: 5px; }\n.opts .ot { white-space: pre-wrap; padding-top: 1px; flex: 1; }\n.bub { flex: none; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 10.5pt; font-weight: 600; color: var(--ink); background: #fff; }\n.opts .tl { flex: none; width: 16px; font: 600 11pt system-ui, sans-serif; color: var(--soft); }\n.tfs { display: flex; gap: 6px; }\n.on .bub, li.on > .bub, .bub.on { background: var(--ink); color: #fff; }\n.wait li, .wait .bub { cursor: pointer; }\n.q.good { border-color: #2f855a; box-shadow: inset 5px 0 0 #2f855a; }\n.q.bad { border-color: #c53030; box-shadow: inset 5px 0 0 #c53030; }\nli.right > .bub, .bub.right { background: #2f855a !important; border-color: #2f855a; color: #fff !important; }\nli.wrong > .bub, .bub.wrong { background: #c53030 !important; border-color: #c53030; color: #fff !important; }\n.work { margin: 18px 0 0; min-height: 52mm; border: 1.5px dashed var(--rule); border-radius: 6px; padding: 6px 12px; font: 9pt system-ui, sans-serif; color: var(--soft); break-inside: avoid; background-image: radial-gradient(#c4cbdb 1px, transparent 1.2px); background-size: 7mm 7mm; }\n.keypage { break-before: page; }\n.keypage .cover { padding: 14px 22px; }\n.keypage .cover h1 { font-size: 19pt; }\n.keypage h3 { margin: 18px 0 8px; font: 700 11.5pt system-ui, sans-serif; color: var(--ink); border-bottom: 2px solid var(--gold); padding-bottom: 3px; break-after: avoid; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34mm, 1fr)); gap: 6px; }\n.cell { display: flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 5px; padding: 4px 8px; break-inside: avoid; font-size: 12pt; }\n.cell.wide { grid-column: span 2; }\n.cell b { flex: none; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: var(--ink); color: #fff; font-size: 9.5pt; }\n.cell span { font-weight: 700; }\n.whypage { break-before: page; }\n.whypage li { margin: 0 0 8px; break-inside: avoid; }\n.whypage .ans { font: 700 10pt system-ui, sans-serif; color: var(--ink); }\n.why { display: block; white-space: pre-wrap; font-size: 12pt; color: #374151; }\n@media screen { body { max-width: 820px; margin: 0 auto; background: #f3f4f8; padding: 0 14px 40px; } .page { background: #fff; padding: 4px 4px 8px; } .keypage, .whypage { margin-top: 28px; padding-top: 14px; border-top: 3px dashed var(--rule); } .q.live:hover { border-color: var(--ink); } }\n@media print { .bar, .noprint { display: none !important; } body { background: #fff; padding: 0; max-width: none; font-size: 10pt; line-height: 1.4; }\n  .instr, .cell { font-size: 10pt; } .why { font-size: 9.5pt; } .hint { font-size: 9.5pt; } .opts { gap: 2px; } .stem { margin: 1px 0 4px; }\n  .q { padding: 5px 0 7px; gap: 7px; } .q .num { min-width: 22px; height: 22px; font-size: 9.5pt; } .bub { width: 20px; height: 20px; font-size: 9pt; } .opts .tl { font-size: 9.5pt; } .opts li { gap: 7px; padding: 1px 3px; } }\n@media screen and (max-width: 640px) { .cols { column-count: 1; column-rule: 0; } }\n@media (max-width: 520px) { .info { grid-template-columns: 1fr; } .cover h1 { font-size: 18pt; } .sec { flex-wrap: wrap; } }\n</style></head><body data-check=\"1\"><nav class=\"bar noprint\" aria-label=\"Paper tools\"><button type=\"button\" class=\"go\" id=\"check\">Check my answers</button><button type=\"button\" id=\"reset\">Clear</button><span class=\"prog\" id=\"prog\" aria-live=\"polite\"></span></nav><main class=\"page\"><header class=\"cover\"><p class=\"kind\">Question paper</p><h1>Empty</h1><ul class=\"chips\"><li><b>0</b> questions</li></ul></header><div class=\"info\"><div class=\"box\">Name</div><div class=\"box\">Roll / ID</div><div class=\"box\">Date</div></div><div class=\"cols\"></div></main><main class=\"keypage\"><header class=\"cover\"><p class=\"kind\">For the teacher</p><h1>Answer key</h1><ul class=\"chips\"><li>Empty</li></ul></header><div class=\"grid\"></div></main><script>\n(function () {\n  var d = document, qs = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };\n  var body = d.body, checking = false, ready = body.getAttribute(\"data-check\") === \"1\";\n  var qsAll = qs(\".q.live\");\n  function clear() { qs(\".on,.right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"on\", \"right\", \"wrong\", \"good\", \"bad\"); }); checking = false; body.classList.add(\"wait\"); }\n  function progress() {\n    var done = qsAll.filter(function (q) { return q.querySelector(\".on\"); }).length;\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = done + \" of \" + qsAll.length + \" answered\";\n  }\n  body.classList.add(\"wait\");\n  qsAll.forEach(function (q) {\n    var multi = q.getAttribute(\"data-multi\") === \"1\";\n    qs(\".opts li\", q).forEach(function (li) {\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".bub\", li).forEach(function (b) { b.addEventListener(\"click\", function () {\n          if (checking) return; var on = b.classList.contains(\"on\");\n          qs(\".bub\", li).forEach(function (x) { x.classList.remove(\"on\"); }); if (!on) b.classList.add(\"on\"); progress(); }); });\n      } else li.addEventListener(\"click\", function () {\n        if (checking) return; var on = li.classList.contains(\"on\");\n        if (!multi) qs(\".opts li\", q).forEach(function (x) { x.classList.remove(\"on\"); });\n        li.classList.toggle(\"on\", !on); progress(); });\n    });\n  });\n  var chk = d.getElementById(\"check\"), rst = d.getElementById(\"reset\");\n  if (rst) rst.addEventListener(\"click\", function () { clear(); progress(); });\n  if (chk && ready) chk.addEventListener(\"click\", function () {\n    qs(\".right,.wrong,.good,.bad\").forEach(function (e) { e.classList.remove(\"right\", \"wrong\", \"good\", \"bad\"); }); checking = true; var good = 0;\n    qsAll.forEach(function (q) {\n      var ok = true;\n      if (q.getAttribute(\"data-tf\") === \"1\") {\n        qs(\".opts li\", q).forEach(function (li) {\n          var want = li.getAttribute(\"data-ok\"), pick = qs(\".bub.on\", li)[0];\n          if (!pick || pick.getAttribute(\"data-k\") !== want) ok = false;\n          qs(\".bub\", li).forEach(function (b) { if (b.getAttribute(\"data-k\") === want) b.classList.add(\"right\"); else if (b.classList.contains(\"on\")) b.classList.add(\"wrong\"); });\n        });\n      } else {\n        var want = (q.getAttribute(\"data-ok\") || \"\").split(\",\");\n        qs(\".opts li\", q).forEach(function (li) {\n          var k = li.getAttribute(\"data-k\"), isRight = want.indexOf(k) >= 0, picked = false;\n          picked = li.classList.contains(\"on\");\n          if (isRight !== picked) ok = false;\n          li.classList.remove(\"on\");\n          if (isRight) li.classList.add(\"right\"); else if (picked) li.classList.add(\"wrong\");\n        });\n      }\n      q.classList.add(ok ? \"good\" : \"bad\"); if (ok) good++;\n    });\n    var p = d.getElementById(\"prog\"); if (p) p.textContent = good + \" of \" + qsAll.length + \" correct\";\n  });\n  progress();\n})();\n</script></body></html>"
+    }
+  ]
+}

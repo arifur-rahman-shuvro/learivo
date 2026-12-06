@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 
 import '../core/ids.dart';
 import '../domain/exam_rules.dart';
+import '../domain/paper.dart';
 import 'attempts_repository.dart';
 import 'db/app_database.dart';
 
@@ -182,6 +183,32 @@ class ExamsRepository {
       rng: r,
       picked: picked,
       examId: examId,
+    );
+  }
+
+  /// A printable page for a saved exam: its details, then questions drawn by its rules.
+  /// Null when nothing could be drawn.
+  Future<String?> paperFor(SavedExam exam, {required bool key, required bool explanations, Random? rng}) async {
+    final r = rng ?? Random();
+    final s = await _scope();
+    final ids = drawByRules(exam.rules, [for (final q in s.pool) q.id], s.inside, r);
+    if (ids.isEmpty) return null;
+    final byId = {for (final q in s.pool) q.id: q};
+    final picked = [for (final id in ids) byId[id]!];
+    if (exam.randomize) picked.shuffle(r);
+    return paperHtml(
+      [for (final q in picked) PaperQuestion.fromRow(q.qtype, q.stem, q.explanation, q.answerSpec)],
+      PaperOptions(
+        title: exam.title,
+        key: key,
+        explanations: explanations,
+        exam: ExamMeta(
+          instructions: exam.instructions,
+          minutes: exam.timeLimitSec == null ? null : (exam.timeLimitSec! / 60).round(),
+          marksCorrect: exam.marksCorrect,
+          marksWrong: exam.marksWrong,
+        ),
+      ),
     );
   }
 }

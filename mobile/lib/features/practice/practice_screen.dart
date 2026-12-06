@@ -9,6 +9,7 @@ import '../../data/practice_picker.dart';
 import '../../domain/grading.dart';
 import '../../domain/practice_pick.dart';
 import '../../data/exams_repository.dart';
+import '../../data/file_gateway.dart';
 import 'exam_editor_screen.dart';
 import 'player_screen.dart';
 import 'results_screen.dart';
@@ -172,6 +173,22 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     }
     setState(() => _message = null);
     await _open(id);
+  }
+
+  /// Shares the exam as a printable page. Open it in Chrome and choose Print, then Save as PDF.
+  Future<void> _sharePaper(SavedExam e) async {
+    final html = await ref.read(examsRepositoryProvider).paperFor(e, key: true, explanations: true);
+    if (html == null) {
+      setState(() => _message = 'No questions could be drawn for "${e.title}". Add questions, or change its rules.');
+      return;
+    }
+    final name = '${e.title.replaceAll(RegExp(r'[^\w-]+'), '-')}-paper';
+    try {
+      await ref.read(fileGatewayProvider).shareText('${name.length > 40 ? name.substring(0, 40) : name}.html', 'text/html', html);
+      if (mounted) setState(() => _message = null);
+    } catch (_) {
+      if (mounted) setState(() => _message = 'Sharing did not work.');
+    }
   }
 
   Future<void> _open(String id) async {
@@ -364,7 +381,10 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
               title: Text(e.title),
               subtitle: Text('${e.total} question${e.total == 1 ? '' : 's'}, ${e.timeLimitSec == null ? 'no time limit' : '${e.timeLimitSec! ~/ 60} min'}'),
               onTap: () => _startSaved(e),
-              trailing: IconButton(tooltip: 'Edit ${e.title}', icon: const Icon(Icons.edit_outlined), onPressed: () => _editExam(e)),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(tooltip: 'Share printable paper for ${e.title}', icon: const Icon(Icons.print_outlined), onPressed: () => _sharePaper(e)),
+                IconButton(tooltip: 'Edit ${e.title}', icon: const Icon(Icons.edit_outlined), onPressed: () => _editExam(e)),
+              ]),
             ),
           Align(
             alignment: Alignment.centerLeft,

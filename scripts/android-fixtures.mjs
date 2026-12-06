@@ -37,6 +37,7 @@ import {
 } from "../src/modules/workspace/domain/cards.ts";
 import { achievements, longestStreak } from "../src/modules/workspace/domain/achievements.ts";
 import { cleanExamTarget, daysUntil, studyPlan, paceFor, liveSubjects } from "../src/modules/workspace/domain/examTarget.ts";
+import { paperHtml } from "../src/modules/question-bank/domain/paper.ts";
 import { checkRules, mulberry32, shuffled, applyFilter, focusedDraw, composeSmart, composeSmartFocused } from "../src/modules/practice/domain/session.ts";
 import { weekPlan } from "../src/modules/workspace/domain/weekPlan.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
@@ -789,5 +790,34 @@ write("goals.json", {
       focus: ["q1", "q2", "q3", "q9"],
       expectedFocused: composeSmartFocused(pools, count, (id) => ["q1", "q2", "q3", "q9"].includes(id), 0.5, (xs) => shuffled(xs, mulberry32(seed))),
     }))),
+  });
+}
+
+// Printable paper: the exact HTML the web makes, so the Android page can be compared character for character.
+{
+  const opt = (text, correct) => ({ text, correct });
+  const questions = [
+    { qtype: "single_choice", stem: "Which vessel leaves the heart?", explanation: "The aorta carries blood out.", answer: { options: [opt("Aorta", true), opt("Vena cava", false), opt("Pulmonary vein", false)] } },
+    { qtype: "sba", stem: "Best <b>answer</b> & \"quoted\"?", explanation: "", answer: { options: [opt("A < B", false), opt("A > B", true)] } },
+    { qtype: "multi_select", stem: "Pick all primes", explanation: "2, 3 and 5.", answer: { options: [opt("2", true), opt("3", true), opt("4", false), opt("5", true)] } },
+    { qtype: "true_false", stem: "Judge each", explanation: "", answer: { options: [opt("The sun is a star", true), opt("Water boils at 50 C", false)] } },
+    { qtype: "fill_blank", stem: "The {{1}} pumps blood to the {{ 2 }}.", explanation: "Heart and body.", answer: { blanks: [{ accepted: ["heart", "cor"] }, { accepted: ["body", ""] }] } },
+    { qtype: "single_choice", stem: "বাংলা প্রশ্ন: রাজধানী কোনটি?", explanation: "ঢাকা", answer: { options: [opt("ঢাকা", true), opt("চট্টগ্রাম", false)] } },
+    { qtype: "multi_select", stem: "No right answer chosen", explanation: "", answer: { options: [opt("x", false), opt("y", false)] } },
+  ];
+  const exam = (o = {}) => ({ instructions: "Read each question.\nUse a <pen>.", minutes: 45, marksCorrect: 1, marksWrong: 0.25, ...o });
+  const cases = [
+    { name: "plain list", q: questions, opts: { title: "  ", key: false, explanations: false } },
+    { name: "plain with key", q: questions, opts: { title: "Quiz \"1\" <x>", key: true, explanations: false } },
+    { name: "plain with key and explanations", q: questions, opts: { title: "Quiz", key: true, explanations: true } },
+    { name: "exam full", q: questions, opts: { title: "Final exam", key: true, explanations: true, exam: exam() } },
+    { name: "exam no key", q: questions, opts: { title: "Mock", key: false, explanations: true, exam: exam() } },
+    { name: "exam untimed no instructions", q: questions.slice(0, 2), opts: { title: "Short", key: true, explanations: false, exam: exam({ minutes: null, instructions: "   ", marksCorrect: 2, marksWrong: 0 }) } },
+    { name: "exam fractional marks", q: questions.slice(2, 5), opts: { title: "Marks", key: true, explanations: true, exam: exam({ marksCorrect: 0.5, marksWrong: 1.5 }) } },
+    { name: "one question", q: questions.slice(0, 1), opts: { title: "One", key: true, explanations: true } },
+    { name: "empty", q: [], opts: { title: "Empty", key: true, explanations: true } },
+  ];
+  write("paper.json", {
+    cases: cases.map((c) => ({ name: c.name, questions: c.q, opts: c.opts, expected: paperHtml(c.q, c.opts) })),
   });
 }
