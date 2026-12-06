@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
 
 import '../domain/reminder.dart';
 import '../platform/notifier.dart';
