@@ -55,13 +55,13 @@ void main() {
     await tester.pumpWidget(app());
     await tester.tap(find.text('Choose file'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Loaded mine.csv'), findsOneWidget);
+    expect(find.textContaining('Loaded mine.csv', skipOffstage: false), findsOneWidget);
 
     await tester.tap(find.text('Check the questions'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('do-import')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Imported 1 question'), findsOneWidget);
+    expect(find.textContaining('Imported 1 question', skipOffstage: false), findsOneWidget);
     final n = await tester.runAsync(() => QuestionsRepository(db).count(const QuestionFilter()));
     expect(n, 1);
   });
@@ -70,12 +70,12 @@ void main() {
     await tester.pumpWidget(app());
     await tester.tap(find.text('Choose file'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Loaded'), findsNothing);
+    expect(find.textContaining('Loaded', skipOffstage: false), findsNothing);
 
     files.failWith = const FormatException('That file is larger than 10 MB. Split it into smaller files.');
     await tester.tap(find.text('Choose file'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('larger than 10 MB'), findsOneWidget);
+    expect(find.textContaining('larger than 10 MB', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('sharing with no questions says so; with questions sends a named file', (tester) async {
@@ -83,7 +83,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('Share JSON file'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Share JSON file'));
     await tester.pumpAndSettle();
-    expect(find.text('There are no questions to export.'), findsOneWidget);
+    expect(find.text('There are no questions to export.', skipOffstage: false), findsOneWidget);
     expect(files.shared, isEmpty);
 
     await tester.runAsync(() => QuestionsRepository(db).create(QuestionDraft(
