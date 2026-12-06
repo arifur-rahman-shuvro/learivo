@@ -5,7 +5,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 /// Phone alerts, behind a small interface so screens and tests need no phone.
-abstract class Notifier {
+abstract class AlertService {
   /// Asks for permission to show alerts. False when the student said no.
   Future<bool> requestPermission();
 
@@ -15,7 +15,7 @@ abstract class Notifier {
   Future<void> cancel(int id);
 }
 
-class LocalNotifier implements Notifier {
+class LocalAlerts implements AlertService {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
@@ -72,4 +72,4 @@ class LocalNotifier implements Notifier {
   }
 }
 
-final notifierProvider = Provider<Notifier>((ref) => LocalNotifier());
+final notifierProvider = Provider<AlertService>((ref) => LocalAlerts());

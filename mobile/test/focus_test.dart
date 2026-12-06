@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_auth.dart';
 import 'sync/fake_remote.dart';
 
-class FakeNotifier implements Notifier {
+class FakeAlerts implements AlertService {
   bool allow = true;
   final scheduled = <({int id, String title, DateTime at})>[];
   final cancelled = <int>[];
@@ -133,7 +133,7 @@ void main() {
   });
 
   testWidgets('focus screen: start shows the clock, stopping under a minute saves nothing', (tester) async {
-    final notifier = FakeNotifier();
+    final notifier = FakeAlerts();
     await tester.binding.setSurfaceSize(const Size(420, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(ProviderScope(
@@ -176,7 +176,7 @@ void main() {
   });
 
   testWidgets('focus screen: when alerts are refused the timer still starts and says how to turn them on', (tester) async {
-    final notifier = FakeNotifier()..allow = false;
+    final notifier = FakeAlerts()..allow = false;
     await tester.binding.setSurfaceSize(const Size(420, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(ProviderScope(
