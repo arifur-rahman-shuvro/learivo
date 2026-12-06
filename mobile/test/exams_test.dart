@@ -159,7 +159,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Give the exam a title.', skipOffstage: false), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.byType(EditableText).first, -300, scrollable: find.byType(Scrollable).first);
+    await tester.drag(find.byType(ListView), const Offset(0, 3000));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText).first, 'Quick quiz');
     await tester.ensureVisible(find.text('Add rule'));
     await tester.pumpAndSettle();
