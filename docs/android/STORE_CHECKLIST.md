@@ -18,7 +18,7 @@ Nothing here is done yet unless marked.
 
 | Asset | Size | Where to put it |
 |---|---|---|
-| App icon | 512x512 PNG | `mobile/store/icon-512.png` (made, original open-book and spark design; source `mobile/store/icon.svg`) |
+| App icon | 512x512 PNG | `mobile/store/icon-512.png` (owner's own artwork; original in `mobile/store/icon-source.png`) |
 | Feature graphic | 1024x500 PNG | `mobile/store/feature-1024x500.png` |
 | Phone screenshots | 2 to 8, 16:9 or 9:16 | `mobile/store/screenshots/` |
 | Short description | up to 80 characters | text, Claude can draft |

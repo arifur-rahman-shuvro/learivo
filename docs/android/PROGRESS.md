@@ -15,7 +15,7 @@ Branch `android/phase1-foundation`. All checks run in GitHub Actions (`mobile.ym
 | 1.6 PDF spike                | Conditional go            | `PDF_SPIKE.md`                                                                                                                                           |
 | 1.7 Shared fixtures          | Done for grading and FSRS | `scripts/android-fixtures.mjs`, JSON in `mobile/test/fixtures`, CI fails if they drift from the web code. **Not yet:** import parsing and merge fixtures |
 | Release signing and store plumbing | Written, NOT run. The release build reads the key from environment variables, else uses the test key. The manual release workflow checks for secrets first. No key, no signed build, nothing sent to a store | Docs: RELEASE.md (secrets and steps), TEST_MATRIX.md (20 device checks, all empty), STORE_CHECKLIST.md (owner actions and pictures needed). Owner still has to make the upload key, set the GitHub secrets, run the matrix on a phone and create the Play account |
-| App icon | Made by Claude (original teal open book with a yellow spark), wired as the launcher icon incl. adaptive icon; CI build only, NOT seen on a phone | Source mobile/store/icon.svg, store picture mobile/store/icon-512.png. Owner can replace it later with own artwork |
+| App icon | Owner's own artwork (teal open book with an L and a yellow check) wired as the launcher icon incl. adaptive icon (white background); CI build only, NOT seen on a phone | Original mobile/store/icon-source.png, store picture mobile/store/icon-512.png |
 
 CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
 
