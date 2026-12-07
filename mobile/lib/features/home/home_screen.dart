@@ -8,6 +8,7 @@ import '../../domain/goals.dart';
 import '../../domain/insights.dart' show dueForecast;
 import '../../domain/reminder.dart';
 import '../../platform/notifier.dart';
+import '../../app/app_lock.dart';
 import '../notes/notes_screen.dart';
 import '../progress/achievements_screen.dart';
 import '../focus/focus_screen.dart';
@@ -138,6 +139,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     await _applyReminder(_reminder.copyWith(enabled: on));
   }
 
+  Future<void> _setLock(bool on) async {
+    final r = await ref.read(appLockProvider.notifier).setEnabled(on);
+    if (!mounted || r == LockToggle.done) return;
+    final msg = r == LockToggle.notSupported
+        ? 'Set a screen lock (PIN, pattern or fingerprint) in the phone settings first.'
+        : 'The app lock was not changed.';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
   Future<void> _pickTime() async {
     final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: _reminder.hour, minute: _reminder.minute));
     if (t == null) return;
@@ -176,6 +186,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 ExamCard(exam: _exam, total: _examTotal, seen: _examSeen, plan: _plan, now: DateTime.now(), onEdit: _editExam),
+                Card(
+                  child: SwitchListTile(
+                    key: const Key('lock-switch'),
+                    secondary: const Icon(Icons.lock_outline),
+                    title: const Text('App lock'),
+                    subtitle: const Text('Ask for your fingerprint, face or phone PIN when you open the app after being away.'),
+                    value: ref.watch(appLockProvider).enabled,
+                    onChanged: _setLock,
+                  ),
+                ),
                 Card(
                   child: SwitchListTile(
                     key: const Key('reminder-switch'),
