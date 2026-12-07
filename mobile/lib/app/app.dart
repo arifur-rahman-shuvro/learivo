@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/auth/auth_repository.dart';
 import '../features/auth/login_screen.dart';
 import 'app_lock.dart';
+import 'share_receiver.dart';
 import 'router.dart';
 import 'settings.dart';
 import 'theme.dart';
@@ -44,7 +45,7 @@ class LearivoApp extends ConsumerWidget {
       theme: theme,
       darkTheme: dark,
       themeMode: look.mode,
-      builder: (context, child) => LockGate(child: child ?? const SizedBox()),
+      builder: (context, child) => LockGate(child: ShareReceiver(child: child ?? const SizedBox())),
     );
   }
 }

@@ -37,6 +37,18 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="app.learivo" android:host="auth-callback"/>
             </intent-filter>
+            <!-- A PDF shared or opened from another app (Share, Open with) is added to Books -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/pdf"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:mimeType="application/pdf"/>
+            </intent-filter>
             <!-- Supabase handles these links itself; stop Flutter routing them to GoRouter -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
