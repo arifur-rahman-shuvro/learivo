@@ -18,7 +18,7 @@ Nothing here is done yet unless marked.
 
 | Asset | Size | Where to put it |
 |---|---|---|
-| App icon | 512x512 PNG | `mobile/store/icon-512.png` |
+| App icon | 512x512 PNG | `mobile/store/icon-512.png` (made, original open-book and spark design; source `mobile/store/icon.svg`) |
 | Feature graphic | 1024x500 PNG | `mobile/store/feature-1024x500.png` |
 | Phone screenshots | 2 to 8, 16:9 or 9:16 | `mobile/store/screenshots/` |
 | Short description | up to 80 characters | text, Claude can draft |
@@ -28,7 +28,7 @@ An image prompt for the icon can be written when the owner wants one.
 
 ## App side, still to do
 
-- [ ] Launcher icon and splash set from the final icon
+- [x] Launcher icon (adaptive) set from the icon; splash not changed. Not yet seen on a phone
 - [ ] Permissions explained in the listing (notifications, exact alarms, biometric)
 - [ ] TalkBack pass (TEST_MATRIX 18)
 - [ ] Release build run and installed once from the bundle
