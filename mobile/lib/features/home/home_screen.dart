@@ -9,6 +9,7 @@ import '../../domain/insights.dart' show dueForecast;
 import '../../domain/reminder.dart';
 import '../../platform/notifier.dart';
 import '../../app/app_lock.dart';
+import '../account/account_screen.dart';
 import '../notes/notes_screen.dart';
 import '../progress/achievements_screen.dart';
 import '../focus/focus_screen.dart';
@@ -160,7 +161,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final text = Theme.of(context).textTheme;
     final done = _answered >= _goal;
     return Scaffold(
-      appBar: AppBar(title: const Text('Home')),
+      appBar: AppBar(title: const Text('Home'), actions: [
+        IconButton(
+          key: const Key('open-account'),
+          tooltip: 'Account',
+          icon: const Icon(Icons.account_circle_outlined),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AccountScreen())),
+        ),
+      ]),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(

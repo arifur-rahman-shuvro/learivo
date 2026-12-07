@@ -30,6 +30,15 @@ class ReminderService {
   Future<void> save(ReminderSettings s) =>
       db.into(db.kvEntries).insertOnConflictUpdate(KvEntriesCompanion.insert(key: _key, value: jsonEncode(s.toJson())));
 
+  /// Cancels every reminder alert, for example when signing out. Never throws.
+  Future<void> clearAlerts() async {
+    try {
+      for (var i = 0; i < days; i++) {
+        await alerts.cancel(firstId + i);
+      }
+    } catch (_) {}
+  }
+
   /// Replaces the scheduled alerts with the right ones. Never throws: a reminder that cannot be set
   /// must not break the screen.
   Future<void> refresh(ReminderSettings s, {required bool practisedToday}) async {

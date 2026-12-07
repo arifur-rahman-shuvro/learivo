@@ -16,10 +16,15 @@ abstract class AuthRepository {
   /// Emits the signed-in user id (or null), starting with the current value.
   Stream<String?> userChanges();
   String? get currentUserId;
+  String? get currentEmail;
   Future<AuthResult> signIn(String email, String password);
   Future<AuthResult> signUp(String email, String password);
   Future<AuthResult> resetPassword(String email);
   Future<void> signOut();
+
+  /// Permanently deletes the account and everything stored under it on the server. Asks for the
+  /// password again, so someone holding an unlocked phone cannot do it by accident.
+  Future<AuthResult> deleteAccount(String password);
 }
 
 class SupabaseAuthRepository implements AuthRepository {
@@ -27,6 +32,9 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   String? get currentUserId => _auth.currentUser?.id;
+
+  @override
+  String? get currentEmail => _auth.currentUser?.email;
 
   @override
   Stream<String?> userChanges() async* {
@@ -81,6 +89,31 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() => _auth.signOut();
+
+  @override
+  Future<AuthResult> deleteAccount(String password) async {
+    final email = _auth.currentUser?.email;
+    if (email == null) return const AuthResult.fail('Your session has ended. Sign in again.');
+    const offline = AuthResult.fail('Could not reach the server. Check your connection and try again.');
+    try {
+      await _auth.signInWithPassword(email: email, password: password);
+    } on sb.AuthException catch (e) {
+      return AuthResult.fail(e.message.toLowerCase().contains('invalid login') ? 'That password is not correct.' : e.message);
+    } catch (_) {
+      return offline;
+    }
+    try {
+      await sb.Supabase.instance.client.rpc('delete_my_account');
+    } on sb.PostgrestException catch (e) {
+      return AuthResult.fail(e.message);
+    } catch (_) {
+      return offline;
+    }
+    try {
+      await _auth.signOut(scope: sb.SignOutScope.local);
+    } catch (_) {}
+    return const AuthResult.ok();
+  }
 }
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) => SupabaseAuthRepository());

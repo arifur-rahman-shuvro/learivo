@@ -8,8 +8,12 @@ class FakeAuth implements AuthRepository {
   final _c = StreamController<String?>.broadcast();
   final calls = <String>[];
 
+  String? email = 'student@example.com';
+  String deletePassword = 'right-password';
   @override
   String? get currentUserId => user;
+  @override
+  String? get currentEmail => user == null ? null : email;
   @override
   Stream<String?> userChanges() async* {
     yield user;
@@ -41,5 +45,14 @@ class FakeAuth implements AuthRepository {
   Future<void> signOut() async {
     user = null;
     _c.add(null);
+  }
+
+  @override
+  Future<AuthResult> deleteAccount(String password) async {
+    calls.add('delete');
+    if (password != deletePassword) return const AuthResult.fail('That password is not correct.');
+    user = null;
+    _c.add(null);
+    return const AuthResult.ok();
   }
 }

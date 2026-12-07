@@ -1,0 +1,108 @@
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:learivo/data/db/app_database.dart';
+import 'package:learivo/data/providers.dart';
+import 'package:learivo/data/reminder_service.dart';
+import 'package:learivo/features/account/account_screen.dart';
+import 'package:learivo/features/auth/auth_repository.dart';
+import 'package:learivo/platform/local_wipe.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fake_auth.dart';
+import 'focus_test.dart' show FakeAlerts;
+
+class FakeWipe implements LocalWipe {
+  final wiped = <String>[];
+  @override
+  Future<void> wipe(String userId) async => wiped.add(userId);
+}
+
+void main() {
+  late AppDatabase db;
+  late FakeAuth auth;
+  late FakeWipe wipe;
+  late FakeAlerts alerts;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    auth = FakeAuth(user: 'u1');
+    wipe = FakeWipe();
+    alerts = FakeAlerts();
+  });
+  tearDown(() => db.close());
+
+  Future<void> open(WidgetTester tester) async {
+    await tester.pumpWidget(ProviderScope(
+      key: UniqueKey(),
+      overrides: [
+        authRepositoryProvider.overrideWithValue(auth),
+        localWipeProvider.overrideWithValue(wipe),
+        reminderServiceProvider.overrideWithValue(ReminderService(db, alerts)),
+      ],
+      child: const MaterialApp(home: AccountScreen()),
+    ));
+    await tester.pump();
+  }
+
+  testWidgets('shows the email and signs out after confirming', (tester) async {
+    await open(tester);
+    expect(find.text('student@example.com'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('signout')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-signout')));
+    await tester.pumpAndSettle();
+    expect(auth.user, isNull);
+    expect(alerts.cancelled, isNotEmpty, reason: 'reminder alerts are cleared');
+  });
+
+  testWidgets('delete needs the word DELETE and a password', (tester) async {
+    await open(tester);
+    await tester.tap(find.byKey(const Key('delete-account')));
+    await tester.pumpAndSettle();
+    FilledButton button() => tester.widget<FilledButton>(find.byKey(const Key('confirm-delete')));
+    expect(button().onPressed, isNull);
+    await tester.enterText(find.byKey(const Key('delete-password')), 'right-password');
+    await tester.pump();
+    expect(button().onPressed, isNull, reason: 'the word is still missing');
+    await tester.enterText(find.byKey(const Key('delete-typed')), 'delete');
+    await tester.pump();
+    expect(button().onPressed, isNull, reason: 'it must be capital letters');
+    await tester.enterText(find.byKey(const Key('delete-typed')), 'DELETE');
+    await tester.pump();
+    expect(button().onPressed, isNotNull);
+    expect(auth.calls, isNot(contains('delete')));
+  });
+
+  testWidgets('a wrong password shows an error and deletes nothing', (tester) async {
+    await open(tester);
+    await tester.tap(find.byKey(const Key('delete-account')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('delete-password')), 'nope');
+    await tester.enterText(find.byKey(const Key('delete-typed')), 'DELETE');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('confirm-delete')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('delete-error')), findsOneWidget);
+    expect(find.text('That password is not correct.'), findsOneWidget);
+    expect(auth.user, 'u1');
+    expect(wipe.wiped, isEmpty);
+  });
+
+  testWidgets('a right password deletes, then clears this phone', (tester) async {
+    await open(tester);
+    await tester.tap(find.byKey(const Key('delete-account')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('delete-password')), 'right-password');
+    await tester.enterText(find.byKey(const Key('delete-typed')), 'DELETE');
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('confirm-delete')));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await tester.pump();
+    expect(auth.user, isNull);
+    expect(wipe.wiped, ['u1']);
+    expect(alerts.cancelled, isNotEmpty);
+  });
+}
