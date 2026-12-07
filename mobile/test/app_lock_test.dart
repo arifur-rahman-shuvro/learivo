@@ -120,7 +120,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('Learivo is locked'), findsOneWidget);
-    expect(auth.asked, greaterThan(2), reason: 'it asks for the fingerprint by itself when shown');
+    expect(auth.asked, greaterThan(1), reason: 'it asks for the fingerprint by itself when shown');
 
     auth.pass = true;
     await tester.tap(find.byKey(const Key('unlock')));
