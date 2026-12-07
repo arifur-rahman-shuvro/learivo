@@ -9,7 +9,7 @@ Nothing here is done yet unless marked.
 - [ ] Upload key created and secrets set (see RELEASE.md)
 - [ ] Privacy policy page on a public web address (Claude can draft the text; it must describe real data use: email, study data, synced to Supabase)
 - [ ] Data safety form: email and user content collected, encrypted in transit, can be deleted
-- [ ] Account deletion: Play requires a way to delete the account and data, in the app and by web address. Check the web app has this; the Android app does not yet.
+- [ ] Account deletion: Play requires a way to delete the account and data, in the app and by web address. The web app has it, and the Android app now has it too (Home, account icon, Delete account), not yet tried on a real phone or staging. Play also wants a web address for deletion requests: add it to the privacy policy page.
 - [ ] Content rating questionnaire
 - [ ] Target audience and ads declaration (no ads)
 - [ ] Closed testing: new personal accounts need a set number of testers for a set number of days before production. Check the current Play rule when you start.
