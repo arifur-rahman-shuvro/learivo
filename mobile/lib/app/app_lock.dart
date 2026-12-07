@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,6 +78,14 @@ class AppLockController extends Notifier<AppLockState> {
   }
 }
 
+/// Hides the app preview in the recent-apps list while the lock is on. Does nothing where there is no
+/// native side (tests, other platforms).
+Future<void> setScreenSecure(bool on) async {
+  try {
+    await const MethodChannel('app.learivo/privacy').invokeMethod('setSecure', on);
+  } catch (_) {}
+}
+
 final appLockProvider = NotifierProvider<AppLockController, AppLockState>(AppLockController.new);
 
 /// Covers the app with a lock screen when the lock is on and the student has been away.
@@ -115,6 +124,9 @@ class _LockGateState extends ConsumerState<LockGate> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     final lock = ref.watch(appLockProvider);
+    ref.listen<AppLockState>(appLockProvider, (prev, next) {
+      if (prev?.enabled != next.enabled) setScreenSecure(next.enabled);
+    });
     final show = lock.loaded && lock.enabled && lock.locked;
     if (show && !_asked) {
       _asked = true;
