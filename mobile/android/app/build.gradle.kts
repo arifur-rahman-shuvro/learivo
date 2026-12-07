@@ -44,11 +44,23 @@ android {
         }
     }
 
+    // The real upload key only exists in the release workflow (from GitHub Secrets). It is never in the repo.
+    val releaseKeystore = System.getenv("LEARIVO_KEYSTORE_FILE")
+    if (releaseKeystore != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("LEARIVO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("LEARIVO_KEY_ALIAS")
+                keyPassword = System.getenv("LEARIVO_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the secrets this is a test-signed build, and the release workflow refuses to publish it.
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 }
