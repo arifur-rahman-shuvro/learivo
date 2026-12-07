@@ -16,6 +16,11 @@ class MainActivity : FlutterFragmentActivity() {
                 if (on) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 result.success(null)
+            } else if (call.method == "setKeepOn") {
+                val on = call.arguments as? Boolean ?: false
+                if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                result.success(null)
             } else result.notImplemented()
         }
     }

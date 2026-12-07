@@ -7,6 +7,7 @@ import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/focus.dart' as f;
 import '../../platform/notifier.dart';
+import '../../platform/screen.dart';
 import '../../sync/sync_controller.dart';
 
 const _modeLabels = {
@@ -52,6 +53,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
+    setKeepScreenOn(false);
     super.dispose();
   }
 
@@ -60,6 +62,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     final n = ref.read(notifierProvider);
     try {
       final end = t == null || !f.isRunning(t) ? null : f.endedAtMs(t);
+      setKeepScreenOn(end != null);
       if (t == null || end == null) {
         await n.cancel(_alertId);
         return;

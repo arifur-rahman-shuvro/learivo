@@ -53,7 +53,7 @@ void main() {
     await tester.tap(find.byKey(const Key('confirm-signout')));
     await tester.pumpAndSettle();
     expect(auth.user, isNull);
-    expect(alerts.cancelled, isNotEmpty, reason: 'reminder alerts are cleared');
+    expect(alerts.cancelled, containsAll([7400, 7406, 7301]), reason: 'reminder and focus alerts are cleared');
   });
 
   testWidgets('delete needs the word DELETE and a password', (tester) async {

@@ -36,6 +36,7 @@ class ReminderService {
       for (var i = 0; i < days; i++) {
         await alerts.cancel(firstId + i);
       }
+      await alerts.cancel(7301); // the focus timer's alert (see focus_screen.dart)
     } catch (_) {}
   }
 
