@@ -48,7 +48,15 @@ void main() {
   /// it and prints which widget caused it when it is checked here.
   void collect() {}
 
-  void noProblems(WidgetTester tester, String where) => expect(tester.takeException(), isNull, reason: where);
+  void noProblems(WidgetTester tester, String where) {
+    final problem = tester.takeException();
+    if (problem == null) return;
+    // Say which widget overflowed: the first lines of the framework's own description.
+    final text = problem is FlutterError
+        ? problem.diagnostics.take(14).map((n) => n.toDescription()).join(' | ')
+        : '$problem';
+    fail('$where: ${text.length > 1500 ? text.substring(0, 1500) : text}');
+  }
 
   Future<void> settle(WidgetTester tester) async {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
