@@ -146,11 +146,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
         const SizedBox(height: 4),
         const Text('Choose a JSON or CSV file, or paste the text, in the same format as the web app. Questions from an AI chat work too.'),
         const SizedBox(height: 8),
-        Row(children: [
+        Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           OutlinedButton.icon(onPressed: _pickFile, icon: const Icon(Icons.folder_open), label: const Text('Choose file')),
-          const SizedBox(width: 8),
           OutlinedButton.icon(onPressed: _paste, icon: const Icon(Icons.content_paste), label: const Text('Paste')),
-          const Spacer(),
           SegmentedButton<String>(
             segments: const [ButtonSegment(value: 'json', label: Text('JSON')), ButtonSegment(value: 'csv', label: Text('CSV'))],
             selected: {_format},
