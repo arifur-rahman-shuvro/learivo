@@ -132,6 +132,19 @@ void main() {
     expect(await old.select(old.bookHighlights).get(), isEmpty);
   });
 
+  test('a version 5 database upgrades to add reading time and keeps its books', () async {
+    final raw = NativeDatabase.memory(setup: (d) {
+      d.execute('''CREATE TABLE books (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, file_name TEXT NOT NULL,
+        size_bytes INTEGER NOT NULL, added_at INTEGER NOT NULL, opened_at INTEGER NULL, last_page INTEGER NOT NULL DEFAULT 1)''');
+      d.execute("INSERT INTO books (id, title, file_name, size_bytes, added_at, last_page) VALUES ('old', 'Old', 'Old.pdf', 5, 1767225600, 7)");
+      d.execute('PRAGMA user_version = 5');
+    });
+    final old = AppDatabase(raw);
+    addTearDown(old.close);
+    final b = (await old.select(old.books).get()).single;
+    expect((b.id, b.lastPage, b.readSeconds), ('old', 7, 0));
+  });
+
   testWidgets('Books screen: add a PDF, see it listed, and remove it', (tester) async {
     final gateway = PdfFiles();
     await tester.binding.setSurfaceSize(const Size(420, 900));

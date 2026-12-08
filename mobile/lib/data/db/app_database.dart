@@ -66,8 +66,8 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(bookBookmarks);
             await m.createTable(bookHighlights);
           }
-          if (from < 6) {
-            // v6: reading time per book.
+          if (from < 6 && from >= 4) {
+            // v6: reading time per book. (Older databases get the books table with this column already.)
             await m.addColumn(books, books.readSeconds);
           }
         },
