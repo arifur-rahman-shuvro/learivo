@@ -230,13 +230,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            OutlinedButton(onPressed: _index == 0 ? null : () => _go(_index - 1), child: const Text('Previous')),
-            const Spacer(),
-            if (last)
-              FilledButton(onPressed: _finish, child: const Text('Finish'))
-            else
-              FilledButton(onPressed: () => _go(_index + 1), child: const Text('Next')),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Flexible(child: OutlinedButton(onPressed: _index == 0 ? null : () => _go(_index - 1), child: const Text('Previous'))),
+            const SizedBox(width: 12),
+            Flexible(
+              child: last
+                  ? FilledButton(onPressed: _finish, child: const Text('Finish'))
+                  : FilledButton(onPressed: () => _go(_index + 1), child: const Text('Next')),
+            ),
           ]),
         ),
       ),
