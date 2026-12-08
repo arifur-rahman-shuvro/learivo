@@ -116,6 +116,12 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: [
                 Text('PDFs stay on this phone only. They are not sent to the cloud.', style: text.bodySmall),
+                if (books.fold<int>(0, (a, b) => a + b.readSeconds) >= 60)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text('Total reading time: ${readingTimeText(books.fold<int>(0, (a, b) => a + b.readSeconds))}',
+                        key: const Key('books-total-time'), style: text.bodySmall),
+                  ),
                 if (_message != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),

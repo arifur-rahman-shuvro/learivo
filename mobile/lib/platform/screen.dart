@@ -7,3 +7,11 @@ Future<void> setKeepScreenOn(bool on) async {
     await const MethodChannel('app.learivo/privacy').invokeMethod('setKeepOn', on);
   } catch (_) {}
 }
+
+/// A vibration when a focus phase ends while the app is open. Does nothing where the phone has no
+/// vibration or the student turned it off.
+Future<void> buzz() async {
+  try {
+    await HapticFeedback.vibrate();
+  } catch (_) {}
+}

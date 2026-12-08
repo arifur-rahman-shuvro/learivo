@@ -115,6 +115,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         if (step.record != null) await repo.save(step.record!);
         await repo.saveActive(step.next);
         await _syncAlert(step.next);
+        buzz();
         if (!mounted) return;
         setState(() {
           _active = step.next;
