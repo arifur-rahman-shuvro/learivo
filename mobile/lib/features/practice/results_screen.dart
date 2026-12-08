@@ -129,10 +129,10 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   Widget _row(SessionItem item, int i, ColorScheme scheme) {
     final verdict = item.verdict;
     final icon = switch (verdict) {
-      Verdict.correct => Icon(Icons.check_circle, color: scheme.primary),
-      Verdict.partial => Icon(Icons.timelapse, color: scheme.tertiary),
-      Verdict.wrong => Icon(Icons.cancel, color: scheme.error),
-      Verdict.unanswered => const Icon(Icons.remove_circle_outline),
+      Verdict.correct => Icon(Icons.check_circle, color: scheme.primary, semanticLabel: 'Correct'),
+      Verdict.partial => Icon(Icons.timelapse, color: scheme.tertiary, semanticLabel: 'Partly correct'),
+      Verdict.wrong => Icon(Icons.cancel, color: scheme.error, semanticLabel: 'Wrong'),
+      Verdict.unanswered => const Icon(Icons.remove_circle_outline, semanticLabel: 'Not answered'),
     };
     return ExpansionTile(
       key: ValueKey('result-$i'),

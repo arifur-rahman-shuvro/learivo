@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/attempts_repository.dart';
 import '../../data/providers.dart';
 import '../../domain/grading.dart';
+import 'palette_cell.dart';
 import 'response_input.dart';
 import 'results_screen.dart';
 import '../cards/glossary_text.dart';
@@ -156,24 +157,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (var i = 0; i < v.items.length; i++)
-                InkWell(
+                PaletteCell(
                   key: ValueKey('palette-$i'),
+                  number: i + 1,
+                  answered: v.items[i].answered,
+                  flagged: v.items[i].row.flagged,
+                  current: i == _index,
                   onTap: () => Navigator.pop(ctx, i),
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: v.items[i].answered ? scheme.primaryContainer : null,
-                      border: Border.all(color: i == _index ? scheme.primary : scheme.outline, width: i == _index ? 3 : 1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text('${i + 1}'),
-                      if (v.items[i].row.flagged) const Icon(Icons.flag, size: 14),
-                    ]),
-                  ),
                 ),
             ]),
           ]),
