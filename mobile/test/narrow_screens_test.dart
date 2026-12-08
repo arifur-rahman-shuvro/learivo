@@ -54,7 +54,9 @@ void main() {
 
   Future<void> settle(WidgetTester tester) async {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
   }
 
   testWidgets('the five tabs and the screens opened from them fit a small phone', (tester) async {
@@ -79,7 +81,7 @@ void main() {
     for (final key in ['open-account', 'open-focus']) {
       await tester.scrollUntilVisible(find.byKey(Key(key)), 300, scrollable: find.byType(Scrollable).first);
       await tester.ensureVisible(find.byKey(Key(key)));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.byKey(Key(key)));
       await settle(tester);
       noProblems(key);
