@@ -76,6 +76,6 @@ CI at last run: analyze has no errors (7 old infos), all tests pass, debug APK b
 
 ## Next
 
-Phase 2 is nearly complete; Phase 3 has started (flashcards, glossary, achievements, exam target and week plan are done). Saved exams and practice targeting are done too. Printable exam paper is done too. Still to build: widget, background sync, share-sheet import, PDF pen and reading themes (reader, bookmarks and highlights are in), AI workflows, the nine games, then Phase 4 (background sync, focus timer, reminders, biometric lock, widget, share-sheet import) and Phase 5 (full test matrix, TalkBack, release signing, store checklist). Open from Phase 1: Google sign-in (owner steps, deferred), real staging login test, golden screenshots.
+Phase 2 is nearly complete; Phase 3 has started (flashcards, glossary, achievements, exam target and week plan are done). Saved exams and practice targeting are done too. Printable exam paper is done too. Share-sheet import of PDFs and PDF reading themes are in too. Still to build: widget, background sync, PDF pen (reader, bookmarks and highlights are in), AI workflows, the nine games, then Phase 4 (background sync, focus timer, reminders, biometric lock, widget, share-sheet import) and Phase 5 (full test matrix, TalkBack, release signing, store checklist). Open from Phase 1: Google sign-in (owner steps, deferred), real staging login test, golden screenshots.
 
 Owner staging check list: docs/android/STAGING_CHECK.md (not yet run by anyone).
