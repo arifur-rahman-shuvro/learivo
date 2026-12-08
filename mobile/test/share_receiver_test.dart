@@ -10,7 +10,7 @@ import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/providers.dart';
 import 'package:learivo/data/workspace_repository.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
-import 'package:learivo/sync/questions_remote.dart';
+import 'package:learivo/sync/sync_controller.dart';
 import 'package:learivo/platform/shared_files.dart';
 import 'package:material_ui/material_ui.dart';
 
