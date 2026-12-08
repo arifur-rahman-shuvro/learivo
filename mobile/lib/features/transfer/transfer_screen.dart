@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/file_gateway.dart';
 import '../../data/providers.dart';
 import '../../domain/import_export.dart';
+import '../../domain/prompt_builder.dart';
 import '../../sync/sync_controller.dart';
 
 /// Import questions from pasted JSON or CSV (the web app's formats) and copy the bank out.
@@ -32,6 +33,14 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   String _guess(String s) {
     final t = s.trimLeft().replaceFirst('﻿', '');
     return t.startsWith('[') || t.startsWith('{') || t.startsWith('```') ? 'json' : (t.contains('\n') && t.contains(',') ? 'csv' : 'json');
+  }
+
+  /// Text to send back to the AI chat so it corrects only the rejected questions.
+  Future<void> _copyFixRequest() async {
+    final errors = _report?.errors ?? const [];
+    if (errors.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: buildFixPrompt([for (final e in errors) (row: e.row, message: e.message)])));
+    if (mounted) setState(() => _message = 'Fix request copied. Paste it into the same AI chat, then import the corrected questions.');
   }
 
   Future<void> _paste() async {
@@ -185,6 +194,13 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   Text('Problems (these questions are not imported):', style: text.titleSmall),
                   for (final e in r.errors.take(20)) Text('Row ${e.row}, ${e.field}: ${e.message}'),
                   if (r.errors.length > 20) Text('... and ${r.errors.length - 20} more.'),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const Key('copy-fix-request'),
+                    onPressed: _copyFixRequest,
+                    icon: const Icon(Icons.copy),
+                    label: const Text('Copy a fix request for the AI'),
+                  ),
                 ],
               ]),
             ),

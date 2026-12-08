@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/data/db/app_database.dart';
@@ -109,5 +110,27 @@ void main() {
     expect(files.shared.single.$1, 'learivo-questions.csv');
     expect(files.shared.single.$2, 'text/csv');
     expect(files.shared.single.$3, contains('Q'));
+  });
+
+  testWidgets('questions that fail the check give a copyable fix request for the AI', (tester) async {
+    String? copied;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+      return null;
+    });
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(app());
+    await tester.enterText(find.byType(TextField).first, '[{"type":"single_choice","stem":"","options":["A","B"],"correct":1}]');
+    await tester.pump();
+    await tester.tap(find.text('Check the questions'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('copy-fix-request')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('copy-fix-request')));
+    await tester.pump();
+    expect(copied, startsWith('My app rejected these questions from your last answer:\n- Question 1: '));
+    expect(copied, contains('Fix only these questions.'));
+    expect(find.textContaining('Fix request copied'), findsOneWidget);
   });
 }
