@@ -44,7 +44,7 @@ void main() {
   /// it and prints which widget caused it when it is checked here.
   void collect() {}
 
-  void noProblems(tester, WidgetTester tester, String where) => expect(tester.takeException(), isNull, reason: where);
+  void noProblems(WidgetTester tester, String where) => expect(tester.takeException(), isNull, reason: where);
 
   Future<void> settle(WidgetTester tester) async {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
