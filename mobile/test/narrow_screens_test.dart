@@ -64,10 +64,13 @@ void main() {
 
     // Screens opened from Home.
     for (final key in ['open-account', 'open-focus']) {
+      await tester.scrollUntilVisible(find.byKey(Key(key)), 300, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.byKey(Key(key)));
       await settle(tester);
       expect(tester.takeException(), isNull, reason: key);
       await tester.pageBack();
+      await settle(tester);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
       await settle(tester);
     }
 
