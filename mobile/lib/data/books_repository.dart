@@ -80,6 +80,16 @@ class BooksRepository {
   Future<void> saveProgress(String id, int page) =>
       (db.update(db.books)..where((r) => r.id.equals(id))).write(BooksCompanion(lastPage: Value(page < 1 ? 1 : page), openedAt: Value(_now().toUtc())));
 
+  /// Adds reading time (seconds) to a book. Ignores zero and negative amounts.
+  Future<void> addReadingTime(String id, int seconds) async {
+    if (seconds <= 0) return;
+    await db.customUpdate(
+      'UPDATE books SET read_seconds = read_seconds + ? WHERE id = ?',
+      variables: [Variable.withInt(seconds), Variable.withString(id)],
+      updates: {db.books},
+    );
+  }
+
   Future<void> remove(String id) async {
     await (db.delete(db.bookBookmarks)..where((r) => r.bookId.equals(id))).go();
     await (db.delete(db.bookHighlights)..where((r) => r.bookId.equals(id))).go();

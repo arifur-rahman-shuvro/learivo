@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase(driftDatabase(name: 'learivo_${userId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +65,10 @@ class AppDatabase extends _$AppDatabase {
             // v5: bookmarks and highlights in books.
             await m.createTable(bookBookmarks);
             await m.createTable(bookHighlights);
+          }
+          if (from < 6) {
+            // v6: reading time per book.
+            await m.addColumn(books, books.readSeconds);
           }
         },
       );

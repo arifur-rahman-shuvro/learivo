@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../data/file_gateway.dart';
 import '../../data/providers.dart';
+import '../../domain/reading_clock.dart';
 import 'reader_screen.dart';
 
 String sizeText(int bytes) {
@@ -127,7 +128,7 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.picture_as_pdf_outlined),
                     title: Text(b.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    subtitle: Text('${sizeText(b.sizeBytes)}${b.openedAt != null ? ', stopped on page ${b.lastPage}' : ', not opened yet'}'),
+                    subtitle: Text('${sizeText(b.sizeBytes)}${b.openedAt != null ? ', stopped on page ${b.lastPage}' : ', not opened yet'}${b.readSeconds >= 60 ? ', read ${readingTimeText(b.readSeconds)}' : ''}'),
                     onTap: () => _open(b),
                     trailing: PopupMenuButton<String>(
                       tooltip: 'More for ${b.title}',

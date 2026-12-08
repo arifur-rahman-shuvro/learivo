@@ -224,6 +224,9 @@ class Books extends Table {
 
   /// 1-based page where the student stopped.
   IntColumn get lastPage => integer().withDefault(const Constant(1))();
+
+  /// Seconds spent reading this book with the app open (kept on this phone).
+  IntColumn get readSeconds => integer().withDefault(const Constant(0))();
   @override
   Set<Column> get primaryKey => {id};
 }

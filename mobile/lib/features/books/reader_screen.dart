@@ -1,5 +1,7 @@
 import 'dart:ui' as ui;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -9,6 +11,7 @@ import '../../data/books_repository.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/pdf_marks.dart';
+import '../../domain/reading_clock.dart';
 import '../../domain/reading_theme.dart';
 
 /// Reads one book: scroll, zoom, select text, search. Remembers the page. Highlights and pen are not here yet.
@@ -19,7 +22,9 @@ class ReaderScreen extends ConsumerStatefulWidget {
   ConsumerState<ReaderScreen> createState() => _ReaderScreenState();
 }
 
-class _ReaderScreenState extends ConsumerState<ReaderScreen> {
+class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBindingObserver {
+  final _clock = ReadingClock(DateTime.now);
+  Timer? _flushTimer;
   final _controller = PdfViewerController();
   late final PdfTextSearcher _searcher = PdfTextSearcher(_controller)..addListener(_onSearch);
   final _query = TextEditingController();
@@ -37,6 +42,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _clock.start();
+    // Save every half minute so little is lost if the phone kills the app.
+    _flushTimer = Timer.periodic(const Duration(seconds: 30), (_) => _flushTime());
     _load();
   }
 
@@ -175,7 +184,26 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _clock.start();
+    } else {
+      _clock.stop();
+      _flushTime();
+    }
+  }
+
+  void _flushTime() {
+    final secs = _clock.take();
+    if (secs > 0) ref.read(booksRepositoryProvider).addReadingTime(widget.bookId, secs).catchError((Object _) {});
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _flushTimer?.cancel();
+    _clock.stop();
+    _flushTime();
     _searcher.removeListener(_onSearch);
     _searcher.dispose();
     _query.dispose();
