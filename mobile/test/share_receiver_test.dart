@@ -8,24 +8,25 @@ import 'package:learivo/app/share_receiver.dart';
 import 'package:learivo/data/books_repository.dart';
 import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/providers.dart';
+import 'package:learivo/data/workspace_repository.dart';
 import 'package:learivo/platform/shared_files.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'books_test.dart' show MemoryBookFiles, pdf;
 
-class FakeShared implements SharedPdfSource {
-  SharedPdf? pending;
-  final _c = StreamController<SharedPdf>.broadcast();
+class FakeShared implements SharedSource {
+  SharedItem? pending;
+  final _c = StreamController<SharedItem>.broadcast();
   @override
-  Future<SharedPdf?> takePending() async {
+  Future<SharedItem?> takePending() async {
     final p = pending;
     pending = null;
     return p;
   }
 
   @override
-  Stream<SharedPdf> get incoming => _c.stream;
-  void arrive(SharedPdf p) => _c.add(p);
+  Stream<SharedItem> get incoming => _c.stream;
+  void arrive(SharedItem p) => _c.add(p);
 }
 
 SharedPdf shared(String name, Uint8List bytes) => SharedPdf(name, () async => bytes);
@@ -46,8 +47,9 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       key: UniqueKey(),
       overrides: [
-        sharedPdfSourceProvider.overrideWithValue(source),
+        sharedSourceProvider.overrideWithValue(source),
         booksRepositoryProvider.overrideWithValue(BooksRepository(db, files)),
+        workspaceRepositoryProvider.overrideWithValue(WorkspaceRepository(db)),
       ],
       child: const MaterialApp(home: Scaffold(body: ShareReceiver(child: Text('home')))),
     ));
@@ -80,5 +82,32 @@ void main() {
     expect(find.text('That file is not a PDF.'), findsOneWidget);
     final list = (await tester.runAsync(() => BooksRepository(db, files).list()))!;
     expect(list, isEmpty);
+  });
+
+  testWidgets('shared text becomes a note titled by the subject, or the first line', (tester) async {
+    await open(tester);
+    await tester.runAsync(() async {
+      source.arrive(const SharedText('Beta blockers end in -olol\nand slow the heart.', subject: 'Pharm tip'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      source.arrive(const SharedText('Second one\nbody line'));
+    });
+    await settle(tester);
+    expect(find.text('Saved as a note. Open Notes to see it.'), findsWidgets);
+    final notes = (await tester.runAsync(() => WorkspaceRepository(db).notes()))!;
+    expect(notes.map((n) => n.title).toSet(), {'Pharm tip', 'Second one'});
+    expect(notes.firstWhere((n) => n.title == 'Pharm tip').body, startsWith('Beta blockers'));
+  });
+
+  testWidgets('shared text that is too long is refused, not cut', (tester) async {
+    await open(tester);
+    await tester.runAsync(() async => source.arrive(SharedText('x' * 10001)));
+    await settle(tester);
+    expect(find.textContaining('longer than 10,000'), findsOneWidget);
+    expect((await tester.runAsync(() => WorkspaceRepository(db).notes()))!, isEmpty);
+  });
+
+  test('note title: subject wins, long first lines are shortened', () {
+    expect(shareNoteTitle(const SharedText('abc', subject: ' S ')), 'S');
+    expect(shareNoteTitle(const SharedText('x' * 100)).length, 80);
   });
 }

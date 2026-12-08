@@ -5,36 +5,52 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// A PDF another app shared to Learivo. The bytes are read only when wanted.
-class SharedPdf {
+/// Something another app shared to Learivo.
+sealed class SharedItem {
+  const SharedItem();
+}
+
+/// A PDF. The bytes are read only when wanted.
+class SharedPdf extends SharedItem {
   const SharedPdf(this.name, this.read);
   final String name;
   final Future<Uint8List> Function() read;
 }
 
-/// PDFs arriving from the phone's Share or Open with menu, behind an interface so tests need no phone.
-abstract class SharedPdfSource {
-  /// A PDF that arrived before the app was ready to take it, or null.
-  Future<SharedPdf?> takePending();
-
-  /// PDFs that arrive while the app is open.
-  Stream<SharedPdf> get incoming;
+/// Plain text, with the sender's subject or title when there is one.
+class SharedText extends SharedItem {
+  const SharedText(this.text, {this.subject = ''});
+  final String text, subject;
 }
 
-class DeviceSharedPdfSource implements SharedPdfSource {
-  DeviceSharedPdfSource() {
+/// Items arriving from the phone's Share or Open with menu, behind an interface so tests need no phone.
+abstract class SharedSource {
+  /// An item that arrived before the app was ready to take it, or null.
+  Future<SharedItem?> takePending();
+
+  /// Items that arrive while the app is open.
+  Stream<SharedItem> get incoming;
+}
+
+class DeviceSharedSource implements SharedSource {
+  DeviceSharedSource() {
     _channel.setMethodCallHandler((call) async {
-      if (call.method == 'sharedPdf') _controller.add(_from(call.arguments));
+      if (call.method == 'shared') {
+        final item = _from(call.arguments);
+        if (item != null) _controller.add(item);
+      }
       return null;
     });
   }
 
   static const _channel = MethodChannel('app.learivo/share');
-  final _controller = StreamController<SharedPdf>.broadcast();
+  final _controller = StreamController<SharedItem>.broadcast();
 
-  SharedPdf _from(Object? args) {
+  SharedItem? _from(Object? args) {
     final m = Map<Object?, Object?>.from(args as Map);
-    final path = m['path'] as String;
+    if (m['kind'] == 'text') return SharedText(m['text'] as String? ?? '', subject: m['subject'] as String? ?? '');
+    final path = m['path'] as String?;
+    if (path == null) return null;
     return SharedPdf(m['name'] as String? ?? 'shared.pdf', () async {
       final f = File(path);
       try {
@@ -48,10 +64,10 @@ class DeviceSharedPdfSource implements SharedPdfSource {
   }
 
   @override
-  Stream<SharedPdf> get incoming => _controller.stream;
+  Stream<SharedItem> get incoming => _controller.stream;
 
   @override
-  Future<SharedPdf?> takePending() async {
+  Future<SharedItem?> takePending() async {
     try {
       final r = await _channel.invokeMethod<Object>('takePending');
       return r == null ? null : _from(r);
@@ -61,4 +77,4 @@ class DeviceSharedPdfSource implements SharedPdfSource {
   }
 }
 
-final sharedPdfSourceProvider = Provider<SharedPdfSource>((ref) => DeviceSharedPdfSource());
+final sharedSourceProvider = Provider<SharedSource>((ref) => DeviceSharedSource());

@@ -54,8 +54,26 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    private fun deliver(map: Map<String, String>) {
+        pending = map
+        // If Dart is listening it takes the item now; otherwise it stays until Dart asks.
+        share?.invokeMethod("shared", map, object : MethodChannel.Result {
+            override fun success(result: Any?) { pending = null }
+            override fun error(code: String, message: String?, details: Any?) {}
+            override fun notImplemented() {}
+        })
+    }
+
     private fun capture(intent: Intent?) {
         if (intent == null) return
+        if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("text/plain") == true) {
+            val text = intent.getStringExtra(Intent.EXTRA_TEXT)
+            if (!text.isNullOrBlank()) {
+                intent.action = null
+                deliver(mapOf("kind" to "text", "text" to text, "subject" to (intent.getStringExtra(Intent.EXTRA_SUBJECT) ?: "")))
+            }
+            return
+        }
         val uri: Uri? = when (intent.action) {
             Intent.ACTION_SEND -> if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
                 else @Suppress("DEPRECATION") intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
@@ -75,14 +93,7 @@ class MainActivity : FlutterFragmentActivity() {
                 val out = File(dir, "shared_${System.currentTimeMillis()}.pdf")
                 contentResolver.openInputStream(uri)?.use { input -> out.outputStream().use { input.copyTo(it) } }
                 runOnUiThread {
-                    val map = mapOf("path" to out.absolutePath, "name" to name)
-                    pending = map
-                    // If Dart is listening it takes the file now; otherwise it stays until Dart asks.
-                    share?.invokeMethod("sharedPdf", map, object : MethodChannel.Result {
-                        override fun success(result: Any?) { pending = null }
-                        override fun error(code: String, message: String?, details: Any?) {}
-                        override fun notImplemented() {}
-                    })
+                    deliver(mapOf("kind" to "pdf", "path" to out.absolutePath, "name" to name))
                 }
             } catch (_: Exception) {
             }

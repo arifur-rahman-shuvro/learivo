@@ -49,6 +49,12 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:mimeType="application/pdf"/>
             </intent-filter>
+            <!-- Text shared from another app becomes a note -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
             <!-- Supabase handles these links itself; stop Flutter routing them to GoRouter -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
