@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/focus.dart' as f;
+import '../../domain/focus_days.dart';
 import '../../platform/notifier.dart';
 import '../../platform/screen.dart';
 import '../../sync/sync_controller.dart';
@@ -204,6 +205,50 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     return '${l.year}-${two(l.month)}-${two(l.day)} ${two(l.hour)}:${two(l.minute)}';
   }
 
+  List<({String day, int seconds})> _lastDays(int now) => focusLastDays(
+        [for (final s in _sessions) (day: s.localDay, status: s.status, seconds: s.focusSeconds)],
+        f.localDayOf(now),
+      );
+
+  /// Seven bars, one per day, today on the right. Read aloud as one sentence.
+  Widget _week(List<({String day, int seconds})> days) {
+    final top = days.fold<int>(0, (m, d) => d.seconds > m ? d.seconds : m);
+    final color = Theme.of(context).colorScheme.primary;
+    final label = 'Last 7 days: ${[for (final d in days) '${weekdayLetter(d.day)} ${f.duration(d.seconds)}'].join(', ')}';
+    return Semantics(
+      key: const Key('focus-week'),
+      label: label,
+      excludeSemantics: true,
+      child: SizedBox(
+        height: 84,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (final d in days)
+            Expanded(
+              child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: FractionallySizedBox(
+                      widthFactor: 0.6,
+                      heightFactor: top == 0 ? 0.03 : (d.seconds / top).clamp(0.03, 1.0),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: d.seconds == 0 ? color.withValues(alpha: 0.2) : color,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(weekdayLetter(d.day), style: Theme.of(context).textTheme.labelSmall),
+              ]),
+            ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -224,6 +269,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
               Text('Study time', style: text.titleSmall),
               const SizedBox(height: 4),
               Text('Today ${f.duration(totals.today)}, this week ${f.duration(totals.week)}, all time ${f.duration(totals.total)} in ${totals.sessions} session${totals.sessions == 1 ? '' : 's'}.'),
+              const SizedBox(height: 12),
+              _week(_lastDays(now)),
               const SizedBox(height: 16),
               Text('Recent sessions', style: text.titleSmall),
               if (_sessions.isEmpty) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Nothing yet. Sessions of a minute or more are saved here.')),
