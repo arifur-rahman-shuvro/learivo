@@ -65,7 +65,7 @@ void main() {
     // Screens opened from Home.
     for (final key in ['open-account', 'open-focus']) {
       await tester.scrollUntilVisible(find.byKey(Key(key)), 300, scrollable: find.byType(Scrollable).first);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -150)); // clear of the tab bar
+      await tester.ensureVisible(find.byKey(Key(key)));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(Key(key)));
       await settle(tester);
