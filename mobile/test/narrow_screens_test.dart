@@ -1,6 +1,5 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/app/app.dart';
 import 'package:learivo/data/db/app_database.dart';
@@ -41,23 +40,11 @@ void main() {
         child: child,
       );
 
-  /// Layout errors are collected with their full description (which widget, which file).
-  final problems = <String>[];
-  void collect() {
-    problems.clear();
-    final old = FlutterError.onError;
-    FlutterError.onError = (d) {
-      // Describing the widget is slow, so only the first problem gets the full description.
-      if (problems.isEmpty) {
-        problems.add(d.toString().split('\n').where((l) => l.contains('Row') || l.contains('Column') || l.contains('overflowed') || l.contains('lib/')).take(8).join(' | '));
-      } else if (problems.length < 5) {
-        problems.add(d.exceptionAsString());
-      }
-    };
-    addTearDown(() => FlutterError.onError = old);
-  }
+  /// A layout problem (such as an overflowing row) is thrown during a frame; the test framework keeps
+  /// it and prints which widget caused it when it is checked here.
+  void collect() {}
 
-  void noProblems(String where) => expect(problems, isEmpty, reason: where);
+  void noProblems(tester, WidgetTester tester, String where) => expect(tester.takeException(), isNull, reason: where);
 
   Future<void> settle(WidgetTester tester) async {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
@@ -88,7 +75,7 @@ void main() {
 
   testWidgets('Home fits a small phone', (tester) async {
     await startApp(tester);
-    noProblems('Home');
+    noProblems(tester, 'Home');
     await tester.pumpWidget(const SizedBox());
   }, timeout: quick);
 
@@ -100,7 +87,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.byKey(Key(key)));
       await settle(tester);
-      noProblems(key);
+      noProblems(tester, key);
       await tester.pumpWidget(const SizedBox());
     }, timeout: quick);
   }
@@ -110,7 +97,7 @@ void main() {
       await startApp(tester);
       await tester.tap(find.text(tab).last);
       await settle(tester);
-      noProblems(tab);
+      noProblems(tester, tab);
       await tester.pumpWidget(const SizedBox());
     }, timeout: quick);
   }
@@ -122,7 +109,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.byKey(Key(key)));
       await settle(tester);
-      noProblems(key);
+      noProblems(tester, key);
       await tester.pumpWidget(const SizedBox());
     }, timeout: quick);
   }
@@ -133,7 +120,7 @@ void main() {
     for (final screen in [const TransferScreen(), const PromptMakerScreen()]) {
       await tester.pumpWidget(scope(MaterialApp(home: screen)));
       await settle(tester);
-      noProblems('${screen.runtimeType}');
+      noProblems(tester, '${screen.runtimeType}');
     }
     await tester.pumpWidget(const SizedBox());
   });
