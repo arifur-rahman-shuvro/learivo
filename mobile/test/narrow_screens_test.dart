@@ -13,6 +13,7 @@ import 'package:learivo/features/auth/auth_repository.dart';
 import 'package:learivo/features/transfer/prompt_maker_screen.dart';
 import 'package:learivo/features/transfer/transfer_screen.dart';
 import 'package:learivo/sync/sync_controller.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_auth.dart';
@@ -51,10 +52,19 @@ void main() {
   void noProblems(WidgetTester tester, String where) {
     final problem = tester.takeException();
     if (problem == null) return;
-    // Say which widget overflowed: the first lines of the framework's own description.
-    final text = problem is FlutterError
-        ? problem.diagnostics.map((n) => n.toStringDeep(minLevel: DiagnosticLevel.info).replaceAll('\n', ' / ')).join(' | ')
-        : '$problem';
+    // Say which row overflowed: rows whose children are wider than the row itself.
+    final found = <String>[];
+    for (final r in tester.allRenderObjects.whereType<RenderFlex>()) {
+      if (r.direction != Axis.horizontal || !r.hasSize) continue;
+      var sum = 0.0;
+      RenderBox? c = r.firstChild;
+      while (c != null) {
+        sum += c.size.width;
+        c = (c.parentData! as FlexParentData).nextSibling;
+      }
+      if (sum > r.size.width + 0.5) found.add('${r.debugCreator} sum=$sum width=${r.size.width}');
+    }
+    final text = found.join(' ## ');
     fail('$where: ${text.length > 2500 ? text.substring(0, 2500) : text}');
   }
 
