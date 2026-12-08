@@ -53,9 +53,9 @@ void main() {
     if (problem == null) return;
     // Say which widget overflowed: the first lines of the framework's own description.
     final text = problem is FlutterError
-        ? problem.diagnostics.take(14).map((n) => n.toDescription()).join(' | ')
+        ? problem.diagnostics.map((n) => n.toStringDeep(minLevel: DiagnosticLevel.info).replaceAll('\n', ' / ')).join(' | ')
         : '$problem';
-    fail('$where: ${text.length > 1500 ? text.substring(0, 1500) : text}');
+    fail('$where: ${text.length > 2500 ? text.substring(0, 2500) : text}');
   }
 
   Future<void> settle(WidgetTester tester) async {
