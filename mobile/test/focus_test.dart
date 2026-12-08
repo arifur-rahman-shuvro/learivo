@@ -149,7 +149,7 @@ void main() {
     await tester.pump();
     expect(find.text('Nothing yet. Sessions of a minute or more are saved here.'), findsOneWidget);
     expect(find.byKey(const Key('focus-week')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^Last 7 days: ')), findsNothing, reason: 'semantics are off unless a screen reader runs');
+    expect(find.bySemanticsLabel(RegExp('^Last 7 days: ')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('focus-start')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
