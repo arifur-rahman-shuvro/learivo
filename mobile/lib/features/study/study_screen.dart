@@ -222,22 +222,6 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
               await _reload();
             },
           ),
-          if (label != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ActionChip(
-                label: Text(label),
-                onPressed: () async {
-                  if (sync.conflicts > 0) {
-                    await Navigator.of(context, rootNavigator: true)
-                        .push<void>(MaterialPageRoute(builder: (_) => const ConflictsScreen()));
-                    await _reload();
-                  } else {
-                    ref.read(syncControllerProvider.notifier).kick();
-                  }
-                },
-              ),
-            ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -286,6 +270,19 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text('$_total question${_total == 1 ? '' : 's'}', style: text.bodySmall),
+                if (label != null)
+                  ActionChip(
+                    label: Text(label),
+                    onPressed: () async {
+                      if (sync.conflicts > 0) {
+                        await Navigator.of(context, rootNavigator: true)
+                            .push<void>(MaterialPageRoute(builder: (_) => const ConflictsScreen()));
+                        await _reload();
+                      } else {
+                        ref.read(syncControllerProvider.notifier).kick();
+                      }
+                    },
+                  ),
                 if (_filtered)
                   InputChip(
                     key: const ValueKey('filter-chip'),
