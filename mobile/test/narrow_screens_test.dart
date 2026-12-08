@@ -46,7 +46,14 @@ void main() {
   void collect() {
     problems.clear();
     final old = FlutterError.onError;
-    FlutterError.onError = (d) => problems.add(d.toString().split('\n').where((l) => l.contains('Row') || l.contains('Column') || l.contains('overflowed') || l.contains('lib/')).take(8).join(' | '));
+    FlutterError.onError = (d) {
+      // Describing the widget is slow, so only the first problem gets the full description.
+      if (problems.isEmpty) {
+        problems.add(d.toString().split('\n').where((l) => l.contains('Row') || l.contains('Column') || l.contains('overflowed') || l.contains('lib/')).take(8).join(' | '));
+      } else if (problems.length < 5) {
+        problems.add(d.exceptionAsString());
+      }
+    };
     addTearDown(() => FlutterError.onError = old);
   }
 
