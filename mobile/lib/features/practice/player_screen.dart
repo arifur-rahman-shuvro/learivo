@@ -142,7 +142,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final v = _view!;
     final answered = v.items.where((i) => i.answered).length;
     final flagged = v.items.where((i) => i.row.flagged).length;
-    final scheme = Theme.of(context).colorScheme;
     final pick = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
