@@ -9,10 +9,14 @@ import 'package:learivo/data/books_repository.dart';
 import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/providers.dart';
 import 'package:learivo/data/workspace_repository.dart';
+import 'package:learivo/features/auth/auth_repository.dart';
+import 'package:learivo/sync/questions_remote.dart';
 import 'package:learivo/platform/shared_files.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'books_test.dart' show MemoryBookFiles, pdf;
+import 'fake_auth.dart';
+import 'sync/fake_remote.dart';
 
 class FakeShared implements SharedSource {
   SharedItem? pending;
@@ -48,8 +52,10 @@ void main() {
       key: UniqueKey(),
       overrides: [
         sharedSourceProvider.overrideWithValue(source),
+        authRepositoryProvider.overrideWithValue(FakeAuth(user: 'u1')),
+        databaseProvider.overrideWithValue(db),
+        questionsRemoteProvider.overrideWithValue(FakeRemote()..offline = true),
         booksRepositoryProvider.overrideWithValue(BooksRepository(db, files)),
-        workspaceRepositoryProvider.overrideWithValue(WorkspaceRepository(db)),
       ],
       child: const MaterialApp(home: Scaffold(body: ShareReceiver(child: Text('home')))),
     ));
@@ -96,6 +102,7 @@ void main() {
     final notes = (await tester.runAsync(() => WorkspaceRepository(db).notes()))!;
     expect(notes.map((n) => n.title).toSet(), {'Pharm tip', 'Second one'});
     expect(notes.firstWhere((n) => n.title == 'Pharm tip').body, startsWith('Beta blockers'));
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('shared text that is too long is refused, not cut', (tester) async {
@@ -104,6 +111,7 @@ void main() {
     await settle(tester);
     expect(find.textContaining('longer than 10,000'), findsOneWidget);
     expect((await tester.runAsync(() => WorkspaceRepository(db).notes()))!, isEmpty);
+    await tester.pumpWidget(const SizedBox());
   });
 
   test('note title: subject wins, long first lines are shortened', () {
