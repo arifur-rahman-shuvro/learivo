@@ -46,7 +46,7 @@ void main() {
   void collect() {
     problems.clear();
     final old = FlutterError.onError;
-    FlutterError.onError = (d) => problems.add(d.toStringDeep().split('\n').where((l) => l.contains('Row') || l.contains('Column') || l.contains('overflowed') || l.contains('lib/')).take(8).join(' | '));
+    FlutterError.onError = (d) => problems.add(d.toString().split('\n').where((l) => l.contains('Row') || l.contains('Column') || l.contains('overflowed') || l.contains('lib/')).take(8).join(' | '));
     addTearDown(() => FlutterError.onError = old);
   }
 
