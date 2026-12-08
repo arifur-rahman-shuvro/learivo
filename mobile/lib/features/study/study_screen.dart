@@ -9,6 +9,7 @@ import '../../data/questions_repository.dart';
 import '../../domain/question_validation.dart';
 import '../../sync/sync_controller.dart';
 import '../books/books_screen.dart';
+import '../transfer/prompt_maker_screen.dart';
 import '../library/library_screen.dart';
 import '../library/organise_sheet.dart';
 import '../notes/notes_screen.dart';
@@ -246,18 +247,24 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
       ),
       body: Column(
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: TextButton.icon(
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: Wrap(children: [
+              TextButton.icon(
                 key: const Key('open-books'),
                 onPressed: () => Navigator.of(context, rootNavigator: true)
                     .push<void>(MaterialPageRoute(builder: (_) => const BooksScreen())),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: const Text('Books (PDF)'),
               ),
-            ),
+              TextButton.icon(
+                key: const Key('open-prompt-maker'),
+                onPressed: () => Navigator.of(context, rootNavigator: true)
+                    .push<void>(MaterialPageRoute(builder: (_) => const PromptMakerScreen())),
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: const Text('Make AI questions'),
+              ),
+            ]),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
