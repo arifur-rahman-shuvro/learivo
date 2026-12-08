@@ -108,6 +108,6 @@ void main() {
 
   test('note title: subject wins, long first lines are shortened', () {
     expect(shareNoteTitle(const SharedText('abc', subject: ' S ')), 'S');
-    expect(shareNoteTitle(const SharedText('x' * 100)).length, 80);
+    expect(shareNoteTitle(SharedText('x' * 100)).length, 80);
   });
 }
