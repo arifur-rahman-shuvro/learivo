@@ -40,6 +40,7 @@ import { cleanExamTarget, daysUntil, studyPlan, paceFor, liveSubjects } from "..
 import * as E from "../src/modules/focus/domain/engine.ts";
 import { tighten } from "../src/modules/pdf/ui/marks.ts";
 import { paperHtml } from "../src/modules/question-bank/domain/paper.ts";
+import { buildPrompt, buildPlanPrompt, buildFixPrompt, DEFAULT_SPEC } from "../src/modules/question-bank/domain/promptBuilder.ts";
 import { checkRules, mulberry32, shuffled, applyFilter, focusedDraw, composeSmart, composeSmartFocused } from "../src/modules/practice/domain/session.ts";
 import { weekPlan } from "../src/modules/workspace/domain/weekPlan.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
@@ -943,5 +944,41 @@ write("goals.json", {
     actives: actives.map((a) => ({ input: a, expected: E.cleanActive(a) })),
     clocks: [0, 999, 1000, 59_999, 60_000, 3_599_999, 3_600_000, 3_661_000, 86_399_000].flatMap((ms) => [{ ms, round: "down", expected: E.clock(ms) }, { ms, round: "up", expected: E.clock(ms, "up") }]),
     durations: [0, 5, 59, 60, 61, 3599, 3600, 3660, 7325, 90061].map((sec) => ({ sec, expected: E.duration(sec) })),
+  });
+}
+
+// AI prompt maker: the exact prompts the web builds, compared character for character.
+{
+  const spec = (o = {}) => ({ ...DEFAULT_SPEC, ...o });
+  const specs = [
+    { name: "defaults", spec: spec() },
+    { name: "anatomy exam style", spec: spec({ subject: "Anatomy", chapter: "Thorax", topic: "Heart", subtopic: "Blood supply", examName: "MBBS 2nd Prof", institution: "DMC", examYear: "2024", source: "Past paper", tags: "heart, thorax;heart", level: "MBBS second professional", count: 10, types: ["sba", "true_false"] }) },
+    { name: "auto count key", spec: spec({ subject: "Physiology", topic: "Renal", autoCount: true, coverage: "key", explanation: "detailed" }) },
+    { name: "auto count complete", spec: spec({ subject: "Medicine", autoCount: true, coverage: "complete", difficulty: 4, optionCount: 4 }) },
+    { name: "auto count standard", spec: spec({ subject: "Biochem", autoCount: true }) },
+    { name: "recall style no explanation", spec: spec({ subject: "Pharm", style: "recall", explanation: "none", difficulty: 2, types: ["single_choice"], optionCount: "auto" }) },
+    { name: "scenario multi fill", spec: spec({ subject: "Path", style: "scenario", types: ["multi_select", "fill_blank"], optionCount: 3, count: 40 }) },
+    { name: "bangla", spec: spec({ subject: "বাংলা", questionLanguage: "Bangla", explanationLanguage: "বাংলা", count: 5, extra: "  Keep it\n short  " }) },
+    { name: "language mismatch", spec: spec({ subject: "Law", questionLanguage: "English", explanationLanguage: "French", count: 1, examYear: "20x4" }) },
+    { name: "material", spec: spec({ subject: "Notes", material: "The heart has four chambers.\nLine two.  ", count: 3 }) },
+    { name: "material too long", spec: spec({ subject: "Long", material: "x".repeat(12500) }) },
+    { name: "convert plain", spec: spec({ mode: "convert" }) },
+    { name: "convert with level and options", spec: spec({ mode: "convert", subject: "Physiology", level: "Final", optionCount: 4, examName: "FCPS", tags: "a,b", material: "Q1. text" }) },
+    { name: "convert auto options", spec: spec({ mode: "convert", optionCount: "auto", types: ["sba"] }) },
+    { name: "quotes and newlines", spec: spec({ subject: 'A "quoted"\nname', topic: "tab\there", source: "back\\slash", count: 7 }) },
+    { name: "count extremes", spec: spec({ subject: "X", count: 0 }) },
+    { name: "count big", spec: spec({ subject: "X", count: 500 }) },
+    { name: "count exactly 25 and 26", spec: spec({ subject: "X", count: 26 }) },
+    { name: "all types explicit", spec: spec({ subject: "X", types: ["sba", "single_choice", "multi_select", "true_false", "fill_blank"], difficulty: 5, count: 25 }) },
+    { name: "many tags", spec: spec({ subject: "X", tags: Array.from({ length: 25 }, (_, i) => "t" + i).join(", ") }) },
+  ];
+  const issues = [
+    [],
+    [{ row: 2, message: "Needs a stem." }, { row: 1, message: "Needs options." }, { row: 2, message: "Needs a stem." }, { row: 2, message: "Pick one answer." }],
+    Array.from({ length: 120 }, (_, i) => ({ row: i + 1, message: "Bad " + i })),
+  ];
+  write("prompt_builder.json", {
+    cases: specs.map((c) => ({ name: c.name, spec: c.spec, prompt: buildPrompt(c.spec), plan: buildPlanPrompt(c.spec) })),
+    fixes: issues.map((errors) => ({ errors, expected: buildFixPrompt(errors) })),
   });
 }
