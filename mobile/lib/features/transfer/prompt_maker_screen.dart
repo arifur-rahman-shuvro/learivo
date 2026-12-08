@@ -128,6 +128,7 @@ class _PromptMakerScreenState extends State<PromptMakerScreen> {
         ]),
         _label('Difficulty'),
         DropdownButton<int?>(
+          isExpanded: true,
           key: const Key('pm-difficulty'),
           value: _spec.difficulty,
           items: [
@@ -138,6 +139,7 @@ class _PromptMakerScreenState extends State<PromptMakerScreen> {
         ),
         _label('Options per question'),
         DropdownButton<int?>(
+          isExpanded: true,
           key: const Key('pm-options'),
           value: _spec.optionCount,
           items: [
