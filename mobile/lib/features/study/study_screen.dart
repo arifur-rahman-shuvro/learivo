@@ -280,9 +280,12 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(child: Text('$_total question${_total == 1 ? '' : 's'}', style: text.bodySmall)),
+                Text('$_total question${_total == 1 ? '' : 's'}', style: text.bodySmall),
                 if (_filtered)
                   InputChip(
                     key: const ValueKey('filter-chip'),
@@ -291,7 +294,6 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                   )
                 else
                   ActionChip(key: const ValueKey('filter-pick'), avatar: const Icon(Icons.filter_list, size: 18), label: const Text('Filter'), onPressed: _pickFilter),
-                const SizedBox(width: 8),
                 FilterChip(
                   label: const Text('Archived'),
                   selected: _showArchived,
