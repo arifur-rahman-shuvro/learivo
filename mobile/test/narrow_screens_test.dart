@@ -2,7 +2,11 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/app/app.dart';
+import 'package:learivo/data/attempts_repository.dart';
+import 'package:learivo/data/review_repository.dart';
 import 'package:learivo/data/db/app_database.dart';
+import 'package:learivo/features/practice/player_screen.dart';
+import 'package:learivo/features/review/review_session_screen.dart';
 import 'package:learivo/data/providers.dart';
 import 'package:learivo/data/questions_repository.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
@@ -124,4 +128,80 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox());
   });
+
+  Future<String> startAttempt(WidgetTester tester, PracticeSetup setup) async {
+    await smallPhone(tester);
+    collect();
+    await tester.runAsync(() => QuestionsRepository(db).create(const QuestionDraft(
+          qtype: 'single_choice',
+          stem: 'A rather long question stem that goes on for a while so that wrapping is exercised properly on a narrow screen?',
+          explanation: 'Because of a long explanation that also needs to wrap on a narrow screen without overflowing.',
+          answerSpec: {
+            'options': [
+              {'text': 'A fairly long first option that also has to wrap', 'correct': true},
+              {'text': 'Second option', 'correct': false},
+            ]
+          },
+        )));
+    final id = await tester.runAsync(() => AttemptsRepository(db).start(setup));
+    return id!;
+  }
+
+  testWidgets('exam player (timer, palette, confidence) fits a small phone', (tester) async {
+    final id = await startAttempt(tester, const PracticeSetup(exam: true, title: 'Mock', count: 1, timeLimitSec: 600, instantFeedback: false));
+    await tester.pumpWidget(scope(MaterialApp(home: PlayerScreen(attemptId: id))));
+    await settle(tester);
+    noProblems(tester, 'Exam player');
+    await tester.pumpWidget(const SizedBox());
+  }, timeout: quick);
+
+  testWidgets('practice player with instant feedback fits a small phone', (tester) async {
+    final id = await startAttempt(tester, const PracticeSetup(count: 1));
+    await tester.pumpWidget(scope(MaterialApp(home: PlayerScreen(attemptId: id))));
+    await settle(tester);
+    await tester.tap(find.textContaining('Second option'));
+    await settle(tester);
+    noProblems(tester, 'Practice player answered');
+    await tester.pumpWidget(const SizedBox());
+  }, timeout: quick);
+
+  testWidgets('results screen fits a small phone', (tester) async {
+    final id = await startAttempt(tester, const PracticeSetup(count: 1));
+    await tester.pumpWidget(scope(MaterialApp(home: PlayerScreen(attemptId: id))));
+    await settle(tester);
+    await tester.tap(find.textContaining('Second option'));
+    await settle(tester);
+    await tester.tap(find.text('Finish'));
+    await settle(tester);
+    await tester.tap(find.text('Finish').last);
+    await settle(tester);
+    noProblems(tester, 'Results');
+    await tester.pumpWidget(const SizedBox());
+  }, timeout: quick);
+
+  testWidgets('review card fits a small phone', (tester) async {
+    await smallPhone(tester);
+    collect();
+    final qid = await tester.runAsync(() => QuestionsRepository(db).create(const QuestionDraft(
+          qtype: 'single_choice',
+          stem: 'A rather long question stem that goes on for a while so that wrapping is exercised properly?',
+          answerSpec: {
+            'options': [
+              {'text': 'A fairly long first option that also has to wrap', 'correct': true},
+              {'text': 'Second option', 'correct': false},
+            ]
+          },
+        )));
+    await tester.runAsync(() => ReviewRepository(db).addCards([qid!]));
+    await tester.pumpWidget(scope(const MaterialApp(home: ReviewSessionScreen())));
+    await settle(tester);
+    noProblems(tester, 'Review card front');
+    final show = find.byType(FilledButton);
+    if (show.evaluate().isNotEmpty) {
+      await tester.tap(show.first);
+      await settle(tester);
+      noProblems(tester, 'Review card back');
+    }
+    await tester.pumpWidget(const SizedBox());
+  }, timeout: quick);
 }
