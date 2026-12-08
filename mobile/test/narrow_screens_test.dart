@@ -59,7 +59,7 @@ void main() {
     }
   }
 
-  testWidgets('the five tabs and the screens opened from them fit a small phone', (tester) async {
+  Future<void> startApp(WidgetTester tester) async {
     await smallPhone(tester);
     collect();
     await tester.runAsync(() => QuestionsRepository(db).create(const QuestionDraft(
@@ -75,38 +75,50 @@ void main() {
         )));
     await tester.pumpWidget(scope(const LearivoApp()));
     await settle(tester);
-    noProblems('Home');
+  }
 
-    // Screens opened from Home.
-    for (final key in ['open-account', 'open-focus']) {
-      await tester.scrollUntilVisible(find.byKey(Key(key)), 300, scrollable: find.byType(Scrollable).first);
+  const quick = Timeout(Duration(seconds: 90));
+
+  testWidgets('Home fits a small phone', (tester) async {
+    await startApp(tester);
+    noProblems('Home');
+    await tester.pumpWidget(const SizedBox());
+  }, timeout: quick);
+
+  for (final key in ['open-account', 'open-focus']) {
+    testWidgets('$key opens a screen that fits a small phone', (tester) async {
+      await startApp(tester);
+      await tester.scrollUntilVisible(find.byKey(Key(key)), 300, scrollable: find.byType(Scrollable).first, maxScrolls: 20);
       await tester.ensureVisible(find.byKey(Key(key)));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.byKey(Key(key)));
       await settle(tester);
       noProblems(key);
-      await tester.pageBack();
-      await settle(tester);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
-      await settle(tester);
-    }
+      await tester.pumpWidget(const SizedBox());
+    }, timeout: quick);
+  }
 
-    for (final tab in ['Study', 'Practice', 'Review', 'Progress']) {
+  for (final tab in ['Study', 'Practice', 'Review', 'Progress']) {
+    testWidgets('$tab tab fits a small phone', (tester) async {
+      await startApp(tester);
       await tester.tap(find.text(tab).last);
       await settle(tester);
       noProblems(tab);
-      if (tab == 'Study') {
-        for (final key in ['open-books', 'open-prompt-maker']) {
-          await tester.tap(find.byKey(Key(key)));
-          await settle(tester);
-          noProblems(key);
-          await tester.pageBack();
-          await settle(tester);
-        }
-      }
-    }
-    await tester.pumpWidget(const SizedBox());
-  });
+      await tester.pumpWidget(const SizedBox());
+    }, timeout: quick);
+  }
+
+  for (final key in ['open-books', 'open-prompt-maker']) {
+    testWidgets('$key opens a screen that fits a small phone', (tester) async {
+      await startApp(tester);
+      await tester.tap(find.text('Study').last);
+      await settle(tester);
+      await tester.tap(find.byKey(Key(key)));
+      await settle(tester);
+      noProblems(key);
+      await tester.pumpWidget(const SizedBox());
+    }, timeout: quick);
+  }
 
   testWidgets('import and prompt maker fit a small phone', (tester) async {
     await smallPhone(tester);
