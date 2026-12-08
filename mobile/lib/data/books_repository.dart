@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../core/ids.dart';
 import '../domain/pdf_marks.dart';
+import '../domain/reading_theme.dart';
 import 'book_files.dart';
 import 'db/app_database.dart';
 import 'file_gateway.dart' show maxBookBytes;
@@ -56,6 +57,17 @@ class BooksRepository {
     }
     return (await get(id))!;
   }
+
+  static const _themeKey = 'pref.reader_theme';
+
+  /// The reading theme chosen for the PDF reader (kept on this phone).
+  Future<ReadingTheme> readerTheme() async {
+    final row = await (db.select(db.kvEntries)..where((t) => t.key.equals(_themeKey))).getSingleOrNull();
+    return ReadingTheme.parse(row?.value);
+  }
+
+  Future<void> setReaderTheme(ReadingTheme t) =>
+      db.into(db.kvEntries).insertOnConflictUpdate(KvEntriesCompanion.insert(key: _themeKey, value: t.name));
 
   Future<void> rename(String id, String title) async {
     final t = title.trim();

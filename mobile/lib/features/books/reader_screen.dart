@@ -9,6 +9,7 @@ import '../../data/books_repository.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/pdf_marks.dart';
+import '../../domain/reading_theme.dart';
 
 /// Reads one book: scroll, zoom, select text, search. Remembers the page. Highlights and pen are not here yet.
 class ReaderScreen extends ConsumerStatefulWidget {
@@ -31,6 +32,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   List<BookHighlight> _highlights = [];
   final Map<String, List<PageRect>> _rects = {};
   PdfTextSelection? _selection;
+  ReadingTheme _theme = ReadingTheme.normal;
 
   @override
   void initState() {
@@ -38,11 +40,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     _load();
   }
 
+  /// Applies the reading theme over the pages (the tools and buttons are not affected).
+  Widget _themed(Widget viewer) {
+    final m = _theme.matrix;
+    return m == null ? viewer : ColorFiltered(colorFilter: ColorFilter.matrix(m), child: viewer);
+  }
+
   Future<void> _load() async {
     final book = await ref.read(booksRepositoryProvider).get(widget.bookId);
     final path = book == null ? null : await ref.read(bookFilesProvider).pathOf(book.id);
+    final theme = await ref.read(booksRepositoryProvider).readerTheme();
     if (!mounted) return;
     setState(() {
+      _theme = theme;
       _book = book;
       _path = path;
       _loaded = true;
@@ -231,6 +241,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               onPressed: _showMarks,
             ),
           ],
+          PopupMenuButton<ReadingTheme>(
+            key: const Key('reader-theme'),
+            tooltip: 'Reading theme',
+            icon: const Icon(Icons.palette_outlined),
+            onSelected: (t) async {
+              setState(() => _theme = t);
+              await ref.read(booksRepositoryProvider).setReaderTheme(t);
+            },
+            itemBuilder: (_) => [
+              for (final t in ReadingTheme.values)
+                CheckedPopupMenuItem(value: t, checked: t == _theme, child: Text(t.label)),
+            ],
+          ),
           IconButton(
             tooltip: _searching ? 'Close search' : 'Search',
             icon: Icon(_searching ? Icons.close : Icons.search),
@@ -245,7 +268,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         ],
       ),
       body: Stack(children: [
-        PdfViewer.file(
+        _themed(PdfViewer.file(
           _path!,
           controller: _controller,
           params: PdfViewerParams(
@@ -268,7 +291,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               if (mounted) setState(() {});
             },
           ),
-        ),
+        )),
         if (_selection?.hasSelectedText ?? false)
           Positioned(
             left: 12,
