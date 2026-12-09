@@ -51,6 +51,7 @@ import { ZONES as PEN_ZONES, resolveKick, botDive, botShot, matchState } from ".
 import { bestMoves, winnerOf, turnOf, botMove, isFull, place } from "../src/modules/games/tictactoe/rules.ts";
 import { choiceItems, statementItems, gapItems, bossChoices } from "../src/modules/games/brain/items.ts";
 import { start as runStart, pick as runPick, advance as runAdvance, score as runScore, total as runTotal, bossItems } from "../src/modules/games/brain/run.ts";
+import { Race, laneX as raceLaneX } from "../src/modules/games/racing/engine.ts";
 import { findDuplicates, pairToGroup, pairKey } from "../src/modules/question-bank/domain/duplicates.ts";
 import {
   analyzeImport,
@@ -1249,4 +1250,42 @@ write("goals.json", {
     cases: specs.map((c) => ({ name: c.name, spec: c.spec, prompt: buildPrompt(c.spec), plan: buildPlanPrompt(c.spec) })),
     fixes: issues.map((errors) => ({ errors, expected: buildFixPrompt(errors) })),
   });
+
+  // Racing: scripted drives (steering and nitro by frame number) recorded every 30 frames.
+  {
+    const seededR = (seed) => {
+      let x = seed >>> 0;
+      return () => {
+        x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+        return x / 4294967296;
+      };
+    };
+    const runs = [];
+    for (let seed = 1; seed <= 8; seed++) {
+      const r = new Race(seededR(seed));
+      const snaps = [];
+      const events = [];
+      const frames = 60 * 40;
+      for (let f = 0; f < frames && !r.over; f++) {
+        const mode = seed % 3;
+        if (mode === 0) {
+          // follow the open lane like a driver
+          const next = r.rows.filter((w) => w.y > -0.9).sort((p, q) => p.y - q.y)[0];
+          if (next) r.steer(raceLaneX(next.to));
+        } else {
+          r.steer(raceLaneX(Math.floor(f / 50 + seed) % 4) + (mode === 1 ? 0 : 0.5));
+        }
+        r.setNitro(Math.floor(f / 90) % 3 === 0);
+        // uneven frame lengths so the fixed step accumulator is exercised
+        const dt = f % 7 === 0 ? 1 / 30 : f % 5 === 0 ? 0.0123 : 1 / 60;
+        for (const e of r.advance(dt)) events.push(`${f}:${e.type}${e.livesLeft ?? ""}`);
+        if (f % 30 === 0) {
+          const v = r.view();
+          snaps.push({ f, x: v.x, speed: v.speed, distance: v.distance, score: v.score, lives: v.lives, nitro: v.nitro, cars: v.cars.length, bolts: v.bolts.length, open: r.openLane });
+        }
+      }
+      runs.push({ seed, snaps, events, over: r.over });
+    }
+    write("racing.json", { runs });
+  }
 }

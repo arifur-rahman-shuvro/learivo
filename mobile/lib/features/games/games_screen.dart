@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'brain_games.dart';
 import 'penalty_screen.dart';
+import 'racing_screen.dart';
 import 'tictactoe_screen.dart';
 
 /// Games: Brain Gym (built from your own questions) and the Break Room (pure fun). Only games that
@@ -73,6 +74,15 @@ class GamesScreen extends StatelessWidget {
             title: const Text('Penalty shootout'),
             subtitle: const Text('Aim, shoot and beat the keeper in five kicks.'),
             onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const PenaltyScreen())),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            key: const Key('game-racing'),
+            leading: const Icon(Icons.directions_car_outlined),
+            title: const Text('Mini racing'),
+            subtitle: const Text('Drag to steer, dodge the traffic and use nitro. Beat your best.'),
+            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const RacingScreen())),
           ),
         ),
       ]),
