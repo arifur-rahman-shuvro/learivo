@@ -10,6 +10,7 @@ import '../../domain/question_validation.dart';
 import '../../sync/sync_controller.dart';
 import '../books/books_screen.dart';
 import '../transfer/prompt_maker_screen.dart';
+import 'duplicates_screen.dart';
 import '../library/library_screen.dart';
 import '../library/organise_sheet.dart';
 import '../notes/notes_screen.dart';
@@ -240,6 +241,13 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                     .push<void>(MaterialPageRoute(builder: (_) => const BooksScreen())),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: const Text('Books (PDF)'),
+              ),
+              TextButton.icon(
+                key: const Key('open-duplicates'),
+                onPressed: () => Navigator.of(context, rootNavigator: true)
+                    .push<void>(MaterialPageRoute(builder: (_) => const DuplicatesScreen())),
+                icon: const Icon(Icons.difference_outlined),
+                label: const Text('Find duplicates'),
               ),
               TextButton.icon(
                 key: const Key('open-prompt-maker'),

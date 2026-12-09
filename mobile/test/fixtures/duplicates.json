@@ -1,0 +1,218 @@
+{
+  "items": [
+    {
+      "id": "a",
+      "stem": "Which vessel leaves the heart?",
+      "qtype": "single_choice",
+      "createdAt": "2026-01-03T10:00:00.000Z",
+      "tagIds": [
+        "t1"
+      ],
+      "collectionIds": [
+        "c1"
+      ],
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    },
+    {
+      "id": "b",
+      "stem": "which vessel leaves the heart?  ",
+      "qtype": "single_choice",
+      "createdAt": "2026-01-01T10:00:00.000Z",
+      "tagIds": [
+        "t2"
+      ],
+      "collectionIds": [],
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    },
+    {
+      "id": "c",
+      "stem": "Which vessel leaves the heart?",
+      "qtype": "single_choice",
+      "createdAt": "2026-01-02T10:00:00.000Z",
+      "tagIds": [
+        "t1",
+        "t3"
+      ],
+      "collectionIds": [
+        "c2"
+      ],
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    },
+    {
+      "id": "d",
+      "stem": "Which vessel carries blood away from the heart to the body?",
+      "qtype": "single_choice",
+      "createdAt": "2026-02-01T10:00:00.000Z",
+      "tagIds": [],
+      "collectionIds": [],
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    },
+    {
+      "id": "e",
+      "stem": "Which vessel carries blood away from the heart to the whole body?",
+      "qtype": "single_choice",
+      "createdAt": "2026-02-02T10:00:00.000Z",
+      "tagIds": [],
+      "collectionIds": [],
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    },
+    {
+      "id": "f",
+      "stem": "Which artery is NOT a branch of the aortic arch?",
+      "qtype": "single_choice",
+      "createdAt": "2026-03-01T10:00:00.000Z",
+      "tagIds": [],
+      "collectionIds": [],
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    },
+    {
+      "id": "g",
+      "stem": "Which artery is a branch of the aortic arch?",
+      "qtype": "single_choice",
+      "createdAt": "2026-03-02T10:00:00.000Z",
+      "tagIds": [],
+      "collectionIds": [],
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    },
+    {
+      "id": "h",
+      "stem": "Q3) Name the largest organ of the human body",
+      "qtype": "single_choice",
+      "createdAt": "2026-04-01T10:00:00.000Z",
+      "tagIds": [],
+      "collectionIds": [],
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    },
+    {
+      "id": "i",
+      "stem": "Name the largest organ of the human body!",
+      "qtype": "single_choice",
+      "createdAt": "2026-04-01T10:00:00.000Z",
+      "tagIds": [],
+      "collectionIds": [],
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    },
+    {
+      "id": "j",
+      "stem": "An unrelated question about the femur",
+      "qtype": "single_choice",
+      "createdAt": "2026-05-01T10:00:00.000Z",
+      "tagIds": [],
+      "collectionIds": [],
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "keep": "b",
+      "extras": [
+        "c",
+        "a"
+      ],
+      "moveTags": [
+        "t1",
+        "t3"
+      ],
+      "moveCollections": [
+        "c2",
+        "c1"
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "a": "h",
+      "b": "i",
+      "kind": "exact",
+      "why": "The same statement apart from punctuation, spacing or numbering."
+    },
+    {
+      "a": "a",
+      "b": "b",
+      "kind": "exact",
+      "why": "The same statement."
+    },
+    {
+      "a": "a",
+      "b": "c",
+      "kind": "exact",
+      "why": "The same statement."
+    },
+    {
+      "a": "b",
+      "b": "c",
+      "kind": "exact",
+      "why": "The same statement."
+    },
+    {
+      "a": "d",
+      "b": "e",
+      "kind": "near",
+      "why": "Very similar wording."
+    }
+  ],
+  "pairToGroup": {
+    "keep": "c",
+    "extras": [
+      "a"
+    ],
+    "moveTags": [],
+    "moveCollections": [
+      "c1"
+    ]
+  },
+  "pairKeys": [
+    "x|y",
+    "x|y"
+  ]
+}

@@ -12,6 +12,7 @@ import 'structure_repository.dart';
 import 'cards_repository.dart';
 import 'book_files.dart';
 import 'books_repository.dart';
+import 'duplicates_repository.dart';
 import 'exams_repository.dart';
 import 'focus_repository.dart';
 import 'reminder_service.dart';
@@ -43,6 +44,12 @@ final structureRepositoryProvider =
     Provider<StructureRepository>((ref) => StructureRepository(ref.watch(databaseProvider)));
 
 final importExportRepositoryProvider = Provider<ImportExportRepository>((ref) => ImportExportRepository(
+      ref.watch(databaseProvider),
+      ref.watch(questionsRepositoryProvider),
+      ref.watch(structureRepositoryProvider),
+    ));
+
+final duplicatesRepositoryProvider = Provider<DuplicatesRepository>((ref) => DuplicatesRepository(
       ref.watch(databaseProvider),
       ref.watch(questionsRepositoryProvider),
       ref.watch(structureRepositoryProvider),

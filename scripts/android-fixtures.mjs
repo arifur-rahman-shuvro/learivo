@@ -46,7 +46,8 @@ import { weekPlan } from "../src/modules/workspace/domain/weekPlan.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
-import { compare as compareSimilar, toComparable } from "../src/modules/question-bank/domain/similarity.ts";
+import { compare as compareSimilar, toComparable, findSimilarPairs } from "../src/modules/question-bank/domain/similarity.ts";
+import { findDuplicates, pairToGroup, pairKey } from "../src/modules/question-bank/domain/duplicates.ts";
 import {
   analyzeImport,
   exportJson,
@@ -514,6 +515,35 @@ write(
     bank,
     importFile,
     importExpected: report.ok ? report.rows.map((r) => ({ row: r.row, duplicate: r.duplicate, similar: r.similar })) : null,
+  });
+}
+
+// Duplicate finder: exact groups (oldest stays, tags and collections move) and similar pairs.
+{
+  const opts = ["Aorta", "Vena cava", "Pulmonary vein", "Coronary sinus"];
+  const q = (id, stem, createdAt, tagIds = [], collectionIds = [], qtype = "single_choice") => ({
+    id, stem, qtype, createdAt, tagIds, collectionIds, answer: { options: opts.map((t) => ({ text: t, correct: false })) },
+  });
+  const items = [
+    q("a", "Which vessel leaves the heart?", "2026-01-03T10:00:00.000Z", ["t1"], ["c1"]),
+    q("b", "which vessel leaves the heart?  ", "2026-01-01T10:00:00.000Z", ["t2"], []),
+    q("c", "Which vessel leaves the heart?", "2026-01-02T10:00:00.000Z", ["t1", "t3"], ["c2"]),
+    q("d", "Which vessel carries blood away from the heart to the body?", "2026-02-01T10:00:00.000Z"),
+    q("e", "Which vessel carries blood away from the heart to the whole body?", "2026-02-02T10:00:00.000Z"),
+    q("f", "Which artery is NOT a branch of the aortic arch?", "2026-03-01T10:00:00.000Z"),
+    q("g", "Which artery is a branch of the aortic arch?", "2026-03-02T10:00:00.000Z"),
+    q("h", "Q3) Name the largest organ of the human body", "2026-04-01T10:00:00.000Z"),
+    q("i", "Name the largest organ of the human body!", "2026-04-01T10:00:00.000Z"),
+    q("j", "An unrelated question about the femur", "2026-05-01T10:00:00.000Z"),
+  ];
+  const groupOut = (g) => ({ keep: g.keep.id, extras: g.extras.map((e) => e.id), moveTags: g.moveTags, moveCollections: g.moveCollections });
+  const pairs = findSimilarPairs(items.map(toComparable));
+  write("duplicates.json", {
+    items: items.map((i) => ({ id: i.id, stem: i.stem, qtype: i.qtype, createdAt: i.createdAt, tagIds: i.tagIds, collectionIds: i.collectionIds, options: opts })),
+    groups: findDuplicates(items).map(groupOut),
+    pairs: pairs.map((p) => ({ a: p.a.id, b: p.b.id, kind: p.match.kind, why: p.match.why })),
+    pairToGroup: groupOut(pairToGroup(items[0], items[2])),
+    pairKeys: [pairKey("x", "y"), pairKey("y", "x")],
   });
 }
 

@@ -8,6 +8,7 @@ import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/features/notes/notes_screen.dart';
 import 'package:learivo/features/practice/exam_editor_screen.dart';
 import 'package:learivo/features/practice/player_screen.dart';
+import 'package:learivo/features/study/duplicates_screen.dart';
 import 'package:learivo/features/study/question_editor_screen.dart';
 import 'package:learivo/features/review/review_session_screen.dart';
 import 'package:learivo/data/providers.dart';
@@ -229,7 +230,7 @@ void main() {
   testWidgets('question, exam and note editors fit a small phone', (tester) async {
     await smallPhone(tester);
     collect();
-    for (final screen in [const QuestionEditorScreen(), const ExamEditorScreen(), const NoteEditorScreen()]) {
+    for (final screen in [const QuestionEditorScreen(), const ExamEditorScreen(), const NoteEditorScreen(), const DuplicatesScreen()]) {
       await tester.pumpWidget(scope(MaterialApp(home: screen, key: UniqueKey())));
       await settle(tester);
       noProblems(tester, '${screen.runtimeType}');
