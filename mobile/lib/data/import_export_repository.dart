@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../domain/import_export.dart';
 import '../domain/md5.dart';
+import '../domain/similarity.dart';
 import 'db/app_database.dart';
 import 'questions_repository.dart';
 import 'structure_repository.dart';
@@ -16,6 +17,12 @@ class ImportExportRepository {
   /// Content hashes of everything in the bank, archived questions included.
   Future<Set<String>> existingHashes() async =>
       {for (final q in await db.select(db.questions).get()) contentHash(q.stem, q.qtype)};
+
+  /// Every question in the bank (archived too), for spotting near copies.
+  Future<List<SimilarityItem>> existingForSimilarity() async => [
+        for (final q in await db.select(db.questions).get())
+          SimilarityItem(id: q.id, stem: q.stem, qtype: q.qtype, options: optionTexts(jsonDecode(q.answerSpec) as Map<String, dynamic>)),
+      ];
 
   /// Adds the questions with their subjects and tags. All or nothing. Returns how many were added.
   Future<int> importQuestions(List<ImportedQuestion> rows) async {

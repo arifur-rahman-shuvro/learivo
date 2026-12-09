@@ -19,6 +19,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   final _text = TextEditingController();
   String _format = 'json';
   bool _skipCopies = true;
+  bool _skipSimilar = true;
   ImportReport? _report;
   String? _message;
   bool _busy = false;
@@ -97,7 +98,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
       _message = null;
     });
     final hashes = await ref.read(importExportRepositoryProvider).existingHashes();
-    final r = analyzeImport(_text.text, _format, hashes);
+    final r = analyzeImport(_text.text, _format, hashes, await ref.read(importExportRepositoryProvider).existingForSimilarity());
     if (!mounted) return;
     setState(() {
       _report = r;
@@ -107,7 +108,10 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
 
   Future<void> _import() async {
     final r = _report!;
-    final rows = [for (final x in r.rows) if (!(_skipCopies && x.duplicate != null)) x.input];
+    final rows = [
+      for (final x in r.rows)
+        if (!(_skipCopies && x.duplicate != null) && !(_skipSimilar && x.similar != null)) x.input
+    ];
     if (rows.isEmpty) return;
     setState(() => _busy = true);
     final n = await ref.read(importExportRepositoryProvider).importQuestions(rows);
@@ -137,7 +141,10 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     final text = Theme.of(context).textTheme;
     final r = _report;
     final copies = r == null || !r.ok ? 0 : r.rows.where((x) => x.duplicate != null).length;
-    final ready = r == null || !r.ok ? 0 : r.rows.length - (_skipCopies ? copies : 0);
+    final similar = r == null || !r.ok ? const <ImportRow>[] : [for (final x in r.rows) if (x.duplicate == null && x.similar != null) x];
+    final ready = r == null || !r.ok
+        ? 0
+        : r.rows.where((x) => !(_skipCopies && x.duplicate != null) && !(_skipSimilar && x.duplicate == null && x.similar != null)).length;
     final unkept = r != null && r.ok && r.rows.any((x) => x.input.hasUnkeptFields);
     return Scaffold(
       appBar: AppBar(title: const Text('Import and export')),
@@ -187,6 +194,25 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                     value: _skipCopies,
                     onChanged: (v) => setState(() => _skipCopies = v),
                   ),
+                if (similar.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text('${similar.length} look${similar.length == 1 ? 's' : ''} like a question you already have, or an earlier one in this file, in slightly different words.',
+                      key: const Key('similar-summary')),
+                  for (final x in similar.take(5))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text('Row ${x.row}: ${x.similar!.why} Resembles: \u201c${x.similar!.stem.length > 100 ? '${x.similar!.stem.substring(0, 100)}...' : x.similar!.stem}\u201d',
+                          style: text.bodySmall),
+                    ),
+                  if (similar.length > 5) Text('... and ${similar.length - 5} more.', style: text.bodySmall),
+                  SwitchListTile(
+                    key: const Key('skip-similar'),
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Skip near copies'),
+                    value: _skipSimilar,
+                    onChanged: (v) => setState(() => _skipSimilar = v),
+                  ),
+                ],
                 if (r.errors.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text('Problems (these questions are not imported):', style: text.titleSmall),

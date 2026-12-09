@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'md5.dart';
+import 'similarity.dart';
 import 'question_validation.dart';
 
 // Port of src/modules/question-bank/domain/importExport.ts: the same files are accepted and
@@ -57,12 +58,23 @@ class ImportIssue {
 }
 
 class ImportRow {
-  const ImportRow(this.row, this.input, this.duplicate);
+  const ImportRow(this.row, this.input, this.duplicate, [this.similar]);
   final int row;
   final ImportedQuestion input;
 
   /// 'bank', 'file' or null.
   final String? duplicate;
+
+  /// Not an exact copy, but says nearly the same as another question. Null when [duplicate] is set.
+  final SimilarTo? similar;
+}
+
+class SimilarTo {
+  const SimilarTo(this.from, this.stem, this.why);
+
+  /// 'bank' or 'file'.
+  final String from;
+  final String stem, why;
 }
 
 class ImportReport {
@@ -431,8 +443,9 @@ List<List<String>> parseCsvRows(String text) {
   return (ok: true, records: records, notice: null, message: null);
 }
 
-/// Reads, validates and compares a file with the existing bank (exact copies only).
-ImportReport analyzeImport(String content, String format, Set<String> existingHashes) {
+/// Reads, validates and compares a file with the existing bank. Exact copies are found by hash; when
+/// [existing] is given, near copies (same wording apart from small changes) are flagged too.
+ImportReport analyzeImport(String content, String format, Set<String> existingHashes, [List<SimilarityItem>? existing]) {
   final file = parseImportFile(content, format);
   if (!file.ok) return ImportReport.fail(file.message!);
   final rows = <ImportRow>[];
@@ -449,7 +462,32 @@ ImportReport analyzeImport(String content, String format, Set<String> existingHa
     seen.add(hash);
     rows.add(ImportRow(rec.row, r.input!, dup));
   }
-  return ImportReport.ok(total: file.records.length, rows: rows, errors: errors, notice: file.notice);
+  return ImportReport.ok(total: file.records.length, rows: _markSimilar(rows, existing), errors: errors, notice: file.notice);
+}
+
+/// Flags rows that nearly match a question in the bank, or an earlier row of the same file.
+List<ImportRow> _markSimilar(List<ImportRow> rows, List<SimilarityItem>? existing) {
+  final mine = [
+    for (var i = 0; i < rows.length; i++)
+      SimilarityItem(id: 'import:$i', stem: rows[i].input.stem, qtype: rows[i].input.qtype, options: optionTexts(rows[i].input.answer)),
+  ];
+  final bank = existing != null && existing.isNotEmpty ? SimilarityIndex(existing) : null;
+  final file = SimilarityIndex(mine);
+  return [
+    for (var i = 0; i < rows.length; i++)
+      () {
+        final r = rows[i];
+        if (r.duplicate != null) return r;
+        final inBank = bank?.matches(mine[i]);
+        if (inBank != null && inBank.isNotEmpty) {
+          return ImportRow(r.row, r.input, null, SimilarTo('bank', inBank.first.item.stem, inBank.first.match.why));
+        }
+        for (final h in file.matches(mine[i])) {
+          if (int.parse(h.item.id.substring(7)) < i) return ImportRow(r.row, r.input, null, SimilarTo('file', h.item.stem, h.match.why));
+        }
+        return r;
+      }(),
+  ];
 }
 
 // ---------- export ----------

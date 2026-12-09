@@ -70,6 +70,35 @@ void main() {
     expect(n, 1);
   });
 
+  testWidgets('a near copy of a question already in the bank is flagged and skipped by default', (tester) async {
+    await tester.runAsync(() => QuestionsRepository(db).create(QuestionDraft(
+          qtype: 'single_choice',
+          stem: 'Which vessel carries blood away from the heart to the body?',
+          answerSpec: {
+            'options': [
+              {'text': 'Aorta', 'correct': true},
+              {'text': 'Femur', 'correct': false},
+            ],
+          },
+        )));
+    // One word added: not an exact copy, so only the near-copy check can see it.
+    files.next = const PickedText(
+        'near.csv', 'type,stem,option1,option2,correct\nsingle_choice,Which vessel carries blood away from the heart to the whole body?,Aorta,Femur,1\n');
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Choose file'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Check the questions'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('similar-summary'), skipOffstage: false), findsOneWidget);
+    expect(find.text('Nothing to import', skipOffstage: false), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('skip-similar')));
+    await tester.tap(find.byKey(const Key('skip-similar')));
+    await tester.pumpAndSettle();
+    expect(find.text('Import 1 question', skipOffstage: false), findsOneWidget);
+  });
+
   testWidgets('cancelling and a bad file leave a calm message', (tester) async {
     await tester.pumpWidget(app());
     await tester.tap(find.text('Choose file'));

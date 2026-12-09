@@ -1,0 +1,441 @@
+{
+  "pairs": [
+    {
+      "a": {
+        "id": "x",
+        "stem": "Which vessel leaves the heart?",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "Which vessel leaves the heart?",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "expected": {
+        "kind": "exact",
+        "score": 1,
+        "optionScore": 1,
+        "why": "The same statement."
+      }
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "1. Which vessel leaves the heart?",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "which vessel leaves the heart",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "expected": {
+        "kind": "exact",
+        "score": 1,
+        "optionScore": 1,
+        "why": "The same statement apart from punctuation, spacing or numbering."
+      }
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "Q2) Which vessel leaves the heart?",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "Which vessel leaves the heart!",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "expected": {
+        "kind": "exact",
+        "score": 1,
+        "optionScore": 1,
+        "why": "The same statement apart from punctuation, spacing or numbering."
+      }
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "Which vessel carries blood away from the heart to the body?",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "Which vessel carries blood away from the heart to the whole body?",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "expected": {
+        "kind": "near",
+        "score": 0.857143,
+        "optionScore": 1,
+        "why": "Very similar wording."
+      }
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "Which artery is NOT a branch of the aortic arch?",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "Which artery is a branch of the aortic arch?",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "The normal adult heart rate is 72 beats per minute",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "The normal adult heart rate is 82 beats per minute",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "Which vessel leaves the heart?",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "Which vessel leaves the heart?",
+        "qtype": "multi_select",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "Café sérum électrolyte balance is maintained by the kidney",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "Cafe serum electrolyte balance is maintained by the kidney",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "expected": {
+        "kind": "exact",
+        "score": 1,
+        "optionScore": 1,
+        "why": "The same statement apart from punctuation, spacing or numbering."
+      }
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "What is the capital of France?",
+        "qtype": "single_choice",
+        "options": [
+          "Paris",
+          "Rome",
+          "Madrid"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "Name the capital city of France",
+        "qtype": "single_choice",
+        "options": [
+          "Paris",
+          "Rome",
+          "Madrid"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "Hormone secreted by the pancreas that lowers blood sugar",
+        "qtype": "single_choice",
+        "options": [
+          "Insulin",
+          "Glucagon",
+          "Cortisol",
+          "Thyroxine"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "Which pancreatic hormone lowers blood glucose level",
+        "qtype": "single_choice",
+        "options": [
+          "Insulin",
+          "Glucagon",
+          "Cortisol",
+          "Thyroxine"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "Which is the largest organ?",
+        "qtype": "single_choice",
+        "options": [
+          "Skin",
+          "Liver"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "Which is the largest gland?",
+        "qtype": "single_choice",
+        "options": [
+          "Skin",
+          "Liver"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "The ___ pumps blood",
+        "qtype": "fill_blank",
+        "options": []
+      },
+      "b": {
+        "id": "x",
+        "stem": "The ___ pumps blood.",
+        "qtype": "fill_blank",
+        "options": []
+      },
+      "expected": {
+        "kind": "exact",
+        "score": 1,
+        "optionScore": null,
+        "why": "The same statement apart from punctuation, spacing or numbering."
+      }
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "হৃদপিণ্ড থেকে রক্ত বের করে কোন ধমনী?",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "হৃদপিণ্ড থেকে রক্ত বের করে কোন ধমনী",
+        "qtype": "single_choice",
+        "options": [
+          "Aorta",
+          "Vena cava",
+          "Pulmonary vein",
+          "Coronary sinus"
+        ]
+      },
+      "expected": {
+        "kind": "exact",
+        "score": 1,
+        "optionScore": 1,
+        "why": "The same statement apart from punctuation, spacing or numbering."
+      }
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "কোনটি ভুল?",
+        "qtype": "single_choice",
+        "options": [
+          "ক",
+          "খ"
+        ]
+      },
+      "b": {
+        "id": "x",
+        "stem": "কোনটি সঠিক?",
+        "qtype": "single_choice",
+        "options": [
+          "ক",
+          "খ"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "a": {
+        "id": "x",
+        "stem": "Short stem",
+        "qtype": "single_choice",
+        "options": []
+      },
+      "b": {
+        "id": "x",
+        "stem": "Short stem here",
+        "qtype": "single_choice",
+        "options": []
+      },
+      "expected": null
+    }
+  ],
+  "bank": [
+    {
+      "id": "b1",
+      "stem": "Which vessel leaves the heart?",
+      "qtype": "single_choice",
+      "options": [
+        "Aorta",
+        "Vena cava",
+        "Pulmonary vein",
+        "Coronary sinus"
+      ]
+    },
+    {
+      "id": "b2",
+      "stem": "Name the hormone that lowers blood sugar after meals",
+      "qtype": "single_choice",
+      "options": [
+        "Insulin",
+        "Glucagon"
+      ]
+    }
+  ],
+  "importFile": "[{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart!\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\",\"Coronary sinus\"],\"correct\":1},{\"type\":\"single_choice\",\"stem\":\"Which vessel leaves the heart??\",\"options\":[\"Aorta\",\"Vena cava\",\"Pulmonary vein\",\"Coronary sinus\"],\"correct\":1},{\"type\":\"single_choice\",\"stem\":\"Which vessel carries blood back to the heart from the body?\",\"options\":[\"Vena cava\",\"Aorta\"],\"correct\":1},{\"type\":\"single_choice\",\"stem\":\"Name the hormone that lowers blood sugar after a meal\",\"options\":[\"Insulin\",\"Glucagon\"],\"correct\":1}]",
+  "importExpected": [
+    {
+      "row": 1,
+      "duplicate": null,
+      "similar": {
+        "from": "bank",
+        "stem": "Which vessel leaves the heart?",
+        "why": "The same statement apart from punctuation, spacing or numbering."
+      }
+    },
+    {
+      "row": 2,
+      "duplicate": null,
+      "similar": {
+        "from": "bank",
+        "stem": "Which vessel leaves the heart?",
+        "why": "The same statement apart from punctuation, spacing or numbering."
+      }
+    },
+    {
+      "row": 3,
+      "duplicate": null,
+      "similar": null
+    },
+    {
+      "row": 4,
+      "duplicate": null,
+      "similar": {
+        "from": "bank",
+        "stem": "Name the hormone that lowers blood sugar after meals",
+        "why": "Similar wording and mostly the same options."
+      }
+    }
+  ]
+}

@@ -46,6 +46,7 @@ import { weekPlan } from "../src/modules/workspace/domain/weekPlan.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
+import { compare as compareSimilar, toComparable } from "../src/modules/question-bank/domain/similarity.ts";
 import {
   analyzeImport,
   exportJson,
@@ -474,6 +475,47 @@ write(
     return { ...c, expected: norm(analyzeImport(c.content, c.format, hashes)) };
   }),
 );
+
+// Near-copy detection: pairs compared by the web code, and an import checked against a bank.
+{
+  const sc = (stem, options = [], qtype = "single_choice") => ({ id: "x", stem, qtype, options });
+  const heart = ["Aorta", "Vena cava", "Pulmonary vein", "Coronary sinus"];
+  const pairs = [
+    [sc("Which vessel leaves the heart?", heart), sc("Which vessel leaves the heart?", heart)],
+    [sc("1. Which vessel leaves the heart?", heart), sc("which vessel leaves the heart", heart)],
+    [sc("Q2) Which vessel leaves the heart?", heart), sc("Which vessel leaves the heart!", heart)],
+    [sc("Which vessel carries blood away from the heart to the body?", heart), sc("Which vessel carries blood away from the heart to the whole body?", heart)],
+    [sc("Which artery is NOT a branch of the aortic arch?", heart), sc("Which artery is a branch of the aortic arch?", heart)],
+    [sc("The normal adult heart rate is 72 beats per minute", heart), sc("The normal adult heart rate is 82 beats per minute", heart)],
+    [sc("Which vessel leaves the heart?", heart), sc("Which vessel leaves the heart?", heart, "multi_select")],
+    [sc("Café sérum électrolyte balance is maintained by the kidney", heart), sc("Cafe serum electrolyte balance is maintained by the kidney", heart)],
+    [sc("What is the capital of France?", ["Paris", "Rome", "Madrid"]), sc("Name the capital city of France", ["Paris", "Rome", "Madrid"])],
+    [sc("Hormone secreted by the pancreas that lowers blood sugar", ["Insulin", "Glucagon", "Cortisol", "Thyroxine"]), sc("Which pancreatic hormone lowers blood glucose level", ["Insulin", "Glucagon", "Cortisol", "Thyroxine"])],
+    [sc("Which is the largest organ?", ["Skin", "Liver"]), sc("Which is the largest gland?", ["Skin", "Liver"])],
+    [sc("The ___ pumps blood", [], "fill_blank"), sc("The ___ pumps blood.", [], "fill_blank")],
+    [sc("হৃদপিণ্ড থেকে রক্ত বের করে কোন ধমনী?", heart), sc("হৃদপিণ্ড থেকে রক্ত বের করে কোন ধমনী", heart)],
+    [sc("কোনটি ভুল?", ["ক", "খ"]), sc("কোনটি সঠিক?", ["ক", "খ"])],
+    [sc("Short stem", []), sc("Short stem here", [])],
+  ];
+  const scoreOf = (m) => (m ? { kind: m.kind, score: Math.round(m.score * 1e6) / 1e6, optionScore: m.optionScore === null ? null : Math.round(m.optionScore * 1e6) / 1e6, why: m.why } : null);
+  const bank = [
+    { id: "b1", stem: "Which vessel leaves the heart?", qtype: "single_choice", answer: { options: heart.map((t, i) => ({ text: t, correct: i === 0 })) } },
+    { id: "b2", stem: "Name the hormone that lowers blood sugar after meals", qtype: "single_choice", answer: { options: [{ text: "Insulin", correct: true }, { text: "Glucagon", correct: false }] } },
+  ].map(toComparable);
+  const importFile = JSON.stringify([
+    { type: "single_choice", stem: "Which vessel leaves the heart!", options: heart, correct: 1 },
+    { type: "single_choice", stem: "Which vessel leaves the heart??", options: heart, correct: 1 },
+    { type: "single_choice", stem: "Which vessel carries blood back to the heart from the body?", options: ["Vena cava", "Aorta"], correct: 1 },
+    { type: "single_choice", stem: "Name the hormone that lowers blood sugar after a meal", options: ["Insulin", "Glucagon"], correct: 1 },
+  ]);
+  const report = analyzeImport(importFile, "json", new Set(), bank);
+  write("similarity.json", {
+    pairs: pairs.map(([a, b]) => ({ a, b, expected: scoreOf(compareSimilar(a, b)) })),
+    bank,
+    importFile,
+    importExpected: report.ok ? report.rows.map((r) => ({ row: r.row, duplicate: r.duplicate, similar: r.similar })) : null,
+  });
+}
 
 const exportInputs = [
   {
