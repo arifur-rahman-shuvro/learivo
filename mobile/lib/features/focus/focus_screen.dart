@@ -7,6 +7,7 @@ import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/focus.dart' as f;
 import '../../domain/focus_days.dart';
+import '../../domain/focus_heatmap.dart';
 import '../../platform/notifier.dart';
 import '../../platform/screen.dart';
 import '../../sync/sync_controller.dart';
@@ -83,7 +84,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     final repo = ref.read(focusRepositoryProvider);
     final active = await repo.loadActive();
     final plan = await repo.loadPlan();
-    final sessions = await repo.sessions(limit: 200);
+    final sessions = await repo.sessions();
     if (!mounted) return;
     setState(() {
       _active = active;
@@ -96,7 +97,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   }
 
   Future<void> _reloadSessions() async {
-    final s = await ref.read(focusRepositoryProvider).sessions(limit: 200);
+    final s = await ref.read(focusRepositoryProvider).sessions();
     if (mounted) setState(() => _sessions = s);
     ref.read(syncControllerProvider.notifier).kick();
   }
@@ -249,6 +250,41 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     );
   }
 
+  /// Twelve weeks as columns (Monday at the top), a stronger colour for a busier day.
+  Widget _heatmap(int now) {
+    final grid = focusHeatmap(
+      [for (final s in _sessions) (day: s.localDay, status: s.status, seconds: s.focusSeconds)],
+      f.localDayOf(now),
+    );
+    final studied = grid.expand((w) => w).where((c) => c.seconds > 0).length;
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      key: const Key('focus-heatmap'),
+      label: 'Study days in the last 12 weeks: $studied days with study',
+      excludeSemantics: true,
+      child: Row(children: [
+        for (final week in grid)
+          Expanded(
+            child: Column(children: [
+              for (final c in week)
+                Padding(
+                  padding: const EdgeInsets.all(1.5),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Color.lerp(scheme.surfaceContainerHighest, scheme.primary, c.level / 4),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -271,6 +307,12 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
               Text('Today ${f.duration(totals.today)}, this week ${f.duration(totals.week)}, all time ${f.duration(totals.total)} in ${totals.sessions} session${totals.sessions == 1 ? '' : 's'}.'),
               const SizedBox(height: 12),
               _week(_lastDays(now)),
+              const SizedBox(height: 16),
+              Text('Your last 12 weeks', style: text.titleSmall),
+              const SizedBox(height: 4),
+              _heatmap(now),
+              const SizedBox(height: 4),
+              Text('Each square is a day, Monday to Sunday down each column. A stronger colour means more study.', style: text.bodySmall),
               const SizedBox(height: 16),
               Text('Recent sessions', style: text.titleSmall),
               if (_sessions.isEmpty) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Nothing yet. Sessions of a minute or more are saved here.')),
