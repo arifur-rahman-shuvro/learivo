@@ -114,6 +114,8 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.tap(find.byKey(Key(mode)));
       await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('pp-play')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('pp-play')));
       await tester.pump();
       await frames(tester, 30);
