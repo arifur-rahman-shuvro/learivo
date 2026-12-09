@@ -56,7 +56,7 @@ class _PingPongScreenState extends State<PingPongScreen> {
         );
     return Scaffold(
       appBar: AppBar(title: const Text('Table tennis')),
-      body: ListView(key: const Key('pp-menu'), padding: const EdgeInsets.all(16), children: [
+      body: SingleChildScrollView(key: const Key('pp-menu'), padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('Slide your paddle. Hit the middle. Win by two.', textAlign: TextAlign.center),
         const SizedBox(height: 16),
         seg<PingMode>('Game mode', _mode, const [
@@ -110,7 +110,7 @@ class _PingPongScreenState extends State<PingPongScreen> {
           ),
           child: const Text('How to play'),
         ),
-      ]),
+      ])),
     );
   }
 }
