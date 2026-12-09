@@ -93,9 +93,12 @@ void main() {
     expect(find.byKey(const Key('similar-summary'), skipOffstage: false), findsOneWidget);
     expect(find.text('Nothing to import', skipOffstage: false), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('skip-similar')));
-    await tester.tap(find.byKey(const Key('skip-similar')));
+    final sw = find.descendant(of: find.byKey(const Key('skip-similar')), matching: find.byType(Switch));
+    await tester.ensureVisible(sw);
     await tester.pumpAndSettle();
+    await tester.tap(sw);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(sw).value, isFalse);
     expect(find.text('Import 1 question', skipOffstage: false), findsOneWidget);
   });
 
