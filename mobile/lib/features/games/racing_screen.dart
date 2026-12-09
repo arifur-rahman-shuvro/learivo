@@ -18,7 +18,6 @@ class RacingScreen extends ConsumerStatefulWidget {
 
 enum _Phase { ready, run, paused, over }
 
-const _roadWidthFraction = 300 / 360;
 const _tints = [Color(0xFFE9524A), Color(0xFFF2B134), Color(0xFF4AA3E9), Color(0xFF9B6AE6)];
 
 class _RacingScreenState extends ConsumerState<RacingScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {

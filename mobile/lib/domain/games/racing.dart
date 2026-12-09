@@ -37,8 +37,8 @@ class Traffic {
   final int tint;
 }
 
-class Row {
-  Row(this.y, this.from, this.to);
+class TrafficRow {
+  TrafficRow(this.y, this.from, this.to);
   double y;
   final int from, to;
 }
@@ -75,7 +75,7 @@ class Race {
   bool over = false;
   List<Traffic> cars = [];
   List<Bolt> bolts = [];
-  List<Row> rows = [];
+  List<TrafficRow> rows = [];
   double _target = laneX(1);
   bool _wantBoost = false;
   bool boosting = false;
@@ -167,7 +167,7 @@ class Race {
     final open = safeLane;
     final step = (rnd() * 3).floor() - 1;
     safeLane = (open + step).clamp(0, lanes - 1);
-    rows.add(Row(roadAhead + 1, open, safeLane));
+    rows.add(TrafficRow(roadAhead + 1, open, safeLane));
     final most = min(lanes - 1, 1 + (distance / 400).floor());
     final free = {open, safeLane};
     final free2 = <int>[for (var l = 0; l < lanes; l++) if (!free.contains(l)) l];
