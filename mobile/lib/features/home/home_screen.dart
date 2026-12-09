@@ -281,8 +281,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: ListTile(
                     key: const Key('open-games'),
                     leading: const Icon(Icons.sports_esports_outlined),
-                    title: const Text('Break Room'),
-                    subtitle: const Text('Games to rest your head'),
+                    title: const Text('Games'),
+                    subtitle: const Text('Brain Gym and Break Room'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _push(const GamesScreen()),
                   ),

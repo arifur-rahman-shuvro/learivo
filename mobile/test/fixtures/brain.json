@@ -1,0 +1,1733 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "qtype": "single_choice",
+      "stem": "Which vessel leaves the heart?",
+      "explanation": "The aorta carries blood out.",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "answer": {
+        "options": [
+          {
+            "text": "Aorta",
+            "correct": true
+          },
+          {
+            "text": "Vena cava",
+            "correct": false
+          },
+          {
+            "text": "Femoral vein",
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "q2",
+      "qtype": "sba",
+      "stem": "Which chamber receives blood from the lungs?",
+      "explanation": "",
+      "path": [
+        "Anatomy",
+        "Thorax",
+        "Heart"
+      ],
+      "answer": {
+        "options": [
+          {
+            "text": "Left atrium",
+            "correct": true
+          },
+          {
+            "text": "Right atrium",
+            "correct": false
+          },
+          {
+            "text": "Left ventricle",
+            "correct": false
+          },
+          {
+            "text": "Right ventricle",
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "q3",
+      "qtype": "true_false",
+      "stem": "About the heart",
+      "explanation": "",
+      "path": [
+        "Anatomy"
+      ],
+      "answer": {
+        "options": [
+          {
+            "text": "It has four chambers",
+            "correct": true
+          },
+          {
+            "text": "It has six valves",
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "q4",
+      "qtype": "single_choice",
+      "stem": "Duplicate options",
+      "explanation": "",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "answer": {
+        "options": [
+          {
+            "text": "Same",
+            "correct": true
+          },
+          {
+            "text": " same.",
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "q5",
+      "qtype": "multi_select",
+      "stem": "Pick all",
+      "explanation": "",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "answer": {
+        "options": [
+          {
+            "text": "A",
+            "correct": true
+          },
+          {
+            "text": "B",
+            "correct": true
+          },
+          {
+            "text": "C",
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "q6",
+      "qtype": "single_choice",
+      "stem": "Two correct marked",
+      "explanation": "",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "answer": {
+        "options": [
+          {
+            "text": "A",
+            "correct": true
+          },
+          {
+            "text": "B",
+            "correct": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q7",
+      "qtype": "single_choice",
+      "stem": "Which bone is longest?",
+      "explanation": "",
+      "path": [],
+      "answer": {
+        "options": [
+          {
+            "text": "Femur",
+            "correct": true
+          },
+          {
+            "text": "Tibia",
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "q8",
+      "qtype": "single_choice",
+      "stem": "Only one option",
+      "explanation": "",
+      "path": [
+        "Anatomy",
+        "Thorax"
+      ],
+      "answer": {
+        "options": [
+          {
+            "text": "A",
+            "correct": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q9",
+      "qtype": "fill_blank",
+      "stem": "The {{1}} pumps blood",
+      "explanation": "",
+      "path": [
+        "Anatomy"
+      ],
+      "answer": {
+        "blanks": [
+          {
+            "accepted": [
+              "heart"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "choice": [
+    {
+      "key": "q1",
+      "prompt": "Which vessel leaves the heart?",
+      "note": null,
+      "noteAbove": false,
+      "options": [
+        "Femoral vein",
+        "Vena cava",
+        "Aorta"
+      ],
+      "correct": 2,
+      "explanation": "The aorta carries blood out.",
+      "area": "Anatomy › Thorax"
+    },
+    {
+      "key": "q2",
+      "prompt": "Which chamber receives blood from the lungs?",
+      "note": null,
+      "noteAbove": false,
+      "options": [
+        "Right atrium",
+        "Left atrium",
+        "Right ventricle",
+        "Left ventricle"
+      ],
+      "correct": 1,
+      "explanation": "",
+      "area": "Anatomy › Thorax"
+    },
+    {
+      "key": "q7",
+      "prompt": "Which bone is longest?",
+      "note": null,
+      "noteAbove": false,
+      "options": [
+        "Femur",
+        "Tibia"
+      ],
+      "correct": 0,
+      "explanation": "",
+      "area": "Unclassified"
+    }
+  ],
+  "statements": [
+    {
+      "key": "q1:0",
+      "prompt": "Which vessel leaves the heart?",
+      "note": "Answer: Aorta",
+      "noteAbove": false,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": 0,
+      "explanation": "The aorta carries blood out.",
+      "area": "Anatomy › Thorax"
+    },
+    {
+      "key": "q1:1",
+      "prompt": "Which vessel leaves the heart?",
+      "note": "Answer: Vena cava",
+      "noteAbove": false,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": 1,
+      "explanation": "The aorta carries blood out.",
+      "area": "Anatomy › Thorax"
+    },
+    {
+      "key": "q2:0",
+      "prompt": "Which chamber receives blood from the lungs?",
+      "note": "Answer: Left atrium",
+      "noteAbove": false,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": 0,
+      "explanation": "",
+      "area": "Anatomy › Thorax"
+    },
+    {
+      "key": "q2:1",
+      "prompt": "Which chamber receives blood from the lungs?",
+      "note": "Answer: Right atrium",
+      "noteAbove": false,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": 1,
+      "explanation": "",
+      "area": "Anatomy › Thorax"
+    },
+    {
+      "key": "q3:0",
+      "prompt": "It has four chambers",
+      "note": "About the heart",
+      "noteAbove": true,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": 0,
+      "explanation": "",
+      "area": "Anatomy"
+    },
+    {
+      "key": "q3:1",
+      "prompt": "It has six valves",
+      "note": "About the heart",
+      "noteAbove": true,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": 1,
+      "explanation": "",
+      "area": "Anatomy"
+    },
+    {
+      "key": "q4:0",
+      "prompt": "Duplicate options",
+      "note": "Answer: Same",
+      "noteAbove": false,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": 0,
+      "explanation": "",
+      "area": "Anatomy › Thorax"
+    },
+    {
+      "key": "q4:1",
+      "prompt": "Duplicate options",
+      "note": "Answer:  same.",
+      "noteAbove": false,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": 1,
+      "explanation": "",
+      "area": "Anatomy › Thorax"
+    },
+    {
+      "key": "q7:0",
+      "prompt": "Which bone is longest?",
+      "note": "Answer: Femur",
+      "noteAbove": false,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": 0,
+      "explanation": "",
+      "area": "Unclassified"
+    },
+    {
+      "key": "q7:1",
+      "prompt": "Which bone is longest?",
+      "note": "Answer: Tibia",
+      "noteAbove": false,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": 1,
+      "explanation": "",
+      "area": "Unclassified"
+    }
+  ],
+  "scripts": [
+    {
+      "name": "streak ends on first wrong",
+      "rules": {
+        "kind": "streak"
+      },
+      "items": [
+        {
+          "key": "i0",
+          "prompt": "P0",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i1",
+          "prompt": "P1",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 1,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i2",
+          "prompt": "P2",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 2,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i3",
+          "prompt": "P3",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i4",
+          "prompt": "P4",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 1,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i5",
+          "prompt": "P5",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 2,
+          "explanation": "",
+          "area": "A"
+        }
+      ],
+      "steps": [
+        0,
+        "next",
+        1,
+        "next",
+        2,
+        "next",
+        0,
+        "next",
+        9,
+        -1,
+        1
+      ],
+      "trace": [
+        {
+          "step": 0,
+          "index": 0,
+          "right": 1,
+          "wrong": 0,
+          "streak": 1,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 0,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 1,
+          "right": 1,
+          "wrong": 0,
+          "streak": 1,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 1,
+          "index": 1,
+          "right": 2,
+          "wrong": 0,
+          "streak": 2,
+          "best": 2,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 1,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 2,
+          "right": 2,
+          "wrong": 0,
+          "streak": 2,
+          "best": 2,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 2,
+          "index": 2,
+          "right": 3,
+          "wrong": 0,
+          "streak": 3,
+          "best": 3,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 2,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 3,
+          "right": 3,
+          "wrong": 0,
+          "streak": 3,
+          "best": 3,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 0,
+          "index": 3,
+          "right": 4,
+          "wrong": 0,
+          "streak": 4,
+          "best": 4,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 0,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 4,
+          "right": 4,
+          "wrong": 0,
+          "streak": 4,
+          "best": 4,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 9,
+          "index": 4,
+          "right": 4,
+          "wrong": 0,
+          "streak": 4,
+          "best": 4,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": -1,
+          "index": 4,
+          "right": 4,
+          "wrong": 0,
+          "streak": 4,
+          "best": 4,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 1,
+          "index": 4,
+          "right": 5,
+          "wrong": 0,
+          "streak": 5,
+          "best": 5,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 1,
+          "over": false,
+          "won": false
+        }
+      ],
+      "score": 5,
+      "total": 6
+    },
+    {
+      "name": "streak won",
+      "rules": {
+        "kind": "streak"
+      },
+      "items": [
+        {
+          "key": "i0",
+          "prompt": "P0",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i1",
+          "prompt": "P1",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 1,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i2",
+          "prompt": "P2",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 2,
+          "explanation": "",
+          "area": "A"
+        }
+      ],
+      "steps": [
+        0,
+        "next",
+        1,
+        "next",
+        2
+      ],
+      "trace": [
+        {
+          "step": 0,
+          "index": 0,
+          "right": 1,
+          "wrong": 0,
+          "streak": 1,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 0,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 1,
+          "right": 1,
+          "wrong": 0,
+          "streak": 1,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 1,
+          "index": 1,
+          "right": 2,
+          "wrong": 0,
+          "streak": 2,
+          "best": 2,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 1,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 2,
+          "right": 2,
+          "wrong": 0,
+          "streak": 2,
+          "best": 2,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 2,
+          "index": 2,
+          "right": 3,
+          "wrong": 0,
+          "streak": 3,
+          "best": 3,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 2,
+          "over": true,
+          "won": true
+        }
+      ],
+      "score": 3,
+      "total": 3
+    },
+    {
+      "name": "streak first wrong",
+      "rules": {
+        "kind": "streak"
+      },
+      "items": [
+        {
+          "key": "i0",
+          "prompt": "P0",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i1",
+          "prompt": "P1",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 1,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i2",
+          "prompt": "P2",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 2,
+          "explanation": "",
+          "area": "A"
+        }
+      ],
+      "steps": [
+        2
+      ],
+      "trace": [
+        {
+          "step": 2,
+          "index": 0,
+          "right": 0,
+          "wrong": 1,
+          "streak": 0,
+          "best": 0,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 2,
+          "over": true,
+          "won": false
+        }
+      ],
+      "score": 0,
+      "total": 3
+    },
+    {
+      "name": "count limit",
+      "rules": {
+        "kind": "count",
+        "limit": 3
+      },
+      "items": [
+        {
+          "key": "i0",
+          "prompt": "P0",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i1",
+          "prompt": "P1",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 1,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i2",
+          "prompt": "P2",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 2,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i3",
+          "prompt": "P3",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i4",
+          "prompt": "P4",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 1,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i5",
+          "prompt": "P5",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 2,
+          "explanation": "",
+          "area": "A"
+        }
+      ],
+      "steps": [
+        0,
+        "next",
+        2,
+        "next",
+        2,
+        "next",
+        0
+      ],
+      "trace": [
+        {
+          "step": 0,
+          "index": 0,
+          "right": 1,
+          "wrong": 0,
+          "streak": 1,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 0,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 1,
+          "right": 1,
+          "wrong": 0,
+          "streak": 1,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 2,
+          "index": 1,
+          "right": 1,
+          "wrong": 1,
+          "streak": 0,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 2,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 2,
+          "right": 1,
+          "wrong": 1,
+          "streak": 0,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 2,
+          "index": 2,
+          "right": 2,
+          "wrong": 1,
+          "streak": 1,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 2,
+          "over": true,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 2,
+          "right": 2,
+          "wrong": 1,
+          "streak": 1,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 2,
+          "over": true,
+          "won": false
+        },
+        {
+          "step": 0,
+          "index": 2,
+          "right": 2,
+          "wrong": 1,
+          "streak": 1,
+          "best": 1,
+          "hp": 0,
+          "hearts": 0,
+          "picked": 2,
+          "over": true,
+          "won": false
+        }
+      ],
+      "score": 2,
+      "total": 3
+    },
+    {
+      "name": "boss combo",
+      "rules": {
+        "kind": "boss",
+        "hp": 10,
+        "hearts": 3
+      },
+      "items": [
+        {
+          "key": "i0",
+          "prompt": "P0",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i1",
+          "prompt": "P1",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i2",
+          "prompt": "P2",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i3",
+          "prompt": "P3",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i4",
+          "prompt": "P4",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i5",
+          "prompt": "P5",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i6",
+          "prompt": "P6",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i7",
+          "prompt": "P7",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i8",
+          "prompt": "P8",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i9",
+          "prompt": "P9",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i10",
+          "prompt": "P10",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i11",
+          "prompt": "P11",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        }
+      ],
+      "steps": [
+        0,
+        "next",
+        0,
+        "next",
+        0,
+        "next",
+        0,
+        "next",
+        0,
+        "next",
+        0,
+        "next",
+        0,
+        "next"
+      ],
+      "trace": [
+        {
+          "step": 0,
+          "index": 0,
+          "right": 1,
+          "wrong": 0,
+          "streak": 1,
+          "best": 1,
+          "hp": 9,
+          "hearts": 3,
+          "picked": 0,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 1,
+          "right": 1,
+          "wrong": 0,
+          "streak": 1,
+          "best": 1,
+          "hp": 9,
+          "hearts": 3,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 0,
+          "index": 1,
+          "right": 2,
+          "wrong": 0,
+          "streak": 2,
+          "best": 2,
+          "hp": 8,
+          "hearts": 3,
+          "picked": 0,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 2,
+          "right": 2,
+          "wrong": 0,
+          "streak": 2,
+          "best": 2,
+          "hp": 8,
+          "hearts": 3,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 0,
+          "index": 2,
+          "right": 3,
+          "wrong": 0,
+          "streak": 3,
+          "best": 3,
+          "hp": 7,
+          "hearts": 3,
+          "picked": 0,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 3,
+          "right": 3,
+          "wrong": 0,
+          "streak": 3,
+          "best": 3,
+          "hp": 7,
+          "hearts": 3,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 0,
+          "index": 3,
+          "right": 4,
+          "wrong": 0,
+          "streak": 4,
+          "best": 4,
+          "hp": 5,
+          "hearts": 3,
+          "picked": 0,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 4,
+          "right": 4,
+          "wrong": 0,
+          "streak": 4,
+          "best": 4,
+          "hp": 5,
+          "hearts": 3,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 0,
+          "index": 4,
+          "right": 5,
+          "wrong": 0,
+          "streak": 5,
+          "best": 5,
+          "hp": 3,
+          "hearts": 3,
+          "picked": 0,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 5,
+          "right": 5,
+          "wrong": 0,
+          "streak": 5,
+          "best": 5,
+          "hp": 3,
+          "hearts": 3,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 0,
+          "index": 5,
+          "right": 6,
+          "wrong": 0,
+          "streak": 6,
+          "best": 6,
+          "hp": 1,
+          "hearts": 3,
+          "picked": 0,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 6,
+          "right": 6,
+          "wrong": 0,
+          "streak": 6,
+          "best": 6,
+          "hp": 1,
+          "hearts": 3,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 0,
+          "index": 6,
+          "right": 7,
+          "wrong": 0,
+          "streak": 7,
+          "best": 7,
+          "hp": 0,
+          "hearts": 3,
+          "picked": 0,
+          "over": true,
+          "won": true
+        },
+        {
+          "step": "next",
+          "index": 6,
+          "right": 7,
+          "wrong": 0,
+          "streak": 7,
+          "best": 7,
+          "hp": 0,
+          "hearts": 3,
+          "picked": 0,
+          "over": true,
+          "won": true
+        }
+      ],
+      "score": 7,
+      "total": 12
+    },
+    {
+      "name": "boss hearts out",
+      "rules": {
+        "kind": "boss",
+        "hp": 10,
+        "hearts": 3
+      },
+      "items": [
+        {
+          "key": "i0",
+          "prompt": "P0",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i1",
+          "prompt": "P1",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i2",
+          "prompt": "P2",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i3",
+          "prompt": "P3",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i4",
+          "prompt": "P4",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i5",
+          "prompt": "P5",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i6",
+          "prompt": "P6",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i7",
+          "prompt": "P7",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i8",
+          "prompt": "P8",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i9",
+          "prompt": "P9",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i10",
+          "prompt": "P10",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        },
+        {
+          "key": "i11",
+          "prompt": "P11",
+          "note": null,
+          "noteAbove": false,
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "correct": 0,
+          "explanation": "",
+          "area": "A"
+        }
+      ],
+      "steps": [
+        1,
+        "next",
+        1,
+        "next",
+        1,
+        "next",
+        1
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "index": 0,
+          "right": 0,
+          "wrong": 1,
+          "streak": 0,
+          "best": 0,
+          "hp": 10,
+          "hearts": 2,
+          "picked": 1,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 1,
+          "right": 0,
+          "wrong": 1,
+          "streak": 0,
+          "best": 0,
+          "hp": 10,
+          "hearts": 2,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 1,
+          "index": 1,
+          "right": 0,
+          "wrong": 2,
+          "streak": 0,
+          "best": 0,
+          "hp": 10,
+          "hearts": 1,
+          "picked": 1,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 2,
+          "right": 0,
+          "wrong": 2,
+          "streak": 0,
+          "best": 0,
+          "hp": 10,
+          "hearts": 1,
+          "picked": null,
+          "over": false,
+          "won": false
+        },
+        {
+          "step": 1,
+          "index": 2,
+          "right": 0,
+          "wrong": 3,
+          "streak": 0,
+          "best": 0,
+          "hp": 10,
+          "hearts": 0,
+          "picked": 1,
+          "over": true,
+          "won": false
+        },
+        {
+          "step": "next",
+          "index": 2,
+          "right": 0,
+          "wrong": 3,
+          "streak": 0,
+          "best": 0,
+          "hp": 10,
+          "hearts": 0,
+          "picked": 1,
+          "over": true,
+          "won": false
+        },
+        {
+          "step": 1,
+          "index": 2,
+          "right": 0,
+          "wrong": 3,
+          "streak": 0,
+          "best": 0,
+          "hp": 10,
+          "hearts": 0,
+          "picked": 1,
+          "over": true,
+          "won": false
+        }
+      ],
+      "score": 0,
+      "total": 12
+    },
+    {
+      "name": "empty",
+      "rules": {
+        "kind": "streak"
+      },
+      "items": [],
+      "steps": [
+        0
+      ],
+      "trace": [
+        {
+          "step": 0,
+          "index": 0,
+          "right": 0,
+          "wrong": 0,
+          "streak": 0,
+          "best": 0,
+          "hp": 0,
+          "hearts": 0,
+          "picked": null,
+          "over": true,
+          "won": false
+        }
+      ],
+      "score": 0,
+      "total": 0
+    }
+  ],
+  "bossKeys": [
+    "i0#0",
+    "i1#1",
+    "i2#2",
+    "i0#3",
+    "i1#4",
+    "i2#5",
+    "i0#6",
+    "i1#7",
+    "i2#8",
+    "i0#9",
+    "i1#10",
+    "i2#11"
+  ]
+}

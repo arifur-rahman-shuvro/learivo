@@ -13,7 +13,7 @@ void main() {
 
   String status(WidgetTester tester) => tester.widget<Text>(find.byKey(const Key('ttt-status'))).data!;
 
-  testWidgets('the Break Room lists tic-tac-toe, which opens', (tester) async {
+  testWidgets('the games list opens tic-tac-toe, which opens', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: GamesScreen()));
     await tester.tap(find.byKey(const Key('game-tictactoe')));
     await tester.pumpAndSettle();

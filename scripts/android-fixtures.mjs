@@ -48,6 +48,8 @@ import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
 import { compare as compareSimilar, toComparable, findSimilarPairs } from "../src/modules/question-bank/domain/similarity.ts";
 import { bestMoves, winnerOf, turnOf, botMove, isFull, place } from "../src/modules/games/tictactoe/rules.ts";
+import { choiceItems, statementItems } from "../src/modules/games/brain/items.ts";
+import { start as runStart, pick as runPick, advance as runAdvance, score as runScore, total as runTotal, bossItems } from "../src/modules/games/brain/run.ts";
 import { findDuplicates, pairToGroup, pairKey } from "../src/modules/question-bank/domain/duplicates.ts";
 import {
   analyzeImport,
@@ -581,6 +583,61 @@ write(
     };
   });
   write("tictactoe.json", { total: seen.size, boards });
+}
+
+// Brain Gym: items built from questions with a seeded random, and run-engine scripts.
+{
+  // Same generator in the Dart test: x = (x * 1664525 + 1013904223) mod 2^32, value = x / 2^32.
+  const seeded = (seed) => {
+    let x = seed >>> 0;
+    return () => {
+      x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+      return x / 4294967296;
+    };
+  };
+  const opt = (t, c = false) => ({ text: t, correct: c });
+  const q = (id, qtype, stem, options, path = ["Anatomy", "Thorax"], explanation = "") => ({
+    id, qtype, stem, explanation, path, answer: { options },
+  });
+  const questions = [
+    q("q1", "single_choice", "Which vessel leaves the heart?", [opt("Aorta", true), opt("Vena cava"), opt("Femoral vein")], ["Anatomy", "Thorax"], "The aorta carries blood out."),
+    q("q2", "sba", "Which chamber receives blood from the lungs?", [opt("Left atrium", true), opt("Right atrium"), opt("Left ventricle"), opt("Right ventricle")], ["Anatomy", "Thorax", "Heart"]),
+    q("q3", "true_false", "About the heart", [opt("It has four chambers", true), opt("It has six valves")], ["Anatomy"]),
+    q("q4", "single_choice", "Duplicate options", [opt("Same", true), opt(" same.")]),
+    q("q5", "multi_select", "Pick all", [opt("A", true), opt("B", true), opt("C")]),
+    q("q6", "single_choice", "Two correct marked", [opt("A", true), opt("B", true)]),
+    q("q7", "single_choice", "Which bone is longest?", [opt("Femur", true), opt("Tibia")], []),
+    q("q8", "single_choice", "Only one option", [opt("A", true)]),
+    { id: "q9", qtype: "fill_blank", stem: "The {{1}} pumps blood", explanation: "", path: ["Anatomy"], answer: { blanks: [{ accepted: ["heart"] }] } },
+  ];
+  const slim = (it) => ({ key: it.key, prompt: it.prompt, note: it.note ?? null, noteAbove: it.noteAbove ?? false, options: it.options, correct: it.correct, explanation: it.explanation, area: it.area });
+  const scripts = [];
+  const mk = (n, c) => Array.from({ length: n }, (_, i) => ({ key: `i${i}`, prompt: `P${i}`, options: ["a", "b", "c"], correct: c ?? i % 3, explanation: "", area: "A" }));
+  const run = (name, rules, items, steps) => {
+    let st = runStart(items, rules);
+    const trace = [];
+    for (const step of steps) {
+      st = step === "next" ? runAdvance(st) : runPick(st, step, rules);
+      trace.push({ step, index: st.index, right: st.right, wrong: st.wrong, streak: st.streak, best: st.best, hp: st.hp, hearts: st.hearts, picked: st.picked, over: st.over, won: st.won });
+    }
+    scripts.push({ name, rules, items: items.map(slim), steps, trace, score: runScore(st, rules), total: runTotal(st, rules) });
+  };
+  const it = mk(6);
+  run("streak ends on first wrong", { kind: "streak" }, it, [0, "next", 1, "next", 2, "next", 0, "next", 9, -1, 1]);
+  run("streak won", { kind: "streak" }, mk(3), [0, "next", 1, "next", 2]);
+  run("streak first wrong", { kind: "streak" }, mk(3), [2]);
+  run("count limit", { kind: "count", limit: 3 }, mk(6), [0, "next", 2, "next", 2, "next", 0]);
+  run("boss combo", { kind: "boss", hp: 10, hearts: 3 }, mk(12, 0), [0, "next", 0, "next", 0, "next", 0, "next", 0, "next", 0, "next", 0, "next"]);
+  run("boss hearts out", { kind: "boss", hp: 10, hearts: 3 }, mk(12, 0), [1, "next", 1, "next", 1, "next", 1]);
+  run("empty", { kind: "streak" }, [], [0]);
+  const boss = bossItems(mk(3), 10, 3).map(slim).map((x) => x.key);
+  write("brain.json", {
+    questions,
+    choice: choiceItems(questions, seeded(7)).map(slim),
+    statements: statementItems(questions, seeded(11)).map(slim),
+    scripts,
+    bossKeys: boss,
+  });
 }
 
 const exportInputs = [

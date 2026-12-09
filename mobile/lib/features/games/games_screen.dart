@@ -1,17 +1,41 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'brain_games.dart';
 import 'tictactoe_screen.dart';
 
-/// Break Room: pure fun that never touches the question bank or the study streak.
-/// Only games that really play are listed.
+/// Games: Brain Gym (built from your own questions) and the Break Room (pure fun). Only games that
+/// really play are listed.
 class GamesScreen extends StatelessWidget {
   const GamesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Break Room')),
+      appBar: AppBar(title: const Text('Games')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        Text('Brain Gym', style: Theme.of(context).textTheme.titleMedium),
+        const Text('Quick games built from your own questions. Nothing here changes your practice results or streak.'),
+        const SizedBox(height: 8),
+        Card(
+          child: ListTile(
+            key: const Key('game-streak'),
+            leading: const Icon(Icons.bolt_outlined),
+            title: const Text('Streak run'),
+            subtitle: const Text('Keep going until your first wrong answer. Beat your best.'),
+            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const StreakRunScreen())),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            key: const Key('game-blitz'),
+            leading: const Icon(Icons.fact_check_outlined),
+            title: const Text('True or false blitz'),
+            subtitle: const Text('Tap true or false on quick statements.'),
+            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const BlitzScreen())),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text('Break Room', style: Theme.of(context).textTheme.titleMedium),
         const Text('Pure fun to rest your head. Nothing here counts as study or touches your streak.'),
         const SizedBox(height: 8),
         Card(
