@@ -64,4 +64,12 @@ class FakeAuth implements AuthRepository {
     currentPassword = next;
     return const AuthResult.ok(message: 'Password changed.');
   }
+
+  @override
+  Future<AuthResult> changeEmail(String password, String newEmail) async {
+    calls.add('email:$newEmail');
+    if (newEmail.trim().toLowerCase() == email!.toLowerCase()) return const AuthResult.fail('That is already your email.');
+    if (password != currentPassword) return const AuthResult.fail('That password is not correct.');
+    return const AuthResult.ok(message: 'Check your new email for a confirmation link. Your email changes after you tap it.');
+  }
 }

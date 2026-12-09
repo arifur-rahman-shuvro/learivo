@@ -140,4 +140,44 @@ void main() {
     expect(find.byKey(const Key('cp-save')), findsNothing);
     expect(find.text('Password changed.'), findsOneWidget);
   });
+
+  Future<void> fillEmail(WidgetTester tester, {String email = 'new@example.com', String password = 'right-password'}) async {
+    await open(tester);
+    await tester.tap(find.byKey(const Key('change-email')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('ce-email')), email);
+    await tester.enterText(find.byKey(const Key('ce-password')), password);
+    await tester.tap(find.byKey(const Key('ce-save')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('change email: a bad address is caught before any request', (tester) async {
+    await fillEmail(tester, email: 'not-an-email');
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+    expect(auth.calls.where((c) => c.startsWith('email')), isEmpty);
+  });
+
+  testWidgets('change email: same address and wrong password show errors', (tester) async {
+    await fillEmail(tester, email: 'student@example.com');
+    expect(find.text('That is already your email.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('ce-email')), 'new@example.com');
+    await tester.enterText(find.byKey(const Key('ce-password')), 'nope');
+    await tester.tap(find.byKey(const Key('ce-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('That password is not correct.'), findsOneWidget);
+  });
+
+  testWidgets('change email: success says to check the new inbox; the shown email stays until confirmed', (tester) async {
+    await fillEmail(tester);
+    expect(find.byKey(const Key('ce-done')), findsOneWidget);
+    expect(auth.calls, contains('email:new@example.com'));
+    expect(auth.email, 'student@example.com');
+  });
+
+  test('email change messages match the web app', () {
+    expect(emailChangeMessage('Email rate limit exceeded'), 'Too many requests. Wait a few minutes and try again.');
+    expect(emailChangeMessage('Unable to validate email address: invalid format'), 'Enter a valid email address.');
+    expect(emailChangeMessage('A user with this email address has already been registered'), 'That email cannot be used. Try a different address.');
+    expect(emailChangeMessage('Something else'), 'Something else');
+  });
 }

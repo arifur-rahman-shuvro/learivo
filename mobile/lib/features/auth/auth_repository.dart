@@ -28,6 +28,9 @@ abstract class AuthRepository {
 
   /// Checks the current password again, then sets the new one (same steps as the web app).
   Future<AuthResult> changePassword(String current, String next);
+
+  /// Checks the password again, then asks the server to send a confirmation link to the new address.
+  Future<AuthResult> changeEmail(String password, String newEmail);
 }
 
 class SupabaseAuthRepository implements AuthRepository {
@@ -143,6 +146,43 @@ class SupabaseAuthRepository implements AuthRepository {
       return offline;
     }
   }
+
+  @override
+  Future<AuthResult> changeEmail(String password, String newEmail) async {
+    final email = _auth.currentUser?.email;
+    if (email == null) return const AuthResult.fail('Your session has ended. Sign in again.');
+    final next = newEmail.trim();
+    if (next.toLowerCase() == email.toLowerCase()) return const AuthResult.fail('That is already your email.');
+    const offline = AuthResult.fail('Could not reach the server. Check your connection and try again.');
+    try {
+      await _auth.signInWithPassword(email: email, password: password);
+    } on sb.AuthException catch (e) {
+      return AuthResult.fail(e.message.toLowerCase().contains('invalid login') ? 'That password is not correct.' : e.message);
+    } catch (_) {
+      return offline;
+    }
+    try {
+      await _auth.updateUser(sb.UserAttributes(email: next), emailRedirectTo: AppConfig.authRedirect);
+      return const AuthResult.ok(message: 'Check your new email for a confirmation link. Your email changes after you tap it.');
+    } on sb.AuthException catch (e) {
+      return AuthResult.fail(emailChangeMessage(e.message));
+    } catch (_) {
+      return offline;
+    }
+  }
+}
+
+/// Same wording as the web app.
+String emailChangeMessage(String raw) {
+  final m = raw.toLowerCase();
+  if (m.contains('rate limit') || m.contains('too many') || m.contains('seconds')) {
+    return 'Too many requests. Wait a few minutes and try again.';
+  }
+  if (m.contains('invalid') && m.contains('email')) return 'Enter a valid email address.';
+  if (m.contains('already') || m.contains('registered') || m.contains('exists')) {
+    return 'That email cannot be used. Try a different address.';
+  }
+  return raw;
 }
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) => SupabaseAuthRepository());

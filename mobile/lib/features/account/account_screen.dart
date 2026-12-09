@@ -51,6 +51,13 @@ class AccountScreen extends ConsumerWidget {
           icon: const Icon(Icons.lock_reset),
           label: const Text('Change password'),
         ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          key: const Key('change-email'),
+          onPressed: () => showDialog<void>(context: context, builder: (_) => const ChangeEmailDialog()),
+          icon: const Icon(Icons.alternate_email),
+          label: const Text('Change email'),
+        ),
         const SizedBox(height: 32),
         Text('Delete account', style: text.titleMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
         const SizedBox(height: 4),
@@ -240,6 +247,81 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
         TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Cancel')),
         FilledButton(key: const Key('cp-save'), onPressed: _busy ? null : _save, child: const Text('Save')),
       ],
+    );
+  }
+}
+
+/// Needs the password and the new address. The email only changes after the link sent there is tapped.
+class ChangeEmailDialog extends ConsumerStatefulWidget {
+  const ChangeEmailDialog({super.key});
+  @override
+  ConsumerState<ChangeEmailDialog> createState() => _ChangeEmailDialogState();
+}
+
+class _ChangeEmailDialogState extends ConsumerState<ChangeEmailDialog> {
+  final _password = TextEditingController(), _email = TextEditingController();
+  bool _busy = false;
+  String? _error, _done;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final next = _email.text.trim();
+    if (!next.contains('@') || next.startsWith('@') || next.endsWith('@')) {
+      setState(() => _error = 'Enter a valid email address.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final r = await ref.read(authRepositoryProvider).changeEmail(_password.text, next);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = r.error;
+      _done = r.isOk ? r.message : null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Change email'),
+      content: SingleChildScrollView(
+        child: _done != null
+            ? Text(_done!, key: const Key('ce-done'))
+            : Column(mainAxisSize: MainAxisSize.min, children: [
+                TextField(
+                  key: const Key('ce-email'),
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'New email'),
+                ),
+                TextField(
+                  key: const Key('ce-password'),
+                  controller: _password,
+                  obscureText: true,
+                  decoration: const InputDecoration(labelText: 'Your password'),
+                ),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(_error!, key: const Key('ce-error'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  ),
+              ]),
+      ),
+      actions: _done != null
+          ? [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))]
+          : [
+              TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+              FilledButton(key: const Key('ce-save'), onPressed: _busy ? null : _save, child: const Text('Send link')),
+            ],
     );
   }
 }
