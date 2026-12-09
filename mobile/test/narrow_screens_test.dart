@@ -5,7 +5,10 @@ import 'package:learivo/app/app.dart';
 import 'package:learivo/data/attempts_repository.dart';
 import 'package:learivo/data/review_repository.dart';
 import 'package:learivo/data/db/app_database.dart';
+import 'package:learivo/features/notes/notes_screen.dart';
+import 'package:learivo/features/practice/exam_editor_screen.dart';
 import 'package:learivo/features/practice/player_screen.dart';
+import 'package:learivo/features/study/question_editor_screen.dart';
 import 'package:learivo/features/review/review_session_screen.dart';
 import 'package:learivo/data/providers.dart';
 import 'package:learivo/data/questions_repository.dart';
@@ -220,6 +223,38 @@ void main() {
       await settle(tester);
       noProblems(tester, 'Review card back');
     }
+    await tester.pumpWidget(const SizedBox());
+  }, timeout: quick);
+
+  testWidgets('question, exam and note editors fit a small phone', (tester) async {
+    await smallPhone(tester);
+    collect();
+    for (final screen in [const QuestionEditorScreen(), const ExamEditorScreen(), const NoteEditorScreen()]) {
+      await tester.pumpWidget(scope(MaterialApp(home: screen, key: UniqueKey())));
+      await settle(tester);
+      noProblems(tester, '${screen.runtimeType}');
+    }
+    await tester.pumpWidget(const SizedBox());
+  }, timeout: quick);
+
+  testWidgets('Finish confirmation dialog fits a small phone', (tester) async {
+    final id = await startAttempt(tester, const PracticeSetup(count: 1));
+    await tester.pumpWidget(scope(MaterialApp(home: PlayerScreen(attemptId: id))));
+    await settle(tester);
+    await tester.tap(find.text('Finish'));
+    await settle(tester);
+    expect(find.text('Finish this session?'), findsOneWidget);
+    noProblems(tester, 'Finish dialog');
+    await tester.pumpWidget(const SizedBox());
+  }, timeout: quick);
+
+  testWidgets('question list sheet fits a small phone', (tester) async {
+    final id = await startAttempt(tester, const PracticeSetup(count: 1));
+    await tester.pumpWidget(scope(MaterialApp(home: PlayerScreen(attemptId: id))));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Question list'));
+    await settle(tester);
+    noProblems(tester, 'Question list sheet');
     await tester.pumpWidget(const SizedBox());
   }, timeout: quick);
 }
