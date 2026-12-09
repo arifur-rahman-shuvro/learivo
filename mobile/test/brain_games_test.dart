@@ -55,6 +55,8 @@ void main() {
     await open(tester, const GamesScreen());
     expect(find.byKey(const Key('game-streak')), findsOneWidget);
     expect(find.byKey(const Key('game-blitz')), findsOneWidget);
+    expect(find.byKey(const Key('game-gap')), findsOneWidget);
+    expect(find.byKey(const Key('game-boss')), findsOneWidget);
     expect(find.byKey(const Key('game-tictactoe')), findsOneWidget);
   });
 
@@ -115,6 +117,70 @@ void main() {
     await tester.tap(find.byKey(const Key('brain-next')));
     await tester.pump();
     expect(find.text('Question 2 / 6'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('fill the gap: sentences with a hidden word, pick the missing word', (tester) async {
+    for (var i = 1; i <= 4; i++) {
+      await tester.runAsync(() => QuestionsRepository(db).create(QuestionDraft(
+            qtype: 'fill_blank',
+            stem: 'The {{1}} is part of body system number $i.',
+            answerSpec: {
+              'blanks': [
+                {'accepted': ['organ$i']},
+              ],
+            },
+          )));
+    }
+    await open(tester, const GapScreen());
+    await tester.tap(find.byKey(const Key('brain-start')));
+    await tester.pump();
+    final prompt = tester.widget<Text>(find.byKey(const Key('brain-prompt'))).data!;
+    expect(prompt, contains('_____'));
+    final n = RegExp(r'number (\d)').firstMatch(prompt)!.group(1)!;
+    await tester.tap(find.text('organ$n'));
+    await tester.pump();
+    expect(tester.widget<Text>(find.byKey(const Key('brain-verdict'))).data, 'Right!');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('weak spot boss: pick a boss, right answers beat it', (tester) async {
+    await open(tester, const BossScreen(), questions: 4);
+    await tester.tap(find.byKey(const Key('brain-start')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('boss-Unclassified')));
+    await tester.pump();
+    expect(find.text('10 of 10 health left'), findsOneWidget);
+    for (var i = 0; i < 12 && find.byKey(const Key('brain-result')).evaluate().isEmpty; i++) {
+      final text = tester.widget<Text>(find.byKey(const Key('brain-prompt'))).data!;
+      final n = RegExp(r'number (\d)').firstMatch(text)!.group(1)!;
+      await tester.tap(find.text('Right $n'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('brain-next')));
+      await tester.pump();
+    }
+    await settle(tester);
+    expect(find.text('Boss defeated!'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('weak spot boss: three wrong answers cost all hearts and the boss survives', (tester) async {
+    await open(tester, const BossScreen(), questions: 4);
+    await tester.tap(find.byKey(const Key('brain-start')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('boss-Unclassified')));
+    await tester.pump();
+    for (var i = 0; i < 3; i++) {
+      final text = tester.widget<Text>(find.byKey(const Key('brain-prompt'))).data!;
+      final n = RegExp(r'number (\d)').firstMatch(text)!.group(1)!;
+      await tester.tap(find.text('Wrong $n'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('brain-next')));
+      await tester.pump();
+    }
+    await settle(tester);
+    expect(find.text('Round over'), findsOneWidget);
+    expect(find.text('Unclassified survived. Try again.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

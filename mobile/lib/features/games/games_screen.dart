@@ -34,6 +34,24 @@ class GamesScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const BlitzScreen())),
           ),
         ),
+        Card(
+          child: ListTile(
+            key: const Key('game-gap'),
+            leading: const Icon(Icons.edit_note_outlined),
+            title: const Text('Fill the gap'),
+            subtitle: const Text('Finish the sentence with the missing word.'),
+            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const GapScreen())),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            key: const Key('game-boss'),
+            leading: const Icon(Icons.shield_outlined),
+            title: const Text('Weak spot boss'),
+            subtitle: const Text('Defeat your weakest topic in a short fight.'),
+            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const BossScreen())),
+          ),
+        ),
         const SizedBox(height: 16),
         Text('Break Room', style: Theme.of(context).textTheme.titleMedium),
         const Text('Pure fun to rest your head. Nothing here counts as study or touches your streak.'),

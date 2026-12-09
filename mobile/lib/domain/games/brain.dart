@@ -12,6 +12,7 @@ class BrainQuestion {
     required this.explanation,
     required this.path,
     this.options = const [],
+    this.blanks = const [],
   });
   final String id, qtype, stem, explanation;
 
@@ -20,6 +21,9 @@ class BrainQuestion {
 
   /// For the option types: the options and which are marked right.
   final List<({String text, bool correct})> options;
+
+  /// For fill in the blank: the accepted answers of each blank, the first one being the main answer.
+  final List<List<String>> blanks;
 }
 
 /// One thing to answer: a prompt and a few options, exactly one of them right.
@@ -128,6 +132,142 @@ List<Item> statementItems(List<BrainQuestion> qs, double Function() rnd) {
       make(q, w, q.stem, 'Answer: ${opts[w].text}', false);
     }
   }
+  return out;
+}
+
+// ---------- fill the gap ----------
+
+const blankMark = '_____';
+
+String _escapeRegex(String s) => s.replaceAllMapped(RegExp(r'[.*+?^${}()|[\]\\]'), (m) => '\\${m[0]}');
+
+List<String> _sentencesOf(String text) => [
+      for (final p in text.split(RegExp(r'(?<=[.!?])\s+')))
+        if (p.trim().length >= 30 && p.trim().length <= 240) p.trim(),
+    ];
+
+RegExp _word(String t) => RegExp('\\b${_escapeRegex(t)}\\b', caseSensitive: false);
+
+/// Sentences with one key word hidden, and the word to pick back. From fill in the blank questions
+/// (one blank hidden at a time) and from explanations that mention a glossary term (the term is
+/// hidden). The other choices come from the student's own answers and terms.
+List<Item> gapItems(List<BrainQuestion> qs, List<String> glossary, double Function() rnd) {
+  final out = <Item>[];
+  final seen = <String>{};
+  final blankAnswers = [
+    for (final q in qs)
+      for (final b in q.blanks)
+        if (b.isNotEmpty && b.first.isNotEmpty) b.first,
+  ];
+  final terms = <String>[];
+  for (final g in glossary) {
+    final t = g.trim();
+    if (t.length >= 3 && !terms.contains(t)) terms.add(t);
+  }
+
+  void push(String key, String prompt, String right, List<String> pool, BrainQuestion q) {
+    final distinctPool = <String>[];
+    for (final p in pool) {
+      if (!distinctPool.contains(p) && normalizeAnswer(p) != normalizeAnswer(right)) distinctPool.add(p);
+    }
+    final wrong = shuffle(distinctPool, rnd).take(3).toList();
+    if (wrong.length < 2 || seen.contains(prompt)) return;
+    seen.add(prompt);
+    final options = shuffle([right, ...wrong], rnd);
+    out.add(Item(
+      key: key,
+      prompt: prompt,
+      options: options,
+      correct: options.indexOf(right),
+      explanation: q.explanation,
+      area: areaOf(q.path),
+    ));
+  }
+
+  for (final q in qs) {
+    if (q.qtype == 'fill_blank' && q.blanks.isNotEmpty) {
+      for (var i = 0; i < q.blanks.length; i++) {
+        final right = q.blanks[i].isEmpty ? null : q.blanks[i].first;
+        if (right == null || right.isEmpty) continue;
+        var prompt = q.stem;
+        for (var j = 0; j < q.blanks.length; j++) {
+          final other = q.blanks[j].isEmpty || q.blanks[j].first.isEmpty ? blankMark : q.blanks[j].first;
+          prompt = prompt.replaceAll('{{${j + 1}}}', j == i ? blankMark : other);
+        }
+        push('${q.id}:b$i', prompt, right, blankAnswers, q);
+      }
+    }
+    if (terms.length >= 3 && q.explanation.isNotEmpty) {
+      var n = 0;
+      for (final s in _sentencesOf(q.explanation)) {
+        String? term;
+        for (final t in terms) {
+          if (_word(t).hasMatch(s)) {
+            term = t;
+            break;
+          }
+        }
+        if (term == null) continue;
+        final shown = _word(term).firstMatch(s)!.group(0)!;
+        final others = [for (final t in terms) if (!_word(t).hasMatch(s)) t];
+        push('${q.id}:g${n++}', s.replaceFirst(_word(term), blankMark), shown, others, q);
+      }
+    }
+  }
+  return out;
+}
+
+// ---------- weak spot boss ----------
+
+/// The boss made of the whole bank, for a bank where no single topic has enough questions.
+const allTopics = 'All your questions';
+
+class BossChoice {
+  const BossChoice(this.area, this.accuracy, this.answered, this.questions);
+  final String area;
+
+  /// Share right in past sessions, or null when there is no history for it yet.
+  final double? accuracy;
+  final int answered, questions;
+}
+
+/// The areas a student could fight, weakest first (see the web app's `bossChoices`). [stats] holds the
+/// accuracy per subject and chapter from finished sessions.
+List<BossChoice> bossChoices(
+  List<BrainQuestion> qs,
+  List<({String name, int correct, int total})> stats, {
+  int minAnswers = 3,
+  int minQuestions = 4,
+  int max = 3,
+}) {
+  final count = <String, int>{};
+  for (final it in choiceItems(qs, () => 0.5)) {
+    count[it.area] = (count[it.area] ?? 0) + 1;
+  }
+  final rows = <BossChoice>[];
+  count.forEach((area, n) {
+    if (n < minQuestions) return;
+    final matching = stats.where((x) => x.name == area);
+    final st = matching.isEmpty ? null : matching.first;
+    rows.add(BossChoice(area, st != null && st.total >= minAnswers ? st.correct / st.total : null, st?.total ?? 0, n));
+  });
+  int byName(BossChoice a, BossChoice b) => a.area.compareTo(b.area);
+  final known = rows.where((r) => r.accuracy != null).toList()
+    ..sort((a, b) {
+      final x = a.accuracy!.compareTo(b.accuracy!);
+      if (x != 0) return x;
+      final y = b.answered.compareTo(a.answered);
+      return y != 0 ? y : byName(a, b);
+    });
+  final unknown = rows.where((r) => r.accuracy == null).toList()
+    ..sort((a, b) {
+      final x = b.questions.compareTo(a.questions);
+      return x != 0 ? x : byName(a, b);
+    });
+  final out = [...known, ...unknown].take(max).toList();
+  final all = count.values.fold<int>(0, (a, b) => a + b);
+  final rest = count.values.any((n) => n >= minQuestions);
+  if (!rest && all >= minQuestions) out.add(BossChoice(allTopics, null, 0, all));
   return out;
 }
 

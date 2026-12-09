@@ -48,7 +48,7 @@ import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
 import { compare as compareSimilar, toComparable, findSimilarPairs } from "../src/modules/question-bank/domain/similarity.ts";
 import { bestMoves, winnerOf, turnOf, botMove, isFull, place } from "../src/modules/games/tictactoe/rules.ts";
-import { choiceItems, statementItems } from "../src/modules/games/brain/items.ts";
+import { choiceItems, statementItems, gapItems, bossChoices } from "../src/modules/games/brain/items.ts";
 import { start as runStart, pick as runPick, advance as runAdvance, score as runScore, total as runTotal, bossItems } from "../src/modules/games/brain/run.ts";
 import { findDuplicates, pairToGroup, pairKey } from "../src/modules/question-bank/domain/duplicates.ts";
 import {
@@ -637,6 +637,59 @@ write(
     statements: statementItems(questions, seeded(11)).map(slim),
     scripts,
     bossKeys: boss,
+  });
+}
+
+// Brain Gym part two: fill the gap items and the weak spot boss choices.
+{
+  const seeded = (seed) => {
+    let x = seed >>> 0;
+    return () => {
+      x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+      return x / 4294967296;
+    };
+  };
+  const opt = (t, c = false) => ({ text: t, correct: c });
+  const choice = (id, area, i) => ({ id, qtype: "single_choice", stem: `Question ${id}?`, explanation: "", path: area, answer: { options: [opt(`R${i}`, true), opt(`W${i}`)] } });
+  const blank = (id, stem, accepted, explanation = "", path = ["Anatomy"]) => ({ id, qtype: "fill_blank", stem, explanation, path, answer: { blanks: accepted.map((a) => ({ accepted: a })) } });
+  const questions = [
+    blank("b1", "The {{1}} pumps blood around the {{2}}.", [["heart", "Heart"], ["body"]]),
+    blank("b2", "Insulin is made in the {{1}}.", [["pancreas"]]),
+    blank("b3", "The {{1}} filters blood.", [["kidney"]]),
+    blank("b4", "Oxygen binds to {{1}} in red cells.", [["haemoglobin"]]),
+    { ...choice("c1", ["Anatomy"], 1), explanation: "The aorta is the largest artery. It leaves the left ventricle. Blood then reaches the body." },
+    { ...choice("c2", ["Anatomy"], 2), explanation: "Short." },
+    { ...choice("c3", ["Anatomy"], 3), explanation: "The Femur is the longest bone in the body and the strongest as well." },
+  ];
+  const glossary = [{ term: "aorta" }, { term: "femur" }, { term: "ventricle" }, { term: "ab" }, { term: " Aorta " }];
+  const gapSeed = gapItems(questions, glossary, seeded(5));
+  const slim = (it) => ({ key: it.key, prompt: it.prompt, options: it.options, correct: it.correct, explanation: it.explanation, area: it.area });
+  // Boss choices: 4 areas with different sizes, past results for some of them.
+  const bank = [];
+  const add = (area, n) => { for (let i = 0; i < n; i++) bank.push(choice(`${area.join("-")}-${i}`, area, i)); };
+  add(["Anatomy", "Thorax"], 6);
+  add(["Anatomy", "Abdomen"], 5);
+  add(["Physiology", "Renal"], 4);
+  add(["Physiology", "Cardiac"], 4);
+  add(["Biochemistry", "Enzymes"], 3);
+  add([], 4);
+  const stats = [
+    { name: "Anatomy › Thorax", correct: 8, total: 10 },
+    { name: "Anatomy › Abdomen", correct: 2, total: 6 },
+    { name: "Physiology › Renal", correct: 1, total: 2 },
+    { name: "Physiology › Cardiac", correct: 3, total: 6 },
+  ];
+  const small = bank.filter((q) => q.path[0] === "Biochemistry" || q.path.length === 0).slice(0, 5);
+  write("brain_gap.json", {
+    questions,
+    glossary,
+    gap: gapSeed.map(slim),
+    bank,
+    stats,
+    boss: bossChoices(bank, stats),
+    bossMax1: bossChoices(bank, stats, 3, 4, 1),
+    smallBank: small,
+    bossSmall: bossChoices(small, []),
   });
 }
 

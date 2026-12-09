@@ -20,15 +20,15 @@ class BrainGate extends ConsumerStatefulWidget {
     required this.builder,
   });
   final String game, title, how, needs;
-  final bool Function(List<BrainQuestion>) enough;
-  final Widget Function(List<BrainQuestion> questions) builder;
+  final bool Function(BrainData) enough;
+  final Widget Function(BrainData data) builder;
 
   @override
   ConsumerState<BrainGate> createState() => _BrainGateState();
 }
 
 class _BrainGateState extends ConsumerState<BrainGate> {
-  List<BrainQuestion>? _qs;
+  BrainData? _qs;
   Best _best = const Best(0, 0);
   String? _error;
   bool _started = false;
@@ -46,7 +46,7 @@ class _BrainGateState extends ConsumerState<BrainGate> {
     });
     try {
       final repo = ref.read(brainRepositoryProvider);
-      final qs = await repo.questions();
+      final qs = await repo.data();
       final b = await repo.best(widget.game);
       if (mounted) {
         setState(() {
@@ -125,8 +125,12 @@ class BrainRound extends ConsumerStatefulWidget {
     required this.unit,
     required this.verdict,
     this.random,
+    this.boss,
   });
   final String game, title, unit;
+
+  /// Boss fight only: the boss's name, shown above its health.
+  final String? boss;
   final Rules rules;
 
   /// Called for a new round (and again on Play again, so the questions reshuffle).
@@ -208,6 +212,25 @@ class _BrainRoundState extends ConsumerState<BrainRound> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        if (rules.kind == 'boss')
+          Card(
+            key: const Key('brain-boss'),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(widget.boss ?? 'Boss', style: text.titleSmall),
+                const SizedBox(height: 6),
+                Semantics(
+                  label: 'Boss health',
+                  value: '${s.hp} of ${rules.hp}',
+                  excludeSemantics: true,
+                  child: LinearProgressIndicator(value: s.hp / rules.hp, minHeight: 8),
+                ),
+                const SizedBox(height: 4),
+                Text('${s.hp} of ${rules.hp} health left', key: const Key('brain-hp'), style: text.bodySmall),
+              ]),
+            ),
+          ),
         Card(child: Padding(padding: const EdgeInsets.all(12), child: hud)),
         const SizedBox(height: 12),
         if (!finished && item != null)

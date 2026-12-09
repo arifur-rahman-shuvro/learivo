@@ -25,6 +25,9 @@ BrainQuestion question(Map<String, dynamic> j) {
       for (final o in (answer['options'] as List?) ?? const [])
         (text: (o as Map)['text'] as String, correct: o['correct'] as bool),
     ],
+    blanks: [
+      for (final b in (answer['blanks'] as List?) ?? const []) List<String>.from((b as Map)['accepted'] as List),
+    ],
   );
 }
 
@@ -102,4 +105,31 @@ void main() {
       expect(totalItems(s, rules), sc['total']);
     });
   }
+
+  group('part two: fill the gap and weak spot boss', () {
+    final d = jsonDecode(File('test/fixtures/brain_gap.json').readAsStringSync()) as Map<String, dynamic>;
+    final qs = [for (final q in d['questions'] as List) question(q as Map<String, dynamic>)];
+    final bank = [for (final q in d['bank'] as List) question(q as Map<String, dynamic>)];
+    final stats = [for (final s in d['stats'] as List) (name: (s as Map)['name'] as String, correct: s['correct'] as int, total: s['total'] as int)];
+    List<Map<String, dynamic>> bossOut(List<BossChoice> l) => [for (final b in l) {'area': b.area, 'accuracy': b.accuracy, 'answered': b.answered, 'questions': b.questions}];
+
+    test('gap items match the web (blanks, glossary sentences, seeded distractors)', () {
+      final glossary = [for (final g in d['glossary'] as List) (g as Map)['term'] as String];
+      final got = [
+        for (final i in gapItems(qs, glossary, seeded(5)))
+          {'key': i.key, 'prompt': i.prompt, 'options': i.options, 'correct': i.correct, 'explanation': i.explanation, 'area': i.area}
+      ];
+      expect(got, jsonDecode(jsonEncode(d['gap'])));
+    });
+
+    test('boss choices match the web: weakest first, then unknown by size, at most 3', () {
+      expect(bossOut(bossChoices(bank, stats)), jsonDecode(jsonEncode(d['boss'])));
+      expect(bossOut(bossChoices(bank, stats, max: 1)), jsonDecode(jsonEncode(d['bossMax1'])));
+    });
+
+    test('a bank with no single big topic fights the whole bank', () {
+      final small = [for (final q in d['smallBank'] as List) question(q as Map<String, dynamic>)];
+      expect(bossOut(bossChoices(small, const [])), jsonDecode(jsonEncode(d['bossSmall'])));
+    });
+  });
 }

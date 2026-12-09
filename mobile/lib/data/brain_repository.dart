@@ -2,6 +2,8 @@ import 'dart:convert';
 
 
 import '../domain/games/brain.dart';
+import '../domain/insights.dart' show byArea;
+import 'stats_repository.dart';
 import 'db/app_database.dart';
 
 class Best {
@@ -10,9 +12,26 @@ class Best {
 }
 
 /// Reads the student's questions for Brain Gym and keeps each game's best score on this phone only.
+/// What the games read when one opens.
+class BrainData {
+  const BrainData(this.questions, this.glossary, this.stats);
+  final List<BrainQuestion> questions;
+  final List<String> glossary;
+
+  /// Accuracy per subject and chapter from finished sessions.
+  final List<({String name, int correct, int total})> stats;
+}
+
 class BrainRepository {
   BrainRepository(this.db);
   final AppDatabase db;
+
+  Future<BrainData> data() async {
+    final qs = await questions();
+    final terms = [for (final t in await db.select(db.glossaryTerms).get()) t.term];
+    final facts = (await StatsRepository(db).load()).facts;
+    return BrainData(qs, terms, [for (final a in byArea(facts, 2)) (name: a.name, correct: a.correct, total: a.total)]);
+  }
 
   Future<List<BrainQuestion>> questions() async {
     final qs = await (db.select(db.questions)..where((t) => t.status.equals('active'))).get();
@@ -38,6 +57,12 @@ class BrainRepository {
             stem: q.stem,
             explanation: q.explanation ?? '',
             path: pathOf(q.taxonomyNodeId),
+            blanks: spec['blanks'] is List
+                ? [
+                    for (final b in spec['blanks'] as List)
+                      if (b is Map && b['accepted'] is List) [for (final a in b['accepted'] as List) '$a'],
+                  ]
+                : const [],
             options: o is List
                 ? [for (final x in o) if (x is Map && x['text'] is String) (text: x['text'] as String, correct: x['correct'] == true)]
                 : const [],
