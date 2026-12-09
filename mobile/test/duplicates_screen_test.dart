@@ -64,16 +64,20 @@ void main() {
     await tester.runAsync(() => structure.setQuestionTag(newer!, tag!, true));
     await open(tester);
 
-    expect(find.byKey(ValueKey('dup-group-$older')), findsOneWidget);
-    await tester.tap(find.byKey(ValueKey('dup-keep-$older')));
+    // Created in the same second, the tie is broken by id, so read which one stays from the screen.
+    final group = find.byWidgetPredicate((w) => w.key is ValueKey && '${(w.key! as ValueKey).value}'.startsWith('dup-group-'));
+    expect(group, findsOneWidget);
+    final keep = '${(tester.widget(group).key! as ValueKey).value}'.substring('dup-group-'.length);
+    final extra = keep == older ? newer! : older!;
+    await tester.tap(find.byKey(ValueKey('dup-keep-$keep')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
     await tester.pump();
     await tester.pump();
 
     expect(find.byKey(const Key('dup-message')), findsOneWidget);
-    expect((await tester.runAsync(() => questions.get(newer!)))!.status, 'archived');
-    expect((await tester.runAsync(() => questions.get(older!)))!.status, 'active');
-    expect(await tester.runAsync(() => structure.tagIdsFor(older!)), {tag});
+    expect((await tester.runAsync(() => questions.get(extra)))!.status, 'archived');
+    expect((await tester.runAsync(() => questions.get(keep)))!.status, 'active');
+    expect(await tester.runAsync(() => structure.tagIdsFor(keep)), {tag}, reason: 'the tag ends up on the question that stays');
     expect(find.byKey(const Key('dup-none')), findsOneWidget);
   });
 
