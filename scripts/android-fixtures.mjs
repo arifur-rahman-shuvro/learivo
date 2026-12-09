@@ -52,6 +52,10 @@ import { bestMoves, winnerOf, turnOf, botMove, isFull, place } from "../src/modu
 import { choiceItems, statementItems, gapItems, bossChoices } from "../src/modules/games/brain/items.ts";
 import { start as runStart, pick as runPick, advance as runAdvance, score as runScore, total as runTotal, bossItems } from "../src/modules/games/brain/run.ts";
 import { Race, laneX as raceLaneX } from "../src/modules/games/racing/engine.ts";
+import { Game as PPGame } from "../src/modules/games/pingpong/game.ts";
+import { returnShot as ppReturn, serveShot as ppServe, toss as ppToss, arrival as ppArrival, newBall as ppBall, newPaddle as ppPaddle, planShot as ppPlan, stepBall as ppStep } from "../src/modules/games/pingpong/physics.ts";
+import { RallyRules as PPRules } from "../src/modules/games/pingpong/rules.ts";
+import { newScore as ppNewScore, awardPoint as ppAward, serverFor as ppServerFor, matchPointFor as ppMatchPoint, isDeuce as ppDeuce } from "../src/modules/games/pingpong/scoring.ts";
 import { findDuplicates, pairToGroup, pairKey } from "../src/modules/question-bank/domain/duplicates.ts";
 import {
   analyzeImport,
@@ -1287,5 +1291,152 @@ write("goals.json", {
       runs.push({ seed, snaps, events, over: r.over });
     }
     write("racing.json", { runs });
+  }
+
+  // Table tennis: scoring, rally rules, physics samples and whole bot-vs-bot / scripted matches.
+  {
+    const seededP = (seed) => {
+      let x = seed >>> 0;
+      return () => {
+        x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+        return x / 4294967296;
+      };
+    };
+    const f6 = (n) => (typeof n === "number" ? n.toFixed(6) : String(n));
+    const scoring = [];
+    for (const rules of [{ target: 11, winBy: 2, bestOf: 3 }, { target: 5, winBy: 2, bestOf: 5 }, { target: 21, winBy: 2, bestOf: 1 }]) {
+      for (let seed = 1; seed <= 12; seed++) {
+        const r = seededP(seed * 7 + rules.target);
+        let sc = ppNewScore(seed % 2);
+        const rows = [];
+        for (let i = 0; i < 160; i++) {
+          const mp = ppMatchPoint(sc, rules);
+          const w = r() < 0.3 + (seed % 5) * 0.1 ? 0 : 1;
+          const a = ppAward(sc, rules, w);
+          rows.push(`${w},${a.score.points},${a.score.sets},${a.score.setIndex},${a.setWon},${a.matchWon},${ppServerFor(a.score, rules)},${mp},${ppDeuce(a.score, rules)}`);
+          sc = a.score;
+          if (a.matchWon !== null) break;
+        }
+        scoring.push({ rules, first: seed % 2, rows });
+      }
+    }
+    const rallies = [];
+    for (let seed = 1; seed <= 300; seed++) {
+      const r = seededP(seed);
+      const j = new PPRules();
+      const server = seed % 2;
+      j.begin(server);
+      const rows = [];
+      for (let i = 0; i < 12; i++) {
+        const k = Math.floor(r() * 5);
+        let v = null;
+        let what;
+        if (k === 0) { const p = Math.floor(r() * 2); j.hit(p); what = `h${p}`; }
+        else if (k <= 2) { const s = Math.floor(r() * 2); v = j.bounce(s); what = `b${s}`; }
+        else if (k === 3) { v = j.floor(); what = "f"; }
+        else { const p = Math.floor(r() * 2); what = `c${p}=${j.canHit(p)}`; }
+        rows.push(`${what}|${j.stage}|${j.hitter}|${j.bounced}|${v ? v.winner + v.reason : "-"}`);
+      }
+      rallies.push({ server, rows });
+    }
+    const physics = [];
+    for (let i = 0; i < 80; i++) {
+      const r = seededP(500 + i);
+      const p = i % 2;
+      const b = ppBall();
+      b.x = 0.2 + r() * 1.1;
+      b.y = p === 0 ? 2.2 + r() * 0.6 : 0.5 - r() * 0.5;
+      b.z = 0.03 + r() * 0.35;
+      b.vx = (r() - 0.5) * 2;
+      b.vy = (p === 0 ? 1 : -1) * (1.5 + r() * 3.5);
+      b.vz = (r() - 0.5);
+      b.top = r() * 1.2 - 0.6;
+      b.side = r() * 0.8 - 0.4;
+      const pad = ppPaddle();
+      pad.x = b.x + (r() - 0.5) * 0.25;
+      pad.vx = (r() - 0.5) * 6;
+      pad.d = r() * 0.6 - 0.1;
+      pad.vd = (r() - 0.4) * 9;
+      const rally = Math.floor(r() * 20);
+      const scale = i % 3 === 0 ? 0.78 : 1;
+      const bonus = i % 4 === 0 ? 0.1 : null;
+      const bin = { ...b };
+      const arr = ppArrival(b, p, true);
+      const hit = ppReturn(b, p, pad, { rally, scale, bonus: bonus ?? undefined });
+      const sb = ppBall();
+      ppToss(sb, p, pad.x);
+      sb.z = 0.25;
+      sb.vz = -1;
+      const sbin = { ...sb };
+      const plan = ppServe(sb, p, pad, scale);
+      physics.push({
+        ball: bin, paddle: { x: pad.x, vx: pad.vx, d: pad.d, vd: pad.vd }, p, rally, scale, bonus,
+        arrival: arr,
+        hit: { u: hit.u, power: hit.power, perfect: hit.perfect, smash: hit.smash, speed: hit.speed, top: hit.top, side: hit.side, legal: hit.legal },
+        out: { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, top: b.top, side: b.side },
+        serveIn: sbin, serve: { vx: plan.vx, vy: plan.vy, vz: plan.vz, legal: plan.legal, landX: plan.landX, landY: plan.landY, top: sb.top, side: sb.side },
+      });
+    }
+    const matches = [];
+    const lv = ["easy", "normal", "hard", "expert"];
+    const runGame = (opts, script, seconds) => {
+      const events = [];
+      const g = new PPGame({ ...opts, onEvent: (e) => events.push(e) });
+      g.start();
+      const rows = [];
+      for (let f = 0; f < seconds * 60 && g.phase !== "matchComplete"; f++) {
+        script?.(g, f);
+        g.advance(1 / 60);
+        if (f % 120 === 0) rows.push(`${f},${g.phase},${g.score.points},${g.score.sets},${g.rally},${f6(g.world.ball.x)},${f6(g.world.ball.y)},${f6(g.world.ball.z)}`);
+      }
+      const ev = events.map((e) => {
+        switch (e.type) {
+          case "tick": return `tick${e.n}`;
+          case "toss": return `toss${e.server}`;
+          case "hit": return `hit${e.hit.player},${e.rally},${e.combo},${f6(e.hit.power)},${f6(e.hit.speed)},${e.hit.legal}`;
+          case "bounce": return `bounce${e.side},${f6(e.speed)}`;
+          case "milestone": return `mile${e.rally}`;
+          case "point": return `point${e.winner},${e.rally},${e.reason}`;
+          case "setEnd": return `set${e.winner}`;
+          case "matchEnd": return `match${e.winner}`;
+          case "matchPoint": return `mp${e.player}`;
+          default: return e.type;
+        }
+      });
+      const st = g.stats;
+      return { rows, events: ev, final: { phase: g.phase, points: g.score.points, sets: g.score.sets, winner: g.winner, hits: st.players.map((x) => x.hits), longest: st.longestRally, rallies: st.rallies } };
+    };
+    for (let i = 0; i < 6; i++) {
+      const a = lv[i % 4], b = lv[(i + 1) % 4];
+      const rules = i % 2 === 0 ? { target: 5, winBy: 2, bestOf: 1 } : { target: 7, winBy: 2, bestOf: 3 };
+      matches.push({ kind: "bots", seed: 40 + i, a, b, rules, ...runGame({ mode: "local", rules, bots: [a, b], rnd: seededP(40 + i) }, null, 600) });
+    }
+    for (let i = 0; i < 4; i++) {
+      const rules = { target: 5, winBy: 2, bestOf: 1 };
+      const level = lv[i];
+      const script = (g, f) => {
+        if (g.phase === "serve" && g.view().serveWait === 0) g.serve(0);
+        const b = g.world.ball;
+        g.setTarget(0, b.x + Math.sin(f / 40) * 0.1);
+        g.setDepth(0, 0.15 + 0.35 * Math.max(0, Math.sin(f / 25)));
+        if (f === 900 || f === 1500) g.pause();
+        if (f === 960 || f === 1560) g.resume();
+      };
+      matches.push({ kind: "human", seed: 70 + i, level, rules, ...runGame({ mode: "ai", level, rules, rnd: seededP(70 + i) }, script, 600) });
+    }
+    {
+      const rules = { target: 11, winBy: 2, bestOf: 3 };
+      const script = (g) => {
+        const b = g.world.ball;
+        g.setTarget(0, b.x);
+        g.setDepth(0, 0.2);
+        if (g.phase === "serve" && g.view().serveWait === 0) g.serve(0);
+      };
+      matches.push({ kind: "practice", seed: 90, rules, ...runGame({ mode: "practice", rules, practiceSpeed: "slow", rnd: seededP(90) }, script, 60) });
+    }
+    write("pingpong_scoring.json", { scoring });
+    write("pingpong_rules.json", { rallies });
+    write("pingpong_physics.json", { physics });
+    write("pingpong_matches.json", { matches });
   }
 }

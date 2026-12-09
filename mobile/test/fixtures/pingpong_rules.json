@@ -1,0 +1,5104 @@
+{
+  "rallies": [
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "f|done|0|false|-",
+        "f|done|0|false|-",
+        "h1|done|0|false|-",
+        "f|done|0|false|-",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "c0=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "c0=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "f|done|0|false|-",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "c0=false|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "b1|done|0|true|0doubleBounce",
+        "b1|done|0|true|-",
+        "f|done|0|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b0|done|0|false|1serve",
+        "h0|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "b0|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "h1|done|0|false|-",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "h1|done|0|false|-",
+        "b1|done|0|false|-",
+        "h0|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "f|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "h0|done|0|false|-",
+        "h1|done|0|false|-",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "f|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "b1|done|1|false|-",
+        "h1|done|1|false|-",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "h0|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "c1=false|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "f|done|0|false|-",
+        "h1|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "f|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "h1|done|1|false|-",
+        "f|done|1|false|-",
+        "h1|done|1|false|-",
+        "f|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "c1=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h0|done|1|false|-",
+        "b1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "h1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "f|done|0|false|-",
+        "h1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c1=false|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "h0|done|0|false|-",
+        "b0|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "b0|done|0|false|-",
+        "c1=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "f|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h0|serve|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "h1|serve|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "c0=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "h0|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b1|done|1|false|-",
+        "h0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "f|done|0|false|1serve"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c1=false|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "h0|done|1|false|-",
+        "f|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "h0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b1|done|1|false|-",
+        "h0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "h0|done|1|false|-",
+        "h1|done|1|false|-",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "b0|done|0|true|0missed",
+        "f|done|0|true|-",
+        "h1|done|0|true|-",
+        "h0|done|0|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "f|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "f|done|0|true|0missed",
+        "b0|done|0|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b0|rally|1|true|-",
+        "h1|rally|1|false|-",
+        "h1|rally|1|false|-",
+        "f|done|1|false|0out"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "f|done|0|false|-",
+        "h0|done|0|false|-",
+        "b1|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "f|done|0|false|-",
+        "h0|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "h0|done|0|false|-",
+        "h1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "b0|rally|1|true|-",
+        "c0=true|rally|1|true|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "c1=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b1|done|1|false|-",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "h1|rally|1|false|-",
+        "b0|rally|1|true|-",
+        "c0=true|rally|1|true|-",
+        "b0|done|1|true|1doubleBounce",
+        "f|done|1|true|-",
+        "b1|done|1|true|-",
+        "b0|done|1|true|-",
+        "h1|done|1|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "h1|rally|1|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "h0|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "c0=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "h0|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "b1|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "f|done|1|false|-",
+        "h1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "h0|done|1|false|-",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-",
+        "f|done|1|false|-",
+        "h0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "h0|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "f|done|1|false|0serve"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "f|done|0|true|0missed",
+        "h1|done|0|true|-",
+        "f|done|0|true|-",
+        "h1|done|0|true|-",
+        "h1|done|0|true|-",
+        "f|done|0|true|-",
+        "f|done|0|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "h1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "f|done|0|false|-",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "f|done|0|false|-",
+        "b0|done|0|false|-",
+        "f|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "c1=false|done|1|false|-",
+        "h0|done|1|false|-",
+        "b1|done|1|false|-",
+        "f|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "f|done|0|false|-",
+        "c0=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "h1|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "b0|done|0|true|0missed",
+        "f|done|0|true|-",
+        "h1|done|0|true|-",
+        "c1=false|done|0|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "f|done|0|false|1serve"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "c1=false|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b0|done|0|false|1serve",
+        "h0|done|0|false|-",
+        "b0|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "h1|done|0|false|-",
+        "b0|done|0|false|-",
+        "f|done|0|false|-",
+        "c0=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "b0|rally|1|true|-",
+        "c1=false|rally|1|true|-",
+        "b0|done|1|true|1doubleBounce",
+        "b0|done|1|true|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b0|done|0|false|1serve",
+        "c0=false|done|0|false|-",
+        "h0|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "h0|done|0|false|-",
+        "c1=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b1|done|1|false|-",
+        "h1|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "f|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "f|done|1|false|-",
+        "b1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "h1|done|1|false|-",
+        "b0|done|1|false|-",
+        "h1|done|1|false|-",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "b0|rally|1|true|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "f|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "h0|done|1|false|-",
+        "h1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "h1|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "c1=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h0|done|1|false|-",
+        "h1|done|1|false|-",
+        "h0|done|1|false|-",
+        "h1|done|1|false|-",
+        "b1|done|1|false|-",
+        "h0|done|1|false|-",
+        "h0|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "h0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "c0=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "c0=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "f|done|0|false|-",
+        "h1|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b0|done|0|false|1serve",
+        "c1=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "f|done|1|false|0serve"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "c1=false|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "h0|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "f|done|0|false|-",
+        "h1|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "h1|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "b0|done|1|false|0serve"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "b0|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-",
+        "h1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b1|done|1|false|0serve",
+        "c1=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "b0|serve|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "h0|done|1|false|-",
+        "b0|done|1|false|-",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "c1=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "h1|done|0|false|-",
+        "h0|done|0|false|-",
+        "f|done|0|false|-",
+        "f|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "c1=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "h1|done|1|false|-",
+        "b1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b0|rally|1|true|-",
+        "b0|done|1|true|1doubleBounce",
+        "h1|done|1|true|-",
+        "b1|done|1|true|-",
+        "c1=false|done|1|true|-",
+        "b1|done|1|true|-",
+        "c1=false|done|1|true|-",
+        "f|done|1|true|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "c0=false|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b0|done|0|false|1serve",
+        "f|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b1|done|1|false|0serve",
+        "f|done|1|false|-",
+        "h1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "f|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "b0|done|1|false|0serve"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "b0|done|0|false|1serve",
+        "c0=false|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "h1|done|0|false|-",
+        "h1|done|0|false|-",
+        "f|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "h0|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "h1|done|1|false|-",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "c0=false|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "c0=false|serve|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "c1=false|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "c1=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "f|done|0|false|-",
+        "h1|done|0|false|-",
+        "f|done|0|false|-",
+        "h0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-",
+        "h0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "h0|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "c0=false|done|1|false|-",
+        "b1|done|1|false|-",
+        "f|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b1|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "b0|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "h0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "h1|rally|1|false|-",
+        "h0|rally|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "b0|done|1|false|0serve"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "f|done|0|false|-",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "f|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b0|rally|1|true|-",
+        "c0=true|rally|1|true|-",
+        "f|done|1|true|1missed",
+        "h0|done|1|true|-",
+        "f|done|1|true|-",
+        "f|done|1|true|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "h0|done|0|false|-",
+        "h1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b0|done|0|false|1serve",
+        "c1=false|done|0|false|-",
+        "h1|done|0|false|-",
+        "h1|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "h0|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "f|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "c0=false|done|0|false|-",
+        "f|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-",
+        "h1|done|1|false|-",
+        "h0|done|1|false|-",
+        "b0|done|1|false|-",
+        "h1|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "f|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-",
+        "c1=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b0|done|0|false|1serve",
+        "c0=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "c0=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h0|done|1|false|-",
+        "h0|done|1|false|-",
+        "b0|done|1|false|-",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "h0|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b1|done|1|false|0serve",
+        "h0|done|1|false|-",
+        "b0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "h1|done|0|false|-",
+        "f|done|0|false|-",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "h0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-",
+        "h1|done|1|false|-",
+        "h1|done|1|false|-",
+        "h0|done|1|false|-",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-",
+        "c1=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "c1=true|rally|0|true|-",
+        "h1|rally|1|false|-",
+        "b0|rally|1|true|-",
+        "c0=true|rally|1|true|-",
+        "c0=true|rally|1|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "h0|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "c0=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "b1|done|1|false|0serve",
+        "c1=false|done|1|false|-",
+        "h0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b0|rally|1|true|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b1|done|1|false|-",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "h0|done|1|false|-",
+        "b1|done|1|false|-",
+        "c1=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "f|done|1|false|0serve"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "f|done|0|false|-",
+        "h1|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "c1=false|done|1|false|-",
+        "h1|done|1|false|-",
+        "b0|done|1|false|-",
+        "h1|done|1|false|-",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "b0|done|0|true|0missed",
+        "f|done|0|true|-",
+        "c1=false|done|0|true|-",
+        "f|done|0|true|-",
+        "f|done|0|true|-",
+        "b1|done|0|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "h0|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "h1|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "c0=false|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "h0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "h1|done|0|false|-",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "h1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-",
+        "b1|done|0|true|0doubleBounce",
+        "c1=false|done|0|true|-",
+        "c1=false|done|0|true|-",
+        "b1|done|0|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b0|rally|1|true|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "b1|rally|0|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "b0|done|0|false|-",
+        "f|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "h0|done|1|false|-",
+        "h1|done|1|false|-",
+        "h0|done|1|false|-",
+        "h1|done|1|false|-",
+        "f|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "h1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "b0|rally|1|true|-",
+        "b1|done|1|true|1missed"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "h1|done|0|false|-",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "h0|done|0|false|-",
+        "c1=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "b1|rally|0|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b0|rally|1|true|-",
+        "h1|rally|1|false|-",
+        "b1|done|1|false|0ownHalf",
+        "c1=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "c1=false|done|0|false|-",
+        "h1|done|0|false|-",
+        "h0|done|0|false|-",
+        "b1|done|0|false|-",
+        "h1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b1|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b1|done|1|false|-",
+        "h1|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "b1|rally|0|true|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "c1=false|done|1|false|-",
+        "b1|done|1|false|-",
+        "h0|done|1|false|-",
+        "b0|done|1|false|-",
+        "c1=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "f|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "f|done|0|false|-",
+        "h1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "h1|done|1|false|-",
+        "h0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "f|done|0|false|-",
+        "f|done|0|false|-",
+        "h1|done|0|false|-",
+        "f|done|0|false|-",
+        "h0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "h1|done|0|false|-",
+        "b1|done|0|false|-",
+        "h1|done|0|false|-",
+        "b0|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h0|done|1|false|-",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-",
+        "b0|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "f|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "h1|done|1|false|-",
+        "b0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "h0|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "c0=false|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c1=false|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "b0|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "f|done|1|false|-",
+        "h0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "b0|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "f|done|1|false|-",
+        "b0|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b0|done|1|false|-",
+        "c1=false|done|1|false|-",
+        "h0|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "h0|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b0|done|1|false|0serve",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-",
+        "c1=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "f|done|0|false|-",
+        "b0|done|0|false|-",
+        "f|done|0|false|-",
+        "c1=false|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "h0|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "f|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "c0=false|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "b0|done|0|false|1serve",
+        "h1|done|0|false|-",
+        "h1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "c0=false|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "c1=false|done|0|false|-",
+        "h0|done|0|false|-",
+        "h0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|serve|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "f|done|0|false|1serve"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "h1|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "b1|done|1|false|0serve",
+        "b0|done|1|false|-",
+        "b1|done|1|false|-",
+        "b1|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "c0=false|done|0|false|-",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-",
+        "f|done|0|false|-",
+        "b0|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "h0|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b1|done|0|false|1serve",
+        "b0|done|0|false|-",
+        "h0|done|0|false|-",
+        "b1|done|0|false|-",
+        "c0=false|done|0|false|-",
+        "f|done|0|false|-",
+        "f|done|0|false|-",
+        "c1=false|done|0|false|-",
+        "b0|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "c0=false|serve|1|false|-",
+        "h0|serve|1|false|-",
+        "f|done|1|false|0serve",
+        "b1|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "b0|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "c1=false|done|0|false|-",
+        "f|done|0|false|-",
+        "f|done|0|false|-",
+        "b1|done|0|false|-",
+        "b1|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b1|done|1|false|0serve",
+        "f|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "b1|done|1|false|-",
+        "c0=false|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h0|serve|0|false|-",
+        "h0|serve|0|false|-",
+        "c1=false|serve|0|false|-",
+        "h1|serve|0|false|-",
+        "f|done|0|false|1serve",
+        "f|done|0|false|-",
+        "h0|done|0|false|-",
+        "f|done|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "b0|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|serve|0|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "h1|serve|1|false|-",
+        "b1|serve|1|false|-",
+        "b1|done|1|false|0serve",
+        "b1|done|1|false|-",
+        "b0|done|1|false|-",
+        "f|done|1|false|-",
+        "b1|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "c0=false|done|1|false|-",
+        "h1|done|1|false|-",
+        "f|done|1|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c0=false|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 1,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "h0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-"
+      ]
+    },
+    {
+      "server": 0,
+      "rows": [
+        "b0|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "f|toss|null|false|-",
+        "b0|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "h1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "b1|toss|null|false|-",
+        "c1=false|toss|null|false|-",
+        "f|toss|null|false|-",
+        "c0=false|toss|null|false|-"
+      ]
+    }
+  ]
+}
