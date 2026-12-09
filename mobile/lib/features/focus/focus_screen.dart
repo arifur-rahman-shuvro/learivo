@@ -206,16 +206,31 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     return '${l.year}-${two(l.month)}-${two(l.day)} ${two(l.hour)}:${two(l.minute)}';
   }
 
-  List<({String day, int seconds})> _lastDays(int now) => focusLastDays(
-        [for (final s in _sessions) (day: s.localDay, status: s.status, seconds: s.focusSeconds)],
-        f.localDayOf(now),
-      );
+  String _range = 'day';
 
-  /// Seven bars, one per day, today on the right. Read aloud as one sentence.
-  Widget _week(List<({String day, int seconds})> days) {
+  List<({String day, int seconds})> _buckets(int now) {
+    final rows = [for (final s in _sessions) (day: s.localDay, status: s.status, seconds: s.focusSeconds)];
+    final today = f.localDayOf(now);
+    return switch (_range) {
+      'week' => focusLastWeeks(rows, today),
+      'month' => focusLastMonths(rows, today),
+      _ => focusLastDays(rows, today, days: 14),
+    };
+  }
+
+  String _bucketLabel(String day) => switch (_range) {
+        'week' => '${int.parse(day.split('-')[2])}',
+        'month' => monthShort(day),
+        _ => weekdayLetter(day),
+      };
+
+  String get _rangeName => switch (_range) { 'week' => 'Last 12 weeks', 'month' => 'Last 12 months', _ => 'Last 14 days' };
+
+  /// One bar per day, week or month, the latest on the right. Read aloud as one sentence.
+  Widget _chart(List<({String day, int seconds})> days) {
     final top = days.fold<int>(0, (m, d) => d.seconds > m ? d.seconds : m);
     final color = Theme.of(context).colorScheme.primary;
-    final label = 'Last 7 days: ${[for (final d in days) '${weekdayLetter(d.day)} ${f.duration(d.seconds)}'].join(', ')}';
+    final label = '$_rangeName: ${[for (final d in days) '${_bucketLabel(d.day)} ${f.duration(d.seconds)}'].join(', ')}';
     return Semantics(
       key: const Key('focus-week'),
       label: label,
@@ -242,7 +257,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(weekdayLetter(d.day), style: Theme.of(context).textTheme.labelSmall),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(_bucketLabel(d.day), style: Theme.of(context).textTheme.labelSmall)),
               ]),
             ),
         ]),
@@ -269,12 +284,22 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
               for (final c in week)
                 Padding(
                   padding: const EdgeInsets.all(1.5),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Color.lerp(scheme.surfaceContainerHighest, scheme.primary, c.level / 4),
-                        borderRadius: BorderRadius.circular(3),
+                  child: GestureDetector(
+                    key: Key('heat-${c.day}'),
+                    onTap: () {
+                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        duration: const Duration(seconds: 2),
+                        content: Text('${c.day}: ${c.seconds == 0 ? 'no study' : f.duration(c.seconds)}'),
+                      ));
+                    },
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Color.lerp(scheme.surfaceContainerHighest, scheme.primary, c.level / 4),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
                       ),
                     ),
                   ),
@@ -306,7 +331,19 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
               const SizedBox(height: 4),
               Text('Today ${f.duration(totals.today)}, this week ${f.duration(totals.week)}, all time ${f.duration(totals.total)} in ${totals.sessions} session${totals.sessions == 1 ? '' : 's'}.'),
               const SizedBox(height: 12),
-              _week(_lastDays(now)),
+              SegmentedButton<String>(
+                key: const Key('focus-range'),
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: 'day', label: Text('Daily')),
+                  ButtonSegment(value: 'week', label: Text('Weekly')),
+                  ButtonSegment(value: 'month', label: Text('Monthly')),
+                ],
+                selected: {_range},
+                onSelectionChanged: (v) => setState(() => _range = v.first),
+              ),
+              const SizedBox(height: 12),
+              _chart(_buckets(now)),
               const SizedBox(height: 16),
               Text('Your last 12 weeks', style: text.titleSmall),
               const SizedBox(height: 4),

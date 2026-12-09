@@ -149,7 +149,16 @@ void main() {
     await tester.pump();
     expect(find.text('Nothing yet. Sessions of a minute or more are saved here.'), findsOneWidget);
     expect(find.byKey(const Key('focus-week')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^Last 7 days: ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Last 14 days: ')), findsOneWidget);
+    await tester.tap(find.text('Weekly'));
+    await tester.pump();
+    expect(find.bySemanticsLabel(RegExp('^Last 12 weeks: ')), findsOneWidget);
+    await tester.tap(find.text('Monthly'));
+    await tester.pump();
+    expect(find.bySemanticsLabel(RegExp('^Last 12 months: ')), findsOneWidget);
+    await tester.tap(find.byKey(Key('heat-${DateTime.now().toLocal().year.toString().padLeft(4, '0')}-${DateTime.now().toLocal().month.toString().padLeft(2, '0')}-${DateTime.now().toLocal().day.toString().padLeft(2, '0')}')));
+    await tester.pump();
+    expect(find.textContaining('no study'), findsOneWidget);
     expect(find.bySemanticsLabel('Study days in the last 12 weeks: 0 days with study'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('focus-start')));

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/domain/focus_days.dart';
 
 void main() {
+  moreTests();
   ({String day, String status, int seconds}) s(String d, int sec, [String st = 'completed']) => (day: d, status: st, seconds: sec);
 
   test('seven days, oldest first, empty days are zero, cancelled never counts', () {
@@ -24,5 +25,25 @@ void main() {
     expect(weekdayLetter('2026-12-07'), 'M'); // Monday
     expect(weekdayLetter('2026-12-13'), 'S'); // Sunday
     expect(weekdayLetter('2026-12-11'), 'F');
+  });
+}
+
+void moreTests() {
+  ({String day, String status, int seconds}) s(String d, int sec, [String st = 'completed']) => (day: d, status: st, seconds: sec);
+
+  test('weeks start on Monday, sum their days, skip cancelled, 12 by default', () {
+    // 2026-12-09 is a Wednesday; its week starts Monday 2026-12-07.
+    final r = focusLastWeeks([s('2026-12-07', 100), s('2026-12-13', 50), s('2026-12-06', 30), s('2026-12-08', 999, 'cancelled')], '2026-12-09');
+    expect(r, hasLength(12));
+    expect(r.last, (day: '2026-12-07', seconds: 150)); // Mon and Sun of the same week
+    expect(r[10], (day: '2026-11-30', seconds: 30)); // Sunday 12-06 belongs to the week before
+    expect(r.first.day, '2026-09-21');
+  });
+
+  test('months cross a year boundary and use the first of the month as the label day', () {
+    final r = focusLastMonths([s('2026-01-15', 60), s('2025-12-31', 40), s('2025-02-01', 7)], '2026-01-20', months: 3);
+    expect(r.map((e) => e.day), ['2025-11-01', '2025-12-01', '2026-01-01']);
+    expect(r.map((e) => e.seconds), [0, 40, 60]);
+    expect(monthShort('2025-12-01'), 'Dec');
   });
 }
