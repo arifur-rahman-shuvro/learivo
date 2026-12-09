@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +31,9 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
   List<String> _problems = [];
   bool _loading = true;
   bool _saving = false;
+  Timer? _checkTimer;
+  bool _exact = false;
+  ({String stem, String why})? _similar;
 
   bool get _isOptions => optionTypes.contains(_qtype);
   bool get _single => _qtype == 'sba' || _qtype == 'single_choice';
@@ -40,8 +44,36 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
     _load();
   }
 
+  /// A reworded copy (or an exact copy) of an existing question, looked for a moment after typing stops.
+  void _scheduleCheck() {
+    _checkTimer?.cancel();
+    if (_stem.text.trim().length < 15) {
+      if (_exact || _similar != null) {
+        setState(() {
+          _exact = false;
+          _similar = null;
+        });
+      }
+      return;
+    }
+    _checkTimer = Timer(const Duration(milliseconds: 700), () async {
+      final r = await ref.read(duplicatesRepositoryProvider).checkDraft(
+            stem: _stem.text,
+            qtype: _qtype,
+            answer: _raw()['answer'] as Map<String, dynamic>,
+            excludeId: widget.questionId,
+          );
+      if (!mounted) return;
+      setState(() {
+        _exact = r.exact;
+        _similar = r.similarStem == null ? null : (stem: r.similarStem!, why: r.why!);
+      });
+    });
+  }
+
   @override
   void dispose() {
+    _checkTimer?.cancel();
     _stem.dispose();
     _explanation.dispose();
     for (final r in _rows) {
@@ -167,12 +199,16 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
                   spacing: 8,
                   children: [
                     for (final e in questionTypeLabels.entries)
-                      ChoiceChip(label: Text(e.value), selected: _qtype == e.key, onSelected: (_) => _setType(e.key)),
+                      ChoiceChip(label: Text(e.value), selected: _qtype == e.key, onSelected: (_) {
+                          _setType(e.key);
+                          _scheduleCheck();
+                        }),
                   ],
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _stem,
+                  onChanged: (_) => _scheduleCheck(),
                   minLines: 3,
                   maxLines: 8,
                   decoration: InputDecoration(
@@ -180,6 +216,19 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
                     border: const OutlineInputBorder(),
                   ),
                 ),
+                if (_exact)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text('You already have a question with this wording.', key: const Key('editor-exact'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  )
+                else if (_similar != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      'This looks like a question you already have: \u201c${_similar!.stem.length > 120 ? _similar!.stem.substring(0, 120) : _similar!.stem}\u201d. ${_similar!.why}',
+                      key: const Key('editor-similar'),
+                    ),
+                  ),
                 const SizedBox(height: 16),
                 if (_isOptions) ..._optionRows() else ..._blankRows(),
                 const SizedBox(height: 16),

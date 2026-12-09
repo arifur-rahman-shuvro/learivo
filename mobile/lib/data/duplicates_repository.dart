@@ -2,6 +2,7 @@ import 'dart:convert';
 
 
 import '../domain/duplicates.dart';
+import '../domain/md5.dart';
 import '../domain/similarity.dart';
 import 'db/app_database.dart';
 import 'questions_repository.dart';
@@ -71,5 +72,26 @@ class DuplicatesRepository {
     final all = {...await dismissed(), pairKeyValue}.toList();
     final keep = all.length > 2000 ? all.sublist(all.length - 2000) : all;
     await db.into(db.kvEntries).insertOnConflictUpdate(KvEntriesCompanion.insert(key: _dismissedKey, value: jsonEncode(keep)));
+  }
+
+  /// For the question editor: is this wording already in the bank (archived included, the question
+  /// being edited excluded), and if not, which existing question does it closely resemble?
+  Future<({bool exact, String? similarStem, String? why})> checkDraft({
+    required String stem,
+    required String qtype,
+    required Map<String, dynamic> answer,
+    String? excludeId,
+  }) async {
+    final all = (await db.select(db.questions).get()).where((q) => q.id != excludeId).toList();
+    final mine = contentHash(stem, qtype);
+    if (all.any((q) => contentHash(q.stem, q.qtype) == mine)) return (exact: true, similarStem: null, why: null);
+    final items = [
+      for (final q in all.where((q) => q.status == 'active'))
+        SimilarityItem(id: q.id, stem: q.stem, qtype: q.qtype, options: optionTexts(jsonDecode(q.answerSpec) as Map<String, dynamic>)),
+    ];
+    if (items.isEmpty) return (exact: false, similarStem: null, why: null);
+    final hits = SimilarityIndex(items).matches(SimilarityItem(id: 'draft', stem: stem, qtype: qtype, options: optionTexts(answer)));
+    if (hits.isEmpty) return (exact: false, similarStem: null, why: null);
+    return (exact: false, similarStem: hits.first.item.stem, why: hits.first.match.why);
   }
 }
