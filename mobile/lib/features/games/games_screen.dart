@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'brain_games.dart';
 import 'penalty_screen.dart';
+import 'pingpong_screen.dart';
 import 'racing_screen.dart';
 import 'tictactoe_screen.dart';
 
@@ -74,6 +75,15 @@ class GamesScreen extends StatelessWidget {
             title: const Text('Penalty shootout'),
             subtitle: const Text('Aim, shoot and beat the keeper in five kicks.'),
             onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const PenaltyScreen())),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            key: const Key('game-pingpong'),
+            leading: const Icon(Icons.sports_tennis),
+            title: const Text('Table tennis'),
+            subtitle: const Text('Rally against the computer, a friend, or a ball machine.'),
+            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const PingPongScreen())),
           ),
         ),
         Card(
