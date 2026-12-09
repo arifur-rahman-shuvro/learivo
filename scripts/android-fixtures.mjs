@@ -47,6 +47,7 @@ import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
 import { compare as compareSimilar, toComparable, findSimilarPairs } from "../src/modules/question-bank/domain/similarity.ts";
+import { bestMoves, winnerOf, turnOf, botMove, isFull, place } from "../src/modules/games/tictactoe/rules.ts";
 import { findDuplicates, pairToGroup, pairKey } from "../src/modules/question-bank/domain/duplicates.ts";
 import {
   analyzeImport,
@@ -545,6 +546,41 @@ write(
     pairToGroup: groupOut(pairToGroup(items[0], items[2])),
     pairKeys: [pairKey("x", "y"), pairKey("y", "x")],
   });
+}
+
+// Tic-tac-toe: every 5th reachable position with the web rules' answers.
+{
+  const enc = (b) => b.map((c) => c ?? "-").join("");
+  const seen = new Map();
+  const walk = (b) => {
+    const k = enc(b);
+    if (seen.has(k)) return;
+    seen.set(k, b);
+    if (winnerOf(b) || isFull(b)) return;
+    const t = turnOf(b);
+    for (let i = 0; i < 9; i++) if (b[i] === null) walk(place(b, i, t));
+  };
+  walk(Array(9).fill(null));
+  const keys = [...seen.keys()].sort();
+  const boards = keys.filter((_, i) => i % 5 === 0).map((k) => {
+    const b = seen.get(k);
+    const over = !!winnerOf(b) || isFull(b);
+    const w = winnerOf(b);
+    const t = turnOf(b);
+    const rnd0 = () => 0;
+    return {
+      board: k,
+      winner: w ? w.mark : null,
+      line: w ? [...w.line] : null,
+      full: isFull(b),
+      turn: t,
+      best: over ? null : bestMoves(b, t),
+      medium: over ? null : botMove(b, t, "medium", rnd0),
+      easy: over ? null : botMove(b, t, "easy", rnd0),
+      hard: over ? null : botMove(b, t, "hard", rnd0),
+    };
+  });
+  write("tictactoe.json", { total: seen.size, boards });
 }
 
 const exportInputs = [

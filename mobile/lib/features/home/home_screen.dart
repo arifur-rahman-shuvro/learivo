@@ -13,6 +13,7 @@ import '../account/account_screen.dart';
 import '../notes/notes_screen.dart';
 import '../progress/achievements_screen.dart';
 import '../focus/focus_screen.dart';
+import '../games/games_screen.dart';
 import 'exam_card.dart';
 import '../practice/player_screen.dart';
 import '../review/review_session_screen.dart';
@@ -274,6 +275,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     title: const Text('Notes'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _push(const NotesScreen()),
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    key: const Key('open-games'),
+                    leading: const Icon(Icons.sports_esports_outlined),
+                    title: const Text('Break Room'),
+                    subtitle: const Text('Games to rest your head'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _push(const GamesScreen()),
                   ),
                 ),
               ]),
