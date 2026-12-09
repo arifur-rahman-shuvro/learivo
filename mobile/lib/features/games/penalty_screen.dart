@@ -102,7 +102,7 @@ class _PenaltyScreenState extends State<PenaltyScreen> {
                       top: h * y / 100 - size / 2,
                       width: size,
                       height: size,
-                      child: child,
+                      child: ExcludeSemantics(child: child),
                     );
                 return ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -144,12 +144,8 @@ class _PenaltyScreenState extends State<PenaltyScreen> {
                     ),
                     // Penalty spot.
                     Positioned(left: w * 0.5 - 4, top: h * 0.88 - 4, width: 8, height: 8, child: const DecoratedBox(decoration: BoxDecoration(color: Colors.white70, shape: BoxShape.circle))),
-                    ExcludeSemantics(
-                      child: at(keeper.$1, keeper.$2, 36, const DecoratedBox(decoration: BoxDecoration(color: Colors.orange, shape: BoxShape.circle), child: Icon(Icons.sports_handball, size: 22, color: Colors.white))),
-                    ),
-                    ExcludeSemantics(
-                      child: at(target.$1, target.$2, 22, const DecoratedBox(decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.fromBorderSide(BorderSide(width: 2)))), ms: 350),
-                    ),
+                    at(keeper.$1, keeper.$2, 36, const DecoratedBox(decoration: BoxDecoration(color: Colors.orange, shape: BoxShape.circle), child: Icon(Icons.sports_handball, size: 22, color: Colors.white))),
+                    at(target.$1, target.$2, 22, const DecoratedBox(decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.fromBorderSide(BorderSide(width: 2)))), ms: 350),
                   ]),
                 );
               }),
