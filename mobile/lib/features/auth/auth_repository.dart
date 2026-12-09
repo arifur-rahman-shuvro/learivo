@@ -25,6 +25,9 @@ abstract class AuthRepository {
   /// Permanently deletes the account and everything stored under it on the server. Asks for the
   /// password again, so someone holding an unlocked phone cannot do it by accident.
   Future<AuthResult> deleteAccount(String password);
+
+  /// Checks the current password again, then sets the new one (same steps as the web app).
+  Future<AuthResult> changePassword(String current, String next);
 }
 
 class SupabaseAuthRepository implements AuthRepository {
@@ -113,6 +116,32 @@ class SupabaseAuthRepository implements AuthRepository {
       await _auth.signOut(scope: sb.SignOutScope.local);
     } catch (_) {}
     return const AuthResult.ok();
+  }
+
+  @override
+  Future<AuthResult> changePassword(String current, String next) async {
+    final email = _auth.currentUser?.email;
+    if (email == null) return const AuthResult.fail('Your session has ended. Sign in again.');
+    const offline = AuthResult.fail('Could not reach the server. Check your connection and try again.');
+    try {
+      await _auth.signInWithPassword(email: email, password: current);
+    } on sb.AuthException catch (e) {
+      return AuthResult.fail(e.message.toLowerCase().contains('invalid login') ? 'Your current password is incorrect.' : e.message);
+    } catch (_) {
+      return offline;
+    }
+    try {
+      await _auth.updateUser(sb.UserAttributes(password: next));
+      return const AuthResult.ok(message: 'Password changed.');
+    } on sb.AuthException catch (e) {
+      final m = e.message.toLowerCase();
+      if (m.contains('different') || m.contains('same')) {
+        return const AuthResult.fail('Choose a password you have not used on this account.');
+      }
+      return AuthResult.fail(e.message);
+    } catch (_) {
+      return offline;
+    }
   }
 }
 

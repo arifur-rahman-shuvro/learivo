@@ -10,6 +10,7 @@ class FakeAuth implements AuthRepository {
 
   String? email = 'student@example.com';
   String deletePassword = 'right-password';
+  String currentPassword = 'right-password';
   @override
   String? get currentUserId => user;
   @override
@@ -54,5 +55,13 @@ class FakeAuth implements AuthRepository {
     user = null;
     _c.add(null);
     return const AuthResult.ok();
+  }
+
+  @override
+  Future<AuthResult> changePassword(String current, String next) async {
+    calls.add('change:$next');
+    if (current != currentPassword) return const AuthResult.fail('Your current password is incorrect.');
+    currentPassword = next;
+    return const AuthResult.ok(message: 'Password changed.');
   }
 }

@@ -105,4 +105,39 @@ void main() {
     expect(wipe.wiped, ['u1']);
     expect(alerts.cancelled, isNotEmpty);
   });
+
+  Future<void> fillPassword(WidgetTester tester, {String current = 'right-password', String next = 'new-password-1', String again = 'new-password-1'}) async {
+    await open(tester);
+    await tester.tap(find.byKey(const Key('change-password')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('cp-current')), current);
+    await tester.enterText(find.byKey(const Key('cp-new')), next);
+    await tester.enterText(find.byKey(const Key('cp-again')), again);
+    await tester.tap(find.byKey(const Key('cp-save')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('change password: too short and mismatch are caught before any request', (tester) async {
+    await fillPassword(tester, next: 'short', again: 'short');
+    expect(find.text('Use at least 8 characters.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('cp-new')), 'long-enough-1');
+    await tester.enterText(find.byKey(const Key('cp-again')), 'long-enough-2');
+    await tester.tap(find.byKey(const Key('cp-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('The two new passwords do not match.'), findsOneWidget);
+    expect(auth.calls.where((c) => c.startsWith('change')), isEmpty);
+  });
+
+  testWidgets('change password: a wrong current password shows the error and keeps the dialog', (tester) async {
+    await fillPassword(tester, current: 'nope');
+    expect(find.text('Your current password is incorrect.'), findsOneWidget);
+    expect(auth.currentPassword, 'right-password');
+  });
+
+  testWidgets('change password: success closes the dialog and sets the new password', (tester) async {
+    await fillPassword(tester);
+    expect(auth.currentPassword, 'new-password-1');
+    expect(find.byKey(const Key('cp-save')), findsNothing);
+    expect(find.text('Password changed.'), findsOneWidget);
+  });
 }

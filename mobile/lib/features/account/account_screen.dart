@@ -44,6 +44,13 @@ class AccountScreen extends ConsumerWidget {
           icon: const Icon(Icons.logout),
           label: const Text('Sign out'),
         ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          key: const Key('change-password'),
+          onPressed: () => showDialog<void>(context: context, builder: (_) => const ChangePasswordDialog()),
+          icon: const Icon(Icons.lock_reset),
+          label: const Text('Change password'),
+        ),
         const SizedBox(height: 32),
         Text('Delete account', style: text.titleMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
         const SizedBox(height: 4),
@@ -147,6 +154,91 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
           onPressed: _ready ? _delete : null,
           child: Text(_busy ? 'Deleting…' : 'Delete my account'),
         ),
+      ],
+    );
+  }
+}
+
+/// Asks for the current password and a new one (8 or more characters, typed twice).
+class ChangePasswordDialog extends ConsumerStatefulWidget {
+  const ChangePasswordDialog({super.key});
+  @override
+  ConsumerState<ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
+  final _current = TextEditingController(), _next = TextEditingController(), _again = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    _again.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_next.text.length < 8) {
+      setState(() => _error = 'Use at least 8 characters.');
+      return;
+    }
+    if (_next.text != _again.text) {
+      setState(() => _error = 'The two new passwords do not match.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final r = await ref.read(authRepositoryProvider).changePassword(_current.text, _next.text);
+    if (!mounted) return;
+    if (r.isOk) {
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password changed.')));
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _error = r.error;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Change password'),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+            key: const Key('cp-current'),
+            controller: _current,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: 'Current password'),
+          ),
+          TextField(
+            key: const Key('cp-new'),
+            controller: _next,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: 'New password (8 or more characters)'),
+          ),
+          TextField(
+            key: const Key('cp-again'),
+            controller: _again,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: 'New password again'),
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(_error!, key: const Key('cp-error'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(key: const Key('cp-save'), onPressed: _busy ? null : _save, child: const Text('Save')),
       ],
     );
   }
