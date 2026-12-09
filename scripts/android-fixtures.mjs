@@ -47,6 +47,7 @@ import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
 import { compare as compareSimilar, toComparable, findSimilarPairs } from "../src/modules/question-bank/domain/similarity.ts";
+import { ZONES as PEN_ZONES, resolveKick, botDive, botShot, matchState } from "../src/modules/games/penalty/rules.ts";
 import { bestMoves, winnerOf, turnOf, botMove, isFull, place } from "../src/modules/games/tictactoe/rules.ts";
 import { choiceItems, statementItems, gapItems, bossChoices } from "../src/modules/games/brain/items.ts";
 import { start as runStart, pick as runPick, advance as runAdvance, score as runScore, total as runTotal, bossItems } from "../src/modules/games/brain/run.ts";
@@ -691,6 +692,55 @@ write(
     smallBank: small,
     bossSmall: bossChoices(small, []),
   });
+}
+
+// Penalty shootout: kick outcomes for many dice values, the bot, and scripted matches.
+{
+  const seeded = (seed) => {
+    let x = seed >>> 0;
+    return () => {
+      x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+      return x / 4294967296;
+    };
+  };
+  const dice = [0, 0.03, 0.05, 0.1, 0.16, 0.2, 0.36, 0.5, 0.7, 0.96];
+  const kicks = [];
+  for (let a = 0; a < 6; a++)
+    for (let p = 1; p <= 3; p++)
+      for (let d = 0; d < 6; d++)
+        for (const r1 of dice)
+          for (const r2 of [0, 0.05, 0.12, 0.3, 0.5, 0.65, 0.9]) {
+            const seq = [r1, r2];
+            let i = 0;
+            kicks.push(`${a},${p},${d},${r1},${r2},${resolveKick(PEN_ZONES[a], p, PEN_ZONES[d], () => seq[i++ % 2])}`);
+          }
+  const rnd = seeded(3);
+  const bots = [];
+  for (let i = 0; i < 60; i++) {
+    const r = seeded(100 + i);
+    const dive = botDive(r);
+    const shot = botShot(r);
+    bots.push({ seed: 100 + i, dive: PEN_ZONES.findIndex((z) => z.col === dive.col && z.row === dive.row), aim: PEN_ZONES.findIndex((z) => z.col === shot.aim.col && z.row === shot.aim.row), power: shot.power });
+  }
+  // Scripted matches: kicks alternate you, bot; outcomes come from a seeded generator.
+  const matches = [];
+  for (let m = 0; m < 300; m++) {
+    const r = seeded(1000 + m);
+    const bias = (m % 5) / 4; // from all goals to mostly misses
+    const list = [];
+    const states = [];
+    for (let k = 0; k < 24; k++) {
+      const shooter = list.length % 2 === 0 ? "you" : "bot";
+      const outcome = r() < 0.2 + 0.6 * (1 - bias) ? "goal" : r() < 0.5 ? "saved" : "miss";
+      list.push({ shooter, aim: PEN_ZONES[0], power: 2, dive: PEN_ZONES[0], outcome });
+      const st = matchState(list);
+      states.push(`${st.you},${st.bot},${st.youTaken},${st.botTaken},${st.next},${st.over},${st.winner},${st.suddenDeath}`);
+      if (st.over) break;
+    }
+    matches.push({ outcomes: list.map((k) => k.outcome[0]).join(""), states });
+  }
+  void rnd;
+  write("penalty.json", { kicks, bots, matches });
 }
 
 const exportInputs = [
