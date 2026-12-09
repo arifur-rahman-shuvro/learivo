@@ -146,14 +146,14 @@ class _RacingScreenState extends ConsumerState<RacingScreen> with SingleTickerPr
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('Score ${_race.score}', key: const Key('rc-score')),
+                    Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text('Score ${_race.score}', key: const Key('rc-score')))),
                     Semantics(
                       label: '${_race.lives} lives left',
                       child: ExcludeSemantics(
                         child: Text([for (var i = 0; i < runLives; i++) i < _race.lives ? '♥' : '♡'].join(' '), key: const Key('rc-lives')),
                       ),
                     ),
-                    Text('Best ${max(_bestScore, _race.score)}', key: const Key('rc-best')),
+                    Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text('Best ${max(_bestScore, _race.score)}', key: const Key('rc-best')))),
                   ]),
                 ),
               ),
