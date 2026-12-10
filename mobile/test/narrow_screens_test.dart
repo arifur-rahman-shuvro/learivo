@@ -5,6 +5,10 @@ import 'package:learivo/app/app.dart';
 import 'package:learivo/data/attempts_repository.dart';
 import 'package:learivo/data/review_repository.dart';
 import 'package:learivo/data/db/app_database.dart';
+import 'package:learivo/features/games/brain_games.dart';
+import 'package:learivo/features/games/games_screen.dart';
+import 'package:learivo/features/games/penalty_screen.dart';
+import 'package:learivo/features/games/tictactoe_screen.dart';
 import 'package:learivo/features/notes/notes_screen.dart';
 import 'package:learivo/features/practice/exam_editor_screen.dart';
 import 'package:learivo/features/practice/player_screen.dart';
@@ -256,6 +260,43 @@ void main() {
     await tester.tap(find.byTooltip('Question list'));
     await settle(tester);
     noProblems(tester, 'Question list sheet');
+    await tester.pumpWidget(const SizedBox());
+  }, timeout: quick);
+
+  testWidgets('Games list, Tic-tac-toe and Penalty fit a small phone', (tester) async {
+    await smallPhone(tester);
+    for (final screen in <Widget>[const GamesScreen(), const TicTacToeScreen(), const PenaltyScreen()]) {
+      await tester.pumpWidget(scope(MaterialApp(home: screen)));
+      await settle(tester);
+      noProblems(tester, '${screen.runtimeType}');
+    }
+    await tester.pumpWidget(const SizedBox());
+  }, timeout: quick);
+
+  testWidgets('Brain Gym (not enough questions, then a streak round) fits a small phone', (tester) async {
+    await smallPhone(tester);
+    await tester.pumpWidget(scope(const MaterialApp(home: StreakRunScreen())));
+    await settle(tester);
+    noProblems(tester, 'Streak run, not enough questions');
+    for (var n = 1; n <= 4; n++) {
+      await tester.runAsync(() => QuestionsRepository(db).create(QuestionDraft(
+            qtype: 'single_choice',
+            stem: 'Question number $n about the heart and its chambers, valves and the long path blood takes round the body?',
+            explanation: 'Because $n.',
+            answerSpec: {
+              'options': [
+                {'text': 'A fairly long right answer for number $n', 'correct': true},
+                {'text': 'A fairly long wrong answer for number $n', 'correct': false},
+                {'text': 'Another long wrong answer for number $n', 'correct': false},
+              ],
+            },
+          )));
+    }
+    await tester.pumpWidget(scope(MaterialApp(key: UniqueKey(), home: const StreakRunScreen())));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('brain-start')));
+    await settle(tester);
+    noProblems(tester, 'Streak run playing');
     await tester.pumpWidget(const SizedBox());
   }, timeout: quick);
 }
