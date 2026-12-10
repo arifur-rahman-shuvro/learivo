@@ -8,6 +8,7 @@ import 'package:learivo/domain/widget_summary.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
 import 'package:learivo/features/home/home_screen.dart';
 import 'package:learivo/platform/home_widget.dart';
+import 'package:learivo/sync/sync_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_auth.dart';
