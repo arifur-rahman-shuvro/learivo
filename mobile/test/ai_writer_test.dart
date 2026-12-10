@@ -9,6 +9,7 @@ import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/providers.dart';
 import 'package:learivo/data/questions_repository.dart';
 import 'package:learivo/domain/ai/ai_client.dart';
+import 'package:learivo/domain/ai/ai_providers.dart' show AiRequest;
 import 'package:learivo/features/auth/auth_repository.dart';
 import 'package:learivo/features/transfer/ai_connection_screen.dart';
 import 'package:learivo/features/transfer/prompt_maker_screen.dart';

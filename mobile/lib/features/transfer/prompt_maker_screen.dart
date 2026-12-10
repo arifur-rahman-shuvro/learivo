@@ -82,7 +82,7 @@ class _PromptMakerScreenState extends ConsumerState<PromptMakerScreen> {
       _progress = 'Asking ${providerOf(cfg!.provider).label}...';
     });
     try {
-      final out = await generateMany(cfg!, _spec, ref.read(aiSendProvider),
+      final out = await generateMany(cfg, _spec, ref.read(aiSendProvider),
           opts: AskOptions(
             cancel: cancel,
             onWait: (sec, why) {
