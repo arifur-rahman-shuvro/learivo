@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'brain_games.dart';
+import 'cricket_screen.dart';
 import 'penalty_screen.dart';
 import 'pingpong_screen.dart';
 import 'racing_screen.dart';
@@ -84,6 +85,15 @@ class GamesScreen extends StatelessWidget {
             title: const Text('Table tennis'),
             subtitle: const Text('Rally against the computer, a friend, or a ball machine.'),
             onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const PingPongScreen())),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            key: const Key('game-cricket'),
+            leading: const Icon(Icons.sports_cricket),
+            title: const Text('Mini cricket'),
+            subtitle: const Text('One tap. Time it right and hit it big.'),
+            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const CricketScreen())),
           ),
         ),
         Card(
