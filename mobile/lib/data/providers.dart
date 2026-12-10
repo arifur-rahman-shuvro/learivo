@@ -13,6 +13,7 @@ import 'cards_repository.dart';
 import 'book_files.dart';
 import 'books_repository.dart';
 import 'brain_repository.dart';
+import 'ink_repository.dart';
 import 'duplicates_repository.dart';
 import 'exams_repository.dart';
 import 'focus_repository.dart';
@@ -49,6 +50,8 @@ final importExportRepositoryProvider = Provider<ImportExportRepository>((ref) =>
       ref.watch(questionsRepositoryProvider),
       ref.watch(structureRepositoryProvider),
     ));
+
+final inkRepositoryProvider = Provider<InkRepository>((ref) => InkRepository(ref.watch(databaseProvider)));
 
 final brainRepositoryProvider = Provider<BrainRepository>((ref) => BrainRepository(ref.watch(databaseProvider)));
 

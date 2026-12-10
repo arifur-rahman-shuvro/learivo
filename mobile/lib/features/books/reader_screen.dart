@@ -10,11 +10,13 @@ import '../../data/book_files.dart';
 import '../../data/books_repository.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
+import '../../domain/pdf_ink.dart';
 import '../../domain/pdf_marks.dart';
+import 'ink_layer.dart';
 import '../../domain/reading_clock.dart';
 import '../../domain/reading_theme.dart';
 
-/// Reads one book: scroll, zoom, select text, search. Remembers the page. Highlights and pen are not here yet.
+/// Reads one book: scroll, zoom, select text, search, highlights, bookmarks and pen writing. Remembers the page.
 class ReaderScreen extends ConsumerStatefulWidget {
   const ReaderScreen({super.key, required this.bookId});
   final String bookId;
@@ -38,11 +40,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   final Map<String, List<PageRect>> _rects = {};
   PdfTextSelection? _selection;
   ReadingTheme _theme = ReadingTheme.normal;
+  late final InkController _ink = InkController(onSave: _saveInk);
+  bool _inkOn = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _ink.addListener(_inkMessage);
     _clock.start();
     // Save every half minute so little is lost if the phone kills the app.
     _flushTimer = Timer.periodic(const Duration(seconds: 30), (_) => _flushTime());
@@ -55,11 +60,31 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     return m == null ? viewer : ColorFiltered(colorFilter: ColorFilter.matrix(m), child: viewer);
   }
 
+  void _saveInk(List<InkStroke> strokes) {
+    ref.read(inkRepositoryProvider).save(widget.bookId, strokes).catchError((Object _) {
+      if (mounted) _toast('Could not save the writing on this phone.');
+    });
+  }
+
+  void _inkMessage() {
+    final msg = _ink.message;
+    if (msg == null) return;
+    _ink.message = null;
+    if (mounted) _toast(msg);
+  }
+
+  void _toggleInk() {
+    setState(() => _inkOn = !_inkOn);
+    _ink.setTool(_inkOn ? InkTool.pen : null);
+  }
+
   Future<void> _load() async {
     final book = await ref.read(booksRepositoryProvider).get(widget.bookId);
     final path = book == null ? null : await ref.read(bookFilesProvider).pathOf(book.id);
     final theme = await ref.read(booksRepositoryProvider).readerTheme();
+    final strokes = book == null ? const <InkStroke>[] : await ref.read(inkRepositoryProvider).load(book.id);
     if (!mounted) return;
+    _ink.setStrokes(strokes);
     setState(() {
       _theme = theme;
       _book = book;
@@ -204,6 +229,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     _flushTimer?.cancel();
     _clock.stop();
     _flushTime();
+    _ink.removeListener(_inkMessage);
+    _ink.dispose();
     _searcher.removeListener(_onSearch);
     _searcher.dispose();
     _query.dispose();
@@ -263,6 +290,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
               onPressed: _toggleBookmark,
             ),
             IconButton(
+              key: const Key('toggle-pen'),
+              tooltip: _inkOn ? 'Close pen tools' : 'Pen and eraser',
+              icon: Icon(_inkOn ? Icons.edit : Icons.edit_outlined),
+              onPressed: _toggleInk,
+            ),
+            IconButton(
               key: const Key('open-marks'),
               tooltip: 'Bookmarks and highlights',
               icon: const Icon(Icons.list_alt),
@@ -308,6 +341,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
               },
             ),
             pagePaintCallbacks: [_paintHighlights, _searcher.pageTextMatchPaintCallback],
+            pageOverlaysBuilder: (context, pageRect, page) => [Positioned.fill(child: InkLayer(controller: _ink, page: page.pageNumber))],
             calculateInitialPageNumber: (doc, controller) => book.lastPage.clamp(1, doc.pages.length),
             onViewerReady: (doc, controller) {
               if (mounted) setState(() {});
@@ -320,7 +354,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
             },
           ),
         )),
-        if (_selection?.hasSelectedText ?? false)
+        if (!_inkOn && (_selection?.hasSelectedText ?? false))
           Positioned(
             left: 12,
             right: 12,
@@ -343,10 +377,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
               ),
             ),
           ),
+        if (_inkOn)
+          Positioned(
+            left: 8,
+            right: 8,
+            bottom: 8,
+            child: InkToolbar(controller: _ink, onUndoEmpty: () => _toast('Nothing to undo')),
+          ),
         if (_page != null && total != null)
           Positioned(
             right: 12,
-            bottom: 12,
+            bottom: _inkOn ? 120 : 12,
             child: Material(
               color: Theme.of(context).colorScheme.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(16),

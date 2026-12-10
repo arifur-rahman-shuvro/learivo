@@ -93,6 +93,7 @@ class BooksRepository {
   Future<void> remove(String id) async {
     await (db.delete(db.bookBookmarks)..where((r) => r.bookId.equals(id))).go();
     await (db.delete(db.bookHighlights)..where((r) => r.bookId.equals(id))).go();
+    await (db.delete(db.kvEntries)..where((r) => r.key.equals('ink.$id'))).go();
     await (db.delete(db.books)..where((r) => r.id.equals(id))).go();
     await files.delete(id);
   }

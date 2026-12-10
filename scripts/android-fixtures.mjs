@@ -60,6 +60,7 @@ import { newDelivery as crNewDelivery } from "../src/modules/games/cricket/timin
 import { makeShot as crMakeShot } from "../src/modules/games/cricket/shot.ts";
 import { resolveShot as crResolve } from "../src/modules/games/cricket/fielding.ts";
 import { CricketEngine } from "../src/modules/games/cricket/engine.ts";
+import { simplify as inkSimplify, strokesNear as inkNear } from "../src/modules/pdf/domain/ink.ts";
 import { findDuplicates, pairToGroup, pairKey } from "../src/modules/question-bank/domain/duplicates.ts";
 import {
   analyzeImport,
@@ -1517,5 +1518,42 @@ write("goals.json", {
       innings.push({ mode, d, seed, views, kinds, final: { phase: eng.phase, runs: t.runs, balls: t.balls, wickets: t.wickets, results: t.results.map((r) => `${r.kind}${r.runs}${r.timing}`) } });
     }
     write("cricket.json", { deliveries, shots, outcomes, innings });
+  }
+
+  // Pen writing: simplifying a line and finding the strokes under the eraser.
+  {
+    const seededI = (seed) => {
+      let x = Math.imul(seed, 2654435761) >>> 0;
+      const next = () => {
+        x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+        return x / 4294967296;
+      };
+      for (let i = 0; i < 4; i++) next();
+      return next;
+    };
+    const lines = [];
+    for (let i = 0; i < 80; i++) {
+      const r = seededI(7000 + i);
+      const n = 1 + Math.floor(r() * (i % 4 === 0 ? 150 : 40));
+      let x = r(), y = r();
+      const pts = [];
+      for (let k = 0; k < n; k++) {
+        x = Math.min(1, Math.max(0, x + (r() - 0.5) * 0.02));
+        y = Math.min(1, Math.max(0, y + (r() - 0.5) * 0.02));
+        pts.push([x, y]);
+      }
+      lines.push({ pts, simplified: inkSimplify(pts), flat: inkSimplify(pts, 0.01) });
+    }
+    const strokes = lines.slice(0, 40).map((l, i) => ({ id: `s${i}`, page: 1 + (i % 3), color: "blue", width: "medium", points: l.pts.slice(0, 30), createdAt: "" }));
+    const queries = [];
+    for (let i = 0; i < 300; i++) {
+      const r = seededI(9000 + i);
+      const at = [r(), r()];
+      const page = 1 + (i % 3);
+      const radius = [0.02, 0.05, 0.1][i % 3];
+      const aspect = [1.0, 1.414, 0.7][i % 3];
+      queries.push({ at, page, radius, aspect, hits: inkNear(strokes, page, at, radius, aspect) });
+    }
+    write("ink.json", { lines, strokes, queries });
   }
 }
