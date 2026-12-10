@@ -105,6 +105,13 @@ jobs:
       - name: Test
         working-directory: mobile
         run: flutter test
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: learivo-screenshots
+          path: mobile/build/screenshots
+          if-no-files-found: ignore
       - name: Build debug APK
         working-directory: mobile
         run: flutter build apk --debug
