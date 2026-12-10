@@ -1705,16 +1705,19 @@ write("goals.json", {
     type: "sba", stem: `${tag} question number ${i + 1} about the heart?`,
     options: [{ text: "A", correct: true }, { text: "B", correct: false }, { text: "C", correct: false }],
   })));
+  // Unusable replies are valid JSON with bad questions: the text of a JSON syntax error differs
+  // between engines (Node, the phone), so a syntax error would make the web fixture engine-dependent.
+  const bad = JSON.stringify([{ type: "sba", stem: "", options: [] }]);
   const base = { ...DEFAULT_SPEC, subject: "Anatomy" };
   const runs = [
     { name: "one batch", spec: { ...base, count: 5 }, replies: [{ text: q(5, "a") }] },
     { name: "fenced reply", spec: { ...base, count: 3 }, replies: [{ text: "```json\n" + q(3, "a") + "\n```" }] },
     { name: "three batches", spec: { ...base, count: 60 }, replies: [{ text: q(25, "a") }, { text: q(25, "b") }, { text: q(10, "c") }] },
-    { name: "prose then good", spec: { ...base, count: 5 }, replies: [{ text: "Sorry, prose." }, { text: q(5, "a") }] },
-    { name: "prose twice", spec: { ...base, count: 5 }, replies: [{ text: "Sorry, prose." }, { text: "Still prose." }] },
+    { name: "bad questions then good", spec: { ...base, count: 5 }, replies: [{ text: bad }, { text: q(5, "a") }] },
+    { name: "bad questions twice", spec: { ...base, count: 5 }, replies: [{ text: bad }, { text: bad }] },
     { name: "later batch fails", spec: { ...base, count: 60 }, replies: [{ text: q(25, "a") }, { status: 500 }, { status: 500 }, { status: 500 }] },
     { name: "first batch fails on key", spec: { ...base, count: 30 }, replies: [{ status: 401 }] },
-    { name: "later batch unreadable", spec: { ...base, count: 50 }, replies: [{ text: q(25, "a") }, { text: "bad" }, { text: "worse" }] },
+    { name: "later batch with bad questions", spec: { ...base, count: 50 }, replies: [{ text: q(25, "a") }, { text: bad }, { text: q(25, "b") }] },
     { name: "auto plan", spec: { ...base, autoCount: true }, replies: [
       { text: '{"plan":[{"point":"Chambers","questions":5},{"point":"Valves","questions":5},{"point":"Vessels","questions":5},{"point":"Nerves","questions":5},{"point":"Embryology","questions":5},{"point":"Clinical","questions":5}]}' },
       { text: q(25, "a") }, { text: q(5, "b") },
