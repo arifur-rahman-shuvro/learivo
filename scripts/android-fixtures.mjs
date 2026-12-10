@@ -56,6 +56,10 @@ import { Game as PPGame } from "../src/modules/games/pingpong/game.ts";
 import { returnShot as ppReturn, serveShot as ppServe, toss as ppToss, arrival as ppArrival, newBall as ppBall, newPaddle as ppPaddle, planShot as ppPlan, stepBall as ppStep } from "../src/modules/games/pingpong/physics.ts";
 import { RallyRules as PPRules } from "../src/modules/games/pingpong/rules.ts";
 import { newScore as ppNewScore, awardPoint as ppAward, serverFor as ppServerFor, matchPointFor as ppMatchPoint, isDeuce as ppDeuce } from "../src/modules/games/pingpong/scoring.ts";
+import { newDelivery as crNewDelivery } from "../src/modules/games/cricket/timing.ts";
+import { makeShot as crMakeShot } from "../src/modules/games/cricket/shot.ts";
+import { resolveShot as crResolve } from "../src/modules/games/cricket/fielding.ts";
+import { CricketEngine } from "../src/modules/games/cricket/engine.ts";
 import { findDuplicates, pairToGroup, pairKey } from "../src/modules/question-bank/domain/duplicates.ts";
 import {
   analyzeImport,
@@ -1438,5 +1442,80 @@ write("goals.json", {
     write("pingpong_rules.json", { rallies });
     write("pingpong_physics.json", { physics });
     write("pingpong_matches.json", { matches });
+  }
+
+  // Cricket: delivery dice, shots, fielding outcomes and whole scripted innings with a fake clock.
+  {
+    // seeds are spread first (and four draws burnt) so neighbouring seeds give unrelated dice
+    const seededC = (seed) => {
+      let x = Math.imul(seed, 2654435761) >>> 0;
+      const next = () => {
+        x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+        return x / 4294967296;
+      };
+      for (let i = 0; i < 4; i++) next();
+      return next;
+    };
+    const f6 = (n) => (typeof n === "number" ? n.toFixed(6) : String(n));
+    const ds = ["easy", "medium", "hard"];
+    const deliveries = [];
+    for (let i = 0; i < 60; i++) {
+      const d = ds[i % 3];
+      const dl = crNewDelivery(i % 20, d, seededC(300 + i));
+      deliveries.push(`${i % 20},${d},${300 + i},${dl.type},${dl.delayMs},${dl.speedMs},${dl.swing}`);
+    }
+    const shots = [];
+    const outcomes = [];
+    for (let i = 0; i < 400; i++) {
+      const r = seededC(900 + i);
+      const d = ds[i % 3];
+      const offset = (r() * 2 - 1) * 460;
+      const aim = r() * 2 - 1;
+      const dl = crNewDelivery(i % 10, d, r);
+      const seed = 1500 + i;
+      const sh = crMakeShot(offset, aim, dl, d, seededC(seed));
+      shots.push({ offset, aim, d, swing: dl.swing, seed, shot: sh ? { timing: sh.timing, angle: sh.angle, power: sh.power, air: sh.air } : null });
+      if (sh) {
+        const oc = crResolve(sh, d, seededC(seed + 7));
+        const fl = oc.flight;
+        outcomes.push({
+          angle: sh.angle, power: sh.power, air: sh.air, timing: sh.timing, d, seed: seed + 7,
+          kind: oc.kind, runs: oc.runs, out: oc.out, label: oc.label,
+          flight: fl ? { carry: fl.carry, airTime: fl.airTime, rollDist: fl.rollDist, rollT: fl.rollT, rollTime: fl.rollTime, stopX: fl.stop.x, stopY: fl.stop.y, fielder: fl.fielder, fielderTime: fl.fielderTime, caught: fl.caught, dropped: fl.dropped, duration: fl.duration } : null,
+        });
+      }
+    }
+    const innings = [];
+    const modesList = ["quick", "six", "wickets", "chase"];
+    for (let i = 0; i < 12; i++) {
+      const mode = modesList[i % 4];
+      const d = ds[i % 3];
+      const seed = 2100 + i;
+      const kinds = [];
+      let clock = 0;
+      const eng = new CricketEngine({ mode, difficulty: d, now: () => clock, rnd: seededC(seed), onEvent: (e, o) => kinds.push(`${e}:${o ? o.kind + o.runs : "-"}`) });
+      eng.start();
+      const views = [];
+      const rows = [];
+      // swing when the ball has covered this share of the way (offsets differ per ball); skip some balls
+      const swingAtY = (n) => [0.26, 0.255, 0.27, 0.24, 0.262, 0.2, 9, 0.258][(n + i) % 8];
+      for (let f = 0; f < 60 * 400 && eng.phase !== "over"; f++) {
+        clock = f * 16;
+        eng.update();
+        if (eng.phase === "bowling") {
+          const v = eng.view();
+          if (v.ball.y >= swingAtY(eng.tally.balls)) eng.swing(((f % 7) - 3) / 3);
+        }
+        if (f === 700 || f === 1900) eng.pause();
+        if (f === 760 || f === 1960) { clock = f * 16; eng.resume(); }
+        if (f % 27 === 0) {
+          const v = eng.view();
+          views.push(`${f},${v.phase},${f6(v.ball.x)},${f6(v.ball.y)},${f6(v.ball.h)},${v.ball.visible},${f6(v.swing)},${f6(v.stumpsDown)},${f6(v.fielders[0].x)},${f6(v.fielders[0].y)},${f6(v.bowler.y)},${f6(v.sincePlay)}`);
+        }
+      }
+      const t = eng.tally;
+      innings.push({ mode, d, seed, views, kinds, final: { phase: eng.phase, runs: t.runs, balls: t.balls, wickets: t.wickets, results: t.results.map((r) => `${r.kind}${r.runs}${r.timing}`) } });
+    }
+    write("cricket.json", { deliveries, shots, outcomes, innings });
   }
 }
