@@ -44,6 +44,20 @@ class MainActivity : FlutterFragmentActivity() {
                 result.success(null)
             } else result.notImplemented()
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.learivo/widget").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "update" -> {
+                    @Suppress("UNCHECKED_CAST")
+                    LearivoWidget.save(applicationContext, call.arguments as? Map<String, String>)
+                    result.success(null)
+                }
+                "clear" -> {
+                    LearivoWidget.save(applicationContext, null)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
         share = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.learivo/share").also {
             it.setMethodCallHandler { call, result ->
                 if (call.method == "takePending") {

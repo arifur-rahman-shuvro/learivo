@@ -58,6 +58,12 @@
             <!-- Supabase handles these links itself; stop Flutter routing them to GoRouter -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
+        <receiver android:name=".LearivoWidget" android:exported="false" android:label="Learivo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/learivo_widget_info"/>
+        </receiver>
         <receiver android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false"

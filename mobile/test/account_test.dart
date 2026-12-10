@@ -7,12 +7,14 @@ import 'package:learivo/data/providers.dart';
 import 'package:learivo/data/reminder_service.dart';
 import 'package:learivo/features/account/account_screen.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
+import 'package:learivo/platform/home_widget.dart';
 import 'package:learivo/platform/local_wipe.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_auth.dart';
 import 'ai_writer_test.dart' show MemoryKeys;
 import 'focus_test.dart' show FakeAlerts;
+import 'home_widget_test.dart' show FakeWidget;
 
 class FakeWipe implements LocalWipe {
   final wiped = <String>[];
@@ -26,12 +28,14 @@ void main() {
   late FakeWipe wipe;
   late FakeAlerts alerts;
   late MemoryKeys keys;
+  late FakeWidget widget;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     auth = FakeAuth(user: 'u1');
     wipe = FakeWipe();
     alerts = FakeAlerts();
+    widget = FakeWidget();
     keys = MemoryKeys(AiSettings.empty.save('openai', 'sk-private', ''));
   });
   tearDown(() => db.close());
@@ -43,6 +47,7 @@ void main() {
         authRepositoryProvider.overrideWithValue(auth),
         localWipeProvider.overrideWithValue(wipe),
         aiKeyStoreProvider.overrideWithValue(keys),
+        homeWidgetProvider.overrideWithValue(widget),
         reminderServiceProvider.overrideWithValue(ReminderService(db, alerts)),
       ],
       child: const MaterialApp(home: AccountScreen()),
@@ -59,6 +64,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.user, isNull);
     expect(keys.value.keys, isEmpty, reason: 'AI keys are forgotten on sign out');
+    expect(widget.cleared, 1, reason: 'the home-screen widget is emptied');
     expect(alerts.cancelled, containsAll([7400, 7406, 7301]), reason: 'reminder and focus alerts are cleared');
   });
 
@@ -110,6 +116,7 @@ void main() {
     expect(auth.user, isNull);
     expect(wipe.wiped, ['u1']);
     expect(keys.value.keys, isEmpty, reason: 'AI keys are forgotten when the account is deleted');
+    expect(widget.cleared, 1);
     expect(alerts.cancelled, isNotEmpty);
   });
 

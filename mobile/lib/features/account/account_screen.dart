@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/ai_settings.dart';
 import '../../data/providers.dart';
+import '../../platform/home_widget.dart';
 import '../../platform/local_wipe.dart';
 import '../auth/auth_repository.dart';
 
@@ -14,6 +15,7 @@ class AccountScreen extends ConsumerWidget {
     final auth = ref.read(authRepositoryProvider);
     final reminders = ref.read(reminderServiceProvider);
     final keys = ref.read(aiKeyStoreProvider);
+    final widget = ref.read(homeWidgetProvider);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -27,6 +29,7 @@ class AccountScreen extends ConsumerWidget {
     );
     if (ok != true) return;
     await forgetAiKeys(keys);
+    await widget.clear();
     await auth.signOut();
     await reminders.clearAlerts();
   }
@@ -112,6 +115,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     final wipe = ref.read(localWipeProvider);
     final reminders = ref.read(reminderServiceProvider);
     final keys = ref.read(aiKeyStoreProvider);
+    final widget = ref.read(homeWidgetProvider);
     final r = await auth.deleteAccount(_password.text);
     if (!r.isOk) {
       if (mounted) {
@@ -126,6 +130,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     // moment, then clear this phone. This does not use the screen, so it is fine if it is gone.
     await reminders.clearAlerts();
     await forgetAiKeys(keys);
+    await widget.clear();
     await Future<void>.delayed(const Duration(milliseconds: 300));
     if (uid != null) await wipe.wipe(uid);
   }

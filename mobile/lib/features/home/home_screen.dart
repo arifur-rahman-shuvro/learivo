@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +7,8 @@ import '../../data/providers.dart';
 import '../../sync/sync_controller.dart';
 import '../../domain/goals.dart';
 import '../../domain/insights.dart' show dueForecast;
+import '../../domain/widget_summary.dart';
+import '../../platform/home_widget.dart';
 import '../../domain/reminder.dart';
 import '../../platform/notifier.dart';
 import '../../app/app_lock.dart';
@@ -59,6 +62,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final reminders = ref.read(reminderServiceProvider);
     final reminder = await reminders.load();
     if (reminder.enabled) await reminders.refresh(reminder, practisedToday: answered > 0);
+    // The home-screen widget shows the same three numbers. Never fails the screen.
+    unawaited(ref.read(homeWidgetProvider).publish(WidgetSummary(due: due, streak: streak, answered: answered, goal: goal, day: WidgetSummary.dayOf(now))));
     if (!mounted) return;
     setState(() {
       _reminder = reminder;
