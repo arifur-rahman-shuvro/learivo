@@ -430,7 +430,7 @@ class _GroundPainter extends CustomPainter {
       ..color = coming ? const Color(0xF2FFFFFF) : const Color(0x66FFFFFF)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
-    final rr = 13 + (coming ? m.sin(clock * 0.012) * 1.5 : 0);
+    final double rr = 13 + (coming ? m.sin(clock * 0.012) * 1.5 : 0.0);
     for (var a = 0.0; a < 6.28; a += 0.9) {
       canvas.drawArc(Rect.fromCircle(center: Offset(_x(c.batsman.x), _y(c.batsman.y)), radius: rr), a, 0.5, false, ring);
     }
