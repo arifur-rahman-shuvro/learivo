@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/domain/prompt_builder.dart';
 import 'package:learivo/features/transfer/prompt_maker_screen.dart';
@@ -19,7 +20,7 @@ void main() {
   Future<void> open(WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 2600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const MaterialApp(home: PromptMakerScreen()));
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: PromptMakerScreen())));
   }
 
   testWidgets('copies exactly the prompt the web would make for the same choices', (tester) async {

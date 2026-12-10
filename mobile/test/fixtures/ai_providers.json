@@ -1,0 +1,4488 @@
+{
+  "providers": [
+    {
+      "id": "gemini",
+      "label": "Google Gemini",
+      "cost": "Has a free plan with daily limits. Check Google's terms on how free-plan data is used.",
+      "keyUrl": "https://aistudio.google.com/apikey",
+      "defaultModel": "gemini-flash-latest",
+      "models": [
+        "gemini-flash-latest",
+        "gemini-2.5-flash",
+        "gemini-2.5-pro"
+      ]
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "cost": "Paid. You add credit first and each request uses a little of it.",
+      "keyUrl": "https://platform.openai.com/api-keys",
+      "defaultModel": "gpt-5-mini",
+      "models": [
+        "gpt-5-mini",
+        "gpt-4.1-mini",
+        "gpt-4o-mini"
+      ]
+    },
+    {
+      "id": "anthropic",
+      "label": "Anthropic Claude",
+      "cost": "Paid. You add credit first and each request uses a little of it.",
+      "keyUrl": "https://console.anthropic.com/settings/keys",
+      "defaultModel": "claude-haiku-5-5",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "id": "openrouter",
+      "label": "OpenRouter",
+      "cost": "One key for many models. Model names ending in :free cost nothing; others use your credit.",
+      "keyUrl": "https://openrouter.ai/keys",
+      "defaultModel": "openrouter/auto",
+      "models": [
+        "openrouter/auto"
+      ]
+    }
+  ],
+  "key": "sk-test-SECRET-123",
+  "requests": [
+    {
+      "provider": "gemini",
+      "model": "gemini-flash-latest",
+      "prompt": "Write 5 questions.\nসুন্দর \"quoted\"",
+      "maxTokens": null,
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+      "headers": {
+        "content-type": "application/json",
+        "x-goog-api-key": "sk-test-SECRET-123"
+      },
+      "body": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Write 5 questions.\nসুন্দর \"quoted\""
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "maxOutputTokens": 16000
+        }
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-flash-latest",
+      "prompt": "short",
+      "maxTokens": 1234,
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+      "headers": {
+        "content-type": "application/json",
+        "x-goog-api-key": "sk-test-SECRET-123"
+      },
+      "body": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "short"
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "maxOutputTokens": 1234
+        }
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "gemini",
+      "model": "my model/v1:free",
+      "prompt": "Write 5 questions.\nসুন্দর \"quoted\"",
+      "maxTokens": null,
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/my%20model%2Fv1%3Afree:generateContent",
+      "headers": {
+        "content-type": "application/json",
+        "x-goog-api-key": "sk-test-SECRET-123"
+      },
+      "body": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Write 5 questions.\nসুন্দর \"quoted\""
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "maxOutputTokens": 16000
+        }
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "gemini",
+      "model": "my model/v1:free",
+      "prompt": "short",
+      "maxTokens": 1234,
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/my%20model%2Fv1%3Afree:generateContent",
+      "headers": {
+        "content-type": "application/json",
+        "x-goog-api-key": "sk-test-SECRET-123"
+      },
+      "body": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "short"
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "maxOutputTokens": 1234
+        }
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5-mini",
+      "prompt": "Write 5 questions.\nসুন্দর \"quoted\"",
+      "maxTokens": null,
+      "url": "https://api.openai.com/v1/chat/completions",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer sk-test-SECRET-123"
+      },
+      "body": {
+        "model": "gpt-5-mini",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write 5 questions.\nসুন্দর \"quoted\""
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5-mini",
+      "prompt": "short",
+      "maxTokens": 1234,
+      "url": "https://api.openai.com/v1/chat/completions",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer sk-test-SECRET-123"
+      },
+      "body": {
+        "model": "gpt-5-mini",
+        "messages": [
+          {
+            "role": "user",
+            "content": "short"
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "openai",
+      "model": "my model/v1:free",
+      "prompt": "Write 5 questions.\nসুন্দর \"quoted\"",
+      "maxTokens": null,
+      "url": "https://api.openai.com/v1/chat/completions",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer sk-test-SECRET-123"
+      },
+      "body": {
+        "model": "my model/v1:free",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write 5 questions.\nসুন্দর \"quoted\""
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "openai",
+      "model": "my model/v1:free",
+      "prompt": "short",
+      "maxTokens": 1234,
+      "url": "https://api.openai.com/v1/chat/completions",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer sk-test-SECRET-123"
+      },
+      "body": {
+        "model": "my model/v1:free",
+        "messages": [
+          {
+            "role": "user",
+            "content": "short"
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "prompt": "Write 5 questions.\nসুন্দর \"quoted\"",
+      "maxTokens": null,
+      "url": "https://api.anthropic.com/v1/messages",
+      "headers": {
+        "content-type": "application/json",
+        "x-api-key": "sk-test-SECRET-123",
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      "body": {
+        "model": "claude-haiku-5-5",
+        "max_tokens": 16000,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write 5 questions.\nসুন্দর \"quoted\""
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "prompt": "short",
+      "maxTokens": 1234,
+      "url": "https://api.anthropic.com/v1/messages",
+      "headers": {
+        "content-type": "application/json",
+        "x-api-key": "sk-test-SECRET-123",
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      "body": {
+        "model": "claude-haiku-5-5",
+        "max_tokens": 1234,
+        "messages": [
+          {
+            "role": "user",
+            "content": "short"
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "anthropic",
+      "model": "my model/v1:free",
+      "prompt": "Write 5 questions.\nসুন্দর \"quoted\"",
+      "maxTokens": null,
+      "url": "https://api.anthropic.com/v1/messages",
+      "headers": {
+        "content-type": "application/json",
+        "x-api-key": "sk-test-SECRET-123",
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      "body": {
+        "model": "my model/v1:free",
+        "max_tokens": 16000,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write 5 questions.\nসুন্দর \"quoted\""
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "anthropic",
+      "model": "my model/v1:free",
+      "prompt": "short",
+      "maxTokens": 1234,
+      "url": "https://api.anthropic.com/v1/messages",
+      "headers": {
+        "content-type": "application/json",
+        "x-api-key": "sk-test-SECRET-123",
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      "body": {
+        "model": "my model/v1:free",
+        "max_tokens": 1234,
+        "messages": [
+          {
+            "role": "user",
+            "content": "short"
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "openrouter",
+      "model": "openrouter/auto",
+      "prompt": "Write 5 questions.\nসুন্দর \"quoted\"",
+      "maxTokens": null,
+      "url": "https://openrouter.ai/api/v1/chat/completions",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer sk-test-SECRET-123"
+      },
+      "body": {
+        "model": "openrouter/auto",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write 5 questions.\nসুন্দর \"quoted\""
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "openrouter",
+      "model": "openrouter/auto",
+      "prompt": "short",
+      "maxTokens": 1234,
+      "url": "https://openrouter.ai/api/v1/chat/completions",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer sk-test-SECRET-123"
+      },
+      "body": {
+        "model": "openrouter/auto",
+        "messages": [
+          {
+            "role": "user",
+            "content": "short"
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "openrouter",
+      "model": "my model/v1:free",
+      "prompt": "Write 5 questions.\nসুন্দর \"quoted\"",
+      "maxTokens": null,
+      "url": "https://openrouter.ai/api/v1/chat/completions",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer sk-test-SECRET-123"
+      },
+      "body": {
+        "model": "my model/v1:free",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write 5 questions.\nসুন্দর \"quoted\""
+          }
+        ]
+      },
+      "method": "POST"
+    },
+    {
+      "provider": "openrouter",
+      "model": "my model/v1:free",
+      "prompt": "short",
+      "maxTokens": 1234,
+      "url": "https://openrouter.ai/api/v1/chat/completions",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer sk-test-SECRET-123"
+      },
+      "body": {
+        "model": "my model/v1:free",
+        "messages": [
+          {
+            "role": "user",
+            "content": "short"
+          }
+        ]
+      },
+      "method": "POST"
+    }
+  ],
+  "answers": [
+    {
+      "provider": "gemini",
+      "body": {
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": " hello "
+                },
+                {
+                  "text": "world"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "result": {
+        "ok": true,
+        "text": "hello world"
+      }
+    },
+    {
+      "provider": "gemini",
+      "body": {
+        "candidates": [
+          {
+            "content": {
+              "parts": []
+            }
+          }
+        ]
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "gemini",
+      "body": {
+        "promptFeedback": {
+          "blockReason": "SAFETY"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "blocked",
+        "message": "Gemini refused this request. Change the topic or notes and try again."
+      }
+    },
+    {
+      "provider": "gemini",
+      "body": {
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "x"
+                }
+              ]
+            }
+          }
+        ],
+        "promptFeedback": {
+          "blockReason": "SAFETY"
+        }
+      },
+      "result": {
+        "ok": true,
+        "text": "x"
+      }
+    },
+    {
+      "provider": "gemini",
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "gemini",
+      "body": [],
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "gemini",
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "body": {
+        "content": [
+          {
+            "type": "text",
+            "text": "A"
+          },
+          {
+            "type": "text",
+            "text": "B"
+          }
+        ]
+      },
+      "result": {
+        "ok": true,
+        "text": "AB"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "body": {
+        "content": []
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "body": {
+        "content": "nope"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "openai",
+      "body": {
+        "choices": [
+          {
+            "message": {
+              "content": "  hi there \n"
+            }
+          }
+        ]
+      },
+      "result": {
+        "ok": true,
+        "text": "hi there"
+      }
+    },
+    {
+      "provider": "openai",
+      "body": {
+        "choices": [
+          {
+            "message": {
+              "content": ""
+            }
+          }
+        ]
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "openai",
+      "body": {
+        "choices": []
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "openai",
+      "body": {
+        "choices": [
+          {
+            "message": {
+              "content": 5
+            }
+          }
+        ]
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "openai",
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI sent back an empty answer. Try again."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "body": {
+        "choices": [
+          {
+            "message": {
+              "content": "via router"
+            }
+          }
+        ]
+      },
+      "result": {
+        "ok": true,
+        "text": "via router"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "body": {
+        "choices": []
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter sent back an empty answer. Try again."
+      }
+    }
+  ],
+  "failures": [
+    {
+      "provider": "gemini",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 400). (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 400,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 400). (top level message)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 400). (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 400). (multi line text)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 400,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 400,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 400,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 401,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (top level message)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (multi line text)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 401,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 401,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 401,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Google Gemini says your account has no credit left. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Google Gemini says your account has no credit left. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 402,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Google Gemini says your account has no credit left. (top level message)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Google Gemini says your account has no credit left. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Google Gemini says your account has no credit left. (multi line text)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 402,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Google Gemini says your account has no credit left."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 402,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Google Gemini says your account has no credit left."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 402,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Google Gemini says your account has no credit left."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 403,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (top level message)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it. (multi line text)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 403,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 403,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 403,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Google Gemini did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Google Gemini does not know the model \"bad-model\". Change the model name. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Google Gemini does not know the model \"bad-model\". Change the model name. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 404,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Google Gemini does not know the model \"bad-model\". Change the model name. (top level message)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Google Gemini does not know the model \"bad-model\". Change the model name. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Google Gemini does not know the model \"bad-model\". Change the model name. (multi line text)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 404,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Google Gemini does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 404,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Google Gemini does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 404,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Google Gemini does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 418). (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 418). (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 418,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 418). (top level message)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 418). (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 418). (multi line text)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 418,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 418,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 418,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Google Gemini says you have used up your limit for now. Wait a little, or check your plan. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Google Gemini says you have used up your limit for now. Wait a little, or check your plan. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 429,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Google Gemini says you have used up your limit for now. Wait a little, or check your plan. (top level message)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Google Gemini says you have used up your limit for now. Wait a little, or check your plan. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Google Gemini says you have used up your limit for now. Wait a little, or check your plan. (multi line text)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 429,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Google Gemini says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 429,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Google Gemini says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 429,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Google Gemini says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 500,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute. (top level message)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute. (multi line text)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 500,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 500,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 500,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 503,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute. (top level message)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute. (multi line text)"
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 503,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 503,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "gemini",
+      "status": 503,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Google Gemini is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 400). (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 400,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 400). (top level message)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 400). (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 400). (multi line text)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 400,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 400,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 400,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 401,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (top level message)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (multi line text)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 401,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 401,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 401,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenAI says your account has no credit left. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenAI says your account has no credit left. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 402,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenAI says your account has no credit left. (top level message)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenAI says your account has no credit left. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenAI says your account has no credit left. (multi line text)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 402,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenAI says your account has no credit left."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 402,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenAI says your account has no credit left."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 402,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenAI says your account has no credit left."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 403,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (top level message)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (multi line text)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 403,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 403,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 403,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenAI does not know the model \"bad-model\". Change the model name. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenAI does not know the model \"bad-model\". Change the model name. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 404,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenAI does not know the model \"bad-model\". Change the model name. (top level message)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenAI does not know the model \"bad-model\". Change the model name. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenAI does not know the model \"bad-model\". Change the model name. (multi line text)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 404,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenAI does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 404,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenAI does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 404,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenAI does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 418). (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 418). (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 418,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 418). (top level message)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 418). (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 418). (multi line text)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 418,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 418,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 418,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenAI says you have used up your limit for now. Wait a little, or check your plan. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenAI says you have used up your limit for now. Wait a little, or check your plan. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 429,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenAI says you have used up your limit for now. Wait a little, or check your plan. (top level message)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenAI says you have used up your limit for now. Wait a little, or check your plan. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenAI says you have used up your limit for now. Wait a little, or check your plan. (multi line text)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 429,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenAI says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 429,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenAI says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 429,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenAI says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 500,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (top level message)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (multi line text)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 500,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 500,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 500,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 503,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (top level message)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (multi line text)"
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 503,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 503,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openai",
+      "status": 503,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 400). (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 400,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 400). (top level message)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 400). (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 400). (multi line text)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 400,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 400,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 400,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 401,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (top level message)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (multi line text)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 401,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 401,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 401,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Anthropic Claude says your account has no credit left. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Anthropic Claude says your account has no credit left. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 402,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Anthropic Claude says your account has no credit left. (top level message)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Anthropic Claude says your account has no credit left. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Anthropic Claude says your account has no credit left. (multi line text)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 402,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Anthropic Claude says your account has no credit left."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 402,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Anthropic Claude says your account has no credit left."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 402,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "Anthropic Claude says your account has no credit left."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 403,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (top level message)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it. (multi line text)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 403,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 403,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 403,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "Anthropic Claude did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Anthropic Claude does not know the model \"bad-model\". Change the model name. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Anthropic Claude does not know the model \"bad-model\". Change the model name. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 404,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Anthropic Claude does not know the model \"bad-model\". Change the model name. (top level message)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Anthropic Claude does not know the model \"bad-model\". Change the model name. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Anthropic Claude does not know the model \"bad-model\". Change the model name. (multi line text)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 404,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Anthropic Claude does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 404,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Anthropic Claude does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 404,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "Anthropic Claude does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 418). (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 418). (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 418,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 418). (top level message)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 418). (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 418). (multi line text)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 418,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 418,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 418,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Anthropic Claude says you have used up your limit for now. Wait a little, or check your plan. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Anthropic Claude says you have used up your limit for now. Wait a little, or check your plan. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 429,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Anthropic Claude says you have used up your limit for now. Wait a little, or check your plan. (top level message)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Anthropic Claude says you have used up your limit for now. Wait a little, or check your plan. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Anthropic Claude says you have used up your limit for now. Wait a little, or check your plan. (multi line text)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 429,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Anthropic Claude says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 429,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Anthropic Claude says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 429,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "Anthropic Claude says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 500,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute. (top level message)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute. (multi line text)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 500,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 500,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 500,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 503,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute. (top level message)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute. (multi line text)"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 503,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 503,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "anthropic",
+      "status": 503,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "Anthropic Claude is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 400). (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 400,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 400). (top level message)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 400). (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 400). (multi line text)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 400,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 400,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 400,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 400)."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 401,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (top level message)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 401,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (multi line text)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 401,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 401,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 401,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenRouter says your account has no credit left. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenRouter says your account has no credit left. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 402,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenRouter says your account has no credit left. (top level message)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenRouter says your account has no credit left. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 402,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenRouter says your account has no credit left. (multi line text)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 402,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenRouter says your account has no credit left."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 402,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenRouter says your account has no credit left."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 402,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "credit",
+        "message": "OpenRouter says your account has no credit left."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 403,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (top level message)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it. (multi line text)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 403,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 403,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 403,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenRouter did not accept this key. Check that you copied all of it."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenRouter does not know the model \"bad-model\". Change the model name. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenRouter does not know the model \"bad-model\". Change the model name. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 404,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenRouter does not know the model \"bad-model\". Change the model name. (top level message)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenRouter does not know the model \"bad-model\". Change the model name. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenRouter does not know the model \"bad-model\". Change the model name. (multi line text)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 404,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenRouter does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 404,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenRouter does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 404,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "model",
+        "message": "OpenRouter does not know the model \"bad-model\". Change the model name."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 418). (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 418). (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 418,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 418). (top level message)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 418). (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 418,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 418). (multi line text)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 418,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 418,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 418,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter could not do that (error 418)."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenRouter says you have used up your limit for now. Wait a little, or check your plan. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenRouter says you have used up your limit for now. Wait a little, or check your plan. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 429,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenRouter says you have used up your limit for now. Wait a little, or check your plan. (top level message)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenRouter says you have used up your limit for now. Wait a little, or check your plan. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 429,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenRouter says you have used up your limit for now. Wait a little, or check your plan. (multi line text)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 429,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenRouter says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 429,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenRouter says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 429,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenRouter says you have used up your limit for now. Wait a little, or check your plan."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 500,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute. (top level message)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute. (multi line text)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 500,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 500,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 500,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "API key not valid. Please pass a valid API key."
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute. (API key not valid. Please pass a valid API key.)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "Incorrect key sk-test-SECRET-123 provided"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute. (Incorrect key *** provided)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 503,
+      "body": {
+        "message": "top level message"
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute. (top level message)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute. (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 503,
+      "body": {
+        "error": {
+          "message": "multi\n  line\t text"
+        }
+      },
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute. (multi line text)"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 503,
+      "body": "this is not json",
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 503,
+      "body": {},
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute."
+      }
+    },
+    {
+      "provider": "openrouter",
+      "status": 503,
+      "body": null,
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenRouter is busy or down right now. Try again in a minute."
+      }
+    }
+  ],
+  "retryCases": [
+    {
+      "script": [
+        [
+          500,
+          null
+        ],
+        [
+          200,
+          "done"
+        ]
+      ],
+      "calls": 2,
+      "waits": [
+        [
+          0,
+          "busy"
+        ]
+      ],
+      "result": {
+        "ok": true,
+        "text": "done"
+      }
+    },
+    {
+      "script": [
+        [
+          429,
+          {
+            "retry-after": "2"
+          }
+        ],
+        [
+          200,
+          "done"
+        ]
+      ],
+      "calls": 2,
+      "waits": [
+        [
+          2,
+          "limit"
+        ]
+      ],
+      "result": {
+        "ok": true,
+        "text": "done"
+      }
+    },
+    {
+      "script": [
+        [
+          429,
+          {
+            "retry-after": "100"
+          }
+        ],
+        [
+          200,
+          "done"
+        ]
+      ],
+      "calls": 2,
+      "waits": [
+        [
+          30,
+          "limit"
+        ]
+      ],
+      "result": {
+        "ok": true,
+        "text": "done"
+      }
+    },
+    {
+      "script": [
+        [
+          429,
+          null
+        ],
+        [
+          429,
+          null
+        ],
+        [
+          200,
+          "done"
+        ]
+      ],
+      "calls": 3,
+      "waits": [
+        [
+          0,
+          "limit"
+        ],
+        [
+          0,
+          "limit"
+        ]
+      ],
+      "result": {
+        "ok": true,
+        "text": "done"
+      }
+    },
+    {
+      "script": [
+        [
+          503,
+          null
+        ],
+        [
+          503,
+          null
+        ],
+        [
+          503,
+          null
+        ]
+      ],
+      "calls": 3,
+      "waits": [
+        [
+          0,
+          "busy"
+        ],
+        [
+          0,
+          "busy"
+        ]
+      ],
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (busy)"
+      }
+    },
+    {
+      "script": [
+        [
+          500,
+          null
+        ],
+        [
+          500,
+          null
+        ],
+        [
+          500,
+          null
+        ],
+        [
+          200,
+          "never"
+        ]
+      ],
+      "calls": 3,
+      "waits": [
+        [
+          0,
+          "busy"
+        ],
+        [
+          0,
+          "busy"
+        ]
+      ],
+      "result": {
+        "ok": false,
+        "kind": "other",
+        "message": "OpenAI is busy or down right now. Try again in a minute. (busy)"
+      }
+    },
+    {
+      "script": [
+        [
+          401,
+          null
+        ],
+        [
+          200,
+          "never"
+        ]
+      ],
+      "calls": 1,
+      "waits": [],
+      "result": {
+        "ok": false,
+        "kind": "key",
+        "message": "OpenAI did not accept this key. Check that you copied all of it. (busy)"
+      }
+    },
+    {
+      "script": [
+        [
+          "net",
+          null
+        ],
+        [
+          200,
+          "done"
+        ]
+      ],
+      "calls": 2,
+      "waits": [
+        [
+          0,
+          "network"
+        ]
+      ],
+      "result": {
+        "ok": true,
+        "text": "done"
+      }
+    },
+    {
+      "script": [
+        [
+          "net",
+          null
+        ],
+        [
+          "net",
+          null
+        ],
+        [
+          "net",
+          null
+        ]
+      ],
+      "calls": 3,
+      "waits": [
+        [
+          0,
+          "network"
+        ],
+        [
+          0,
+          "network"
+        ]
+      ],
+      "result": {
+        "ok": false,
+        "kind": "network",
+        "message": "Could not reach OpenAI. Check your internet and try again."
+      }
+    },
+    {
+      "script": [
+        [
+          "net",
+          null
+        ],
+        [
+          500,
+          null
+        ],
+        [
+          429,
+          {
+            "retry-after": "abc"
+          }
+        ]
+      ],
+      "calls": 3,
+      "waits": [
+        [
+          0,
+          "network"
+        ],
+        [
+          0,
+          "busy"
+        ]
+      ],
+      "result": {
+        "ok": false,
+        "kind": "limit",
+        "message": "OpenAI says you have used up your limit for now. Wait a little, or check your plan. (busy)"
+      }
+    }
+  ]
+}

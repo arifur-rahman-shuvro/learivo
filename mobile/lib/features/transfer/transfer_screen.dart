@@ -10,7 +10,11 @@ import '../../sync/sync_controller.dart';
 
 /// Import questions from pasted JSON or CSV (the web app's formats) and copy the bank out.
 class TransferScreen extends ConsumerStatefulWidget {
-  const TransferScreen({super.key});
+  const TransferScreen({super.key, this.initialText, this.initialNote});
+
+  /// Questions to check straight away (written by the student's AI).
+  final String? initialText;
+  final String? initialNote;
   @override
   ConsumerState<TransferScreen> createState() => _TransferScreenState();
 }
@@ -23,6 +27,20 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   ImportReport? _report;
   String? _message;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final t = widget.initialText;
+    if (t != null && t.isNotEmpty) {
+      _text.text = t;
+      _format = 'json';
+      _message = widget.initialNote ?? 'Written by your AI. Check the questions, then import.';
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _check();
+      });
+    }
+  }
 
   @override
   void dispose() {

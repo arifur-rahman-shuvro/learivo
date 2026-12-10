@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:learivo/data/ai_settings.dart';
 import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/providers.dart';
 import 'package:learivo/data/reminder_service.dart';
@@ -10,6 +11,7 @@ import 'package:learivo/platform/local_wipe.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_auth.dart';
+import 'ai_writer_test.dart' show MemoryKeys;
 import 'focus_test.dart' show FakeAlerts;
 
 class FakeWipe implements LocalWipe {
@@ -23,12 +25,14 @@ void main() {
   late FakeAuth auth;
   late FakeWipe wipe;
   late FakeAlerts alerts;
+  late MemoryKeys keys;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     auth = FakeAuth(user: 'u1');
     wipe = FakeWipe();
     alerts = FakeAlerts();
+    keys = MemoryKeys(AiSettings.empty.save('openai', 'sk-private', ''));
   });
   tearDown(() => db.close());
 
@@ -38,6 +42,7 @@ void main() {
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
         localWipeProvider.overrideWithValue(wipe),
+        aiKeyStoreProvider.overrideWithValue(keys),
         reminderServiceProvider.overrideWithValue(ReminderService(db, alerts)),
       ],
       child: const MaterialApp(home: AccountScreen()),
@@ -53,6 +58,7 @@ void main() {
     await tester.tap(find.byKey(const Key('confirm-signout')));
     await tester.pumpAndSettle();
     expect(auth.user, isNull);
+    expect(keys.value.keys, isEmpty, reason: 'AI keys are forgotten on sign out');
     expect(alerts.cancelled, containsAll([7400, 7406, 7301]), reason: 'reminder and focus alerts are cleared');
   });
 
@@ -103,6 +109,7 @@ void main() {
     await tester.pump();
     expect(auth.user, isNull);
     expect(wipe.wiped, ['u1']);
+    expect(keys.value.keys, isEmpty, reason: 'AI keys are forgotten when the account is deleted');
     expect(alerts.cancelled, isNotEmpty);
   });
 

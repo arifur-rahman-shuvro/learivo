@@ -1,3 +1,5 @@
+import '../domain/ai/ai_client.dart';
+import 'ai_settings.dart';
 import 'practice_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -77,3 +79,8 @@ final booksRepositoryProvider =
 final focusRepositoryProvider = Provider<FocusRepository>((ref) => FocusRepository(ref.watch(databaseProvider)));
 
 final reminderServiceProvider = Provider<ReminderService>((ref) => ReminderService(ref.watch(databaseProvider), ref.watch(notifierProvider)));
+
+final aiKeyStoreProvider = Provider<AiKeyStore>((ref) => SecureAiKeyStore());
+
+/// How requests reach the AI provider. Tests replace it with a scripted one.
+final aiSendProvider = Provider<AiSend>((ref) => sendAiOverHttp);

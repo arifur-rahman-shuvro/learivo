@@ -40,6 +40,8 @@ import { cleanExamTarget, daysUntil, studyPlan, paceFor, liveSubjects } from "..
 import * as E from "../src/modules/focus/domain/engine.ts";
 import { tighten } from "../src/modules/pdf/ui/marks.ts";
 import { paperHtml } from "../src/modules/question-bank/domain/paper.ts";
+import { askAi, PROVIDERS, AiError } from "../src/modules/ai/providers.ts";
+import { generateMany, parsePlan, planBatches } from "../src/modules/ai/generate.ts";
 import { buildPrompt, buildPlanPrompt, buildFixPrompt, DEFAULT_SPEC } from "../src/modules/question-bank/domain/promptBuilder.ts";
 import { checkRules, mulberry32, shuffled, applyFilter, focusedDraw, composeSmart, composeSmartFocused } from "../src/modules/practice/domain/session.ts";
 import { weekPlan } from "../src/modules/workspace/domain/weekPlan.ts";
@@ -1557,3 +1559,196 @@ write("goals.json", {
     write("ink.json", { lines, strokes, queries });
   }
 }
+
+// Own-key AI: the requests the web sends to each provider, how it reads answers and errors, and
+// whole multi-batch writing runs against scripted replies.
+{
+  const KEY = "sk-test-SECRET-123";
+  const mkRes = (status, body, headers = {}) =>
+    new Response(typeof body === "string" ? body : JSON.stringify(body), { status, headers });
+  const outcome = async (cfg, status, body, headers) => {
+    try {
+      const text = await askAi(cfg, "p", { retryWaits: [], fetchImpl: async () => mkRes(status, body, headers) });
+      return { ok: true, text };
+    } catch (e) {
+      return { ok: false, kind: e instanceof AiError ? e.kind : "plain", message: String(e.message) };
+    }
+  };
+  const cfgOf = (provider, model) => ({ provider, key: KEY, model });
+  const requests = [];
+  for (const p of PROVIDERS) {
+    for (const model of [p.defaultModel, "my model/v1:free"]) {
+      for (const [prompt, maxTokens] of [["Write 5 questions.\nসুন্দর \"quoted\"", undefined], ["short", 1234]]) {
+        let seen;
+        await askAi(cfgOf(p.id, model), prompt, {
+          maxTokens,
+          retryWaits: [],
+          fetchImpl: async (url, init) => {
+            seen = { url, headers: init.headers, body: JSON.parse(init.body), method: init.method };
+            return mkRes(200, { choices: [{ message: { content: "ok" } }], content: [{ text: "ok" }], candidates: [{ content: { parts: [{ text: "ok" }] } }] });
+          },
+        });
+        requests.push({ provider: p.id, model, prompt, maxTokens: maxTokens ?? null, ...seen });
+      }
+    }
+  }
+  const answers = [];
+  const good = {
+    gemini: [
+      { candidates: [{ content: { parts: [{ text: " hello " }, { text: "world" }] } }] },
+      { candidates: [{ content: { parts: [] } }] },
+      { promptFeedback: { blockReason: "SAFETY" } },
+      { candidates: [{ content: { parts: [{ text: "x" }] } }], promptFeedback: { blockReason: "SAFETY" } },
+      {}, [], null,
+    ],
+    anthropic: [
+      { content: [{ type: "text", text: "A" }, { type: "text", text: "B" }] },
+      { content: [] }, { content: "nope" }, {},
+    ],
+    openai: [
+      { choices: [{ message: { content: "  hi there \n" } }] },
+      { choices: [{ message: { content: "" } }] },
+      { choices: [] }, { choices: [{ message: { content: 5 } }] }, {},
+    ],
+    openrouter: [{ choices: [{ message: { content: "via router" } }] }, { choices: [] }],
+  };
+  for (const [prov, bodies] of Object.entries(good)) {
+    for (const body of bodies) answers.push({ provider: prov, body, result: await outcome(cfgOf(prov, "m"), 200, body) });
+  }
+  const failBodies = [
+    { error: { message: "API key not valid. Please pass a valid API key." } },
+    { error: { message: `Incorrect key ${KEY} provided` } },
+    { message: "top level message" },
+    { error: { message: "x".repeat(400) } },
+    { error: { message: "multi\n  line\t text" } },
+    "this is not json",
+    {},
+    null,
+  ];
+  const failures = [];
+  for (const prov of ["gemini", "openai", "anthropic", "openrouter"]) {
+    for (const status of [400, 401, 402, 403, 404, 418, 429, 500, 503]) {
+      for (const body of failBodies) {
+        failures.push({ provider: prov, status, body, result: await outcome(cfgOf(prov, "bad-model"), status, body) });
+      }
+    }
+  }
+  // Retry behaviour: scripted statuses with waits recorded instead of slept.
+  const retryCases = [];
+  const scripts = [
+    [[500], [200, "done"]],
+    [[429, { "retry-after": "2" }], [200, "done"]],
+    [[429, { "retry-after": "100" }], [200, "done"]],
+    [[429], [429], [200, "done"]],
+    [[503], [503], [503]],
+    [[500], [500], [500], [200, "never"]],
+    [[401], [200, "never"]],
+    [["net"], [200, "done"]],
+    [["net"], ["net"], ["net"]],
+    [["net"], [500], [429, { "retry-after": "abc" }]],
+  ];
+  for (const script of scripts) {
+    let i = 0;
+    const waits = [];
+    let calls = 0;
+    let result;
+    try {
+      const text = await askAi(cfgOf("openai", "m"), "p", {
+        retryWaits: [3, 9],
+        onWait: (sec, why) => waits.push([sec, why]),
+        fetchImpl: async () => {
+          calls++;
+          const [st, extra] = script[Math.min(i++, script.length - 1)];
+          if (st === "net") throw new TypeError("fetch failed");
+          if (st === 200) return mkRes(200, { choices: [{ message: { content: extra } }] });
+          return mkRes(st, { error: { message: "busy" } }, typeof extra === "object" ? extra : {});
+        },
+      });
+      result = { ok: true, text };
+    } catch (e) {
+      result = { ok: false, kind: e.kind, message: String(e.message) };
+    }
+    retryCases.push({ script: script.map(([a, b]) => [a, b ?? null]), calls, waits, result });
+  }
+  write("ai_providers.json", {
+    providers: PROVIDERS,
+    key: KEY,
+    requests,
+    answers,
+    failures,
+    retryCases,
+  });
+
+  const planTexts = [
+    '{"plan":[{"point":"Anatomy of heart","questions":3},{"point":"Valves","questions":2}]}',
+    '```json\n{"plan":[{"point":"A","questions":9},{"point":"","questions":2},{"point":"B","questions":0},{"point":"C","questions":"3"}]}\n```',
+    'Here you go: {"plan":[{"point":"A","questions":5}]} thanks',
+    "no json here",
+    '{"plan":"nope"}',
+    '{"plan":[]}',
+    '{"plan":[{"point":"A","questions":2.6}]}',
+    "{broken",
+    JSON.stringify({ plan: Array.from({ length: 40 }, (_, i) => ({ point: "P" + i + "x".repeat(150), questions: 5 })) }),
+    JSON.stringify({ plan: Array.from({ length: 30 }, (_, i) => ({ point: "P" + i, questions: 4 })) }),
+  ];
+  const plans = planTexts.map((t) => ({ text: t, plan: parsePlan(t) }));
+  const batchInputs = [
+    [],
+    [{ point: "a", questions: 5 }],
+    [{ point: "a", questions: 20 }, { point: "b", questions: 5 }, { point: "c", questions: 1 }],
+    [{ point: "a", questions: 5 }, { point: "b", questions: 5 }, { point: "c", questions: 5 }, { point: "d", questions: 5 }, { point: "e", questions: 5 }, { point: "f", questions: 5 }],
+    [{ point: "a", questions: 24 }, { point: "b", questions: 2 }, { point: "c", questions: 24 }],
+  ];
+  const batches = batchInputs.map((plan) => ({ plan, batches: planBatches(plan) }));
+
+  const q = (n, tag) => JSON.stringify(Array.from({ length: n }, (_, i) => ({
+    type: "sba", stem: `${tag} question number ${i + 1} about the heart?`,
+    options: [{ text: "A", correct: true }, { text: "B", correct: false }, { text: "C", correct: false }],
+  })));
+  const base = { ...DEFAULT_SPEC, subject: "Anatomy" };
+  const runs = [
+    { name: "one batch", spec: { ...base, count: 5 }, replies: [{ text: q(5, "a") }] },
+    { name: "fenced reply", spec: { ...base, count: 3 }, replies: [{ text: "```json\n" + q(3, "a") + "\n```" }] },
+    { name: "three batches", spec: { ...base, count: 60 }, replies: [{ text: q(25, "a") }, { text: q(25, "b") }, { text: q(10, "c") }] },
+    { name: "prose then good", spec: { ...base, count: 5 }, replies: [{ text: "Sorry, prose." }, { text: q(5, "a") }] },
+    { name: "prose twice", spec: { ...base, count: 5 }, replies: [{ text: "Sorry, prose." }, { text: "Still prose." }] },
+    { name: "later batch fails", spec: { ...base, count: 60 }, replies: [{ text: q(25, "a") }, { status: 500 }, { status: 500 }, { status: 500 }] },
+    { name: "first batch fails on key", spec: { ...base, count: 30 }, replies: [{ status: 401 }] },
+    { name: "later batch unreadable", spec: { ...base, count: 50 }, replies: [{ text: q(25, "a") }, { text: "bad" }, { text: "worse" }] },
+    { name: "auto plan", spec: { ...base, autoCount: true }, replies: [
+      { text: '{"plan":[{"point":"Chambers","questions":5},{"point":"Valves","questions":5},{"point":"Vessels","questions":5},{"point":"Nerves","questions":5},{"point":"Embryology","questions":5},{"point":"Clinical","questions":5}]}' },
+      { text: q(25, "a") }, { text: q(5, "b") },
+    ] },
+    { name: "auto plan unreadable twice", spec: { ...base, autoCount: true }, replies: [{ text: "nope" }, { text: "nope again" }] },
+    { name: "auto plan needs second try", spec: { ...base, autoCount: true, coverage: "key" }, replies: [
+      { text: "hmm" }, { text: '{"plan":[{"point":"Only","questions":2}]}' }, { text: q(2, "z") },
+    ] },
+    { name: "convert", spec: { ...base, mode: "convert", material: "Q1. text" }, replies: [{ text: q(7, "c") }] },
+    { name: "count over 200", spec: { ...base, count: 500 }, replies: Array.from({ length: 8 }, (_, i) => ({ text: q(25, "k" + i) })) },
+  ];
+  const generated = [];
+  for (const r of runs) {
+    let i = 0;
+    const prompts = [];
+    const progress = [];
+    let result;
+    try {
+      const out = await generateMany(cfgOf("openai", "m"), r.spec, {
+        retryWaits: [],
+        onProgress: (p) => progress.push(p),
+        fetchImpl: async (_url, init) => {
+          prompts.push(JSON.parse(init.body).messages[0].content);
+          const rep = r.replies[i++] ?? { text: "" };
+          if (rep.status) return mkRes(rep.status, { error: { message: "nope" } });
+          return mkRes(200, { choices: [{ message: { content: rep.text } }] });
+        },
+      });
+      result = { ok: true, ...out };
+    } catch (e) {
+      result = { ok: false, message: String(e.message) };
+    }
+    generated.push({ name: r.name, spec: r.spec, replies: r.replies, prompts, progress, result });
+  }
+  write("ai_generate.json", { plans, batches, generated });
+}
+process.exit(0); // askAi leaves a 90 s timeout timer pending

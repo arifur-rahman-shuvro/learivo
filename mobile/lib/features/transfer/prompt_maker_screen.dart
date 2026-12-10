@@ -1,26 +1,37 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/providers.dart';
+import '../../domain/ai/ai_client.dart';
+import '../../domain/ai/ai_generate.dart';
+import '../../domain/ai/ai_providers.dart';
 import '../../domain/prompt_builder.dart';
+import 'ai_connection_screen.dart';
 import 'transfer_screen.dart';
 
 /// Builds a ready-to-paste prompt for an AI chat (ChatGPT, Claude, any), the same text the web makes.
 /// The AI's answer comes back through Import.
-class PromptMakerScreen extends StatefulWidget {
+class PromptMakerScreen extends ConsumerStatefulWidget {
   const PromptMakerScreen({super.key});
   @override
-  State<PromptMakerScreen> createState() => _PromptMakerScreenState();
+  ConsumerState<PromptMakerScreen> createState() => _PromptMakerScreenState();
 }
 
-class _PromptMakerScreenState extends State<PromptMakerScreen> {
+class _PromptMakerScreenState extends ConsumerState<PromptMakerScreen> {
   PromptSpec _spec = const PromptSpec();
   final _c = <String, TextEditingController>{};
   String? _message;
+  bool _writing = false;
+  String? _progress;
+  String? _aiError;
+  AiCancel? _cancel;
 
   TextEditingController _ctl(String key) => _c.putIfAbsent(key, () => TextEditingController());
 
   @override
   void dispose() {
+    _cancel?.cancel();
     for (final c in _c.values) {
       c.dispose();
     }
@@ -49,6 +60,74 @@ class _PromptMakerScreenState extends State<PromptMakerScreen> {
     if (mounted) setState(() => _message = '$what copied. Paste it into your AI chat.');
   }
 
+  /// Writes the questions with the student's own AI key, then hands them to Import to check before saving.
+  Future<void> _write() async {
+    if (_spec.mode == 'convert' && _spec.material.trim().isEmpty) {
+      setState(() => _aiError = 'Paste the text to copy into "Notes or text to base the questions on" (under More details).');
+      return;
+    }
+    var cfg = (await ref.read(aiKeyStoreProvider).load()).active;
+    if (cfg == null) {
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const AiConnectionScreen()));
+      cfg = (await ref.read(aiKeyStoreProvider).load()).active;
+      if (cfg == null || !mounted) return;
+    }
+    final cancel = AiCancel();
+    setState(() {
+      _cancel = cancel;
+      _writing = true;
+      _aiError = null;
+      _message = null;
+      _progress = 'Asking ${providerOf(cfg!.provider).label}...';
+    });
+    try {
+      final out = await generateMany(cfg!, _spec, ref.read(aiSendProvider),
+          opts: AskOptions(
+            cancel: cancel,
+            onWait: (sec, why) {
+              if (!mounted) return;
+              setState(() => _progress = why == 'network'
+                  ? 'Connection dropped. Trying again in $sec seconds...'
+                  : why == 'limit'
+                      ? 'The AI says slow down. Trying again in $sec seconds...'
+                      : 'The AI is busy. Trying again in $sec seconds...');
+            },
+          ),
+          onProgress: (p) {
+            if (!mounted) return;
+            setState(() => _progress = p.phase == 'plan'
+                ? 'The AI is planning what to cover...'
+                : 'Writing batch ${p.batch} of ${p.batches}. ${p.have} question${p.have == 1 ? '' : 's'} so far...');
+          });
+      if (!mounted) return;
+      setState(() {
+        _writing = false;
+        _progress = null;
+        _message = out.stoppedBecause == null
+            ? null
+            : 'Got ${out.asked} of ${out.wanted} questions. It stopped because: ${out.stoppedBecause}';
+      });
+      await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => TransferScreen(initialText: out.text, initialNote: _message)));
+    } on AiError catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _writing = false;
+        _progress = null;
+        _aiError = e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _writing = false;
+        _progress = null;
+        _aiError = 'Something went wrong. Try again.';
+      });
+    } finally {
+      _cancel = null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final create = _spec.mode == 'create';
@@ -56,7 +135,7 @@ class _PromptMakerScreenState extends State<PromptMakerScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Make AI questions')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('Fill in what you need, copy the prompt, and paste it into any AI chat. Then copy the AI\'s answer and bring it back with Import.'),
+        const Text('Fill in what you need. With your own AI key the questions are written here and shown for checking before they are saved. Or copy the prompt, paste it into any AI chat, and bring the answer back with Import.'),
         const SizedBox(height: 12),
         SegmentedButton<String>(
           key: const Key('pm-mode'),
@@ -189,6 +268,31 @@ class _PromptMakerScreenState extends State<PromptMakerScreen> {
         ),
         const SizedBox(height: 8),
         FilledButton.icon(
+          key: const Key('pm-ai-write'),
+          onPressed: _writing ? null : _write,
+          icon: const Icon(Icons.auto_awesome),
+          label: const Text('Write with my AI'),
+        ),
+        if (_writing)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(children: [
+              const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+              const SizedBox(width: 12),
+              Expanded(child: Text(_progress ?? '', key: const Key('pm-ai-progress'))),
+              TextButton(key: const Key('pm-ai-stop'), onPressed: () => _cancel?.cancel(), child: const Text('Stop')),
+            ]),
+          ),
+        if (_aiError != null)
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aiError!, key: const Key('pm-ai-error'), style: TextStyle(color: Theme.of(context).colorScheme.error))),
+        TextButton.icon(
+          key: const Key('pm-ai-connect'),
+          onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const AiConnectionScreen())),
+          icon: const Icon(Icons.key),
+          label: const Text('AI key settings'),
+        ),
+        const SizedBox(height: 8),
+        FilledButton.tonalIcon(
           key: const Key('pm-copy'),
           onPressed: () => _copy(prompt, 'Prompt'),
           icon: const Icon(Icons.copy),
