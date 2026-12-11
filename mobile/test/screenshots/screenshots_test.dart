@@ -40,6 +40,12 @@ class _NoWidget implements HomeWidgetService {
 }
 
 Future<void> _loadRoboto() async {
+  final fonts = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+  final icons = File('$fonts/MaterialIcons-Regular.otf');
+  if (icons.existsSync()) {
+    final l = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
+    await l.load();
+  }
   final root = Platform.environment['FLUTTER_ROOT'];
   final candidates = [
     if (root != null) '$root/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
