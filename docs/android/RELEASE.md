@@ -10,13 +10,13 @@ Status: the plumbing is written but has NOT been run. No signed build exists yet
 
 ## Secrets (GitHub, repo Settings, Secrets and variables, Actions)
 
-| Name | What |
-|---|---|
-| LEARIVO_KEYSTORE_BASE64 | The upload key file, base64 text |
-| LEARIVO_KEYSTORE_PASSWORD | Keystore password |
-| LEARIVO_KEY_ALIAS | Key alias |
-| LEARIVO_KEY_PASSWORD | Key password |
-| LEARIVO_PROD_SUPABASE_URL | Production project URL |
+| Name                                  | What                                          |
+| ------------------------------------- | --------------------------------------------- |
+| LEARIVO_KEYSTORE_BASE64               | The upload key file, base64 text              |
+| LEARIVO_KEYSTORE_PASSWORD             | Keystore password                             |
+| LEARIVO_KEY_ALIAS                     | Key alias                                     |
+| LEARIVO_KEY_PASSWORD                  | Key password                                  |
+| LEARIVO_PROD_SUPABASE_URL             | Production project URL                        |
 | LEARIVO_PROD_SUPABASE_PUBLISHABLE_KEY | Production publishable key (public by design) |
 
 Never paste the keystore or passwords in chat or commit them. Lose the key and you cannot update the app unless Play App Signing recovery is set up, so keep a backup in two private places.

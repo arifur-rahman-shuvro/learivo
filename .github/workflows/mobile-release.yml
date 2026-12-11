@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type BUILD to confirm. This uses the production Supabase address and key you set as secrets.'
+        description: "Type BUILD to confirm. This uses the production Supabase address and key you set as secrets."
         required: true
 
 permissions:

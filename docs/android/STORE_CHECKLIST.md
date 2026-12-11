@@ -16,13 +16,13 @@ Nothing here is done yet unless marked.
 
 ## Assets (pictures needed from the owner or a designer)
 
-| Asset | Size | Where to put it |
-|---|---|---|
-| App icon | 512x512 PNG | `mobile/store/icon-512.png` (owner's own artwork; original in `mobile/store/icon-source.png`) |
-| Feature graphic | 1024x500 PNG | `mobile/store/feature-1024x500.png` |
-| Phone screenshots | 2 to 8, 16:9 or 9:16 | `mobile/store/screenshots/` |
-| Short description | up to 80 characters | text, Claude can draft |
-| Full description | up to 4000 characters | text, Claude can draft |
+| Asset             | Size                  | Where to put it                                                                               |
+| ----------------- | --------------------- | --------------------------------------------------------------------------------------------- |
+| App icon          | 512x512 PNG           | `mobile/store/icon-512.png` (owner's own artwork; original in `mobile/store/icon-source.png`) |
+| Feature graphic   | 1024x500 PNG          | `mobile/store/feature-1024x500.png`                                                           |
+| Phone screenshots | 2 to 8, 16:9 or 9:16  | `mobile/store/screenshots/`                                                                   |
+| Short description | up to 80 characters   | text, Claude can draft                                                                        |
+| Full description  | up to 4000 characters | text, Claude can draft                                                                        |
 
 An image prompt for the icon can be written when the owner wants one.
 

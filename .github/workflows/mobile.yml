@@ -4,9 +4,27 @@ name: Mobile (Android)
 on:
   push:
     branches: ["android/**"]
-    paths: ["mobile/**", ".github/workflows/mobile.yml", "scripts/android-fixtures.mjs", "src/modules/practice/domain/**", "src/modules/workspace/domain/**", "src/modules/question-bank/domain/**", "src/platform/offline/merge.ts"]
+    paths:
+      [
+        "mobile/**",
+        ".github/workflows/mobile.yml",
+        "scripts/android-fixtures.mjs",
+        "src/modules/practice/domain/**",
+        "src/modules/workspace/domain/**",
+        "src/modules/question-bank/domain/**",
+        "src/platform/offline/merge.ts",
+      ]
   pull_request:
-    paths: ["mobile/**", ".github/workflows/mobile.yml", "scripts/android-fixtures.mjs", "src/modules/practice/domain/**", "src/modules/workspace/domain/**", "src/modules/question-bank/domain/**", "src/platform/offline/merge.ts"]
+    paths:
+      [
+        "mobile/**",
+        ".github/workflows/mobile.yml",
+        "scripts/android-fixtures.mjs",
+        "src/modules/practice/domain/**",
+        "src/modules/workspace/domain/**",
+        "src/modules/question-bank/domain/**",
+        "src/platform/offline/merge.ts",
+      ]
 
 permissions:
   contents: write

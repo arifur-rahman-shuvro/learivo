@@ -36,34 +36,99 @@ import {
   splitByTerms,
 } from "../src/modules/workspace/domain/cards.ts";
 import { achievements, longestStreak } from "../src/modules/workspace/domain/achievements.ts";
-import { cleanExamTarget, daysUntil, studyPlan, paceFor, liveSubjects } from "../src/modules/workspace/domain/examTarget.ts";
+import {
+  cleanExamTarget,
+  daysUntil,
+  studyPlan,
+  paceFor,
+  liveSubjects,
+} from "../src/modules/workspace/domain/examTarget.ts";
 import * as E from "../src/modules/focus/domain/engine.ts";
 import { tighten } from "../src/modules/pdf/ui/marks.ts";
 import { paperHtml } from "../src/modules/question-bank/domain/paper.ts";
 import { askAi, PROVIDERS, AiError } from "../src/modules/ai/providers.ts";
 import { generateMany, parsePlan, planBatches } from "../src/modules/ai/generate.ts";
-import { buildPrompt, buildPlanPrompt, buildFixPrompt, DEFAULT_SPEC } from "../src/modules/question-bank/domain/promptBuilder.ts";
-import { checkRules, mulberry32, shuffled, applyFilter, focusedDraw, composeSmart, composeSmartFocused } from "../src/modules/practice/domain/session.ts";
+import {
+  buildPrompt,
+  buildPlanPrompt,
+  buildFixPrompt,
+  DEFAULT_SPEC,
+} from "../src/modules/question-bank/domain/promptBuilder.ts";
+import {
+  checkRules,
+  mulberry32,
+  shuffled,
+  applyFilter,
+  focusedDraw,
+  composeSmart,
+  composeSmartFocused,
+} from "../src/modules/practice/domain/session.ts";
 import { weekPlan } from "../src/modules/workspace/domain/weekPlan.ts";
 import { threeWay } from "../src/platform/offline/merge.ts";
 import { validateQuestion } from "../src/modules/question-bank/domain/model.ts";
 import { contentHash, md5 } from "../src/modules/question-bank/domain/hash.ts";
-import { compare as compareSimilar, toComparable, findSimilarPairs } from "../src/modules/question-bank/domain/similarity.ts";
-import { ZONES as PEN_ZONES, resolveKick, botDive, botShot, matchState } from "../src/modules/games/penalty/rules.ts";
-import { bestMoves, winnerOf, turnOf, botMove, isFull, place } from "../src/modules/games/tictactoe/rules.ts";
-import { choiceItems, statementItems, gapItems, bossChoices } from "../src/modules/games/brain/items.ts";
-import { start as runStart, pick as runPick, advance as runAdvance, score as runScore, total as runTotal, bossItems } from "../src/modules/games/brain/run.ts";
+import {
+  compare as compareSimilar,
+  toComparable,
+  findSimilarPairs,
+} from "../src/modules/question-bank/domain/similarity.ts";
+import {
+  ZONES as PEN_ZONES,
+  resolveKick,
+  botDive,
+  botShot,
+  matchState,
+} from "../src/modules/games/penalty/rules.ts";
+import {
+  bestMoves,
+  winnerOf,
+  turnOf,
+  botMove,
+  isFull,
+  place,
+} from "../src/modules/games/tictactoe/rules.ts";
+import {
+  choiceItems,
+  statementItems,
+  gapItems,
+  bossChoices,
+} from "../src/modules/games/brain/items.ts";
+import {
+  start as runStart,
+  pick as runPick,
+  advance as runAdvance,
+  score as runScore,
+  total as runTotal,
+  bossItems,
+} from "../src/modules/games/brain/run.ts";
 import { Race, laneX as raceLaneX } from "../src/modules/games/racing/engine.ts";
 import { Game as PPGame } from "../src/modules/games/pingpong/game.ts";
-import { returnShot as ppReturn, serveShot as ppServe, toss as ppToss, arrival as ppArrival, newBall as ppBall, newPaddle as ppPaddle, planShot as ppPlan, stepBall as ppStep } from "../src/modules/games/pingpong/physics.ts";
+import {
+  returnShot as ppReturn,
+  serveShot as ppServe,
+  toss as ppToss,
+  arrival as ppArrival,
+  newBall as ppBall,
+  newPaddle as ppPaddle,
+} from "../src/modules/games/pingpong/physics.ts";
 import { RallyRules as PPRules } from "../src/modules/games/pingpong/rules.ts";
-import { newScore as ppNewScore, awardPoint as ppAward, serverFor as ppServerFor, matchPointFor as ppMatchPoint, isDeuce as ppDeuce } from "../src/modules/games/pingpong/scoring.ts";
+import {
+  newScore as ppNewScore,
+  awardPoint as ppAward,
+  serverFor as ppServerFor,
+  matchPointFor as ppMatchPoint,
+  isDeuce as ppDeuce,
+} from "../src/modules/games/pingpong/scoring.ts";
 import { newDelivery as crNewDelivery } from "../src/modules/games/cricket/timing.ts";
 import { makeShot as crMakeShot } from "../src/modules/games/cricket/shot.ts";
 import { resolveShot as crResolve } from "../src/modules/games/cricket/fielding.ts";
 import { CricketEngine } from "../src/modules/games/cricket/engine.ts";
 import { simplify as inkSimplify, strokesNear as inkNear } from "../src/modules/pdf/domain/ink.ts";
-import { findDuplicates, pairToGroup, pairKey } from "../src/modules/question-bank/domain/duplicates.ts";
+import {
+  findDuplicates,
+  pairToGroup,
+  pairKey,
+} from "../src/modules/question-bank/domain/duplicates.ts";
 import {
   analyzeImport,
   exportJson,
@@ -435,31 +500,62 @@ const goodRec = {
   tags: "high yield;cardio",
   source: "Notes",
 };
-const fillRec = { type: "fill_blank", stem: "The {{1}} pumps blood", blanks: [["heart", "cardiac muscle"]] };
+const fillRec = {
+  type: "fill_blank",
+  stem: "The {{1}} pumps blood",
+  blanks: [["heart", "cardiac muscle"]],
+};
 const importCases = [
   { format: "json", content: JSON.stringify([goodRec, fillRec]) },
   { format: "json", content: JSON.stringify({ questions: [goodRec] }) },
   { format: "json", content: JSON.stringify(goodRec) },
   { format: "json", content: "```json\n" + JSON.stringify([goodRec]) + "\n```" },
   { format: "json", content: "Here you go:\n" + JSON.stringify([goodRec]) + "\nHope it helps." },
-  { format: "json", content: "[{\"stem\": }" },
+  { format: "json", content: '[{"stem": }' },
   { format: "json", content: "" },
   { format: "json", content: "[]" },
   { format: "json", content: "42" },
   { format: "json", content: JSON.stringify([{ ...goodRec, type: "essay" }]) },
-  { format: "json", content: JSON.stringify([{ ...goodRec, type: "True or False", options: ["x", "y"], correct: "1;2" }]) },
+  {
+    format: "json",
+    content: JSON.stringify([
+      { ...goodRec, type: "True or False", options: ["x", "y"], correct: "1;2" },
+    ]),
+  },
   { format: "json", content: JSON.stringify([{ ...goodRec, difficulty: "hard", examYear: 1800 }]) },
   { format: "json", content: JSON.stringify([{ ...goodRec, difficulty: 9 }]) },
   { format: "json", content: JSON.stringify([{ ...goodRec, chapter: "", topic: "Heart" }]) },
-  { format: "json", content: JSON.stringify([{ ...goodRec, institution: "i".repeat(201), examName: "Final", examYear: 2024 }]) },
-  { format: "json", content: JSON.stringify([{ ...goodRec, tags: Array.from({ length: 31 }, (_, i) => "t" + i) }]) },
+  {
+    format: "json",
+    content: JSON.stringify([
+      { ...goodRec, institution: "i".repeat(201), examName: "Final", examYear: 2024 },
+    ]),
+  },
+  {
+    format: "json",
+    content: JSON.stringify([{ ...goodRec, tags: Array.from({ length: 31 }, (_, i) => "t" + i) }]),
+  },
   { format: "json", content: JSON.stringify([{ ...goodRec, tags: ["t".repeat(41)] }]) },
   { format: "json", content: JSON.stringify([{ ...goodRec, correct: 5 }]) },
-  { format: "json", content: JSON.stringify([{ ...goodRec, options: [{ text: "A", correct: true }, { text: "B" }], correct: undefined }]) },
+  {
+    format: "json",
+    content: JSON.stringify([
+      { ...goodRec, options: [{ text: "A", correct: true }, { text: "B" }], correct: undefined },
+    ]),
+  },
   { format: "json", content: JSON.stringify([{ ...fillRec, stem: "No marker" }]) },
-  { format: "json", content: JSON.stringify([{ type: "fill_blank", stem: "The {{1}} and {{2}}", answer: "heart|cardiac;lung" }]) },
+  {
+    format: "json",
+    content: JSON.stringify([
+      { type: "fill_blank", stem: "The {{1}} and {{2}}", answer: "heart|cardiac;lung" },
+    ]),
+  },
   { format: "json", content: JSON.stringify([goodRec, goodRec, "not an object", {}]) },
-  { format: "json", content: JSON.stringify([{ ...goodRec, stem: "  which VESSEL leaves the heart?  " }]), existing: [{ stem: "Which vessel leaves the heart?", qtype: "single_choice" }] },
+  {
+    format: "json",
+    content: JSON.stringify([{ ...goodRec, stem: "  which VESSEL leaves the heart?  " }]),
+    existing: [{ stem: "Which vessel leaves the heart?", qtype: "single_choice" }],
+  },
   {
     format: "csv",
     content:
@@ -468,12 +564,18 @@ const importCases = [
       "\r\n" +
       'true_false,"Line one\nline two",,"Yes","No",,1,,,\r\n',
   },
-  { format: "csv", content: "\ufefftype,stem,option1,option2,correct\nsba,'=Not a formula,A,B,1\n" },
+  {
+    format: "csv",
+    content: "\ufefftype,stem,option1,option2,correct\nsba,'=Not a formula,A,B,1\n",
+  },
   { format: "csv", content: "Type,Question,Option 1\nsba,Q?,A\n" },
   { format: "csv", content: "type,stem\n" },
-  { format: "csv", content: "type,stem,option1,option2,correct,exam_year\nsba,Q?,A,B,1,20x4\nsba,Q2?,A,B,1,2024\n" },
+  {
+    format: "csv",
+    content: "type,stem,option1,option2,correct,exam_year\nsba,Q?,A,B,1,20x4\nsba,Q2?,A,B,1,2024\n",
+  },
   { format: "csv", content: 'type,stem,answer\nfill_blank,"The ""{{1}}"" is big","heart|Heart"\n' },
-  { format: "csv", content: "type,stem,option_1,option_2,correct\nsba,Q?,A,B,\"1\"\n" },
+  { format: "csv", content: 'type,stem,option_1,option_2,correct\nsba,Q?,A,B,"1"\n' },
 ];
 const norm = (r) =>
   r.ok
@@ -501,36 +603,105 @@ write(
     [sc("Which vessel leaves the heart?", heart), sc("Which vessel leaves the heart?", heart)],
     [sc("1. Which vessel leaves the heart?", heart), sc("which vessel leaves the heart", heart)],
     [sc("Q2) Which vessel leaves the heart?", heart), sc("Which vessel leaves the heart!", heart)],
-    [sc("Which vessel carries blood away from the heart to the body?", heart), sc("Which vessel carries blood away from the heart to the whole body?", heart)],
-    [sc("Which artery is NOT a branch of the aortic arch?", heart), sc("Which artery is a branch of the aortic arch?", heart)],
-    [sc("The normal adult heart rate is 72 beats per minute", heart), sc("The normal adult heart rate is 82 beats per minute", heart)],
-    [sc("Which vessel leaves the heart?", heart), sc("Which vessel leaves the heart?", heart, "multi_select")],
-    [sc("Café sérum électrolyte balance is maintained by the kidney", heart), sc("Cafe serum electrolyte balance is maintained by the kidney", heart)],
-    [sc("What is the capital of France?", ["Paris", "Rome", "Madrid"]), sc("Name the capital city of France", ["Paris", "Rome", "Madrid"])],
-    [sc("Hormone secreted by the pancreas that lowers blood sugar", ["Insulin", "Glucagon", "Cortisol", "Thyroxine"]), sc("Which pancreatic hormone lowers blood glucose level", ["Insulin", "Glucagon", "Cortisol", "Thyroxine"])],
-    [sc("Which is the largest organ?", ["Skin", "Liver"]), sc("Which is the largest gland?", ["Skin", "Liver"])],
+    [
+      sc("Which vessel carries blood away from the heart to the body?", heart),
+      sc("Which vessel carries blood away from the heart to the whole body?", heart),
+    ],
+    [
+      sc("Which artery is NOT a branch of the aortic arch?", heart),
+      sc("Which artery is a branch of the aortic arch?", heart),
+    ],
+    [
+      sc("The normal adult heart rate is 72 beats per minute", heart),
+      sc("The normal adult heart rate is 82 beats per minute", heart),
+    ],
+    [
+      sc("Which vessel leaves the heart?", heart),
+      sc("Which vessel leaves the heart?", heart, "multi_select"),
+    ],
+    [
+      sc("Café sérum électrolyte balance is maintained by the kidney", heart),
+      sc("Cafe serum electrolyte balance is maintained by the kidney", heart),
+    ],
+    [
+      sc("What is the capital of France?", ["Paris", "Rome", "Madrid"]),
+      sc("Name the capital city of France", ["Paris", "Rome", "Madrid"]),
+    ],
+    [
+      sc("Hormone secreted by the pancreas that lowers blood sugar", [
+        "Insulin",
+        "Glucagon",
+        "Cortisol",
+        "Thyroxine",
+      ]),
+      sc("Which pancreatic hormone lowers blood glucose level", [
+        "Insulin",
+        "Glucagon",
+        "Cortisol",
+        "Thyroxine",
+      ]),
+    ],
+    [
+      sc("Which is the largest organ?", ["Skin", "Liver"]),
+      sc("Which is the largest gland?", ["Skin", "Liver"]),
+    ],
     [sc("The ___ pumps blood", [], "fill_blank"), sc("The ___ pumps blood.", [], "fill_blank")],
     [sc("হৃদপিণ্ড থেকে রক্ত বের করে কোন ধমনী?", heart), sc("হৃদপিণ্ড থেকে রক্ত বের করে কোন ধমনী", heart)],
     [sc("কোনটি ভুল?", ["ক", "খ"]), sc("কোনটি সঠিক?", ["ক", "খ"])],
     [sc("Short stem", []), sc("Short stem here", [])],
   ];
-  const scoreOf = (m) => (m ? { kind: m.kind, score: Math.round(m.score * 1e6) / 1e6, optionScore: m.optionScore === null ? null : Math.round(m.optionScore * 1e6) / 1e6, why: m.why } : null);
+  const scoreOf = (m) =>
+    m
+      ? {
+          kind: m.kind,
+          score: Math.round(m.score * 1e6) / 1e6,
+          optionScore: m.optionScore === null ? null : Math.round(m.optionScore * 1e6) / 1e6,
+          why: m.why,
+        }
+      : null;
   const bank = [
-    { id: "b1", stem: "Which vessel leaves the heart?", qtype: "single_choice", answer: { options: heart.map((t, i) => ({ text: t, correct: i === 0 })) } },
-    { id: "b2", stem: "Name the hormone that lowers blood sugar after meals", qtype: "single_choice", answer: { options: [{ text: "Insulin", correct: true }, { text: "Glucagon", correct: false }] } },
+    {
+      id: "b1",
+      stem: "Which vessel leaves the heart?",
+      qtype: "single_choice",
+      answer: { options: heart.map((t, i) => ({ text: t, correct: i === 0 })) },
+    },
+    {
+      id: "b2",
+      stem: "Name the hormone that lowers blood sugar after meals",
+      qtype: "single_choice",
+      answer: {
+        options: [
+          { text: "Insulin", correct: true },
+          { text: "Glucagon", correct: false },
+        ],
+      },
+    },
   ].map(toComparable);
   const importFile = JSON.stringify([
     { type: "single_choice", stem: "Which vessel leaves the heart!", options: heart, correct: 1 },
     { type: "single_choice", stem: "Which vessel leaves the heart??", options: heart, correct: 1 },
-    { type: "single_choice", stem: "Which vessel carries blood back to the heart from the body?", options: ["Vena cava", "Aorta"], correct: 1 },
-    { type: "single_choice", stem: "Name the hormone that lowers blood sugar after a meal", options: ["Insulin", "Glucagon"], correct: 1 },
+    {
+      type: "single_choice",
+      stem: "Which vessel carries blood back to the heart from the body?",
+      options: ["Vena cava", "Aorta"],
+      correct: 1,
+    },
+    {
+      type: "single_choice",
+      stem: "Name the hormone that lowers blood sugar after a meal",
+      options: ["Insulin", "Glucagon"],
+      correct: 1,
+    },
   ]);
   const report = analyzeImport(importFile, "json", new Set(), bank);
   write("similarity.json", {
     pairs: pairs.map(([a, b]) => ({ a, b, expected: scoreOf(compareSimilar(a, b)) })),
     bank,
     importFile,
-    importExpected: report.ok ? report.rows.map((r) => ({ row: r.row, duplicate: r.duplicate, similar: r.similar })) : null,
+    importExpected: report.ok
+      ? report.rows.map((r) => ({ row: r.row, duplicate: r.duplicate, similar: r.similar }))
+      : null,
   });
 }
 
@@ -538,24 +709,51 @@ write(
 {
   const opts = ["Aorta", "Vena cava", "Pulmonary vein", "Coronary sinus"];
   const q = (id, stem, createdAt, tagIds = [], collectionIds = [], qtype = "single_choice") => ({
-    id, stem, qtype, createdAt, tagIds, collectionIds, answer: { options: opts.map((t) => ({ text: t, correct: false })) },
+    id,
+    stem,
+    qtype,
+    createdAt,
+    tagIds,
+    collectionIds,
+    answer: { options: opts.map((t) => ({ text: t, correct: false })) },
   });
   const items = [
     q("a", "Which vessel leaves the heart?", "2026-01-03T10:00:00.000Z", ["t1"], ["c1"]),
     q("b", "which vessel leaves the heart?  ", "2026-01-01T10:00:00.000Z", ["t2"], []),
     q("c", "Which vessel leaves the heart?", "2026-01-02T10:00:00.000Z", ["t1", "t3"], ["c2"]),
-    q("d", "Which vessel carries blood away from the heart to the body?", "2026-02-01T10:00:00.000Z"),
-    q("e", "Which vessel carries blood away from the heart to the whole body?", "2026-02-02T10:00:00.000Z"),
+    q(
+      "d",
+      "Which vessel carries blood away from the heart to the body?",
+      "2026-02-01T10:00:00.000Z",
+    ),
+    q(
+      "e",
+      "Which vessel carries blood away from the heart to the whole body?",
+      "2026-02-02T10:00:00.000Z",
+    ),
     q("f", "Which artery is NOT a branch of the aortic arch?", "2026-03-01T10:00:00.000Z"),
     q("g", "Which artery is a branch of the aortic arch?", "2026-03-02T10:00:00.000Z"),
     q("h", "Q3) Name the largest organ of the human body", "2026-04-01T10:00:00.000Z"),
     q("i", "Name the largest organ of the human body!", "2026-04-01T10:00:00.000Z"),
     q("j", "An unrelated question about the femur", "2026-05-01T10:00:00.000Z"),
   ];
-  const groupOut = (g) => ({ keep: g.keep.id, extras: g.extras.map((e) => e.id), moveTags: g.moveTags, moveCollections: g.moveCollections });
+  const groupOut = (g) => ({
+    keep: g.keep.id,
+    extras: g.extras.map((e) => e.id),
+    moveTags: g.moveTags,
+    moveCollections: g.moveCollections,
+  });
   const pairs = findSimilarPairs(items.map(toComparable));
   write("duplicates.json", {
-    items: items.map((i) => ({ id: i.id, stem: i.stem, qtype: i.qtype, createdAt: i.createdAt, tagIds: i.tagIds, collectionIds: i.collectionIds, options: opts })),
+    items: items.map((i) => ({
+      id: i.id,
+      stem: i.stem,
+      qtype: i.qtype,
+      createdAt: i.createdAt,
+      tagIds: i.tagIds,
+      collectionIds: i.collectionIds,
+      options: opts,
+    })),
     groups: findDuplicates(items).map(groupOut),
     pairs: pairs.map((p) => ({ a: p.a.id, b: p.b.id, kind: p.match.kind, why: p.match.why })),
     pairToGroup: groupOut(pairToGroup(items[0], items[2])),
@@ -577,24 +775,26 @@ write(
   };
   walk(Array(9).fill(null));
   const keys = [...seen.keys()].sort();
-  const boards = keys.filter((_, i) => i % 5 === 0).map((k) => {
-    const b = seen.get(k);
-    const over = !!winnerOf(b) || isFull(b);
-    const w = winnerOf(b);
-    const t = turnOf(b);
-    const rnd0 = () => 0;
-    return {
-      board: k,
-      winner: w ? w.mark : null,
-      line: w ? [...w.line] : null,
-      full: isFull(b),
-      turn: t,
-      best: over ? null : bestMoves(b, t),
-      medium: over ? null : botMove(b, t, "medium", rnd0),
-      easy: over ? null : botMove(b, t, "easy", rnd0),
-      hard: over ? null : botMove(b, t, "hard", rnd0),
-    };
-  });
+  const boards = keys
+    .filter((_, i) => i % 5 === 0)
+    .map((k) => {
+      const b = seen.get(k);
+      const over = !!winnerOf(b) || isFull(b);
+      const w = winnerOf(b);
+      const t = turnOf(b);
+      const rnd0 = () => 0;
+      return {
+        board: k,
+        winner: w ? w.mark : null,
+        line: w ? [...w.line] : null,
+        full: isFull(b),
+        turn: t,
+        best: over ? null : bestMoves(b, t),
+        medium: over ? null : botMove(b, t, "medium", rnd0),
+        easy: over ? null : botMove(b, t, "easy", rnd0),
+        hard: over ? null : botMove(b, t, "hard", rnd0),
+      };
+    });
   write("tictactoe.json", { total: seen.size, boards });
 }
 
@@ -610,40 +810,150 @@ write(
   };
   const opt = (t, c = false) => ({ text: t, correct: c });
   const q = (id, qtype, stem, options, path = ["Anatomy", "Thorax"], explanation = "") => ({
-    id, qtype, stem, explanation, path, answer: { options },
+    id,
+    qtype,
+    stem,
+    explanation,
+    path,
+    answer: { options },
   });
   const questions = [
-    q("q1", "single_choice", "Which vessel leaves the heart?", [opt("Aorta", true), opt("Vena cava"), opt("Femoral vein")], ["Anatomy", "Thorax"], "The aorta carries blood out."),
-    q("q2", "sba", "Which chamber receives blood from the lungs?", [opt("Left atrium", true), opt("Right atrium"), opt("Left ventricle"), opt("Right ventricle")], ["Anatomy", "Thorax", "Heart"]),
-    q("q3", "true_false", "About the heart", [opt("It has four chambers", true), opt("It has six valves")], ["Anatomy"]),
+    q(
+      "q1",
+      "single_choice",
+      "Which vessel leaves the heart?",
+      [opt("Aorta", true), opt("Vena cava"), opt("Femoral vein")],
+      ["Anatomy", "Thorax"],
+      "The aorta carries blood out.",
+    ),
+    q(
+      "q2",
+      "sba",
+      "Which chamber receives blood from the lungs?",
+      [
+        opt("Left atrium", true),
+        opt("Right atrium"),
+        opt("Left ventricle"),
+        opt("Right ventricle"),
+      ],
+      ["Anatomy", "Thorax", "Heart"],
+    ),
+    q(
+      "q3",
+      "true_false",
+      "About the heart",
+      [opt("It has four chambers", true), opt("It has six valves")],
+      ["Anatomy"],
+    ),
     q("q4", "single_choice", "Duplicate options", [opt("Same", true), opt(" same.")]),
     q("q5", "multi_select", "Pick all", [opt("A", true), opt("B", true), opt("C")]),
     q("q6", "single_choice", "Two correct marked", [opt("A", true), opt("B", true)]),
     q("q7", "single_choice", "Which bone is longest?", [opt("Femur", true), opt("Tibia")], []),
     q("q8", "single_choice", "Only one option", [opt("A", true)]),
-    { id: "q9", qtype: "fill_blank", stem: "The {{1}} pumps blood", explanation: "", path: ["Anatomy"], answer: { blanks: [{ accepted: ["heart"] }] } },
+    {
+      id: "q9",
+      qtype: "fill_blank",
+      stem: "The {{1}} pumps blood",
+      explanation: "",
+      path: ["Anatomy"],
+      answer: { blanks: [{ accepted: ["heart"] }] },
+    },
   ];
-  const slim = (it) => ({ key: it.key, prompt: it.prompt, note: it.note ?? null, noteAbove: it.noteAbove ?? false, options: it.options, correct: it.correct, explanation: it.explanation, area: it.area });
+  const slim = (it) => ({
+    key: it.key,
+    prompt: it.prompt,
+    note: it.note ?? null,
+    noteAbove: it.noteAbove ?? false,
+    options: it.options,
+    correct: it.correct,
+    explanation: it.explanation,
+    area: it.area,
+  });
   const scripts = [];
-  const mk = (n, c) => Array.from({ length: n }, (_, i) => ({ key: `i${i}`, prompt: `P${i}`, options: ["a", "b", "c"], correct: c ?? i % 3, explanation: "", area: "A" }));
+  const mk = (n, c) =>
+    Array.from({ length: n }, (_, i) => ({
+      key: `i${i}`,
+      prompt: `P${i}`,
+      options: ["a", "b", "c"],
+      correct: c ?? i % 3,
+      explanation: "",
+      area: "A",
+    }));
   const run = (name, rules, items, steps) => {
     let st = runStart(items, rules);
     const trace = [];
     for (const step of steps) {
       st = step === "next" ? runAdvance(st) : runPick(st, step, rules);
-      trace.push({ step, index: st.index, right: st.right, wrong: st.wrong, streak: st.streak, best: st.best, hp: st.hp, hearts: st.hearts, picked: st.picked, over: st.over, won: st.won });
+      trace.push({
+        step,
+        index: st.index,
+        right: st.right,
+        wrong: st.wrong,
+        streak: st.streak,
+        best: st.best,
+        hp: st.hp,
+        hearts: st.hearts,
+        picked: st.picked,
+        over: st.over,
+        won: st.won,
+      });
     }
-    scripts.push({ name, rules, items: items.map(slim), steps, trace, score: runScore(st, rules), total: runTotal(st, rules) });
+    scripts.push({
+      name,
+      rules,
+      items: items.map(slim),
+      steps,
+      trace,
+      score: runScore(st, rules),
+      total: runTotal(st, rules),
+    });
   };
   const it = mk(6);
-  run("streak ends on first wrong", { kind: "streak" }, it, [0, "next", 1, "next", 2, "next", 0, "next", 9, -1, 1]);
+  run("streak ends on first wrong", { kind: "streak" }, it, [
+    0,
+    "next",
+    1,
+    "next",
+    2,
+    "next",
+    0,
+    "next",
+    9,
+    -1,
+    1,
+  ]);
   run("streak won", { kind: "streak" }, mk(3), [0, "next", 1, "next", 2]);
   run("streak first wrong", { kind: "streak" }, mk(3), [2]);
   run("count limit", { kind: "count", limit: 3 }, mk(6), [0, "next", 2, "next", 2, "next", 0]);
-  run("boss combo", { kind: "boss", hp: 10, hearts: 3 }, mk(12, 0), [0, "next", 0, "next", 0, "next", 0, "next", 0, "next", 0, "next", 0, "next"]);
-  run("boss hearts out", { kind: "boss", hp: 10, hearts: 3 }, mk(12, 0), [1, "next", 1, "next", 1, "next", 1]);
+  run("boss combo", { kind: "boss", hp: 10, hearts: 3 }, mk(12, 0), [
+    0,
+    "next",
+    0,
+    "next",
+    0,
+    "next",
+    0,
+    "next",
+    0,
+    "next",
+    0,
+    "next",
+    0,
+    "next",
+  ]);
+  run("boss hearts out", { kind: "boss", hp: 10, hearts: 3 }, mk(12, 0), [
+    1,
+    "next",
+    1,
+    "next",
+    1,
+    "next",
+    1,
+  ]);
   run("empty", { kind: "streak" }, [], [0]);
-  const boss = bossItems(mk(3), 10, 3).map(slim).map((x) => x.key);
+  const boss = bossItems(mk(3), 10, 3)
+    .map(slim)
+    .map((x) => x.key);
   write("brain.json", {
     questions,
     choice: choiceItems(questions, seeded(7)).map(slim),
@@ -663,23 +973,59 @@ write(
     };
   };
   const opt = (t, c = false) => ({ text: t, correct: c });
-  const choice = (id, area, i) => ({ id, qtype: "single_choice", stem: `Question ${id}?`, explanation: "", path: area, answer: { options: [opt(`R${i}`, true), opt(`W${i}`)] } });
-  const blank = (id, stem, accepted, explanation = "", path = ["Anatomy"]) => ({ id, qtype: "fill_blank", stem, explanation, path, answer: { blanks: accepted.map((a) => ({ accepted: a })) } });
+  const choice = (id, area, i) => ({
+    id,
+    qtype: "single_choice",
+    stem: `Question ${id}?`,
+    explanation: "",
+    path: area,
+    answer: { options: [opt(`R${i}`, true), opt(`W${i}`)] },
+  });
+  const blank = (id, stem, accepted, explanation = "", path = ["Anatomy"]) => ({
+    id,
+    qtype: "fill_blank",
+    stem,
+    explanation,
+    path,
+    answer: { blanks: accepted.map((a) => ({ accepted: a })) },
+  });
   const questions = [
     blank("b1", "The {{1}} pumps blood around the {{2}}.", [["heart", "Heart"], ["body"]]),
     blank("b2", "Insulin is made in the {{1}}.", [["pancreas"]]),
     blank("b3", "The {{1}} filters blood.", [["kidney"]]),
     blank("b4", "Oxygen binds to {{1}} in red cells.", [["haemoglobin"]]),
-    { ...choice("c1", ["Anatomy"], 1), explanation: "The aorta is the largest artery. It leaves the left ventricle. Blood then reaches the body." },
+    {
+      ...choice("c1", ["Anatomy"], 1),
+      explanation:
+        "The aorta is the largest artery. It leaves the left ventricle. Blood then reaches the body.",
+    },
     { ...choice("c2", ["Anatomy"], 2), explanation: "Short." },
-    { ...choice("c3", ["Anatomy"], 3), explanation: "The Femur is the longest bone in the body and the strongest as well." },
+    {
+      ...choice("c3", ["Anatomy"], 3),
+      explanation: "The Femur is the longest bone in the body and the strongest as well.",
+    },
   ];
-  const glossary = [{ term: "aorta" }, { term: "femur" }, { term: "ventricle" }, { term: "ab" }, { term: " Aorta " }];
+  const glossary = [
+    { term: "aorta" },
+    { term: "femur" },
+    { term: "ventricle" },
+    { term: "ab" },
+    { term: " Aorta " },
+  ];
   const gapSeed = gapItems(questions, glossary, seeded(5));
-  const slim = (it) => ({ key: it.key, prompt: it.prompt, options: it.options, correct: it.correct, explanation: it.explanation, area: it.area });
+  const slim = (it) => ({
+    key: it.key,
+    prompt: it.prompt,
+    options: it.options,
+    correct: it.correct,
+    explanation: it.explanation,
+    area: it.area,
+  });
   // Boss choices: 4 areas with different sizes, past results for some of them.
   const bank = [];
-  const add = (area, n) => { for (let i = 0; i < n; i++) bank.push(choice(`${area.join("-")}-${i}`, area, i)); };
+  const add = (area, n) => {
+    for (let i = 0; i < n; i++) bank.push(choice(`${area.join("-")}-${i}`, area, i));
+  };
   add(["Anatomy", "Thorax"], 6);
   add(["Anatomy", "Abdomen"], 5);
   add(["Physiology", "Renal"], 4);
@@ -724,7 +1070,9 @@ write(
           for (const r2 of [0, 0.05, 0.12, 0.3, 0.5, 0.65, 0.9]) {
             const seq = [r1, r2];
             let i = 0;
-            kicks.push(`${a},${p},${d},${r1},${r2},${resolveKick(PEN_ZONES[a], p, PEN_ZONES[d], () => seq[i++ % 2])}`);
+            kicks.push(
+              `${a},${p},${d},${r1},${r2},${resolveKick(PEN_ZONES[a], p, PEN_ZONES[d], () => seq[i++ % 2])}`,
+            );
           }
   const rnd = seeded(3);
   const bots = [];
@@ -732,7 +1080,12 @@ write(
     const r = seeded(100 + i);
     const dive = botDive(r);
     const shot = botShot(r);
-    bots.push({ seed: 100 + i, dive: PEN_ZONES.findIndex((z) => z.col === dive.col && z.row === dive.row), aim: PEN_ZONES.findIndex((z) => z.col === shot.aim.col && z.row === shot.aim.row), power: shot.power });
+    bots.push({
+      seed: 100 + i,
+      dive: PEN_ZONES.findIndex((z) => z.col === dive.col && z.row === dive.row),
+      aim: PEN_ZONES.findIndex((z) => z.col === shot.aim.col && z.row === shot.aim.row),
+      power: shot.power,
+    });
   }
   // Scripted matches: kicks alternate you, bot; outcomes come from a seeded generator.
   const matches = [];
@@ -746,7 +1099,9 @@ write(
       const outcome = r() < 0.2 + 0.6 * (1 - bias) ? "goal" : r() < 0.5 ? "saved" : "miss";
       list.push({ shooter, aim: PEN_ZONES[0], power: 2, dive: PEN_ZONES[0], outcome });
       const st = matchState(list);
-      states.push(`${st.you},${st.bot},${st.youTaken},${st.botTaken},${st.next},${st.over},${st.winner},${st.suddenDeath}`);
+      states.push(
+        `${st.you},${st.bot},${st.youTaken},${st.botTaken},${st.next},${st.over},${st.winner},${st.suddenDeath}`,
+      );
       if (st.over) break;
     }
     matches.push({ outcomes: list.map((k) => k.outcome[0]).join(""), states });
@@ -760,7 +1115,13 @@ const exportInputs = [
     qtype: "single_choice",
     stem: "Which vessel leaves the heart?",
     explanation: "The aorta.",
-    answer: { options: [{ text: "Aorta", correct: true }, { text: "Vena cava", correct: false }, { text: " leading space", correct: false }] },
+    answer: {
+      options: [
+        { text: "Aorta", correct: true },
+        { text: "Vena cava", correct: false },
+        { text: " leading space", correct: false },
+      ],
+    },
     difficulty: 2,
     source: "Notes",
     institution: "",
@@ -771,9 +1132,9 @@ const exportInputs = [
   },
   {
     qtype: "fill_blank",
-    stem: "The {{1}} \"pumps\", doesn't it?\nYes",
+    stem: 'The {{1}} "pumps", doesn\'t it?\nYes',
     explanation: "",
-    answer: { blanks: [{ accepted: ["heart", "cardiac muscle"] }, ] },
+    answer: { blanks: [{ accepted: ["heart", "cardiac muscle"] }] },
     difficulty: null,
     source: "=SUM(A1)",
     institution: "+Uni",
@@ -786,7 +1147,12 @@ const exportInputs = [
     qtype: "true_false",
     stem: "হৃৎপিণ্ডের চারটি প্রকোষ্ঠ আছে",
     explanation: "-dash start",
-    answer: { options: [{ text: "ঠিক", correct: true }, { text: "ভুল", correct: false }] },
+    answer: {
+      options: [
+        { text: "ঠিক", correct: true },
+        { text: "ভুল", correct: false },
+      ],
+    },
     difficulty: 5,
     source: "@home",
     institution: "",
@@ -796,7 +1162,12 @@ const exportInputs = [
     tags: ["x"],
   },
 ];
-write("export.json", { questions: exportInputs, json: exportJson(exportInputs), csv: exportCsv(exportInputs), emptyCsv: exportCsv([]) });
+write("export.json", {
+  questions: exportInputs,
+  json: exportJson(exportInputs),
+  csv: exportCsv(exportInputs),
+  emptyCsv: exportCsv([]),
+});
 
 // ---- insights and readiness ----
 // Times have no zone on purpose: both sides read them as the machine's local time.
@@ -823,17 +1194,70 @@ for (let i = 0; i < 90; i++) {
     at: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:15:00`,
     path,
     correct,
-    reason: !correct && rnd() < 0.6 ? ["careless", "not_known", "mixed_up", "guessed"][Math.floor(rnd() * 4)] : null,
+    reason:
+      !correct && rnd() < 0.6
+        ? ["careless", "not_known", "mixed_up", "guessed"][Math.floor(rnd() * 4)]
+        : null,
     confidence: rnd() < 0.7 ? ["sure", "unsure", "guess"][Math.floor(rnd() * 3)] : null,
     seconds: rnd() < 0.8 ? 10 + Math.floor(rnd() * 90) : 0,
   });
 }
 const insightSessions = [
-  { kind: "practice", title: "Practice", submittedAt: "2026-12-05T09:00:00", questionCount: 10, marksCorrect: 1, score: 7, secondsSpent: 600, answered: 10, correct: 7 },
-  { kind: "exam", title: "Mock 1", submittedAt: "2026-12-03T10:00:00", questionCount: 20, marksCorrect: 4, score: 53, secondsSpent: 1800, answered: 18, correct: 14 },
-  { kind: "exam", title: "Mock 2", submittedAt: "2026-11-28T10:00:00", questionCount: 7, marksCorrect: 1, score: 3.5, secondsSpent: 900, answered: 7, correct: 3 },
-  { kind: "practice", title: "Skipped all", submittedAt: "2026-12-01T10:00:00", questionCount: 5, marksCorrect: 1, score: 0, secondsSpent: 30, answered: 0, correct: 0 },
-  { kind: "practice", title: "Old", submittedAt: "2026-11-01T10:00:00", questionCount: 5, marksCorrect: 1, score: 4, secondsSpent: 300, answered: 5, correct: 4 },
+  {
+    kind: "practice",
+    title: "Practice",
+    submittedAt: "2026-12-05T09:00:00",
+    questionCount: 10,
+    marksCorrect: 1,
+    score: 7,
+    secondsSpent: 600,
+    answered: 10,
+    correct: 7,
+  },
+  {
+    kind: "exam",
+    title: "Mock 1",
+    submittedAt: "2026-12-03T10:00:00",
+    questionCount: 20,
+    marksCorrect: 4,
+    score: 53,
+    secondsSpent: 1800,
+    answered: 18,
+    correct: 14,
+  },
+  {
+    kind: "exam",
+    title: "Mock 2",
+    submittedAt: "2026-11-28T10:00:00",
+    questionCount: 7,
+    marksCorrect: 1,
+    score: 3.5,
+    secondsSpent: 900,
+    answered: 7,
+    correct: 3,
+  },
+  {
+    kind: "practice",
+    title: "Skipped all",
+    submittedAt: "2026-12-01T10:00:00",
+    questionCount: 5,
+    marksCorrect: 1,
+    score: 0,
+    secondsSpent: 30,
+    answered: 0,
+    correct: 0,
+  },
+  {
+    kind: "practice",
+    title: "Old",
+    submittedAt: "2026-11-01T10:00:00",
+    questionCount: 5,
+    marksCorrect: 1,
+    score: 4,
+    secondsSpent: 300,
+    answered: 5,
+    correct: 4,
+  },
 ];
 const insightCards = [
   "2026-11-30T08:00:00",
@@ -872,7 +1296,10 @@ const insightCases = [
       activity14: activityByDay(f, today, 14),
       activity84: activityByDay(f, today, 84),
       bestWorst: bestAndWorst(f),
-      forecast: dueForecast(insightCards.map((due) => ({ due })), today),
+      forecast: dueForecast(
+        insightCards.map((due) => ({ due })),
+        today,
+      ),
       speed: speedByArea(f),
       speedLoose: speedByArea(f, 2, 2),
       confidence: byConfidence(f),
@@ -883,7 +1310,12 @@ const insightCases = [
     },
   };
 });
-write("insights.json", { facts: insightFacts, sessions: insightSessions, cards: insightCards, cases: insightCases });
+write("insights.json", {
+  facts: insightFacts,
+  sessions: insightSessions,
+  cards: insightCards,
+  cases: insightCases,
+});
 
 // ---- flashcards and glossary ----
 const attempt = (fn) => {
@@ -932,7 +1364,10 @@ const texts = [
   "nothing here",
 ];
 write("cards.json", {
-  flashcards: cardInputs.map((input) => ({ input, expected: attempt(() => cleanFlashcard(input)) })),
+  flashcards: cardInputs.map((input) => ({
+    input,
+    expected: attempt(() => cleanFlashcard(input)),
+  })),
   terms: termInputs.map((input) => ({ input, expected: attempt(() => cleanTerm(input)) })),
   glossary,
   sorted: sortTerms(glossary.map((g) => ({ ...g, term: g.term }))).map((g) => g.id),
@@ -956,8 +1391,28 @@ const goalCases = [
   {
     facts: insightFacts.slice(0, 60).map((f) => ({ ...f, correct: true })),
     sessions: [
-      { kind: "practice", title: "Clean", submittedAt: "2026-12-05T09:00:00", questionCount: 12, marksCorrect: 1, score: 12, secondsSpent: 600, answered: 12, correct: 12 },
-      { kind: "exam", title: "Mock", submittedAt: "2026-12-04T09:00:00", questionCount: 10, marksCorrect: 1, score: 9, secondsSpent: 600, answered: 10, correct: 9 },
+      {
+        kind: "practice",
+        title: "Clean",
+        submittedAt: "2026-12-05T09:00:00",
+        questionCount: 12,
+        marksCorrect: 1,
+        score: 12,
+        secondsSpent: 600,
+        answered: 12,
+        correct: 12,
+      },
+      {
+        kind: "exam",
+        title: "Mock",
+        submittedAt: "2026-12-04T09:00:00",
+        questionCount: 10,
+        marksCorrect: 1,
+        score: 9,
+        secondsSpent: 600,
+        answered: 10,
+        correct: 9,
+      },
     ],
   },
 ];
@@ -976,7 +1431,12 @@ const targetInputs = [
   null,
   { title: 5, date: "2026-12-20", subjectIds: "a" },
 ];
-const nowCases = [new Date(2026, 11, 5, 12), new Date(2026, 11, 5, 23, 59), new Date(2026, 11, 19, 8), new Date(2027, 0, 2, 12)];
+const nowCases = [
+  new Date(2026, 11, 5, 12),
+  new Date(2026, 11, 5, 23, 59),
+  new Date(2026, 11, 19, 8),
+  new Date(2027, 0, 2, 12),
+];
 const dueRows = [
   { day: "2026-12-06", count: 4 },
   { day: "2026-12-08", count: 2 },
@@ -992,7 +1452,8 @@ const planArgs = [
   [null, 100, 0, dueRows],
   ["2026-12-09", 0, 0, []],
 ];
-const stamp = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+const stamp = (d) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
 write("goals.json", {
   achievements: goalCases.map((c) => ({ ...c, expected: achievements(c.facts, c.sessions) })),
   longest: runCases.map((days) => ({ days, expected: longestStreak(new Set(days)) })),
@@ -1004,11 +1465,31 @@ write("goals.json", {
       expected: Number.isNaN(daysUntil(date, now)) ? null : daysUntil(date, now),
     })),
   ),
-  pace: [[0, 5], [10, 0], [10, 3], [100, 7], [1, 1]].map(([n, d]) => ({ n, d, expected: paceFor(n, d) })),
-  studyPlans: [[100, 40, 10], [100, 100, 10], [0, 0, 5], [100, 150, 4], [100, -5, 0], [7, 2.9, 3]].map(([total, seen, days]) => ({ total, seen, days, expected: studyPlan(total, seen, days) })),
+  pace: [
+    [0, 5],
+    [10, 0],
+    [10, 3],
+    [100, 7],
+    [1, 1],
+  ].map(([n, d]) => ({ n, d, expected: paceFor(n, d) })),
+  studyPlans: [
+    [100, 40, 10],
+    [100, 100, 10],
+    [0, 0, 5],
+    [100, 150, 4],
+    [100, -5, 0],
+    [7, 2.9, 3],
+  ].map(([total, seen, days]) => ({ total, seen, days, expected: studyPlan(total, seen, days) })),
   live: { expected: liveSubjects(["a", "b", "c"], ["c", "a", "z"]) },
   plans: nowCases.flatMap((now) =>
-    planArgs.map(([date, total, seen, due]) => ({ now: stamp(now), date, total, seen, due, expected: weekPlan(date, total, seen, due, now) })),
+    planArgs.map(([date, total, seen, due]) => ({
+      now: stamp(now),
+      date,
+      total,
+      seen,
+      due,
+      expected: weekPlan(date, total, seen, due, now),
+    })),
   ),
 });
 
@@ -1016,22 +1497,41 @@ write("goals.json", {
 {
   const ids = (n, prefix) => Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`);
   const pool = [...ids(4, "a"), ...ids(3, "b"), ...ids(2, "c")].map((id) => ({ id }));
-  const sets = { anatomy: new Set([...ids(4, "a"), "c1"]), physio: new Set(ids(3, "b")), empty: new Set() };
+  const sets = {
+    anatomy: new Set([...ids(4, "a"), "c1"]),
+    physio: new Set(ids(3, "b")),
+    empty: new Set(),
+  };
   const inside = (nodeId, q) => nodeId === null || (sets[nodeId]?.has(q.id) ?? false);
   const ruleSets = [
     [],
     [{ nodeId: "anatomy", count: 2 }],
     [{ nodeId: "anatomy", count: 10 }],
-    [{ nodeId: null, count: 5 }, { nodeId: "anatomy", count: 3 }],
-    [{ nodeId: "anatomy", count: 3 }, { nodeId: "anatomy", count: 3 }, { nodeId: "physio", count: 3 }],
-    [{ nodeId: "empty", count: 1 }, { nodeId: "gone", count: 2 }],
+    [
+      { nodeId: null, count: 5 },
+      { nodeId: "anatomy", count: 3 },
+    ],
+    [
+      { nodeId: "anatomy", count: 3 },
+      { nodeId: "anatomy", count: 3 },
+      { nodeId: "physio", count: 3 },
+    ],
+    [
+      { nodeId: "empty", count: 1 },
+      { nodeId: "gone", count: 2 },
+    ],
   ];
   write("exam_rules.json", {
     pool: pool.map((q) => q.id),
     sets: Object.fromEntries(Object.entries(sets).map(([k, v]) => [k, [...v]])),
     checks: ruleSets.map((rules) => ({
       rules,
-      expected: checkRules(rules, pool, inside).map((c) => ({ nodeId: c.rule.nodeId, count: c.rule.count, available: c.available, short: c.short })),
+      expected: checkRules(rules, pool, inside).map((c) => ({
+        nodeId: c.rule.nodeId,
+        count: c.rule.count,
+        available: c.available,
+        short: c.short,
+      })),
     })),
   });
 }
@@ -1052,27 +1552,81 @@ write("goals.json", {
   ]);
   const bookmarks = new Set(["q1", "q9", "q12"]);
   const skipped = new Set(["q8", "q10"]);
-  const filters = ["all", "unattempted", "bookmarked", "skipped", "incorrect", "careless", "not_known", "mixed_up", "guessed", "overconfident", "shaky"];
+  const filters = [
+    "all",
+    "unattempted",
+    "bookmarked",
+    "skipped",
+    "incorrect",
+    "careless",
+    "not_known",
+    "mixed_up",
+    "guessed",
+    "overconfident",
+    "shaky",
+  ];
   const rands = [1, 2, 7, 12345];
   const items = ids.map((id, i) => ({ id, focus: i % 3 === 0 }));
-  const pools = { due: ["q2", "q3"], weak: ["q3", "q6", "q7", "q9"], fresh: ["q9", "q10", "q11", "q12"], rest: ids };
+  const pools = {
+    due: ["q2", "q3"],
+    weak: ["q3", "q6", "q7", "q9"],
+    fresh: ["q9", "q10", "q11", "q12"],
+    rest: ids,
+  };
   write("practice_pick.json", {
     ids,
     past: [...past].map(([id, p]) => ({ id, ...p })),
     bookmarks: [...bookmarks],
     skipped: [...skipped],
-    filters: filters.map((f) => ({ filter: f, expected: applyFilter(pool, f, past, bookmarks, skipped).map((q) => q.id) })),
-    shuffles: rands.flatMap((seed) => [0, 1, 2, 5, 12].map((n) => ({ seed, n, expected: shuffled(ids.slice(0, n), mulberry32(seed)) }))),
-    focused: rands.flatMap((seed) => [[4, 0.5], [6, 0.5], [12, 0.5], [3, 1], [5, 0], [20, 0.5]].map(([count, share]) => ({
-      seed, count, share, focus: items.filter((i) => i.focus).map((i) => i.id),
-      expected: focusedDraw(ids, count, (id) => items.find((i) => i.id === id).focus, share, mulberry32(seed)),
-    }))),
-    smart: rands.flatMap((seed) => [1, 5, 10, 20].map((count) => ({
-      seed, count, pools,
-      expected: composeSmart(pools, count, (xs) => shuffled(xs, mulberry32(seed))),
-      focus: ["q1", "q2", "q3", "q9"],
-      expectedFocused: composeSmartFocused(pools, count, (id) => ["q1", "q2", "q3", "q9"].includes(id), 0.5, (xs) => shuffled(xs, mulberry32(seed))),
-    }))),
+    filters: filters.map((f) => ({
+      filter: f,
+      expected: applyFilter(pool, f, past, bookmarks, skipped).map((q) => q.id),
+    })),
+    shuffles: rands.flatMap((seed) =>
+      [0, 1, 2, 5, 12].map((n) => ({
+        seed,
+        n,
+        expected: shuffled(ids.slice(0, n), mulberry32(seed)),
+      })),
+    ),
+    focused: rands.flatMap((seed) =>
+      [
+        [4, 0.5],
+        [6, 0.5],
+        [12, 0.5],
+        [3, 1],
+        [5, 0],
+        [20, 0.5],
+      ].map(([count, share]) => ({
+        seed,
+        count,
+        share,
+        focus: items.filter((i) => i.focus).map((i) => i.id),
+        expected: focusedDraw(
+          ids,
+          count,
+          (id) => items.find((i) => i.id === id).focus,
+          share,
+          mulberry32(seed),
+        ),
+      })),
+    ),
+    smart: rands.flatMap((seed) =>
+      [1, 5, 10, 20].map((count) => ({
+        seed,
+        count,
+        pools,
+        expected: composeSmart(pools, count, (xs) => shuffled(xs, mulberry32(seed))),
+        focus: ["q1", "q2", "q3", "q9"],
+        expectedFocused: composeSmartFocused(
+          pools,
+          count,
+          (id) => ["q1", "q2", "q3", "q9"].includes(id),
+          0.5,
+          (xs) => shuffled(xs, mulberry32(seed)),
+        ),
+      })),
+    ),
   });
 }
 
@@ -1080,28 +1634,114 @@ write("goals.json", {
 {
   const opt = (text, correct) => ({ text, correct });
   const questions = [
-    { qtype: "single_choice", stem: "Which vessel leaves the heart?", explanation: "The aorta carries blood out.", answer: { options: [opt("Aorta", true), opt("Vena cava", false), opt("Pulmonary vein", false)] } },
-    { qtype: "sba", stem: "Best <b>answer</b> & \"quoted\"?", explanation: "", answer: { options: [opt("A < B", false), opt("A > B", true)] } },
-    { qtype: "multi_select", stem: "Pick all primes", explanation: "2, 3 and 5.", answer: { options: [opt("2", true), opt("3", true), opt("4", false), opt("5", true)] } },
-    { qtype: "true_false", stem: "Judge each", explanation: "", answer: { options: [opt("The sun is a star", true), opt("Water boils at 50 C", false)] } },
-    { qtype: "fill_blank", stem: "The {{1}} pumps blood to the {{ 2 }}.", explanation: "Heart and body.", answer: { blanks: [{ accepted: ["heart", "cor"] }, { accepted: ["body", ""] }] } },
-    { qtype: "single_choice", stem: "বাংলা প্রশ্ন: রাজধানী কোনটি?", explanation: "ঢাকা", answer: { options: [opt("ঢাকা", true), opt("চট্টগ্রাম", false)] } },
-    { qtype: "multi_select", stem: "No right answer chosen", explanation: "", answer: { options: [opt("x", false), opt("y", false)] } },
+    {
+      qtype: "single_choice",
+      stem: "Which vessel leaves the heart?",
+      explanation: "The aorta carries blood out.",
+      answer: {
+        options: [opt("Aorta", true), opt("Vena cava", false), opt("Pulmonary vein", false)],
+      },
+    },
+    {
+      qtype: "sba",
+      stem: 'Best <b>answer</b> & "quoted"?',
+      explanation: "",
+      answer: { options: [opt("A < B", false), opt("A > B", true)] },
+    },
+    {
+      qtype: "multi_select",
+      stem: "Pick all primes",
+      explanation: "2, 3 and 5.",
+      answer: { options: [opt("2", true), opt("3", true), opt("4", false), opt("5", true)] },
+    },
+    {
+      qtype: "true_false",
+      stem: "Judge each",
+      explanation: "",
+      answer: { options: [opt("The sun is a star", true), opt("Water boils at 50 C", false)] },
+    },
+    {
+      qtype: "fill_blank",
+      stem: "The {{1}} pumps blood to the {{ 2 }}.",
+      explanation: "Heart and body.",
+      answer: { blanks: [{ accepted: ["heart", "cor"] }, { accepted: ["body", ""] }] },
+    },
+    {
+      qtype: "single_choice",
+      stem: "বাংলা প্রশ্ন: রাজধানী কোনটি?",
+      explanation: "ঢাকা",
+      answer: { options: [opt("ঢাকা", true), opt("চট্টগ্রাম", false)] },
+    },
+    {
+      qtype: "multi_select",
+      stem: "No right answer chosen",
+      explanation: "",
+      answer: { options: [opt("x", false), opt("y", false)] },
+    },
   ];
-  const exam = (o = {}) => ({ instructions: "Read each question.\nUse a <pen>.", minutes: 45, marksCorrect: 1, marksWrong: 0.25, ...o });
+  const exam = (o = {}) => ({
+    instructions: "Read each question.\nUse a <pen>.",
+    minutes: 45,
+    marksCorrect: 1,
+    marksWrong: 0.25,
+    ...o,
+  });
   const cases = [
     { name: "plain list", q: questions, opts: { title: "  ", key: false, explanations: false } },
-    { name: "plain with key", q: questions, opts: { title: "Quiz \"1\" <x>", key: true, explanations: false } },
-    { name: "plain with key and explanations", q: questions, opts: { title: "Quiz", key: true, explanations: true } },
-    { name: "exam full", q: questions, opts: { title: "Final exam", key: true, explanations: true, exam: exam() } },
-    { name: "exam no key", q: questions, opts: { title: "Mock", key: false, explanations: true, exam: exam() } },
-    { name: "exam untimed no instructions", q: questions.slice(0, 2), opts: { title: "Short", key: true, explanations: false, exam: exam({ minutes: null, instructions: "   ", marksCorrect: 2, marksWrong: 0 }) } },
-    { name: "exam fractional marks", q: questions.slice(2, 5), opts: { title: "Marks", key: true, explanations: true, exam: exam({ marksCorrect: 0.5, marksWrong: 1.5 }) } },
-    { name: "one question", q: questions.slice(0, 1), opts: { title: "One", key: true, explanations: true } },
+    {
+      name: "plain with key",
+      q: questions,
+      opts: { title: 'Quiz "1" <x>', key: true, explanations: false },
+    },
+    {
+      name: "plain with key and explanations",
+      q: questions,
+      opts: { title: "Quiz", key: true, explanations: true },
+    },
+    {
+      name: "exam full",
+      q: questions,
+      opts: { title: "Final exam", key: true, explanations: true, exam: exam() },
+    },
+    {
+      name: "exam no key",
+      q: questions,
+      opts: { title: "Mock", key: false, explanations: true, exam: exam() },
+    },
+    {
+      name: "exam untimed no instructions",
+      q: questions.slice(0, 2),
+      opts: {
+        title: "Short",
+        key: true,
+        explanations: false,
+        exam: exam({ minutes: null, instructions: "   ", marksCorrect: 2, marksWrong: 0 }),
+      },
+    },
+    {
+      name: "exam fractional marks",
+      q: questions.slice(2, 5),
+      opts: {
+        title: "Marks",
+        key: true,
+        explanations: true,
+        exam: exam({ marksCorrect: 0.5, marksWrong: 1.5 }),
+      },
+    },
+    {
+      name: "one question",
+      q: questions.slice(0, 1),
+      opts: { title: "One", key: true, explanations: true },
+    },
     { name: "empty", q: [], opts: { title: "Empty", key: true, explanations: true } },
   ];
   write("paper.json", {
-    cases: cases.map((c) => ({ name: c.name, questions: c.q, opts: c.opts, expected: paperHtml(c.q, c.opts) })),
+    cases: cases.map((c) => ({
+      name: c.name,
+      questions: c.q,
+      opts: c.opts,
+      expected: paperHtml(c.q, c.opts),
+    })),
   });
 }
 
@@ -1123,7 +1763,16 @@ write("goals.json", {
 // Focus timer engine: scripted runs, with every state and answer after each step.
 {
   const MIN = 60000;
-  const plan = (o = {}) => ({ mode: "pomodoro", focusMin: 25, shortMin: 5, longMin: 15, cycles: 2, autoBreak: true, autoFocus: false, ...o });
+  const plan = (o = {}) => ({
+    mode: "pomodoro",
+    focusMin: 25,
+    shortMin: 5,
+    longMin: 15,
+    cycles: 2,
+    autoBreak: true,
+    autoFocus: false,
+    ...o,
+  });
   const T0 = 1_700_000_000_000;
   const run = (name, steps) => {
     let t = null;
@@ -1131,18 +1780,57 @@ write("goals.json", {
     for (const s of steps) {
       let record = null;
       switch (s.op) {
-        case "start": t = E.start(s.plan, s.now, s.id); break;
-        case "pause": t = E.pause(t, s.now); break;
-        case "resume": t = E.resume(t, s.now); break;
-        case "reset": t = E.reset(t, s.now, s.id); break;
-        case "restart": t = E.restart(t, s.now, s.id); break;
-        case "skipBreak": t = E.skipBreak(t, s.now, s.id); break;
-        case "finish": { const r = E.finishPhase(t, s.now, s.id); t = r.next; record = r.record; break; }
-        case "next": { const r = E.nextSession(t, s.now, s.id); t = r.next; record = r.record; break; }
-        case "stop": record = E.stop(t, s.now); break;
+        case "start":
+          t = E.start(s.plan, s.now, s.id);
+          break;
+        case "pause":
+          t = E.pause(t, s.now);
+          break;
+        case "resume":
+          t = E.resume(t, s.now);
+          break;
+        case "reset":
+          t = E.reset(t, s.now, s.id);
+          break;
+        case "restart":
+          t = E.restart(t, s.now, s.id);
+          break;
+        case "skipBreak":
+          t = E.skipBreak(t, s.now, s.id);
+          break;
+        case "finish": {
+          const r = E.finishPhase(t, s.now, s.id);
+          t = r.next;
+          record = r.record;
+          break;
+        }
+        case "next": {
+          const r = E.nextSession(t, s.now, s.id);
+          t = r.next;
+          record = r.record;
+          break;
+        }
+        case "stop":
+          record = E.stop(t, s.now);
+          break;
       }
-      const q = t ? { elapsed: E.elapsedMs(t, s.now), remaining: E.remainingMs(t, s.now), progress: E.progress(t, s.now), running: E.isRunning(t), finished: E.isFinished(t, s.now), endedAt: E.endedAtMs(t), planned: E.plannedMs(t) } : null;
-      out.push({ step: s, timer: t, record: record ? { ...record, localDay: undefined } : null, q });
+      const q = t
+        ? {
+            elapsed: E.elapsedMs(t, s.now),
+            remaining: E.remainingMs(t, s.now),
+            progress: E.progress(t, s.now),
+            running: E.isRunning(t),
+            finished: E.isFinished(t, s.now),
+            endedAt: E.endedAtMs(t),
+            planned: E.plannedMs(t),
+          }
+        : null;
+      out.push({
+        step: s,
+        timer: t,
+        record: record ? { ...record, localDay: undefined } : null,
+        q,
+      });
     }
     return { name, steps: out };
   };
@@ -1169,7 +1857,12 @@ write("goals.json", {
       { op: "next", now: T0 + 8 * MIN, id: "id-c" },
     ]),
     run("pomodoro auto both ways", [
-      { op: "start", now: T0, id: "id-a", plan: plan({ autoBreak: false, autoFocus: true, cycles: 1 }) },
+      {
+        op: "start",
+        now: T0,
+        id: "id-a",
+        plan: plan({ autoBreak: false, autoFocus: true, cycles: 1 }),
+      },
       { op: "finish", now: T0 + 25 * MIN, id: "id-b" },
       { op: "resume", now: T0 + 26 * MIN },
       { op: "finish", now: T0 + 40 * MIN, id: "id-c" },
@@ -1202,28 +1895,109 @@ write("goals.json", {
     ]),
   ];
   const plans = [
-    null, 5, "x", {}, { mode: "zzz" },
+    null,
+    5,
+    "x",
+    {},
+    { mode: "zzz" },
     { mode: "pomodoro" },
-    { mode: "pomodoro", focusMin: 0, shortMin: 999, longMin: -3, cycles: 99.6, autoBreak: false, autoFocus: 1 },
+    {
+      mode: "pomodoro",
+      focusMin: 0,
+      shortMin: 999,
+      longMin: -3,
+      cycles: 99.6,
+      autoBreak: false,
+      autoFocus: 1,
+    },
     { mode: "stopwatch", focusMin: "9", shortMin: NaN },
     { mode: "custom", focusMin: 12.4, autoFocus: true },
   ];
   const actives = [
-    null, 7, {},
-    { id: "short", plan: plan(), phase: "focus", done: 0, startedAt: 1, runningSince: null, carriedMs: 0 },
-    { id: "long-enough-id", plan: plan(), phase: "focus", done: 1.7, startedAt: 5, runningSince: null, carriedMs: 10 },
-    { id: "long-enough-id", plan: plan(), phase: "long", done: 0, startedAt: 5, runningSince: 9, carriedMs: 0 },
-    { id: "long-enough-id", plan: plan(), phase: "nope", done: 0, startedAt: 5, runningSince: null, carriedMs: 0 },
-    { id: "long-enough-id", plan: plan(), phase: "short", done: 0, startedAt: 5, runningSince: "x", carriedMs: 0 },
-    { id: "long-enough-id", plan: plan(), phase: "short", done: 0, startedAt: 5, runningSince: null, carriedMs: -1 },
-    { id: "long-enough-id", plan: { mode: "bad" }, phase: "short", done: 0, startedAt: 5, runningSince: null, carriedMs: 0 },
+    null,
+    7,
+    {},
+    {
+      id: "short",
+      plan: plan(),
+      phase: "focus",
+      done: 0,
+      startedAt: 1,
+      runningSince: null,
+      carriedMs: 0,
+    },
+    {
+      id: "long-enough-id",
+      plan: plan(),
+      phase: "focus",
+      done: 1.7,
+      startedAt: 5,
+      runningSince: null,
+      carriedMs: 10,
+    },
+    {
+      id: "long-enough-id",
+      plan: plan(),
+      phase: "long",
+      done: 0,
+      startedAt: 5,
+      runningSince: 9,
+      carriedMs: 0,
+    },
+    {
+      id: "long-enough-id",
+      plan: plan(),
+      phase: "nope",
+      done: 0,
+      startedAt: 5,
+      runningSince: null,
+      carriedMs: 0,
+    },
+    {
+      id: "long-enough-id",
+      plan: plan(),
+      phase: "short",
+      done: 0,
+      startedAt: 5,
+      runningSince: "x",
+      carriedMs: 0,
+    },
+    {
+      id: "long-enough-id",
+      plan: plan(),
+      phase: "short",
+      done: 0,
+      startedAt: 5,
+      runningSince: null,
+      carriedMs: -1,
+    },
+    {
+      id: "long-enough-id",
+      plan: { mode: "bad" },
+      phase: "short",
+      done: 0,
+      startedAt: 5,
+      runningSince: null,
+      carriedMs: 0,
+    },
   ];
   write("focus_engine.json", {
     scenarios,
-    plans: plans.map((p) => ({ input: p === null ? null : (typeof p === "number" && Number.isNaN(p) ? null : p), expected: E.cleanPlan(p) })),
+    plans: plans.map((p) => ({
+      input: p === null ? null : typeof p === "number" && Number.isNaN(p) ? null : p,
+      expected: E.cleanPlan(p),
+    })),
     actives: actives.map((a) => ({ input: a, expected: E.cleanActive(a) })),
-    clocks: [0, 999, 1000, 59_999, 60_000, 3_599_999, 3_600_000, 3_661_000, 86_399_000].flatMap((ms) => [{ ms, round: "down", expected: E.clock(ms) }, { ms, round: "up", expected: E.clock(ms, "up") }]),
-    durations: [0, 5, 59, 60, 61, 3599, 3600, 3660, 7325, 90061].map((sec) => ({ sec, expected: E.duration(sec) })),
+    clocks: [0, 999, 1000, 59_999, 60_000, 3_599_999, 3_600_000, 3_661_000, 86_399_000].flatMap(
+      (ms) => [
+        { ms, round: "down", expected: E.clock(ms) },
+        { ms, round: "up", expected: E.clock(ms, "up") },
+      ],
+    ),
+    durations: [0, 5, 59, 60, 61, 3599, 3600, 3660, 7325, 90061].map((sec) => ({
+      sec,
+      expected: E.duration(sec),
+    })),
   });
 }
 
@@ -1232,33 +2006,154 @@ write("goals.json", {
   const spec = (o = {}) => ({ ...DEFAULT_SPEC, ...o });
   const specs = [
     { name: "defaults", spec: spec() },
-    { name: "anatomy exam style", spec: spec({ subject: "Anatomy", chapter: "Thorax", topic: "Heart", subtopic: "Blood supply", examName: "MBBS 2nd Prof", institution: "DMC", examYear: "2024", source: "Past paper", tags: "heart, thorax;heart", level: "MBBS second professional", count: 10, types: ["sba", "true_false"] }) },
-    { name: "auto count key", spec: spec({ subject: "Physiology", topic: "Renal", autoCount: true, coverage: "key", explanation: "detailed" }) },
-    { name: "auto count complete", spec: spec({ subject: "Medicine", autoCount: true, coverage: "complete", difficulty: 4, optionCount: 4 }) },
+    {
+      name: "anatomy exam style",
+      spec: spec({
+        subject: "Anatomy",
+        chapter: "Thorax",
+        topic: "Heart",
+        subtopic: "Blood supply",
+        examName: "MBBS 2nd Prof",
+        institution: "DMC",
+        examYear: "2024",
+        source: "Past paper",
+        tags: "heart, thorax;heart",
+        level: "MBBS second professional",
+        count: 10,
+        types: ["sba", "true_false"],
+      }),
+    },
+    {
+      name: "auto count key",
+      spec: spec({
+        subject: "Physiology",
+        topic: "Renal",
+        autoCount: true,
+        coverage: "key",
+        explanation: "detailed",
+      }),
+    },
+    {
+      name: "auto count complete",
+      spec: spec({
+        subject: "Medicine",
+        autoCount: true,
+        coverage: "complete",
+        difficulty: 4,
+        optionCount: 4,
+      }),
+    },
     { name: "auto count standard", spec: spec({ subject: "Biochem", autoCount: true }) },
-    { name: "recall style no explanation", spec: spec({ subject: "Pharm", style: "recall", explanation: "none", difficulty: 2, types: ["single_choice"], optionCount: "auto" }) },
-    { name: "scenario multi fill", spec: spec({ subject: "Path", style: "scenario", types: ["multi_select", "fill_blank"], optionCount: 3, count: 40 }) },
-    { name: "bangla", spec: spec({ subject: "বাংলা", questionLanguage: "Bangla", explanationLanguage: "বাংলা", count: 5, extra: "  Keep it\n short  " }) },
-    { name: "language mismatch", spec: spec({ subject: "Law", questionLanguage: "English", explanationLanguage: "French", count: 1, examYear: "20x4" }) },
-    { name: "material", spec: spec({ subject: "Notes", material: "The heart has four chambers.\nLine two.  ", count: 3 }) },
+    {
+      name: "recall style no explanation",
+      spec: spec({
+        subject: "Pharm",
+        style: "recall",
+        explanation: "none",
+        difficulty: 2,
+        types: ["single_choice"],
+        optionCount: "auto",
+      }),
+    },
+    {
+      name: "scenario multi fill",
+      spec: spec({
+        subject: "Path",
+        style: "scenario",
+        types: ["multi_select", "fill_blank"],
+        optionCount: 3,
+        count: 40,
+      }),
+    },
+    {
+      name: "bangla",
+      spec: spec({
+        subject: "বাংলা",
+        questionLanguage: "Bangla",
+        explanationLanguage: "বাংলা",
+        count: 5,
+        extra: "  Keep it\n short  ",
+      }),
+    },
+    {
+      name: "language mismatch",
+      spec: spec({
+        subject: "Law",
+        questionLanguage: "English",
+        explanationLanguage: "French",
+        count: 1,
+        examYear: "20x4",
+      }),
+    },
+    {
+      name: "material",
+      spec: spec({
+        subject: "Notes",
+        material: "The heart has four chambers.\nLine two.  ",
+        count: 3,
+      }),
+    },
     { name: "material too long", spec: spec({ subject: "Long", material: "x".repeat(12500) }) },
     { name: "convert plain", spec: spec({ mode: "convert" }) },
-    { name: "convert with level and options", spec: spec({ mode: "convert", subject: "Physiology", level: "Final", optionCount: 4, examName: "FCPS", tags: "a,b", material: "Q1. text" }) },
-    { name: "convert auto options", spec: spec({ mode: "convert", optionCount: "auto", types: ["sba"] }) },
-    { name: "quotes and newlines", spec: spec({ subject: 'A "quoted"\nname', topic: "tab\there", source: "back\\slash", count: 7 }) },
+    {
+      name: "convert with level and options",
+      spec: spec({
+        mode: "convert",
+        subject: "Physiology",
+        level: "Final",
+        optionCount: 4,
+        examName: "FCPS",
+        tags: "a,b",
+        material: "Q1. text",
+      }),
+    },
+    {
+      name: "convert auto options",
+      spec: spec({ mode: "convert", optionCount: "auto", types: ["sba"] }),
+    },
+    {
+      name: "quotes and newlines",
+      spec: spec({
+        subject: 'A "quoted"\nname',
+        topic: "tab\there",
+        source: "back\\slash",
+        count: 7,
+      }),
+    },
     { name: "count extremes", spec: spec({ subject: "X", count: 0 }) },
     { name: "count big", spec: spec({ subject: "X", count: 500 }) },
     { name: "count exactly 25 and 26", spec: spec({ subject: "X", count: 26 }) },
-    { name: "all types explicit", spec: spec({ subject: "X", types: ["sba", "single_choice", "multi_select", "true_false", "fill_blank"], difficulty: 5, count: 25 }) },
-    { name: "many tags", spec: spec({ subject: "X", tags: Array.from({ length: 25 }, (_, i) => "t" + i).join(", ") }) },
+    {
+      name: "all types explicit",
+      spec: spec({
+        subject: "X",
+        types: ["sba", "single_choice", "multi_select", "true_false", "fill_blank"],
+        difficulty: 5,
+        count: 25,
+      }),
+    },
+    {
+      name: "many tags",
+      spec: spec({ subject: "X", tags: Array.from({ length: 25 }, (_, i) => "t" + i).join(", ") }),
+    },
   ];
   const issues = [
     [],
-    [{ row: 2, message: "Needs a stem." }, { row: 1, message: "Needs options." }, { row: 2, message: "Needs a stem." }, { row: 2, message: "Pick one answer." }],
+    [
+      { row: 2, message: "Needs a stem." },
+      { row: 1, message: "Needs options." },
+      { row: 2, message: "Needs a stem." },
+      { row: 2, message: "Pick one answer." },
+    ],
     Array.from({ length: 120 }, (_, i) => ({ row: i + 1, message: "Bad " + i })),
   ];
   write("prompt_builder.json", {
-    cases: specs.map((c) => ({ name: c.name, spec: c.spec, prompt: buildPrompt(c.spec), plan: buildPlanPrompt(c.spec) })),
+    cases: specs.map((c) => ({
+      name: c.name,
+      spec: c.spec,
+      prompt: buildPrompt(c.spec),
+      plan: buildPlanPrompt(c.spec),
+    })),
     fixes: issues.map((errors) => ({ errors, expected: buildFixPrompt(errors) })),
   });
 
@@ -1292,7 +2187,18 @@ write("goals.json", {
         for (const e of r.advance(dt)) events.push(`${f}:${e.type}${e.livesLeft ?? ""}`);
         if (f % 30 === 0) {
           const v = r.view();
-          snaps.push({ f, x: v.x, speed: v.speed, distance: v.distance, score: v.score, lives: v.lives, nitro: v.nitro, cars: v.cars.length, bolts: v.bolts.length, open: r.openLane });
+          snaps.push({
+            f,
+            x: v.x,
+            speed: v.speed,
+            distance: v.distance,
+            score: v.score,
+            lives: v.lives,
+            nitro: v.nitro,
+            cars: v.cars.length,
+            bolts: v.bolts.length,
+            open: r.openLane,
+          });
         }
       }
       runs.push({ seed, snaps, events, over: r.over });
@@ -1311,7 +2217,11 @@ write("goals.json", {
     };
     const f6 = (n) => (typeof n === "number" ? n.toFixed(6) : String(n));
     const scoring = [];
-    for (const rules of [{ target: 11, winBy: 2, bestOf: 3 }, { target: 5, winBy: 2, bestOf: 5 }, { target: 21, winBy: 2, bestOf: 1 }]) {
+    for (const rules of [
+      { target: 11, winBy: 2, bestOf: 3 },
+      { target: 5, winBy: 2, bestOf: 5 },
+      { target: 21, winBy: 2, bestOf: 1 },
+    ]) {
       for (let seed = 1; seed <= 12; seed++) {
         const r = seededP(seed * 7 + rules.target);
         let sc = ppNewScore(seed % 2);
@@ -1320,7 +2230,9 @@ write("goals.json", {
           const mp = ppMatchPoint(sc, rules);
           const w = r() < 0.3 + (seed % 5) * 0.1 ? 0 : 1;
           const a = ppAward(sc, rules, w);
-          rows.push(`${w},${a.score.points},${a.score.sets},${a.score.setIndex},${a.setWon},${a.matchWon},${ppServerFor(a.score, rules)},${mp},${ppDeuce(a.score, rules)}`);
+          rows.push(
+            `${w},${a.score.points},${a.score.sets},${a.score.setIndex},${a.setWon},${a.matchWon},${ppServerFor(a.score, rules)},${mp},${ppDeuce(a.score, rules)}`,
+          );
           sc = a.score;
           if (a.matchWon !== null) break;
         }
@@ -1338,10 +2250,21 @@ write("goals.json", {
         const k = Math.floor(r() * 5);
         let v = null;
         let what;
-        if (k === 0) { const p = Math.floor(r() * 2); j.hit(p); what = `h${p}`; }
-        else if (k <= 2) { const s = Math.floor(r() * 2); v = j.bounce(s); what = `b${s}`; }
-        else if (k === 3) { v = j.floor(); what = "f"; }
-        else { const p = Math.floor(r() * 2); what = `c${p}=${j.canHit(p)}`; }
+        if (k === 0) {
+          const p = Math.floor(r() * 2);
+          j.hit(p);
+          what = `h${p}`;
+        } else if (k <= 2) {
+          const s = Math.floor(r() * 2);
+          v = j.bounce(s);
+          what = `b${s}`;
+        } else if (k === 3) {
+          v = j.floor();
+          what = "f";
+        } else {
+          const p = Math.floor(r() * 2);
+          what = `c${p}=${j.canHit(p)}`;
+        }
         rows.push(`${what}|${j.stage}|${j.hitter}|${j.bounced}|${v ? v.winner + v.reason : "-"}`);
       }
       rallies.push({ server, rows });
@@ -1356,7 +2279,7 @@ write("goals.json", {
       b.z = 0.03 + r() * 0.35;
       b.vx = (r() - 0.5) * 2;
       b.vy = (p === 0 ? 1 : -1) * (1.5 + r() * 3.5);
-      b.vz = (r() - 0.5);
+      b.vz = r() - 0.5;
       b.top = r() * 1.2 - 0.6;
       b.side = r() * 0.8 - 0.4;
       const pad = ppPaddle();
@@ -1377,11 +2300,35 @@ write("goals.json", {
       const sbin = { ...sb };
       const plan = ppServe(sb, p, pad, scale);
       physics.push({
-        ball: bin, paddle: { x: pad.x, vx: pad.vx, d: pad.d, vd: pad.vd }, p, rally, scale, bonus,
+        ball: bin,
+        paddle: { x: pad.x, vx: pad.vx, d: pad.d, vd: pad.vd },
+        p,
+        rally,
+        scale,
+        bonus,
         arrival: arr,
-        hit: { u: hit.u, power: hit.power, perfect: hit.perfect, smash: hit.smash, speed: hit.speed, top: hit.top, side: hit.side, legal: hit.legal },
+        hit: {
+          u: hit.u,
+          power: hit.power,
+          perfect: hit.perfect,
+          smash: hit.smash,
+          speed: hit.speed,
+          top: hit.top,
+          side: hit.side,
+          legal: hit.legal,
+        },
         out: { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, top: b.top, side: b.side },
-        serveIn: sbin, serve: { vx: plan.vx, vy: plan.vy, vz: plan.vz, legal: plan.legal, landX: plan.landX, landY: plan.landY, top: sb.top, side: sb.side },
+        serveIn: sbin,
+        serve: {
+          vx: plan.vx,
+          vy: plan.vy,
+          vz: plan.vz,
+          legal: plan.legal,
+          landX: plan.landX,
+          landY: plan.landY,
+          top: sb.top,
+          side: sb.side,
+        },
       });
     }
     const matches = [];
@@ -1394,29 +2341,63 @@ write("goals.json", {
       for (let f = 0; f < seconds * 60 && g.phase !== "matchComplete"; f++) {
         script?.(g, f);
         g.advance(1 / 60);
-        if (f % 120 === 0) rows.push(`${f},${g.phase},${g.score.points},${g.score.sets},${g.rally},${f6(g.world.ball.x)},${f6(g.world.ball.y)},${f6(g.world.ball.z)}`);
+        if (f % 120 === 0)
+          rows.push(
+            `${f},${g.phase},${g.score.points},${g.score.sets},${g.rally},${f6(g.world.ball.x)},${f6(g.world.ball.y)},${f6(g.world.ball.z)}`,
+          );
       }
       const ev = events.map((e) => {
         switch (e.type) {
-          case "tick": return `tick${e.n}`;
-          case "toss": return `toss${e.server}`;
-          case "hit": return `hit${e.hit.player},${e.rally},${e.combo},${f6(e.hit.power)},${f6(e.hit.speed)},${e.hit.legal}`;
-          case "bounce": return `bounce${e.side},${f6(e.speed)}`;
-          case "milestone": return `mile${e.rally}`;
-          case "point": return `point${e.winner},${e.rally},${e.reason}`;
-          case "setEnd": return `set${e.winner}`;
-          case "matchEnd": return `match${e.winner}`;
-          case "matchPoint": return `mp${e.player}`;
-          default: return e.type;
+          case "tick":
+            return `tick${e.n}`;
+          case "toss":
+            return `toss${e.server}`;
+          case "hit":
+            return `hit${e.hit.player},${e.rally},${e.combo},${f6(e.hit.power)},${f6(e.hit.speed)},${e.hit.legal}`;
+          case "bounce":
+            return `bounce${e.side},${f6(e.speed)}`;
+          case "milestone":
+            return `mile${e.rally}`;
+          case "point":
+            return `point${e.winner},${e.rally},${e.reason}`;
+          case "setEnd":
+            return `set${e.winner}`;
+          case "matchEnd":
+            return `match${e.winner}`;
+          case "matchPoint":
+            return `mp${e.player}`;
+          default:
+            return e.type;
         }
       });
       const st = g.stats;
-      return { rows, events: ev, final: { phase: g.phase, points: g.score.points, sets: g.score.sets, winner: g.winner, hits: st.players.map((x) => x.hits), longest: st.longestRally, rallies: st.rallies } };
+      return {
+        rows,
+        events: ev,
+        final: {
+          phase: g.phase,
+          points: g.score.points,
+          sets: g.score.sets,
+          winner: g.winner,
+          hits: st.players.map((x) => x.hits),
+          longest: st.longestRally,
+          rallies: st.rallies,
+        },
+      };
     };
     for (let i = 0; i < 6; i++) {
-      const a = lv[i % 4], b = lv[(i + 1) % 4];
-      const rules = i % 2 === 0 ? { target: 5, winBy: 2, bestOf: 1 } : { target: 7, winBy: 2, bestOf: 3 };
-      matches.push({ kind: "bots", seed: 40 + i, a, b, rules, ...runGame({ mode: "local", rules, bots: [a, b], rnd: seededP(40 + i) }, null, 600) });
+      const a = lv[i % 4],
+        b = lv[(i + 1) % 4];
+      const rules =
+        i % 2 === 0 ? { target: 5, winBy: 2, bestOf: 1 } : { target: 7, winBy: 2, bestOf: 3 };
+      matches.push({
+        kind: "bots",
+        seed: 40 + i,
+        a,
+        b,
+        rules,
+        ...runGame({ mode: "local", rules, bots: [a, b], rnd: seededP(40 + i) }, null, 600),
+      });
     }
     for (let i = 0; i < 4; i++) {
       const rules = { target: 5, winBy: 2, bestOf: 1 };
@@ -1429,7 +2410,13 @@ write("goals.json", {
         if (f === 900 || f === 1500) g.pause();
         if (f === 960 || f === 1560) g.resume();
       };
-      matches.push({ kind: "human", seed: 70 + i, level, rules, ...runGame({ mode: "ai", level, rules, rnd: seededP(70 + i) }, script, 600) });
+      matches.push({
+        kind: "human",
+        seed: 70 + i,
+        level,
+        rules,
+        ...runGame({ mode: "ai", level, rules, rnd: seededP(70 + i) }, script, 600),
+      });
     }
     {
       const rules = { target: 11, winBy: 2, bestOf: 3 };
@@ -1439,7 +2426,16 @@ write("goals.json", {
         g.setDepth(0, 0.2);
         if (g.phase === "serve" && g.view().serveWait === 0) g.serve(0);
       };
-      matches.push({ kind: "practice", seed: 90, rules, ...runGame({ mode: "practice", rules, practiceSpeed: "slow", rnd: seededP(90) }, script, 60) });
+      matches.push({
+        kind: "practice",
+        seed: 90,
+        rules,
+        ...runGame(
+          { mode: "practice", rules, practiceSpeed: "slow", rnd: seededP(90) },
+          script,
+          60,
+        ),
+      });
     }
     write("pingpong_scoring.json", { scoring });
     write("pingpong_rules.json", { rallies });
@@ -1465,7 +2461,9 @@ write("goals.json", {
     for (let i = 0; i < 60; i++) {
       const d = ds[i % 3];
       const dl = crNewDelivery(i % 20, d, seededC(300 + i));
-      deliveries.push(`${i % 20},${d},${300 + i},${dl.type},${dl.delayMs},${dl.speedMs},${dl.swing}`);
+      deliveries.push(
+        `${i % 20},${d},${300 + i},${dl.type},${dl.delayMs},${dl.speedMs},${dl.swing}`,
+      );
     }
     const shots = [];
     const outcomes = [];
@@ -1477,14 +2475,44 @@ write("goals.json", {
       const dl = crNewDelivery(i % 10, d, r);
       const seed = 1500 + i;
       const sh = crMakeShot(offset, aim, dl, d, seededC(seed));
-      shots.push({ offset, aim, d, swing: dl.swing, seed, shot: sh ? { timing: sh.timing, angle: sh.angle, power: sh.power, air: sh.air } : null });
+      shots.push({
+        offset,
+        aim,
+        d,
+        swing: dl.swing,
+        seed,
+        shot: sh ? { timing: sh.timing, angle: sh.angle, power: sh.power, air: sh.air } : null,
+      });
       if (sh) {
         const oc = crResolve(sh, d, seededC(seed + 7));
         const fl = oc.flight;
         outcomes.push({
-          angle: sh.angle, power: sh.power, air: sh.air, timing: sh.timing, d, seed: seed + 7,
-          kind: oc.kind, runs: oc.runs, out: oc.out, label: oc.label,
-          flight: fl ? { carry: fl.carry, airTime: fl.airTime, rollDist: fl.rollDist, rollT: fl.rollT, rollTime: fl.rollTime, stopX: fl.stop.x, stopY: fl.stop.y, fielder: fl.fielder, fielderTime: fl.fielderTime, caught: fl.caught, dropped: fl.dropped, duration: fl.duration } : null,
+          angle: sh.angle,
+          power: sh.power,
+          air: sh.air,
+          timing: sh.timing,
+          d,
+          seed: seed + 7,
+          kind: oc.kind,
+          runs: oc.runs,
+          out: oc.out,
+          label: oc.label,
+          flight: fl
+            ? {
+                carry: fl.carry,
+                airTime: fl.airTime,
+                rollDist: fl.rollDist,
+                rollT: fl.rollT,
+                rollTime: fl.rollTime,
+                stopX: fl.stop.x,
+                stopY: fl.stop.y,
+                fielder: fl.fielder,
+                fielderTime: fl.fielderTime,
+                caught: fl.caught,
+                dropped: fl.dropped,
+                duration: fl.duration,
+              }
+            : null,
         });
       }
     }
@@ -1496,10 +2524,15 @@ write("goals.json", {
       const seed = 2100 + i;
       const kinds = [];
       let clock = 0;
-      const eng = new CricketEngine({ mode, difficulty: d, now: () => clock, rnd: seededC(seed), onEvent: (e, o) => kinds.push(`${e}:${o ? o.kind + o.runs : "-"}`) });
+      const eng = new CricketEngine({
+        mode,
+        difficulty: d,
+        now: () => clock,
+        rnd: seededC(seed),
+        onEvent: (e, o) => kinds.push(`${e}:${o ? o.kind + o.runs : "-"}`),
+      });
       eng.start();
       const views = [];
-      const rows = [];
       // swing when the ball has covered this share of the way (offsets differ per ball); skip some balls
       const swingAtY = (n) => [0.26, 0.255, 0.27, 0.24, 0.262, 0.2, 9, 0.258][(n + i) % 8];
       for (let f = 0; f < 60 * 400 && eng.phase !== "over"; f++) {
@@ -1510,14 +2543,32 @@ write("goals.json", {
           if (v.ball.y >= swingAtY(eng.tally.balls)) eng.swing(((f % 7) - 3) / 3);
         }
         if (f === 700 || f === 1900) eng.pause();
-        if (f === 760 || f === 1960) { clock = f * 16; eng.resume(); }
+        if (f === 760 || f === 1960) {
+          clock = f * 16;
+          eng.resume();
+        }
         if (f % 27 === 0) {
           const v = eng.view();
-          views.push(`${f},${v.phase},${f6(v.ball.x)},${f6(v.ball.y)},${f6(v.ball.h)},${v.ball.visible},${f6(v.swing)},${f6(v.stumpsDown)},${f6(v.fielders[0].x)},${f6(v.fielders[0].y)},${f6(v.bowler.y)},${f6(v.sincePlay)}`);
+          views.push(
+            `${f},${v.phase},${f6(v.ball.x)},${f6(v.ball.y)},${f6(v.ball.h)},${v.ball.visible},${f6(v.swing)},${f6(v.stumpsDown)},${f6(v.fielders[0].x)},${f6(v.fielders[0].y)},${f6(v.bowler.y)},${f6(v.sincePlay)}`,
+          );
         }
       }
       const t = eng.tally;
-      innings.push({ mode, d, seed, views, kinds, final: { phase: eng.phase, runs: t.runs, balls: t.balls, wickets: t.wickets, results: t.results.map((r) => `${r.kind}${r.runs}${r.timing}`) } });
+      innings.push({
+        mode,
+        d,
+        seed,
+        views,
+        kinds,
+        final: {
+          phase: eng.phase,
+          runs: t.runs,
+          balls: t.balls,
+          wickets: t.wickets,
+          results: t.results.map((r) => `${r.kind}${r.runs}${r.timing}`),
+        },
+      });
     }
     write("cricket.json", { deliveries, shots, outcomes, innings });
   }
@@ -1537,7 +2588,8 @@ write("goals.json", {
     for (let i = 0; i < 80; i++) {
       const r = seededI(7000 + i);
       const n = 1 + Math.floor(r() * (i % 4 === 0 ? 150 : 40));
-      let x = r(), y = r();
+      let x = r(),
+        y = r();
       const pts = [];
       for (let k = 0; k < n; k++) {
         x = Math.min(1, Math.max(0, x + (r() - 0.5) * 0.02));
@@ -1546,7 +2598,14 @@ write("goals.json", {
       }
       lines.push({ pts, simplified: inkSimplify(pts), flat: inkSimplify(pts, 0.01) });
     }
-    const strokes = lines.slice(0, 40).map((l, i) => ({ id: `s${i}`, page: 1 + (i % 3), color: "blue", width: "medium", points: l.pts.slice(0, 30), createdAt: "" }));
+    const strokes = lines.slice(0, 40).map((l, i) => ({
+      id: `s${i}`,
+      page: 1 + (i % 3),
+      color: "blue",
+      width: "medium",
+      points: l.pts.slice(0, 30),
+      createdAt: "",
+    }));
     const queries = [];
     for (let i = 0; i < 300; i++) {
       const r = seededI(9000 + i);
@@ -1568,24 +2627,38 @@ write("goals.json", {
     new Response(typeof body === "string" ? body : JSON.stringify(body), { status, headers });
   const outcome = async (cfg, status, body, headers) => {
     try {
-      const text = await askAi(cfg, "p", { retryWaits: [], fetchImpl: async () => mkRes(status, body, headers) });
+      const text = await askAi(cfg, "p", {
+        retryWaits: [],
+        fetchImpl: async () => mkRes(status, body, headers),
+      });
       return { ok: true, text };
     } catch (e) {
-      return { ok: false, kind: e instanceof AiError ? e.kind : "plain", message: String(e.message) };
+      return {
+        ok: false,
+        kind: e instanceof AiError ? e.kind : "plain",
+        message: String(e.message),
+      };
     }
   };
   const cfgOf = (provider, model) => ({ provider, key: KEY, model });
   const requests = [];
   for (const p of PROVIDERS) {
     for (const model of [p.defaultModel, "my model/v1:free"]) {
-      for (const [prompt, maxTokens] of [["Write 5 questions.\nসুন্দর \"quoted\"", undefined], ["short", 1234]]) {
+      for (const [prompt, maxTokens] of [
+        ['Write 5 questions.\nসুন্দর "quoted"', undefined],
+        ["short", 1234],
+      ]) {
         let seen;
         await askAi(cfgOf(p.id, model), prompt, {
           maxTokens,
           retryWaits: [],
           fetchImpl: async (url, init) => {
             seen = { url, headers: init.headers, body: JSON.parse(init.body), method: init.method };
-            return mkRes(200, { choices: [{ message: { content: "ok" } }], content: [{ text: "ok" }], candidates: [{ content: { parts: [{ text: "ok" }] } }] });
+            return mkRes(200, {
+              choices: [{ message: { content: "ok" } }],
+              content: [{ text: "ok" }],
+              candidates: [{ content: { parts: [{ text: "ok" }] } }],
+            });
           },
         });
         requests.push({ provider: p.id, model, prompt, maxTokens: maxTokens ?? null, ...seen });
@@ -1598,22 +2671,37 @@ write("goals.json", {
       { candidates: [{ content: { parts: [{ text: " hello " }, { text: "world" }] } }] },
       { candidates: [{ content: { parts: [] } }] },
       { promptFeedback: { blockReason: "SAFETY" } },
-      { candidates: [{ content: { parts: [{ text: "x" }] } }], promptFeedback: { blockReason: "SAFETY" } },
-      {}, [], null,
+      {
+        candidates: [{ content: { parts: [{ text: "x" }] } }],
+        promptFeedback: { blockReason: "SAFETY" },
+      },
+      {},
+      [],
+      null,
     ],
     anthropic: [
-      { content: [{ type: "text", text: "A" }, { type: "text", text: "B" }] },
-      { content: [] }, { content: "nope" }, {},
+      {
+        content: [
+          { type: "text", text: "A" },
+          { type: "text", text: "B" },
+        ],
+      },
+      { content: [] },
+      { content: "nope" },
+      {},
     ],
     openai: [
       { choices: [{ message: { content: "  hi there \n" } }] },
       { choices: [{ message: { content: "" } }] },
-      { choices: [] }, { choices: [{ message: { content: 5 } }] }, {},
+      { choices: [] },
+      { choices: [{ message: { content: 5 } }] },
+      {},
     ],
     openrouter: [{ choices: [{ message: { content: "via router" } }] }, { choices: [] }],
   };
   for (const [prov, bodies] of Object.entries(good)) {
-    for (const body of bodies) answers.push({ provider: prov, body, result: await outcome(cfgOf(prov, "m"), 200, body) });
+    for (const body of bodies)
+      answers.push({ provider: prov, body, result: await outcome(cfgOf(prov, "m"), 200, body) });
   }
   const failBodies = [
     { error: { message: "API key not valid. Please pass a valid API key." } },
@@ -1629,7 +2717,12 @@ write("goals.json", {
   for (const prov of ["gemini", "openai", "anthropic", "openrouter"]) {
     for (const status of [400, 401, 402, 403, 404, 418, 429, 500, 503]) {
       for (const body of failBodies) {
-        failures.push({ provider: prov, status, body, result: await outcome(cfgOf(prov, "bad-model"), status, body) });
+        failures.push({
+          provider: prov,
+          status,
+          body,
+          result: await outcome(cfgOf(prov, "bad-model"), status, body),
+        });
       }
     }
   }
@@ -1637,8 +2730,14 @@ write("goals.json", {
   const retryCases = [];
   const scripts = [
     [[500], [200, "done"]],
-    [[429, { "retry-after": "2" }], [200, "done"]],
-    [[429, { "retry-after": "100" }], [200, "done"]],
+    [
+      [429, { "retry-after": "2" }],
+      [200, "done"],
+    ],
+    [
+      [429, { "retry-after": "100" }],
+      [200, "done"],
+    ],
     [[429], [429], [200, "done"]],
     [[503], [503], [503]],
     [[500], [500], [500], [200, "never"]],
@@ -1688,46 +2787,125 @@ write("goals.json", {
     '{"plan":[]}',
     '{"plan":[{"point":"A","questions":2.6}]}',
     "{broken",
-    JSON.stringify({ plan: Array.from({ length: 40 }, (_, i) => ({ point: "P" + i + "x".repeat(150), questions: 5 })) }),
-    JSON.stringify({ plan: Array.from({ length: 30 }, (_, i) => ({ point: "P" + i, questions: 4 })) }),
+    JSON.stringify({
+      plan: Array.from({ length: 40 }, (_, i) => ({
+        point: "P" + i + "x".repeat(150),
+        questions: 5,
+      })),
+    }),
+    JSON.stringify({
+      plan: Array.from({ length: 30 }, (_, i) => ({ point: "P" + i, questions: 4 })),
+    }),
   ];
   const plans = planTexts.map((t) => ({ text: t, plan: parsePlan(t) }));
   const batchInputs = [
     [],
     [{ point: "a", questions: 5 }],
-    [{ point: "a", questions: 20 }, { point: "b", questions: 5 }, { point: "c", questions: 1 }],
-    [{ point: "a", questions: 5 }, { point: "b", questions: 5 }, { point: "c", questions: 5 }, { point: "d", questions: 5 }, { point: "e", questions: 5 }, { point: "f", questions: 5 }],
-    [{ point: "a", questions: 24 }, { point: "b", questions: 2 }, { point: "c", questions: 24 }],
+    [
+      { point: "a", questions: 20 },
+      { point: "b", questions: 5 },
+      { point: "c", questions: 1 },
+    ],
+    [
+      { point: "a", questions: 5 },
+      { point: "b", questions: 5 },
+      { point: "c", questions: 5 },
+      { point: "d", questions: 5 },
+      { point: "e", questions: 5 },
+      { point: "f", questions: 5 },
+    ],
+    [
+      { point: "a", questions: 24 },
+      { point: "b", questions: 2 },
+      { point: "c", questions: 24 },
+    ],
   ];
   const batches = batchInputs.map((plan) => ({ plan, batches: planBatches(plan) }));
 
-  const q = (n, tag) => JSON.stringify(Array.from({ length: n }, (_, i) => ({
-    type: "sba", stem: `${tag} question number ${i + 1} about the heart?`,
-    options: [{ text: "A", correct: true }, { text: "B", correct: false }, { text: "C", correct: false }],
-  })));
+  const q = (n, tag) =>
+    JSON.stringify(
+      Array.from({ length: n }, (_, i) => ({
+        type: "sba",
+        stem: `${tag} question number ${i + 1} about the heart?`,
+        options: [
+          { text: "A", correct: true },
+          { text: "B", correct: false },
+          { text: "C", correct: false },
+        ],
+      })),
+    );
   // Unusable replies are valid JSON with bad questions: the text of a JSON syntax error differs
   // between engines (Node, the phone), so a syntax error would make the web fixture engine-dependent.
   const bad = JSON.stringify([{ type: "sba", stem: "", options: [] }]);
   const base = { ...DEFAULT_SPEC, subject: "Anatomy" };
   const runs = [
     { name: "one batch", spec: { ...base, count: 5 }, replies: [{ text: q(5, "a") }] },
-    { name: "fenced reply", spec: { ...base, count: 3 }, replies: [{ text: "```json\n" + q(3, "a") + "\n```" }] },
-    { name: "three batches", spec: { ...base, count: 60 }, replies: [{ text: q(25, "a") }, { text: q(25, "b") }, { text: q(10, "c") }] },
-    { name: "bad questions then good", spec: { ...base, count: 5 }, replies: [{ text: bad }, { text: q(5, "a") }] },
-    { name: "bad questions twice", spec: { ...base, count: 5 }, replies: [{ text: bad }, { text: bad }] },
-    { name: "later batch fails", spec: { ...base, count: 60 }, replies: [{ text: q(25, "a") }, { status: 500 }, { status: 500 }, { status: 500 }] },
+    {
+      name: "fenced reply",
+      spec: { ...base, count: 3 },
+      replies: [{ text: "```json\n" + q(3, "a") + "\n```" }],
+    },
+    {
+      name: "three batches",
+      spec: { ...base, count: 60 },
+      replies: [{ text: q(25, "a") }, { text: q(25, "b") }, { text: q(10, "c") }],
+    },
+    {
+      name: "bad questions then good",
+      spec: { ...base, count: 5 },
+      replies: [{ text: bad }, { text: q(5, "a") }],
+    },
+    {
+      name: "bad questions twice",
+      spec: { ...base, count: 5 },
+      replies: [{ text: bad }, { text: bad }],
+    },
+    {
+      name: "later batch fails",
+      spec: { ...base, count: 60 },
+      replies: [{ text: q(25, "a") }, { status: 500 }, { status: 500 }, { status: 500 }],
+    },
     { name: "first batch fails on key", spec: { ...base, count: 30 }, replies: [{ status: 401 }] },
-    { name: "later batch with bad questions", spec: { ...base, count: 50 }, replies: [{ text: q(25, "a") }, { text: bad }, { text: q(25, "b") }] },
-    { name: "auto plan", spec: { ...base, autoCount: true }, replies: [
-      { text: '{"plan":[{"point":"Chambers","questions":5},{"point":"Valves","questions":5},{"point":"Vessels","questions":5},{"point":"Nerves","questions":5},{"point":"Embryology","questions":5},{"point":"Clinical","questions":5}]}' },
-      { text: q(25, "a") }, { text: q(5, "b") },
-    ] },
-    { name: "auto plan unreadable twice", spec: { ...base, autoCount: true }, replies: [{ text: "nope" }, { text: "nope again" }] },
-    { name: "auto plan needs second try", spec: { ...base, autoCount: true, coverage: "key" }, replies: [
-      { text: "hmm" }, { text: '{"plan":[{"point":"Only","questions":2}]}' }, { text: q(2, "z") },
-    ] },
-    { name: "convert", spec: { ...base, mode: "convert", material: "Q1. text" }, replies: [{ text: q(7, "c") }] },
-    { name: "count over 200", spec: { ...base, count: 500 }, replies: Array.from({ length: 8 }, (_, i) => ({ text: q(25, "k" + i) })) },
+    {
+      name: "later batch with bad questions",
+      spec: { ...base, count: 50 },
+      replies: [{ text: q(25, "a") }, { text: bad }, { text: q(25, "b") }],
+    },
+    {
+      name: "auto plan",
+      spec: { ...base, autoCount: true },
+      replies: [
+        {
+          text: '{"plan":[{"point":"Chambers","questions":5},{"point":"Valves","questions":5},{"point":"Vessels","questions":5},{"point":"Nerves","questions":5},{"point":"Embryology","questions":5},{"point":"Clinical","questions":5}]}',
+        },
+        { text: q(25, "a") },
+        { text: q(5, "b") },
+      ],
+    },
+    {
+      name: "auto plan unreadable twice",
+      spec: { ...base, autoCount: true },
+      replies: [{ text: "nope" }, { text: "nope again" }],
+    },
+    {
+      name: "auto plan needs second try",
+      spec: { ...base, autoCount: true, coverage: "key" },
+      replies: [
+        { text: "hmm" },
+        { text: '{"plan":[{"point":"Only","questions":2}]}' },
+        { text: q(2, "z") },
+      ],
+    },
+    {
+      name: "convert",
+      spec: { ...base, mode: "convert", material: "Q1. text" },
+      replies: [{ text: q(7, "c") }],
+    },
+    {
+      name: "count over 200",
+      spec: { ...base, count: 500 },
+      replies: Array.from({ length: 8 }, (_, i) => ({ text: q(25, "k" + i) })),
+    },
   ];
   const generated = [];
   for (const r of runs) {
@@ -1759,11 +2937,31 @@ write("goals.json", {
 {
   const { themeList } = await import("../src/ui-kit/themes/registry.ts");
   const dartEnum = { default: "defaultTheme", forest: "forest", space: "space", amoled: "amoled" };
-  const fontName = (css) => css.split(",")[0].replace(/["']/g, "").replace(" Variable", "").replace(/\s+/g, "");
+  const fontName = (css) =>
+    css.split(",")[0].replace(/["']/g, "").replace(" Variable", "").replace(/\s+/g, "");
   const px = (v) => parseFloat(v);
   const ms = (v) => parseFloat(v);
   const col = (h) => `Color(0xFF${h.replace("#", "").toUpperCase()})`;
-  const names = ["bg", "surface1", "surface2", "surface3", "text", "textMuted", "accent", "accentContrast", "border", "borderStrong", "focus", "success", "warning", "danger", "chart1", "chart2", "chart3", "chart4"];
+  const names = [
+    "bg",
+    "surface1",
+    "surface2",
+    "surface3",
+    "text",
+    "textMuted",
+    "accent",
+    "accentContrast",
+    "border",
+    "borderStrong",
+    "focus",
+    "success",
+    "warning",
+    "danger",
+    "chart1",
+    "chart2",
+    "chart3",
+    "chart4",
+  ];
   let dart = `// GENERATED by scripts/android-fixtures.mjs from src/ui-kit/themes (the website's tokens). Do not edit by hand.
 import 'package:material_ui/material_ui.dart';
 
@@ -1791,7 +2989,14 @@ ${names.map((n) => `  final Color ${n};`).join("\n")}
 
 /// Modes each theme supports (Space and AMOLED are dark only, like the website).
 const themeModes = <LearivoTheme, List<Brightness>>{
-${themeList.map((t) => `  LearivoTheme.${dartEnum[t.id]}: [${Object.keys(t.modes).map((m) => "Brightness." + m).join(", ")}],`).join("\n")}
+${themeList
+  .map(
+    (t) =>
+      `  LearivoTheme.${dartEnum[t.id]}: [${Object.keys(t.modes)
+        .map((m) => "Brightness." + m)
+        .join(", ")}],`,
+  )
+  .join("\n")}
 };
 
 const themeTokens = <LearivoTheme, Map<Brightness, ThemeTokens>>{
