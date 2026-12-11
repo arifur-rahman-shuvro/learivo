@@ -114,6 +114,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         : Text(signIn ? 'Sign in' : 'Create account'),
                   ),
                   const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const Key('google-signin'),
+                    onPressed: _busy ? null : () => _run((r) => r.signInWithGoogle()),
+                    icon: const Icon(Icons.login),
+                    label: const Text('Continue with Google'),
+                  ),
+                  const SizedBox(height: 8),
                   if (signIn) TextButton(onPressed: _busy ? null : _forgot, child: const Text('Forgot password')),
                   TextButton(
                     onPressed: _busy

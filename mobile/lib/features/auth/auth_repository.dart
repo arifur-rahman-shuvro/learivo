@@ -22,6 +22,10 @@ abstract class AuthRepository {
   Future<AuthResult> resetPassword(String email);
   Future<void> signOut();
 
+  /// Opens the phone's browser for Google sign-in. The session arrives later through the app link
+  /// (app.learivo://auth-callback), which signs the student in; this only reports whether the browser opened.
+  Future<AuthResult> signInWithGoogle();
+
   /// Permanently deletes the account and everything stored under it on the server. Asks for the
   /// password again, so someone holding an unlocked phone cannot do it by accident.
   Future<AuthResult> deleteAccount(String password);
@@ -90,6 +94,19 @@ class SupabaseAuthRepository implements AuthRepository {
       return AuthResult.fail(e.message);
     } catch (_) {
       return const AuthResult.fail('Could not reach the server. Check your connection and try again.');
+    }
+  }
+
+  @override
+  Future<AuthResult> signInWithGoogle() async {
+    try {
+      final opened = await _auth.signInWithOAuth(sb.OAuthProvider.google, redirectTo: AppConfig.authRedirect);
+      if (!opened) return const AuthResult.fail('Could not open the browser. Try again.');
+      return const AuthResult.ok(message: 'Finish signing in with Google in your browser, then come back to Learivo.');
+    } on sb.AuthException catch (e) {
+      return AuthResult.fail(e.message);
+    } catch (_) {
+      return const AuthResult.fail('Could not start Google sign-in. Check your connection and try again.');
     }
   }
 

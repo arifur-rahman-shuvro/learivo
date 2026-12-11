@@ -43,6 +43,12 @@ class FakeAuth implements AuthRepository {
   }
 
   @override
+  Future<AuthResult> signInWithGoogle() async {
+    calls.add('google');
+    return const AuthResult.ok(message: 'Finish signing in with Google in your browser, then come back to Learivo.');
+  }
+
+  @override
   Future<void> signOut() async {
     user = null;
     _c.add(null);

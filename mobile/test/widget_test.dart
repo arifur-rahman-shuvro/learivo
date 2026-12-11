@@ -59,4 +59,17 @@ void main() {
     expect(find.text('0 of 20 answered'), findsOneWidget);
     expect(auth.calls, ['signIn:a@b.com', 'signIn:a@b.com']);
   });
+
+  testWidgets('signed out: Continue with Google needs no email or password and tells what to do next', (tester) async {
+    final auth = FakeAuth();
+    await tester.pumpWidget(appWith(auth));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('google-signin')));
+    await tester.pumpAndSettle();
+    expect(auth.calls, ['google']);
+    expect(find.textContaining('Finish signing in with Google in your browser'), findsOneWidget);
+    expect(find.text('Enter a valid email address.'), findsNothing);
+    // Still on the sign-in screen until the browser sends the student back.
+    expect(find.text('Sign in to your question bank.'), findsOneWidget);
+  });
 }
