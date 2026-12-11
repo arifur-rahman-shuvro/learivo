@@ -46,6 +46,19 @@ Future<void> _loadRoboto() async {
     final l = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
     await l.load();
   }
+  // The app's own bundled fonts (flutter test does not load pubspec fonts for plain family names here).
+  final byFamily = <String, List<File>>{};
+  for (final f in Directory('assets/fonts').listSync().whereType<File>()) {
+    final name = f.uri.pathSegments.last;
+    byFamily.putIfAbsent(name.split('-').first, () => []).add(f);
+  }
+  for (final e in byFamily.entries) {
+    final loader = FontLoader(e.key);
+    for (final f in e.value) {
+      loader.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    }
+    await loader.load();
+  }
   final root = Platform.environment['FLUTTER_ROOT'];
   final candidates = [
     if (root != null) '$root/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
