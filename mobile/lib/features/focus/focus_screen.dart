@@ -377,9 +377,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         ],
         selected: {mode},
         showSelectedIcon: false,
-        style: const ButtonStyle(
-          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)),
-          textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 13)),
+        style: ButtonStyle(
+          padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)),
+          textStyle: WidgetStatePropertyAll(text.labelLarge?.copyWith(fontSize: 13)),
         ),
         onSelectionChanged: (v) => setState(() => _plan = _plan.copyWith(mode: v.first)),
       ),
