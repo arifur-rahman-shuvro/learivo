@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/page_glow.dart';
+import '../../app/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth_repository.dart';
@@ -69,7 +71,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final text = Theme.of(context).textTheme;
     final signIn = _mode == _Mode.signIn;
     return Scaffold(
-      body: SafeArea(
+      body: Stack(children: [
+        const Positioned.fill(child: PageGlow()),
+        SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
@@ -78,6 +82,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(context.tokens.radiusCard)),
+                      child: Icon(Icons.school_rounded, color: scheme.onPrimary, size: 30),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   Text('Learivo', style: text.displaySmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 8),
                   Text(signIn ? 'Sign in to your question bank.' : 'Create your account.', style: text.bodyLarge),
@@ -138,6 +152,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
       ),
+      ]),
     );
   }
 }

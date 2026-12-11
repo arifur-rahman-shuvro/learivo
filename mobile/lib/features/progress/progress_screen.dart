@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/widgets/progress_ring.dart';
 import '../../app/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -110,7 +111,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         if (ready.level == 'none')
           Text('Answer at least $minAnswers questions to see an estimate. You have ${ready.answers}.')
         else ...[
-          Text('About ${percent(ready.estimate!)}', style: text.headlineMedium),
+          Row(children: [
+            ProgressRing(
+              key: const Key('readiness-ring'),
+              value: ready.estimate!,
+              size: 72,
+              stroke: 8,
+              child: Text(percent(ready.estimate!), style: text.labelLarge),
+            ),
+            const SizedBox(width: 16),
+            Expanded(child: Text('About ${percent(ready.estimate!)}', style: text.headlineMedium)),
+          ]),
+          const SizedBox(height: 8),
           Text('Likely range ${percent(ready.low!)} to ${percent(ready.high!)}. '
               '${ready.level == 'early' ? 'Early estimate: more answers will make it firmer. ' : ''}'
               'This is how you do on questions from your own bank, not a prediction of an exam mark.'),

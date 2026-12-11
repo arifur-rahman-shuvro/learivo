@@ -45,6 +45,7 @@ Branch `android/phase1-foundation`. All checks run in GitHub Actions (`mobile.ym
 | Visual step 2: Home + motion | Home 'Today' card now has an animated progress ring (smooth fill, instant when the phone has animations off), soft fade page transitions on every screen, status bar icons match the theme. CI green with the existing Home tests; screenshot checked. Other screens still use the new theme only, redesign continues | Home |
 | Visual step 3: empty states | Drawn pictures (code, no image files, follow every theme, free) on the empty Study, Notes, Progress, Flashcards and Glossary screens; softer Add button (no heavy shadow). Messages unchanged. CI green, screenshot checked. Not on a real phone | Study, Notes, Progress, Cards |
 | Visual step 4: Practice and Review | Smart mix, Resume and a due Review card are now tinted with the theme accent so the main action stands out. Tests unchanged. Not on a real phone | Practice, Review |
+| Visual step 5: Login and Progress | Sign-in screen has the page glow and a drawn app mark (the launcher icon is still the owner's artwork). Progress 'Readiness' has an animated ring with the estimate. Same texts and buttons. Not on a real phone | Sign-in, Progress |
 
 CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
 
