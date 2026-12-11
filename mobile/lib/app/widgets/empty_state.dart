@@ -98,9 +98,9 @@ class _ArtPainter extends CustomPainter {
         final spines = [(30.0, 52.0, false), (50.0, 66.0, true), (70.0, 58.0, false)];
         for (final b in spines) {
           final rect = r(b.$1, 92 - b.$2, 18, b.$2, 4);
-          c.drawRRect(rect, b.$3 ? accent : Paint()..color = k.surface1);
+          c.drawRRect(rect, b.$3 ? accent : (Paint()..color = k.surface1));
           c.drawRRect(rect, line);
-          c.drawLine(Offset(b.$1 + 4, 92 - b.$2 + 10), Offset(b.$1 + 14, 92 - b.$2 + 10), b.$3 ? Paint()..color = k.accentContrast : line);
+          c.drawLine(Offset(b.$1 + 4, 92 - b.$2 + 10), Offset(b.$1 + 14, 92 - b.$2 + 10), b.$3 ? (Paint()..color = k.accentContrast) : line);
         }
         c.save();
         c.translate(104, 86);
