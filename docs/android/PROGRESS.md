@@ -46,6 +46,7 @@ Branch `android/phase1-foundation`. All checks run in GitHub Actions (`mobile.ym
 | Visual step 3: empty states | Drawn pictures (code, no image files, follow every theme, free) on the empty Study, Notes, Progress, Flashcards and Glossary screens; softer Add button (no heavy shadow). Messages unchanged. CI green, screenshot checked. Not on a real phone | Study, Notes, Progress, Cards |
 | Visual step 4: Practice and Review | Smart mix, Resume and a due Review card are now tinted with the theme accent so the main action stands out. Tests unchanged. Not on a real phone | Practice, Review |
 | Visual step 5: Login and Progress | Sign-in screen has the page glow and a drawn app mark (the launcher icon is still the owner's artwork). Progress 'Readiness' has an animated ring with the estimate. Same texts and buttons. Not on a real phone | Sign-in, Progress |
+| Visual step 6: tablet layout | On screens 720 px wide or more (tablet, or phone sideways) the bottom bar becomes a side navigation rail and the tab content stays 720 px wide, centred. Tested with a phone-size and a tablet-size window (rail shown, tab switching works, content width capped). Pushed screens (Account, Books and so on) are not width-capped yet. Not tried on a real tablet | All tabs |
 
 CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
 
