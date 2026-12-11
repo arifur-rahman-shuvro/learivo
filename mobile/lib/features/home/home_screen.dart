@@ -11,6 +11,8 @@ import '../../domain/widget_summary.dart';
 import '../../platform/home_widget.dart';
 import '../../domain/reminder.dart';
 import '../../platform/notifier.dart';
+import '../../app/theme.dart';
+import '../../app/widgets/progress_ring.dart';
 import '../../app/app_lock.dart';
 import '../account/account_screen.dart';
 import '../notes/notes_screen.dart';
@@ -187,16 +189,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        Expanded(child: Text('Today', style: text.titleMedium)),
-                        TextButton(onPressed: _editGoal, child: const Text('Change goal')),
-                      ]),
-                      Text('$_answered of $_goal answered', style: text.headlineSmall),
-                      const SizedBox(height: 8),
-                      LinearProgressIndicator(value: (_answered / _goal).clamp(0.0, 1.0)),
-                      const SizedBox(height: 8),
-                      Text(done ? 'Goal reached. Well done.' : '${_goal - _answered} to go.'),
+                    child: Row(children: [
+                      ProgressRing(
+                        key: const Key('today-ring'),
+                        value: _goal == 0 ? 0 : _answered / _goal,
+                        child: Icon(done ? Icons.check_rounded : Icons.bolt_rounded, color: context.tokens.accent),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Today', style: text.labelLarge?.copyWith(color: context.tokens.textMuted)),
+                          Text('$_answered of $_goal answered', style: text.titleLarge),
+                          Text(done ? 'Goal reached. Well done.' : '${_goal - _answered} to go.'),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(onPressed: _editGoal, style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 40)), child: const Text('Change goal')),
+                          ),
+                        ]),
+                      ),
                     ]),
                   ),
                 ),

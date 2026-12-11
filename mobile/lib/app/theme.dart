@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
 import 'theme_tokens.g.dart';
@@ -117,7 +118,12 @@ ThemeData buildTheme(LearivoTheme theme, Brightness requested) {
     scaffoldBackgroundColor: k.bg,
     visualDensity: VisualDensity.standard,
     extensions: [LearivoTokens(theme, b, k)],
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+      TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+    }),
     appBarTheme: AppBarTheme(
+      systemOverlayStyle: b == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       backgroundColor: const Color(0x00000000),
       surfaceTintColor: const Color(0x00000000),
       scrolledUnderElevation: 0,
