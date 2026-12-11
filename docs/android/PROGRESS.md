@@ -51,6 +51,7 @@ Branch `android/phase1-foundation`. All checks run in GitHub Actions (`mobile.ym
 | Visual step 8: Focus and Books | Focus timer shows the clock inside a large progress ring (same clock, buttons and keys). Empty Books list has a drawn bookshelf picture. Not on a real phone | Focus, Books |
 | Visual docs | `docs/android/visual/`: AUDIT, TOOLS, DIRECTION, DESIGN_SYSTEM, ASSETS_AND_MOTION, QA_REPORT, FINANCIAL_REPORT (spent $0). Font licence note in `mobile/assets/fonts/LICENSES.md` | Docs |
 | Visual step 9: screenshot review | CI screenshots now also cover Practice, Review, Progress, Focus, Books, Sign-in and Account in 5 looks (60 pictures in `docs/android/screenshots/`). Looking at them found one real problem: the Focus mode buttons wrapped words mid-word (Pomodor/o); fixed (single line, smaller text). Sign-in, Account and Appearance picker look right | Focus, screenshots |
+| Visual step 10: screenshot review, rest | Looked at Practice, Review, Progress, Books in forest, space, default and amoled: no layout or contrast problems. Pushed screens are still not width-capped on tablets (decided to leave: a global cap would also narrow the page glow and game screens). | Practice, Review, Progress, Books |
 
 CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
 
