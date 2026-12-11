@@ -45,6 +45,9 @@ void main() {
   tearDown(() => db.close());
 
   Future<void> open(WidgetTester tester) async {
+    // Tall enough that the whole (lazy) list is built.
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(ProviderScope(
       key: UniqueKey(),
       overrides: [
