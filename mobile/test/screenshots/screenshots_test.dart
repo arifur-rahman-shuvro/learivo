@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/app/theme.dart';
 import 'package:learivo/data/ai_settings.dart';
+import 'package:learivo/data/book_files.dart';
 import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/providers.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
@@ -37,6 +38,15 @@ class _NoKeys implements AiKeyStore {
   Future<AiSettings> load() async => AiSettings.empty;
   @override
   Future<void> save(AiSettings s) async {}
+}
+
+class _NoFiles implements BookFiles {
+  @override
+  Future<void> write(String id, Uint8List bytes) async {}
+  @override
+  Future<String?> pathOf(String id) async => null;
+  @override
+  Future<void> delete(String id) async {}
 }
 
 class _NoWidget implements HomeWidgetService {
@@ -124,6 +134,7 @@ void main() {
             questionsRemoteProvider.overrideWithValue(FakeRemote()..offline = true),
             aiKeyStoreProvider.overrideWithValue(_NoKeys()),
             homeWidgetProvider.overrideWithValue(_NoWidget()),
+            bookFilesProvider.overrideWithValue(_NoFiles()),
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
