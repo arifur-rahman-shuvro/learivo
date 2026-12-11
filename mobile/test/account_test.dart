@@ -96,6 +96,20 @@ void main() {
     expect(auth.calls, isNot(contains('delete')));
   });
 
+  testWidgets('Google-only account: no password steps, delete needs only the word', (tester) async {
+    auth.googleOnly = true;
+    await open(tester);
+    expect(find.byKey(const Key('change-password')), findsNothing);
+    expect(find.byKey(const Key('change-email')), findsNothing);
+    expect(find.byKey(const Key('google-note')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('delete-account')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('delete-password')), findsNothing);
+    await tester.enterText(find.byKey(const Key('delete-typed')), 'DELETE');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(find.byKey(const Key('confirm-delete'))).onPressed, isNotNull);
+  });
+
   testWidgets('a wrong password shows an error and deletes nothing', (tester) async {
     await open(tester);
     await tester.tap(find.byKey(const Key('delete-account')));

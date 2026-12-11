@@ -17,6 +17,8 @@ abstract class AuthRepository {
   Stream<String?> userChanges();
   String? get currentUserId;
   String? get currentEmail;
+  /// False for accounts made only through Google: they have no password, so password steps do not apply.
+  bool get hasPassword;
   Future<AuthResult> signIn(String email, String password);
   Future<AuthResult> signUp(String email, String password);
   Future<AuthResult> resetPassword(String email);
@@ -45,6 +47,12 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   String? get currentEmail => _auth.currentUser?.email;
+
+  @override
+  bool get hasPassword {
+    final ids = _auth.currentUser?.identities;
+    return ids == null || ids.isEmpty || ids.any((i) => i.provider == 'email');
+  }
 
   @override
   Stream<String?> userChanges() async* {
@@ -118,12 +126,15 @@ class SupabaseAuthRepository implements AuthRepository {
     final email = _auth.currentUser?.email;
     if (email == null) return const AuthResult.fail('Your session has ended. Sign in again.');
     const offline = AuthResult.fail('Could not reach the server. Check your connection and try again.');
-    try {
-      await _auth.signInWithPassword(email: email, password: password);
-    } on sb.AuthException catch (e) {
-      return AuthResult.fail(e.message.toLowerCase().contains('invalid login') ? 'That password is not correct.' : e.message);
-    } catch (_) {
-      return offline;
+    // Google-only accounts have no password; the signed-in session and the typed word DELETE are the check.
+    if (hasPassword) {
+      try {
+        await _auth.signInWithPassword(email: email, password: password);
+      } on sb.AuthException catch (e) {
+        return AuthResult.fail(e.message.toLowerCase().contains('invalid login') ? 'That password is not correct.' : e.message);
+      } catch (_) {
+        return offline;
+      }
     }
     try {
       await sb.Supabase.instance.client.rpc('delete_my_account');

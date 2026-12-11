@@ -9,6 +9,9 @@ class FakeAuth implements AuthRepository {
   final calls = <String>[];
 
   String? email = 'student@example.com';
+  bool googleOnly = false;
+  @override
+  bool get hasPassword => !googleOnly;
   String deletePassword = 'right-password';
   String currentPassword = 'right-password';
   @override
@@ -57,7 +60,7 @@ class FakeAuth implements AuthRepository {
   @override
   Future<AuthResult> deleteAccount(String password) async {
     calls.add('delete');
-    if (password != deletePassword) return const AuthResult.fail('That password is not correct.');
+    if (hasPassword && password != deletePassword) return const AuthResult.fail('That password is not correct.');
     user = null;
     _c.add(null);
     return const AuthResult.ok();

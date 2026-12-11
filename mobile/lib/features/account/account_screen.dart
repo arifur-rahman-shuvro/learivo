@@ -58,6 +58,7 @@ class AccountScreen extends ConsumerWidget {
           icon: const Icon(Icons.logout),
           label: const Text('Sign out'),
         ),
+        if (ref.watch(authRepositoryProvider).hasPassword) ...[
         const SizedBox(height: 12),
         OutlinedButton.icon(
           key: const Key('change-password'),
@@ -72,6 +73,10 @@ class AccountScreen extends ConsumerWidget {
           icon: const Icon(Icons.alternate_email),
           label: const Text('Change email'),
         ),
+        ] else ...[
+          const SizedBox(height: 12),
+          const Text('You signed in with Google, so there is no password to change here. Your email is managed by your Google account.', key: Key('google-note')),
+        ],
         const SizedBox(height: 32),
         Text('Delete account', style: text.titleMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
         const SizedBox(height: 4),
@@ -111,7 +116,8 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     super.dispose();
   }
 
-  bool get _ready => _typed.text == 'DELETE' && _password.text.isNotEmpty && !_busy;
+  bool get _needsPassword => ref.read(authRepositoryProvider).hasPassword;
+  bool get _ready => _typed.text == 'DELETE' && (!_needsPassword || _password.text.isNotEmpty) && !_busy;
 
   Future<void> _delete() async {
     setState(() {
@@ -153,6 +159,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Everything in this account is removed from our servers for good, and this phone is cleared too.'),
           const SizedBox(height: 12),
+          if (_needsPassword)
           TextField(
             key: const Key('delete-password'),
             controller: _password,
