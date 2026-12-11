@@ -13,6 +13,13 @@ import 'package:learivo/data/ai_settings.dart';
 import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/providers.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
+import 'package:learivo/features/account/account_screen.dart';
+import 'package:learivo/features/books/books_screen.dart';
+import 'package:learivo/features/focus/focus_screen.dart';
+import 'package:learivo/features/practice/practice_screen.dart';
+import 'package:learivo/features/progress/progress_screen.dart';
+import 'package:learivo/features/review/review_screen.dart';
+import 'package:learivo/features/auth/login_screen.dart';
 import 'package:learivo/features/games/games_screen.dart';
 import 'package:learivo/features/home/home_screen.dart';
 import 'package:learivo/features/study/study_screen.dart';
@@ -88,6 +95,13 @@ void main() {
     'games': () => const GamesScreen(),
     'prompt-maker': () => const PromptMakerScreen(),
     'ai-connection': () => const AiConnectionScreen(),
+    'practice': () => const PracticeScreen(),
+    'review': () => const ReviewScreen(),
+    'progress': () => const ProgressScreen(),
+    'focus': () => const FocusScreen(),
+    'books': () => const BooksScreen(),
+    'login': () => const LoginScreen(),
+    'account': () => const AccountScreen(),
   };
   final looks = <(String, LearivoTheme, Brightness)>[
     ('default-light', LearivoTheme.defaultTheme, Brightness.light),
