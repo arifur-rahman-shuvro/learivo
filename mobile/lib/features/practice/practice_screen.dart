@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/attempts_repository.dart';
@@ -207,6 +208,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
         children: [
           if (_resume != null)
             Card(
+              color: Theme.of(context).colorScheme.primaryContainer,
               child: ListTile(
                 title: const Text('Resume your session'),
                 subtitle: Text('${_resume!.questionCount} questions'),
@@ -252,9 +254,15 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           ],
           if (!_exam) ...[
             Card(
+              color: Theme.of(context).colorScheme.primaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(context.tokens.radiusCard),
+                side: BorderSide(color: context.tokens.accent.withValues(alpha: 0.5)),
+              ),
               child: ListTile(
                 key: const Key('smart-mix'),
-                leading: const Icon(Icons.auto_awesome),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                leading: Icon(Icons.auto_awesome, color: context.tokens.accent),
                 title: const Text('Smart mix'),
                 subtitle: Text(_smartLine()),
                 trailing: const Icon(Icons.play_arrow),

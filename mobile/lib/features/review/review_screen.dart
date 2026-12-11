@@ -69,6 +69,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 Card(
+                  color: _due > 0 ? Theme.of(context).colorScheme.primaryContainer : null,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
