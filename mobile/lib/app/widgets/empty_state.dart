@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-enum EmptyArt { questions, notes, progress, cards, terms, search }
+enum EmptyArt { questions, notes, progress, cards, terms, search, books }
 
 /// A friendly empty screen: a small drawn picture in the theme's colours, then one plain sentence.
 /// The picture is drawn with code (no image files), so it follows every theme and costs nothing to ship.
@@ -94,6 +94,21 @@ class _ArtPainter extends CustomPainter {
         c.drawRRect(r(30, 32, 70, 52), Paint()..color = k.surface1);
         c.drawRRect(r(30, 32, 70, 52), line);
         c.drawCircle(const Offset(65, 58), 9, accent);
+      case EmptyArt.books:
+        final spines = [(30.0, 52.0, false), (50.0, 66.0, true), (70.0, 58.0, false)];
+        for (final b in spines) {
+          final rect = r(b.$1, 92 - b.$2, 18, b.$2, 4);
+          c.drawRRect(rect, b.$3 ? accent : Paint()..color = k.surface1);
+          c.drawRRect(rect, line);
+          c.drawLine(Offset(b.$1 + 4, 92 - b.$2 + 10), Offset(b.$1 + 14, 92 - b.$2 + 10), b.$3 ? Paint()..color = k.accentContrast : line);
+        }
+        c.save();
+        c.translate(104, 86);
+        c.rotate(0.3);
+        c.drawRRect(r(-8, -52, 16, 52, 4), Paint()..color = k.surface1);
+        c.drawRRect(r(-8, -52, 16, 52, 4), line);
+        c.restore();
+        c.drawLine(const Offset(22, 92), const Offset(112, 92), line);
       case EmptyArt.terms:
         c.drawRRect(r(30, 20, 72, 74), Paint()..color = k.surface1);
         c.drawRRect(r(30, 20, 72, 74), line);

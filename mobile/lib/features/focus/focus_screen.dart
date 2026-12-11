@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../app/widgets/progress_ring.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -406,15 +407,22 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     final running = f.isRunning(a);
     return [
       Text(_phaseName(a), style: text.titleMedium, textAlign: TextAlign.center),
-      Text(
-        shown,
-        key: const Key('focus-clock'),
-        style: text.displayLarge,
-        textAlign: TextAlign.center,
-        semanticsLabel: remaining == null ? '$shown elapsed' : '$shown left',
-      ),
       const SizedBox(height: 8),
-      LinearProgressIndicator(value: f.progress(a, now)),
+      Center(
+        child: ProgressRing(
+          key: const Key('focus-ring'),
+          value: f.progress(a, now),
+          size: 240,
+          stroke: 12,
+          child: Text(
+            shown,
+            key: const Key('focus-clock'),
+            style: text.displayMedium,
+            textAlign: TextAlign.center,
+            semanticsLabel: remaining == null ? '$shown elapsed' : '$shown left',
+          ),
+        ),
+      ),
       const SizedBox(height: 8),
       Text(
         a.plan.mode == f.TimerMode.pomodoro ? 'Focus sessions done: ${a.done}' : _modeLabels[a.plan.mode]!,

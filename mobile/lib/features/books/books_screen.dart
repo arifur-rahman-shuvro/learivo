@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
@@ -128,7 +129,7 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
                     child: Text(_message!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                   ),
                 if (books.isEmpty)
-                  const Padding(padding: EdgeInsets.only(top: 24), child: Text('No books yet. Tap Add a PDF and choose a file from your phone.')),
+                  const Padding(padding: EdgeInsets.only(top: 24), child: EmptyState(art: EmptyArt.books, message: 'No books yet. Tap Add a PDF and choose a file from your phone.')),
                 for (final b in books)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
