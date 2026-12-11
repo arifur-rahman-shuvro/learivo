@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/ai_settings.dart';
 import '../../data/providers.dart';
+import 'background_sync_tile.dart';
 import '../../platform/home_widget.dart';
 import '../../platform/local_wipe.dart';
 import '../auth/auth_repository.dart';
@@ -16,6 +17,7 @@ class AccountScreen extends ConsumerWidget {
     final reminders = ref.read(reminderServiceProvider);
     final keys = ref.read(aiKeyStoreProvider);
     final widget = ref.read(homeWidgetProvider);
+    final bg = ref.read(backgroundTasksProvider);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -30,6 +32,7 @@ class AccountScreen extends ConsumerWidget {
     if (ok != true) return;
     await forgetAiKeys(keys);
     await widget.clear();
+    await bg.cancel();
     await auth.signOut();
     await reminders.clearAlerts();
   }
@@ -43,7 +46,9 @@ class AccountScreen extends ConsumerWidget {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text('Signed in as', style: text.labelLarge),
         Text(email ?? 'Unknown', key: const Key('account-email'), style: text.titleMedium),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
+        const BackgroundSyncTile(),
+        const SizedBox(height: 8),
         FilledButton.tonalIcon(
           key: const Key('signout'),
           onPressed: () => _signOut(context, ref),
@@ -116,6 +121,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     final reminders = ref.read(reminderServiceProvider);
     final keys = ref.read(aiKeyStoreProvider);
     final widget = ref.read(homeWidgetProvider);
+    final bg = ref.read(backgroundTasksProvider);
     final r = await auth.deleteAccount(_password.text);
     if (!r.isOk) {
       if (mounted) {
@@ -131,6 +137,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     await reminders.clearAlerts();
     await forgetAiKeys(keys);
     await widget.clear();
+    await bg.cancel();
     await Future<void>.delayed(const Duration(milliseconds: 300));
     if (uid != null) await wipe.wipe(uid);
   }

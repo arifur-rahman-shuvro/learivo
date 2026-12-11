@@ -62,6 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final reminders = ref.read(reminderServiceProvider);
     final reminder = await reminders.load();
     if (reminder.enabled) await reminders.refresh(reminder, practisedToday: answered > 0);
+    unawaited(ref.read(backgroundSyncProvider).ensure());
     // The home-screen widget shows the same three numbers. Never fails the screen.
     unawaited(ref.read(homeWidgetProvider).publish(WidgetSummary(due: due, streak: streak, answered: answered, goal: goal, day: WidgetSummary.dayOf(now))));
     if (!mounted) return;

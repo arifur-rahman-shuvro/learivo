@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_auth.dart';
 import 'ai_writer_test.dart' show MemoryKeys;
+import 'background_sync_test.dart' show FakeTasks;
 import 'focus_test.dart' show FakeAlerts;
 import 'home_widget_test.dart' show FakeWidget;
 
@@ -29,6 +30,7 @@ void main() {
   late FakeAlerts alerts;
   late MemoryKeys keys;
   late FakeWidget widget;
+  late FakeTasks tasks;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
@@ -36,6 +38,7 @@ void main() {
     wipe = FakeWipe();
     alerts = FakeAlerts();
     widget = FakeWidget();
+    tasks = FakeTasks();
     keys = MemoryKeys(AiSettings.empty.save('openai', 'sk-private', ''));
   });
   tearDown(() => db.close());
@@ -48,6 +51,7 @@ void main() {
         localWipeProvider.overrideWithValue(wipe),
         aiKeyStoreProvider.overrideWithValue(keys),
         homeWidgetProvider.overrideWithValue(widget),
+        backgroundTasksProvider.overrideWithValue(tasks),
         reminderServiceProvider.overrideWithValue(ReminderService(db, alerts)),
       ],
       child: const MaterialApp(home: AccountScreen()),
@@ -65,6 +69,7 @@ void main() {
     expect(auth.user, isNull);
     expect(keys.value.keys, isEmpty, reason: 'AI keys are forgotten on sign out');
     expect(widget.cleared, 1, reason: 'the home-screen widget is emptied');
+    expect(tasks.cancelled, 1, reason: 'background sync stops on sign out');
     expect(alerts.cancelled, containsAll([7400, 7406, 7301]), reason: 'reminder and focus alerts are cleared');
   });
 
@@ -117,6 +122,7 @@ void main() {
     expect(wipe.wiped, ['u1']);
     expect(keys.value.keys, isEmpty, reason: 'AI keys are forgotten when the account is deleted');
     expect(widget.cleared, 1);
+    expect(tasks.cancelled, 1, reason: 'background sync stops when the account is deleted');
     expect(alerts.cancelled, isNotEmpty);
   });
 

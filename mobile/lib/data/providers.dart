@@ -1,5 +1,7 @@
 import '../domain/ai/ai_client.dart';
 import 'ai_settings.dart';
+import '../platform/background_tasks.dart';
+import '../sync/background_sync.dart';
 import 'practice_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -84,3 +86,8 @@ final aiKeyStoreProvider = Provider<AiKeyStore>((ref) => SecureAiKeyStore());
 
 /// How requests reach the AI provider. Tests replace it with a scripted one.
 final aiSendProvider = Provider<AiSend>((ref) => sendAiOverHttp);
+
+/// Background sync: the schedule on the phone, and the student's on/off choice.
+final backgroundTasksProvider = Provider<BackgroundTasks>((ref) => WorkmanagerTasks(backgroundSyncDispatcher));
+
+final backgroundSyncProvider = Provider<BackgroundSyncService>((ref) => BackgroundSyncService(ref.watch(databaseProvider), ref.watch(backgroundTasksProvider)));
