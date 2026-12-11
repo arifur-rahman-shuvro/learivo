@@ -1,8 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:workmanager/workmanager.dart';
 
 import '../core/config.dart';
 import '../data/db/app_database.dart';
@@ -56,16 +56,14 @@ SyncEngine buildSyncEngine(AppDatabase db, SupabaseClient client, String uid) =>
       focus: SupabaseFocusRemote(client, uid),
     );
 
-/// Started by the phone in the background, with no app screen. It signs in from the saved session.
+/// Started by the phone's background worker (SyncWorker.kt) in its own Dart engine, with no app screen.
+/// It signs in from the saved session and tells the worker whether to try again later.
 @pragma('vm:entry-point')
-void backgroundSyncDispatcher() {
-  Workmanager().executeTask((task, input) async {
-    WidgetsFlutterBinding.ensureInitialized();
-    try {
-      await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseKey);
-    } catch (_) {
-      return false;
-    }
+Future<void> backgroundSyncMain() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  var ok = false;
+  try {
+    await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseKey);
     final client = Supabase.instance.client;
     final r = await runBackgroundSync(
       currentUser: () async => client.auth.currentUser?.id,
@@ -74,8 +72,11 @@ void backgroundSyncDispatcher() {
         return OpenedSync(buildSyncEngine(db, client, uid), db.close);
       },
     );
-    return r != BackgroundResult.retry;
-  });
+    ok = r != BackgroundResult.retry;
+  } catch (_) {}
+  try {
+    await const MethodChannel('app.learivo/bgsync').invokeMethod<void>('done', ok);
+  } catch (_) {}
 }
 
 /// The student's on/off choice (on by default), kept on this phone, and the schedule that follows it.

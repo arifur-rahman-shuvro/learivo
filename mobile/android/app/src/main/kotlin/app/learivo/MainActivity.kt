@@ -9,7 +9,13 @@ import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 // The fingerprint / face / PIN prompt needs a FragmentActivity.
 class MainActivity : FlutterFragmentActivity() {
@@ -53,6 +59,25 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "clear" -> {
                     LearivoWidget.save(applicationContext, null)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.learivo/bgsync").setMethodCallHandler { call, result ->
+            val work = WorkManager.getInstance(applicationContext)
+            when (call.method) {
+                "schedule" -> {
+                    val hours = (call.argument<Int>("hours") ?: 6).toLong()
+                    val request = PeriodicWorkRequestBuilder<SyncWorker>(hours, TimeUnit.HOURS)
+                        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                        .build()
+                    // KEEP: an existing schedule is left alone, so opening the app does not push the next run back.
+                    work.enqueueUniquePeriodicWork("learivo-background-sync", ExistingPeriodicWorkPolicy.KEEP, request)
+                    result.success(null)
+                }
+                "cancel" -> {
+                    work.cancelUniqueWork("learivo-background-sync")
                     result.success(null)
                 }
                 else -> result.notImplemented()

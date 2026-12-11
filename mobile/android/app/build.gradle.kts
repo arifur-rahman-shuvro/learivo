@@ -73,6 +73,8 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Runs the background sync on a timer the phone manages.
+    implementation("androidx.work:work-runtime:2.9.1")
 }
 
 flutter {

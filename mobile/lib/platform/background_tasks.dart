@@ -1,4 +1,4 @@
-import 'package:workmanager/workmanager.dart';
+import 'package:flutter/services.dart';
 
 /// Phone-level scheduling of the background sync, behind a small interface so tests need no phone.
 abstract class BackgroundTasks {
@@ -8,41 +8,24 @@ abstract class BackgroundTasks {
   Future<void> cancel();
 }
 
-const backgroundSyncName = 'learivo-background-sync';
+/// Android asks for no less than 15 minutes between runs; the sync uses six hours.
 const backgroundSyncEvery = Duration(hours: 6);
 
-class WorkmanagerTasks implements BackgroundTasks {
-  WorkmanagerTasks(this.dispatcher);
-
-  /// The top-level function the phone starts in the background.
-  final Function dispatcher;
-  bool _ready = false;
-
-  Future<void> _init() async {
-    if (_ready) return;
-    await Workmanager().initialize(dispatcher);
-    _ready = true;
-  }
+/// Talks to the app's own Android code (WorkManager, `SyncWorker.kt`).
+class AndroidBackgroundTasks implements BackgroundTasks {
+  static const channel = MethodChannel('app.learivo/bgsync');
 
   @override
   Future<void> schedule() async {
     try {
-      await _init();
-      await Workmanager().registerPeriodicTask(
-        backgroundSyncName,
-        backgroundSyncName,
-        frequency: backgroundSyncEvery,
-        constraints: Constraints(networkType: NetworkType.connected),
-        existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
-      );
+      await channel.invokeMethod<void>('schedule', {'hours': backgroundSyncEvery.inHours});
     } catch (_) {}
   }
 
   @override
   Future<void> cancel() async {
     try {
-      await _init();
-      await Workmanager().cancelByUniqueName(backgroundSyncName);
+      await channel.invokeMethod<void>('cancel');
     } catch (_) {}
   }
 }

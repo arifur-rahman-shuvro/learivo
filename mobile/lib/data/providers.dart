@@ -88,6 +88,6 @@ final aiKeyStoreProvider = Provider<AiKeyStore>((ref) => SecureAiKeyStore());
 final aiSendProvider = Provider<AiSend>((ref) => sendAiOverHttp);
 
 /// Background sync: the schedule on the phone, and the student's on/off choice.
-final backgroundTasksProvider = Provider<BackgroundTasks>((ref) => WorkmanagerTasks(backgroundSyncDispatcher));
+final backgroundTasksProvider = Provider<BackgroundTasks>((ref) => AndroidBackgroundTasks());
 
 final backgroundSyncProvider = Provider<BackgroundSyncService>((ref) => BackgroundSyncService(ref.watch(databaseProvider), ref.watch(backgroundTasksProvider)));
