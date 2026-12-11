@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../app/widgets/empty_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -320,19 +321,13 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_items.isEmpty) {
       final searching = _search.text.trim().isNotEmpty;
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            searching
-                ? 'No questions match your search.'
-                : _showArchived
-                    ? 'No archived questions.'
-                    : 'No questions yet. Tap Add question to write your first one.',
-            textAlign: TextAlign.center,
-            style: text.bodyLarge,
-          ),
-        ),
+      return EmptyState(
+        art: searching ? EmptyArt.search : EmptyArt.questions,
+        message: searching
+            ? 'No questions match your search.'
+            : _showArchived
+                ? 'No archived questions.'
+                : 'No questions yet. Tap Add question to write your first one.',
       );
     }
     return ListView.builder(

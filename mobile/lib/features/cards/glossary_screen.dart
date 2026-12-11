@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
@@ -63,9 +64,9 @@ class _GlossaryScreenState extends ConsumerState<GlossaryScreen> {
               ),
               const SizedBox(height: 8),
               if (_terms.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(_query.isNotEmpty ? 'No terms match.' : 'No terms yet. Tap New term to add one.'),
+                EmptyState(
+                  art: EmptyArt.terms,
+                  message: _query.isNotEmpty ? 'No terms match.' : 'No terms yet. Tap New term to add one.',
                 ),
               for (final t in _terms)
                 ListTile(

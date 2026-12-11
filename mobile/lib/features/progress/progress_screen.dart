@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/attempts_repository.dart';
@@ -79,12 +80,14 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     );
   }
 
-  Widget _empty() => ListView(children: const [
-        Padding(
-          padding: EdgeInsets.all(24),
-          child: Text('Nothing to show yet. Finish a practice session and your progress appears here.'),
-        ),
-      ]);
+  Widget _empty() => LayoutBuilder(
+        builder: (context, box) => ListView(children: [
+          SizedBox(
+            height: box.maxHeight,
+            child: const EmptyState(art: EmptyArt.progress, message: 'Nothing to show yet. Finish a practice session and your progress appears here.'),
+          ),
+        ]),
+      );
 
   Widget _content(ProgressData d) {
     final today = DateTime.now();

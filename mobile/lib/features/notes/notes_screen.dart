@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
@@ -51,12 +52,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _notes.isEmpty
-              ? const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text('No notes yet. Tap New note, or add a note to a question from Study.'),
-                  ),
-                )
+              ? const EmptyState(art: EmptyArt.notes, message: 'No notes yet. Tap New note, or add a note to a question from Study.')
               : ListView.builder(
                   itemCount: _notes.length,
                   itemBuilder: (_, i) {

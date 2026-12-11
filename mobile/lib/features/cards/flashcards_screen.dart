@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/cards_repository.dart';
@@ -95,11 +96,9 @@ class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
               ]),
               const SizedBox(height: 8),
               if (_cards.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(_query.isNotEmpty || _dueOnly
-                      ? 'No cards match.'
-                      : 'No flashcards yet. Tap New card to write your first one.'),
+                EmptyState(
+                  art: EmptyArt.cards,
+                  message: _query.isNotEmpty || _dueOnly ? 'No cards match.' : 'No flashcards yet. Tap New card to write your first one.',
                 ),
               for (final c in _cards)
                 ListTile(
