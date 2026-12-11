@@ -47,6 +47,7 @@ Branch `android/phase1-foundation`. All checks run in GitHub Actions (`mobile.ym
 | Visual step 4: Practice and Review | Smart mix, Resume and a due Review card are now tinted with the theme accent so the main action stands out. Tests unchanged. Not on a real phone | Practice, Review |
 | Visual step 5: Login and Progress | Sign-in screen has the page glow and a drawn app mark (the launcher icon is still the owner's artwork). Progress 'Readiness' has an animated ring with the estimate. Same texts and buttons. Not on a real phone | Sign-in, Progress |
 | Visual step 6: tablet layout | On screens 720 px wide or more (tablet, or phone sideways) the bottom bar becomes a side navigation rail and the tab content stays 720 px wide, centred. Tested with a phone-size and a tablet-size window (rail shown, tab switching works, content width capped). Pushed screens (Account, Books and so on) are not width-capped yet. Not tried on a real tablet | All tabs |
+| Visual step 7: Games and Home icons | List icons on Home and the Games hub sit in small accent-tinted tiles. The games' own playfield colours (grass, pitch, ball, track) are deliberately NOT themed: they are the game art, and changing them could make the game hard to read. Not on a real phone | Home, Games |
 
 CI at last run: `flutter analyze` clean, 36 tests passing, debug APK built.
 

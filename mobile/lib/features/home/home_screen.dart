@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../app/widgets/icon_badge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -244,7 +245,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Card(
                   child: ListTile(
                     key: const Key('open-focus'),
-                    leading: const Icon(Icons.timer_outlined),
+                    leading: IconBadge(icon: Icons.timer_outlined),
                     title: const Text('Focus timer'),
                     subtitle: const Text('Pomodoro, stopwatch or countdown. Study time is saved.'),
                     trailing: const Icon(Icons.chevron_right),
@@ -253,14 +254,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.local_fire_department_outlined),
+                    leading: IconBadge(icon: Icons.local_fire_department_outlined),
                     title: Text(_streak == 0 ? 'No streak yet' : '$_streak day${_streak == 1 ? '' : 's'} in a row'),
                     subtitle: Text(_streak == 0 ? 'Answer a question today to start one.' : 'Keep it going today.'),
                   ),
                 ),
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.replay),
+                    leading: IconBadge(icon: Icons.replay),
                     title: Text(_due == 0 ? 'No cards due' : '$_due card${_due == 1 ? '' : 's'} due'),
                     trailing: FilledButton(
                       onPressed: _due == 0 ? null : () => _push(const ReviewSessionScreen()),
@@ -271,7 +272,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 if (_resume != null)
                   Card(
                     child: ListTile(
-                      leading: const Icon(Icons.play_circle_outline),
+                      leading: IconBadge(icon: Icons.play_circle_outline),
                       title: const Text('Resume your session'),
                       subtitle: Text('${_resume!.questionCount} questions'),
                       onTap: () => _push(PlayerScreen(attemptId: _resume!.id)),
@@ -279,7 +280,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.emoji_events_outlined),
+                    leading: IconBadge(icon: Icons.emoji_events_outlined),
                     title: const Text('Achievements'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _push(const AchievementsScreen()),
@@ -287,7 +288,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.sticky_note_2_outlined),
+                    leading: IconBadge(icon: Icons.sticky_note_2_outlined),
                     title: const Text('Notes'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _push(const NotesScreen()),
@@ -296,7 +297,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Card(
                   child: ListTile(
                     key: const Key('open-games'),
-                    leading: const Icon(Icons.sports_esports_outlined),
+                    leading: IconBadge(icon: Icons.sports_esports_outlined),
                     title: const Text('Games'),
                     subtitle: const Text('Brain Gym and Break Room'),
                     trailing: const Icon(Icons.chevron_right),
