@@ -371,9 +371,16 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     final mode = _plan.mode;
     return [
       SegmentedButton<f.TimerMode>(
-        segments: [for (final m in f.TimerMode.values) ButtonSegment(value: m, label: Text(_modeLabels[m]!))],
+        segments: [
+          for (final m in f.TimerMode.values)
+            ButtonSegment(value: m, label: Text(_modeLabels[m]!, maxLines: 1, softWrap: false, overflow: TextOverflow.fade)),
+        ],
         selected: {mode},
         showSelectedIcon: false,
+        style: const ButtonStyle(
+          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)),
+          textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 13)),
+        ),
         onSelectionChanged: (v) => setState(() => _plan = _plan.copyWith(mode: v.first)),
       ),
       const SizedBox(height: 16),
