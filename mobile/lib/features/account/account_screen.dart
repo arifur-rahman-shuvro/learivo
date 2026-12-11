@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/ai_settings.dart';
 import '../../data/providers.dart';
+import 'appearance_section.dart';
 import 'background_sync_tile.dart';
 import '../../platform/home_widget.dart';
 import '../../platform/local_wipe.dart';
@@ -46,6 +47,8 @@ class AccountScreen extends ConsumerWidget {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text('Signed in as', style: text.labelLarge),
         Text(email ?? 'Unknown', key: const Key('account-email'), style: text.titleMedium),
+        const SizedBox(height: 16),
+        const AppearanceSection(),
         const SizedBox(height: 16),
         const BackgroundSyncTile(),
         const SizedBox(height: 8),

@@ -6,6 +6,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
+import 'app/settings.dart';
 import 'core/config.dart';
 import 'core/logging.dart';
 
@@ -20,7 +21,8 @@ Future<void> _start() async {
     return true;
   };
   await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseKey);
-  runApp(const ProviderScope(child: LearivoApp()));
+  final look = await PrefsAppearanceStore().load();
+  runApp(ProviderScope(overrides: [appearanceInitialProvider.overrideWithValue(look)], child: const LearivoApp()));
 }
 
 Future<void> main() async {
