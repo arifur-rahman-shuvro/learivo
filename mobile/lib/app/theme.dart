@@ -161,6 +161,15 @@ ThemeData buildTheme(LearivoTheme theme, Brightness requested) {
       indicatorColor: scheme.primaryContainer,
       labelTextStyle: WidgetStatePropertyAll(text.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
     ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      elevation: 1,
+      focusElevation: 1,
+      hoverElevation: 2,
+      highlightElevation: 2,
+      backgroundColor: scheme.primaryContainer,
+      foregroundColor: k.text,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(k.radiusCard)),
+    ),
     snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, shape: control),
     dividerTheme: DividerThemeData(color: k.border, space: 1),
     progressIndicatorTheme: ProgressIndicatorThemeData(
