@@ -8,6 +8,7 @@ import 'package:learivo/data/reminder_service.dart';
 import 'package:learivo/features/account/account_screen.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
 import 'package:learivo/platform/home_widget.dart';
+import 'package:learivo/sync/background_sync.dart';
 import 'package:learivo/platform/local_wipe.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +53,7 @@ void main() {
         aiKeyStoreProvider.overrideWithValue(keys),
         homeWidgetProvider.overrideWithValue(widget),
         backgroundTasksProvider.overrideWithValue(tasks),
+        backgroundSyncProvider.overrideWithValue(BackgroundSyncService(db, tasks)),
         reminderServiceProvider.overrideWithValue(ReminderService(db, alerts)),
       ],
       child: const MaterialApp(home: AccountScreen()),
