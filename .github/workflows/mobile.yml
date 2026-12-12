@@ -110,7 +110,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --ignore-scripts
           node --experimental-transform-types scripts/android-fixtures.mjs
-          git diff --exit-code -- mobile/test/fixtures mobile/lib/app/theme_tokens.g.dart
+          git diff --exit-code -- mobile/test/fixtures mobile/lib/app/theme_tokens.g.dart mobile/lib/domain/coach_bank.g.dart
       - name: Dependencies
         working-directory: mobile
         run: flutter pub get
