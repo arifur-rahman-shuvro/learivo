@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,19 +12,49 @@ abstract class AlertService {
   Future<bool> requestPermission();
 
   /// Shows an alert at [at] (also when the app is closed), replacing any alert with the same [id].
-  Future<void> schedule({required int id, required String title, required String body, required DateTime at});
+  ///
+  /// A [payload] marks a Coach message: it is shown in the Coach channel and tapping it reports the
+  /// payload on [taps] (or through [launchPayload] when the tap opened the app).
+  Future<void> schedule({required int id, required String title, required String body, required DateTime at, String? payload});
 
   Future<void> cancel(int id);
+
+  /// Payloads of notifications the student tapped while the app was running.
+  Stream<String> get taps;
+
+  /// The payload of the notification whose tap started the app, if any.
+  Future<String?> launchPayload();
 }
 
 class LocalAlerts implements AlertService {
   final _plugin = FlutterLocalNotificationsPlugin();
+  final _taps = StreamController<String>.broadcast();
   bool _ready = false;
+
+  @override
+  Stream<String> get taps => _taps.stream;
+
+  @override
+  Future<String?> launchPayload() async {
+    try {
+      await _init();
+      final d = await _plugin.getNotificationAppLaunchDetails();
+      return d != null && d.didNotificationLaunchApp ? d.notificationResponse?.payload : null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<void> _init() async {
     if (_ready) return;
     tzdata.initializeTimeZones();
-    await _plugin.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+    await _plugin.initialize(
+      settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+      onDidReceiveNotificationResponse: (r) {
+        final p = r.payload;
+        if (p != null && p.isNotEmpty) _taps.add(p);
+      },
+    );
     _ready = true;
   }
 
@@ -44,8 +76,18 @@ class LocalAlerts implements AlertService {
     ),
   );
 
+  static const _coachDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'coach',
+      'Study coach',
+      channelDescription: 'Short, honest study nudges from your Coach',
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+    ),
+  );
+
   @override
-  Future<void> schedule({required int id, required String title, required String body, required DateTime at}) async {
+  Future<void> schedule({required int id, required String title, required String body, required DateTime at, String? payload}) async {
     await _init();
     // An exact moment needs no time zone arithmetic, so UTC is enough here.
     final when = tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, at.millisecondsSinceEpoch);
@@ -54,7 +96,8 @@ class LocalAlerts implements AlertService {
           title: title,
           body: body,
           scheduledDate: when,
-          notificationDetails: _details,
+          notificationDetails: payload == null ? _details : _coachDetails,
+          payload: payload,
           androidScheduleMode: mode,
         );
     try {

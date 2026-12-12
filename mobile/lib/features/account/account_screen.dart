@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/ai_settings.dart';
+import '../../app/routes.dart';
 import '../../data/providers.dart';
 import 'appearance_section.dart';
 import 'background_sync_tile.dart';
@@ -16,6 +17,7 @@ class AccountScreen extends ConsumerWidget {
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     final auth = ref.read(authRepositoryProvider);
     final reminders = ref.read(reminderServiceProvider);
+    final coach = ref.read(coachServiceProvider);
     final keys = ref.read(aiKeyStoreProvider);
     final widget = ref.read(homeWidgetProvider);
     final bg = ref.read(backgroundTasksProvider);
@@ -36,6 +38,7 @@ class AccountScreen extends ConsumerWidget {
     await bg.cancel();
     await auth.signOut();
     await reminders.clearAlerts();
+    await coach.clearAll();
   }
 
   @override
@@ -50,6 +53,15 @@ class AccountScreen extends ConsumerWidget {
         const SizedBox(height: 16),
         const AppearanceSection(),
         const SizedBox(height: 16),
+        ListTile(
+          key: const Key('coach-tile'),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.notifications_active_outlined),
+          title: const Text('Study coach'),
+          subtitle: const Text('Short nudges at the time you choose'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => openRoute<void>(context, Routes.coach),
+        ),
         const BackgroundSyncTile(),
         const SizedBox(height: 8),
         FilledButton.tonalIcon(
@@ -144,6 +156,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     // The account is gone and the app is moving to the sign-in screen. Give the closing database a
     // moment, then clear this phone. This does not use the screen, so it is fine if it is gone.
     await reminders.clearAlerts();
+    await coach.clearAll();
     await forgetAiKeys(keys);
     await widget.clear();
     await bg.cancel();

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,11 +20,22 @@ import 'sync/fake_remote.dart';
 class FakeAlerts implements AlertService {
   bool allow = true;
   final scheduled = <({int id, String title, DateTime at})>[];
+  final payloads = <int, String?>{};
+  final tapController = StreamController<String>.broadcast();
+  String? launched;
   final cancelled = <int>[];
   @override
   Future<bool> requestPermission() async => allow;
   @override
-  Future<void> schedule({required int id, required String title, required String body, required DateTime at}) async => scheduled.add((id: id, title: title, at: at));
+  Future<void> schedule({required int id, required String title, required String body, required DateTime at, String? payload}) async {
+    scheduled.add((id: id, title: title, at: at));
+    payloads[id] = payload;
+  }
+
+  @override
+  Stream<String> get taps => tapController.stream;
+  @override
+  Future<String?> launchPayload() async => launched;
   @override
   Future<void> cancel(int id) async => cancelled.add(id);
 }

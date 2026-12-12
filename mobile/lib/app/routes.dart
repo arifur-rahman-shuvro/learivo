@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/exams_repository.dart';
 import '../features/account/account_screen.dart';
+import '../features/account/coach_screen.dart';
 import '../features/books/books_screen.dart';
 import '../features/books/reader_screen.dart';
 import '../features/cards/flashcards_screen.dart';
@@ -46,6 +47,7 @@ String? _q(Map<String, String> q, String k) => (q[k] == null || q[k]!.isEmpty) ?
 /// Builders for building a location string, so no screen has to spell a path by hand.
 abstract final class Routes {
   static const account = '/account';
+  static const coach = '/account/coach';
   static const focus = '/focus';
   static const achievements = '/achievements';
   static const notes = '/notes';
@@ -75,6 +77,7 @@ abstract final class Routes {
 
 final routeDefs = <RouteDef>[
   RouteDef(Routes.account, (p, q, e) => const AccountScreen()),
+  RouteDef(Routes.coach, (p, q, e) => const CoachScreen()),
   RouteDef(Routes.focus, (p, q, e) => const FocusScreen()),
   RouteDef(Routes.achievements, (p, q, e) => const AchievementsScreen()),
   RouteDef(Routes.notes, (p, q, e) => const NotesScreen()),

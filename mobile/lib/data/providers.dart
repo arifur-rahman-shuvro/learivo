@@ -23,6 +23,7 @@ import 'exams_repository.dart';
 import 'focus_repository.dart';
 import 'reminder_service.dart';
 import '../platform/notifier.dart';
+import 'coach_service.dart';
 import 'workspace_repository.dart';
 
 /// The signed-in user's own database file. Closed when the user signs out or changes.
@@ -81,6 +82,14 @@ final booksRepositoryProvider =
 final focusRepositoryProvider = Provider<FocusRepository>((ref) => FocusRepository(ref.watch(databaseProvider)));
 
 final reminderServiceProvider = Provider<ReminderService>((ref) => ReminderService(ref.watch(databaseProvider), ref.watch(notifierProvider)));
+
+final coachServiceProvider = Provider<CoachService>((ref) => CoachService(
+      db: ref.watch(databaseProvider),
+      alerts: ref.watch(notifierProvider),
+      workspace: ref.watch(workspaceRepositoryProvider),
+      review: ref.watch(reviewRepositoryProvider),
+      stats: ref.watch(statsRepositoryProvider),
+    ));
 
 final aiKeyStoreProvider = Provider<AiKeyStore>((ref) => SecureAiKeyStore());
 

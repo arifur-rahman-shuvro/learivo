@@ -7,6 +7,7 @@ import 'app_lock.dart';
 import 'share_receiver.dart';
 import 'router.dart';
 import 'settings.dart';
+import '../features/account/coach_taps.dart';
 import 'theme.dart';
 
 class LearivoApp extends ConsumerWidget {
@@ -45,7 +46,7 @@ class LearivoApp extends ConsumerWidget {
       theme: theme,
       darkTheme: dark,
       themeMode: look.mode,
-      builder: (context, child) => LockGate(child: ShareReceiver(child: child ?? const SizedBox())),
+      builder: (context, child) => LockGate(child: ShareReceiver(child: CoachTaps(child: child ?? const SizedBox()))),
     );
   }
 }

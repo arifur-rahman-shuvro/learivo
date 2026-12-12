@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
+import '../auth/auth_repository.dart';
 import '../../sync/sync_controller.dart';
 import '../../domain/goals.dart';
 import '../../domain/insights.dart' show dueForecast;
@@ -58,7 +59,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     final reminders = ref.read(reminderServiceProvider);
     final reminder = await reminders.load();
-    if (reminder.enabled) await reminders.refresh(reminder, practisedToday: answered > 0);
+    final coach = ref.read(coachServiceProvider);
+    final coachOn = (await coach.load()).enabled;
+    if (coachOn) {
+      // The Coach replaces the plain daily reminder, so the student never gets both.
+      await reminders.clearAlerts();
+      await coach.refresh(ref.read(authRepositoryProvider).currentUserId);
+    } else {
+      await coach.refresh(null);
+      if (reminder.enabled) await reminders.refresh(reminder, practisedToday: answered > 0);
+    }
     unawaited(ref.read(backgroundSyncProvider).ensure());
     // The home-screen widget shows the same three numbers. Never fails the screen.
     unawaited(ref.read(homeWidgetProvider).publish(WidgetSummary(due: due, streak: streak, answered: answered, goal: goal, day: WidgetSummary.dayOf(now))));
