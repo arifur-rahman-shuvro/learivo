@@ -140,6 +140,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     final uid = auth.currentUserId;
     final wipe = ref.read(localWipeProvider);
     final reminders = ref.read(reminderServiceProvider);
+    final coach = ref.read(coachServiceProvider);
     final keys = ref.read(aiKeyStoreProvider);
     final widget = ref.read(homeWidgetProvider);
     final bg = ref.read(backgroundTasksProvider);
