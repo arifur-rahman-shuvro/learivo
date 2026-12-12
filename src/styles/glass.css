@@ -11,7 +11,7 @@ html[data-theme="glass"] .lv-card,
 html[data-theme="glass"] .lv-glass-bar,
 html[data-theme="glass"] [role="dialog"],
 html[data-theme="glass"] [role="menu"] {
-  background-color: color-mix(in srgb, var(--lv-surface-1) 68%, transparent);
+  background-color: color-mix(in srgb, var(--lv-surface-1) 74%, transparent);
   border-color: rgb(255 255 255 / 0.14);
   -webkit-backdrop-filter: blur(22px) saturate(1.5);
   backdrop-filter: blur(22px) saturate(1.5);
@@ -20,20 +20,17 @@ html[data-theme="glass"][data-mode="light"] .lv-card,
 html[data-theme="glass"][data-mode="light"] .lv-glass-bar,
 html[data-theme="glass"][data-mode="light"] [role="dialog"],
 html[data-theme="glass"][data-mode="light"] [role="menu"] {
-  background-color: color-mix(in srgb, var(--lv-surface-1) 62%, transparent);
+  background-color: color-mix(in srgb, var(--lv-surface-1) 82%, transparent);
   border-color: rgb(255 255 255 / 0.75);
 }
 html[data-theme="glass"] .lv-glass-bar {
   box-shadow: var(--lv-shadow-raised);
 }
 
-/* Things that sit on panels get a lighter veil, with no blur of their own. */
-html[data-theme="glass"] .bg-surface-1 {
-  background-color: color-mix(in srgb, var(--lv-surface-1) 72%, transparent);
-}
-html[data-theme="glass"] .bg-surface-2 {
-  background-color: color-mix(in srgb, var(--lv-surface-2) 74%, transparent);
-}
+/*
+ * Plain surfaces (toolbars, list rows, chips) stay opaque: over a PDF page or another busy layer a
+ * see-through colour would lose its text contrast. Only panels over the lit scene are glass.
+ */
 html[data-theme="glass"] .lv-input,
 html[data-theme="glass"] .lv-btn-secondary {
   background-color: color-mix(in srgb, var(--lv-surface-2) 70%, transparent);
@@ -86,13 +83,13 @@ html[data-theme="glass"] .lv-btn-primary {
   animation-duration: 70s;
 }
 html[data-theme="glass"][data-mode="light"] .lv-glass-orb-a {
-  background: radial-gradient(closest-side, rgb(253 224 171 / 0.85), transparent);
+  background: radial-gradient(closest-side, rgb(253 224 171 / 0.55), transparent);
 }
 html[data-theme="glass"][data-mode="light"] .lv-glass-orb-b {
-  background: radial-gradient(closest-side, rgb(165 180 252 / 0.6), transparent);
+  background: radial-gradient(closest-side, rgb(165 180 252 / 0.4), transparent);
 }
 html[data-theme="glass"][data-mode="light"] .lv-glass-orb-c {
-  background: radial-gradient(closest-side, rgb(153 246 228 / 0.6), transparent);
+  background: radial-gradient(closest-side, rgb(153 246 228 / 0.4), transparent);
 }
 /* A soft vignette pulls the eye to the middle, as a camera lens does. */
 .lv-glass-scene::after {
@@ -118,9 +115,6 @@ html[data-theme="glass"][data-mode="light"] .lv-glass-scene::after {
   html[data-theme="glass"] .lv-card,
   html[data-theme="glass"] .lv-glass-bar,
   html[data-theme="glass"] [role="dialog"],
-  html[data-theme="glass"] [role="menu"],
-  html[data-theme="glass"] .bg-surface-1,
-  html[data-theme="glass"] .bg-surface-2,
   html[data-theme="glass"] .lv-input,
   html[data-theme="glass"] .lv-btn-secondary {
     background-color: var(--lv-surface-1);
@@ -129,18 +123,11 @@ html[data-theme="glass"][data-mode="light"] .lv-glass-scene::after {
 html[data-effects="low"][data-theme="glass"] .lv-card,
 html[data-effects="low"][data-theme="glass"] .lv-glass-bar,
 html[data-effects="low"][data-theme="glass"] [role="dialog"],
-html[data-effects="low"][data-theme="glass"] [role="menu"],
 html[data-effects="low"][data-theme="glass"] .lv-input,
 html[data-effects="low"][data-theme="glass"] .lv-btn-secondary {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background-color: var(--lv-surface-1);
-}
-html[data-effects="low"][data-theme="glass"] .bg-surface-1 {
-  background-color: var(--lv-surface-1);
-}
-html[data-effects="low"][data-theme="glass"] .bg-surface-2 {
-  background-color: var(--lv-surface-2);
 }
 html[data-effects="low"] .lv-glass-orb,
 html[data-effects="low"] .lv-glass-scene::after {
@@ -151,7 +138,6 @@ html[data-effects="low"] .lv-glass-scene::after {
   html[data-theme="glass"] .lv-card,
   html[data-theme="glass"] .lv-glass-bar,
   html[data-theme="glass"] [role="dialog"],
-  html[data-theme="glass"] [role="menu"],
   html[data-theme="glass"] .lv-input,
   html[data-theme="glass"] .lv-btn-secondary {
     -webkit-backdrop-filter: none;

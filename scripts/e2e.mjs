@@ -232,7 +232,8 @@ try {
     const found = await page.evaluate(async () => {
       const r = await window.axe.run(document.body);
       return r.violations.map(
-        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
+        (v) =>
+          `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.any.map((a) => a.message).join(" ")}`).join(" | ")}`,
       );
     });
     if (found.length) throw new Error(`${label}: ${found.join("; ")}`);

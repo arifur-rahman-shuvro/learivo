@@ -105,7 +105,7 @@ export const glassTheme: ThemeDefinition = {
         border: "#C5D3E0",
         borderStrong: "#607890",
         focus: "#9A3412",
-        success: "#15803D",
+        success: "#166534",
         warning: "#8A5A00",
         danger: "#BE123C",
         chart1: "#0F766E",
