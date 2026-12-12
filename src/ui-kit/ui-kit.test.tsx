@@ -24,9 +24,9 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("ThemeProvider and ThemeSwitcher", () => {
-  it("applies default theme and light mode to the document", () => {
+  it("applies the default theme (Glass) and light mode to the document", () => {
     renderWithTheme(<ThemeSwitcher />);
-    expect(document.documentElement.getAttribute("data-theme")).toBe("default");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("glass");
     expect(document.documentElement.getAttribute("data-mode")).toBe("light");
   });
 
@@ -46,7 +46,7 @@ describe("ThemeProvider and ThemeSwitcher", () => {
   it("ignores an invalid saved theme", () => {
     localStorage.setItem("learivo.theme", "hacked");
     renderWithTheme(<ThemeSwitcher />);
-    expect(document.documentElement.getAttribute("data-theme")).toBe("default");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("glass");
   });
 
   it("forces dark mode in Space, which has no light mode", () => {

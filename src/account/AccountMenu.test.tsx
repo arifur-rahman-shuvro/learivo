@@ -35,7 +35,7 @@ function shell(
 }
 
 const openMenu = async () => {
-  fireEvent.click(await screen.findByRole("button", { name: "Account menu" }));
+  fireEvent.click(await screen.findByRole("button", { name: /^Account menu/ }));
   return screen.getByRole("menu", { name: "Account" });
 };
 
@@ -47,7 +47,7 @@ afterEach(() => {
 describe("account menu", () => {
   it("replaces the old Settings, email and Sign out buttons with one avatar button", async () => {
     shell();
-    await screen.findByRole("button", { name: "Account menu" });
+    await screen.findByRole("button", { name: /^Account menu/ });
     expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Settings" })).toBeNull();
     const menu = await openMenu();
@@ -61,7 +61,7 @@ describe("account menu", () => {
 
   it("moves focus into the menu, supports arrow keys and closes on Escape", async () => {
     shell();
-    const trigger = await screen.findByRole("button", { name: "Account menu" });
+    const trigger = await screen.findByRole("button", { name: /^Account menu/ });
     const menu = await openMenu();
     const items = within(menu).getAllByRole("menuitem");
     expect(document.activeElement).toBe(items[0]);

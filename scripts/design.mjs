@@ -32,6 +32,8 @@ const combos = [
   ["forest", "light"],
   ["forest", "dark"],
   ["space", "dark"],
+  ["glass", "light"],
+  ["glass", "dark"],
   ["amoled", "dark"],
 ];
 const problems = [];

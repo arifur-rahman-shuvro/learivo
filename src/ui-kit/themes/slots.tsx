@@ -160,9 +160,22 @@ const SpaceSlots: ThemeSlots = {
   ),
 };
 
+/** Soft light pools drifting slowly behind the glass. Painted with gradients only, no blur filter. */
+const GlassSlots: ThemeSlots = {
+  ...DefaultSlots,
+  Background: () => (
+    <div className="lv-glass-scene" aria-hidden="true">
+      <span className="lv-glass-orb lv-glass-orb-a" />
+      <span className="lv-glass-orb lv-glass-orb-b" />
+      <span className="lv-glass-orb lv-glass-orb-c" />
+    </div>
+  ),
+};
+
 export const slots: Record<ThemeId, ThemeSlots> = {
   default: DefaultSlots,
   forest: ForestSlots,
   space: SpaceSlots,
   amoled: DefaultSlots,
+  glass: GlassSlots,
 };

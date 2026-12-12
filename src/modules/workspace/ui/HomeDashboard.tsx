@@ -14,6 +14,7 @@ import {
   TileGrid,
 } from "../../../ui-kit/index.ts";
 import Home from "./HomeWelcome.tsx";
+import HomeGreeting from "./HomeGreeting.tsx";
 import { SAMPLE_QUESTIONS } from "../../question-bank/domain/sample.ts";
 import { DEFAULT_QUERY } from "../../question-bank/data/repo.ts";
 import { usePractice } from "../../practice/ui/practice.tsx";
@@ -494,16 +495,14 @@ export default function HomeDashboard({ onNavigate }: { onNavigate: (route: stri
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="module-title" className="m-0 text-3xl font-bold">
-          Today
-        </h1>
-        <div className="flex gap-2">
+      <HomeGreeting
+        numbers={{ done, goal, streak: view?.streak ?? 0 }}
+        actions={
           <Button variant="secondary" size="sm" onClick={() => setCustomizing(true)}>
             Customize
           </Button>
-        </div>
-      </header>
+        }
+      />
       <GettingStarted
         steps={[
           { title: "Add your questions", done: total > 0 },

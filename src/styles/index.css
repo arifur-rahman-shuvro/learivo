@@ -6,8 +6,10 @@
  *   motion      every animation (tokens live in src/motion/tokens.ts)
  *   base        page defaults, focus ring, skip link
  *   components  cards, buttons, inputs and other shared blocks
+ *   glass       the frosted look of the Glass theme (only applies when that theme is on)
  */
 @import "./theme.css";
 @import "../motion/motion.css";
 @import "./base.css";
 @import "./components.css";
+@import "./glass.css";

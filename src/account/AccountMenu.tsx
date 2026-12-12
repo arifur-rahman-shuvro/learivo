@@ -6,6 +6,7 @@ import { avatarColor, initials } from "../modules/profile/domain/profile.ts";
 import type { ProfileRepo } from "../modules/profile/data/repo.ts";
 import { openGuide } from "../core/dialogs/guide.ts";
 import { useProfile } from "../modules/profile/ui/useProfile.ts";
+import { useSharedProfile } from "../modules/profile/ui/ProfileContext.tsx";
 import { AppearanceDialog, SettingsDialog } from "./AccountDialogs.tsx";
 import { NotificationsDialog } from "./NotificationsDialog.tsx";
 import { AccountDialog } from "./AccountDialog.tsx";
@@ -54,7 +55,10 @@ export default function AccountMenu({ repo }: { repo: ProfileRepo }) {
   const offline = useOfflineControls();
   const [unsent, setUnsent] = useState<string[] | null>(null);
   const [exportNote, setExportNote] = useState<string | null>(null);
-  const { profile, save } = useProfile(repo);
+  // Use the profile the app already loaded; load our own only where none is shared.
+  const shared = useSharedProfile();
+  const own = useProfile(repo, { skip: shared !== null });
+  const { profile, save } = shared ?? own;
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [leaving, setLeaving] = useState(false);
@@ -154,7 +158,8 @@ export default function AccountMenu({ repo }: { repo: ProfileRepo }) {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Account menu"
+        // The name must contain the letters shown on the button (WCAG 2.5.3).
+        aria-label={profile.displayName && label ? `Account menu, ${label}` : "Account menu"}
         onClick={() => setOpen((v) => !v)}
         className={`rounded-full p-0.5 outline-offset-2 lv-t-spring transition-[transform,box-shadow] hover:opacity-90 ${
           zoomed ? "scale-110 shadow-[0_0_0_2px_var(--lv-accent,currentColor)]" : ""

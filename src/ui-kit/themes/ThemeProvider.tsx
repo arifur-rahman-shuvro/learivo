@@ -52,7 +52,7 @@ function systemMode(): Mode {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [themeId, setThemeId] = useState<ThemeId>(() => {
     const saved = read(THEME_KEY);
-    return isThemeId(saved) ? saved : "default";
+    return isThemeId(saved) ? saved : "glass";
   });
   const [modePreference, setModePref] = useState<ModePreference>(() => {
     const saved = read(MODE_KEY);

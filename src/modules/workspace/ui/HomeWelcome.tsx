@@ -3,6 +3,7 @@ import { Badge, Button, PlusIcon, ProgressRing } from "../../../ui-kit/index.ts"
 import FeaturesDialog from "../../../help/FeaturesDialog.tsx";
 import { openGuide } from "../../../core/dialogs/guide.ts";
 import { sendIntent } from "../../../core/intents.ts";
+import HomeGreeting from "./HomeGreeting.tsx";
 
 const steps = [
   { title: "Add your questions", detail: "Type them in, or import a JSON or CSV file." },
@@ -71,13 +72,16 @@ export default function Home({
   const [adding, setAdding] = useState(false);
   return (
     <div className="flex flex-col gap-5">
-      {onCustomize && (
-        <div className="flex justify-end">
-          <Button variant="secondary" size="sm" onClick={onCustomize}>
-            Customize
-          </Button>
-        </div>
-      )}
+      <HomeGreeting
+        asHeading={false}
+        actions={
+          onCustomize && (
+            <Button variant="secondary" size="sm" onClick={onCustomize}>
+              Customize
+            </Button>
+          )
+        }
+      />
       <section className="lv-card grid gap-6 p-5 sm:p-7 md:grid-cols-[1.15fr_1fr] md:items-center">
         <div className="flex flex-col gap-4">
           <h1 id="module-title" className="m-0 text-3xl font-bold leading-tight sm:text-4xl">
