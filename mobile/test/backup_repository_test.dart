@@ -16,6 +16,7 @@ import 'package:learivo/domain/md5.dart';
 import 'package:learivo/domain/scheduler.dart';
 import 'package:learivo/features/account/backup_screen.dart';
 import 'package:learivo/features/auth/auth_repository.dart';
+import 'package:learivo/sync/sync_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_auth.dart';

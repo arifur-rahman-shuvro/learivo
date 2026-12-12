@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
+
 import '../domain/backup.dart';
 import '../domain/exam_rules.dart';
 import '../domain/import_export.dart';
