@@ -112,6 +112,9 @@ void main() {
   testWidgets('the settings screen turns the Coach on, shows the quiet-hours clash and sends a test', (tester) async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
+    tester.view.physicalSize = const Size(800, 3200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final alerts = FakeAlerts();
     final svc = CoachService(db: db, alerts: alerts, workspace: WorkspaceRepository(db), review: ReviewRepository(db), stats: StatsRepository(db));
     await tester.pumpWidget(ProviderScope(
