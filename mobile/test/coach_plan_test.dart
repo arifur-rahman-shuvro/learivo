@@ -1,5 +1,5 @@
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learivo/data/coach_service.dart';
@@ -85,6 +85,8 @@ void main() {
     await svc.refresh('u1');
     expect(alerts.scheduled, isEmpty, reason: 'off by default');
 
+    // A new student with no answers hears nothing, so give them an exam three days away.
+    await WorkspaceRepository(db).setExamTarget(title: 'Board exam', date: '2026-12-17', subjectIds: const []);
     await svc.save(on);
     await svc.refresh('u1');
     expect(alerts.cancelled, isNotEmpty);

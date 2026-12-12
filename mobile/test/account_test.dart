@@ -1,6 +1,11 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:learivo/data/coach_service.dart';
+import 'package:learivo/data/review_repository.dart';
+import 'package:learivo/data/stats_repository.dart';
+import 'package:learivo/data/workspace_repository.dart';
+
 import 'package:learivo/data/ai_settings.dart';
 import 'package:learivo/data/db/app_database.dart';
 import 'package:learivo/data/providers.dart';
@@ -58,6 +63,7 @@ void main() {
         backgroundTasksProvider.overrideWithValue(tasks),
         backgroundSyncProvider.overrideWithValue(BackgroundSyncService(db, tasks)),
         reminderServiceProvider.overrideWithValue(ReminderService(db, alerts)),
+        coachServiceProvider.overrideWithValue(CoachService(db: db, alerts: alerts, workspace: WorkspaceRepository(db), review: ReviewRepository(db), stats: StatsRepository(db))),
       ],
       child: const MaterialApp(home: AccountScreen()),
     ));
