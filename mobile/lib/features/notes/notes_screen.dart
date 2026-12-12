@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/routes.dart';
 import '../../app/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,8 +35,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   }
 
   Future<void> _edit([Note? n]) async {
-    await Navigator.of(context, rootNavigator: true)
-        .push<void>(MaterialPageRoute(builder: (_) => NoteEditorScreen(noteId: n?.id)));
+    await openRoute(context, Routes.note(noteId: n?.id));
     await _load();
   }
 

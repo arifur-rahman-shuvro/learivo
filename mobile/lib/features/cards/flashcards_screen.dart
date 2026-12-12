@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/routes.dart';
 import '../../app/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,8 +50,7 @@ class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
   }
 
   Future<void> _study() async {
-    await Navigator.of(context, rootNavigator: true)
-        .push<void>(MaterialPageRoute(builder: (_) => const FlashcardStudyScreen()));
+    await openRoute(context, Routes.flashcardStudy);
     ref.read(syncControllerProvider.notifier).kick();
     await _load();
   }

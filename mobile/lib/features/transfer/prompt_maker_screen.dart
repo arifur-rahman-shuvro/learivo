@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import '../../app/routes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,7 +70,7 @@ class _PromptMakerScreenState extends ConsumerState<PromptMakerScreen> {
     var cfg = (await ref.read(aiKeyStoreProvider).load()).active;
     if (cfg == null) {
       if (!mounted) return;
-      await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const AiConnectionScreen()));
+      await openRoute(context, Routes.aiConnection);
       cfg = (await ref.read(aiKeyStoreProvider).load()).active;
       if (cfg == null || !mounted) return;
     }
@@ -108,7 +109,7 @@ class _PromptMakerScreenState extends ConsumerState<PromptMakerScreen> {
             ? null
             : 'Got ${out.asked} of ${out.wanted} questions. It stopped because: ${out.stoppedBecause}';
       });
-      await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => TransferScreen(initialText: out.text, initialNote: _message)));
+      await openRoute(context, Routes.transfer, extra: {'text': out.text, 'note': _message});
     } on AiError catch (e) {
       if (!mounted) return;
       setState(() {
@@ -287,7 +288,7 @@ class _PromptMakerScreenState extends ConsumerState<PromptMakerScreen> {
           Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aiError!, key: const Key('pm-ai-error'), style: TextStyle(color: Theme.of(context).colorScheme.error))),
         TextButton.icon(
           key: const Key('pm-ai-connect'),
-          onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const AiConnectionScreen())),
+          onPressed: () => openRoute(context, Routes.aiConnection),
           icon: const Icon(Icons.key),
           label: const Text('AI key settings'),
         ),
@@ -312,7 +313,7 @@ class _PromptMakerScreenState extends ConsumerState<PromptMakerScreen> {
         const SizedBox(height: 8),
         OutlinedButton.icon(
           key: const Key('pm-import'),
-          onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const TransferScreen())),
+          onPressed: () => openRoute(context, Routes.transfer),
           icon: const Icon(Icons.file_download_outlined),
           label: const Text('Import the AI\'s answer'),
         ),

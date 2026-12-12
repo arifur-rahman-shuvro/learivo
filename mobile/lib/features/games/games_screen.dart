@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/routes.dart';
 import 'game_settings_screen.dart';
 import '../../app/widgets/icon_badge.dart';
 import 'brain_games.dart';
@@ -22,7 +23,7 @@ class GamesScreen extends StatelessWidget {
           key: const Key('games-settings'),
           tooltip: 'Game settings',
           icon: const Icon(Icons.tune),
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GameSettingsScreen())),
+          onPressed: () => openRoute(context, Routes.gameSettings),
         ),
       ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
@@ -35,7 +36,7 @@ class GamesScreen extends StatelessWidget {
             leading: IconBadge(icon: Icons.bolt_outlined),
             title: const Text('Streak run'),
             subtitle: const Text('Keep going until your first wrong answer. Beat your best.'),
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const StreakRunScreen())),
+            onTap: () => openRoute(context, '/games/streak'),
           ),
         ),
         Card(
@@ -44,7 +45,7 @@ class GamesScreen extends StatelessWidget {
             leading: IconBadge(icon: Icons.fact_check_outlined),
             title: const Text('True or false blitz'),
             subtitle: const Text('Tap true or false on quick statements.'),
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const BlitzScreen())),
+            onTap: () => openRoute(context, '/games/blitz'),
           ),
         ),
         Card(
@@ -53,7 +54,7 @@ class GamesScreen extends StatelessWidget {
             leading: IconBadge(icon: Icons.edit_note_outlined),
             title: const Text('Fill the gap'),
             subtitle: const Text('Finish the sentence with the missing word.'),
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const GapScreen())),
+            onTap: () => openRoute(context, '/games/gap'),
           ),
         ),
         Card(
@@ -62,7 +63,7 @@ class GamesScreen extends StatelessWidget {
             leading: IconBadge(icon: Icons.shield_outlined),
             title: const Text('Weak spot boss'),
             subtitle: const Text('Defeat your weakest topic in a short fight.'),
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const BossScreen())),
+            onTap: () => openRoute(context, '/games/boss'),
           ),
         ),
         const SizedBox(height: 16),
@@ -75,7 +76,7 @@ class GamesScreen extends StatelessWidget {
             leading: IconBadge(icon: Icons.grid_3x3),
             title: const Text('Tic-tac-toe'),
             subtitle: const Text('Three in a row against a bot, or pass the phone to a friend.'),
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const TicTacToeScreen())),
+            onTap: () => openRoute(context, '/games/tictactoe'),
           ),
         ),
         Card(
@@ -84,7 +85,7 @@ class GamesScreen extends StatelessWidget {
             leading: IconBadge(icon: Icons.sports_soccer),
             title: const Text('Penalty shootout'),
             subtitle: const Text('Aim, shoot and beat the keeper in five kicks.'),
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const PenaltyScreen())),
+            onTap: () => openRoute(context, '/games/penalty'),
           ),
         ),
         Card(
@@ -93,7 +94,7 @@ class GamesScreen extends StatelessWidget {
             leading: IconBadge(icon: Icons.sports_tennis),
             title: const Text('Table tennis'),
             subtitle: const Text('Rally against the computer, a friend, or a ball machine.'),
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const PingPongScreen())),
+            onTap: () => openRoute(context, '/games/pingpong'),
           ),
         ),
         Card(
@@ -102,7 +103,7 @@ class GamesScreen extends StatelessWidget {
             leading: IconBadge(icon: Icons.sports_cricket),
             title: const Text('Mini cricket'),
             subtitle: const Text('One tap. Time it right and hit it big.'),
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const CricketScreen())),
+            onTap: () => openRoute(context, '/games/cricket'),
           ),
         ),
         Card(
@@ -111,7 +112,7 @@ class GamesScreen extends StatelessWidget {
             leading: IconBadge(icon: Icons.directions_car_outlined),
             title: const Text('Mini racing'),
             subtitle: const Text('Drag to steer, dodge the traffic and use nitro. Beat your best.'),
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const RacingScreen())),
+            onTap: () => openRoute(context, '/games/racing'),
           ),
         ),
       ]),

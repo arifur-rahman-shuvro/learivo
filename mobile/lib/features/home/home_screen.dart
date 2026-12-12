@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../app/routes.dart';
 import '../../app/widgets/icon_badge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,8 +85,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
-  Future<void> _push(Widget screen) async {
-    await Navigator.of(context, rootNavigator: true).push<void>(MaterialPageRoute(builder: (_) => screen));
+  Future<void> _push(String location) async {
+    await openRoute<void>(context, location);
     ref.read(syncControllerProvider.notifier).kick();
     await _load();
   }
@@ -176,7 +177,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           key: const Key('open-account'),
           tooltip: 'Account',
           icon: const Icon(Icons.account_circle_outlined),
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AccountScreen())),
+          onPressed: () => openRoute(context, Routes.account),
         ),
       ]),
       body: _loading
@@ -249,7 +250,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     title: const Text('Focus timer'),
                     subtitle: const Text('Pomodoro, stopwatch or countdown. Study time is saved.'),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context, rootNavigator: true).push<void>(MaterialPageRoute(builder: (_) => const FocusScreen())),
+                    onTap: () => openRoute(context, Routes.focus),
                   ),
                 ),
                 Card(
@@ -264,7 +265,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     leading: IconBadge(icon: Icons.replay),
                     title: Text(_due == 0 ? 'No cards due' : '$_due card${_due == 1 ? '' : 's'} due'),
                     trailing: FilledButton(
-                      onPressed: _due == 0 ? null : () => _push(const ReviewSessionScreen()),
+                      onPressed: _due == 0 ? null : () => _push(Routes.reviewSession),
                       child: const Text('Start review'),
                     ),
                   ),
@@ -275,7 +276,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       leading: IconBadge(icon: Icons.play_circle_outline),
                       title: const Text('Resume your session'),
                       subtitle: Text('${_resume!.questionCount} questions'),
-                      onTap: () => _push(PlayerScreen(attemptId: _resume!.id)),
+                      onTap: () => _push(Routes.session(_resume!.id)),
                     ),
                   ),
                 Card(
@@ -283,7 +284,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     leading: IconBadge(icon: Icons.emoji_events_outlined),
                     title: const Text('Achievements'),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _push(const AchievementsScreen()),
+                    onTap: () => _push(Routes.achievements),
                   ),
                 ),
                 Card(
@@ -291,7 +292,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     leading: IconBadge(icon: Icons.sticky_note_2_outlined),
                     title: const Text('Notes'),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _push(const NotesScreen()),
+                    onTap: () => _push(Routes.notes),
                   ),
                 ),
                 Card(
@@ -301,7 +302,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     title: const Text('Games'),
                     subtitle: const Text('Brain Gym and Break Room'),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _push(const GamesScreen()),
+                    onTap: () => _push(Routes.games),
                   ),
                 ),
               ]),

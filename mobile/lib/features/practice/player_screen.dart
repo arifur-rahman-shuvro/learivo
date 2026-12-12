@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../app/routes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,7 +58,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     await ref.read(attemptsRepositoryProvider).submit(widget.attemptId);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Time is up. Your answers were submitted.')));
-    await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => ResultsScreen(attemptId: widget.attemptId)));
+    await openRoute(context, Routes.results(widget.attemptId), replace: true);
   }
 
   Future<void> _load({bool firstOpen = false}) async {
@@ -135,7 +136,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     await _saveTime();
     await ref.read(attemptsRepositoryProvider).submit(widget.attemptId);
     if (!mounted) return;
-    await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => ResultsScreen(attemptId: widget.attemptId)));
+    await openRoute(context, Routes.results(widget.attemptId), replace: true);
   }
 
   Future<void> _palette() async {

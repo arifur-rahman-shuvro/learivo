@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../app/routes.dart';
 import '../../app/widgets/empty_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -170,8 +171,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
   }
 
   Future<void> _open([String? id]) async {
-    await Navigator.of(context, rootNavigator: true)
-        .push<bool>(MaterialPageRoute(builder: (_) => QuestionEditorScreen(questionId: id)));
+    await openRoute(context, Routes.question(id));
     await _reload();
     ref.read(syncControllerProvider.notifier).kick();
   }
@@ -209,8 +209,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
             tooltip: 'Import and export',
             icon: const Icon(Icons.import_export),
             onPressed: () async {
-              await Navigator.of(context, rootNavigator: true)
-                  .push<void>(MaterialPageRoute(builder: (_) => const TransferScreen()));
+              await openRoute(context, Routes.transfer);
               await _reload();
               ref.read(syncControllerProvider.notifier).kick();
             },
@@ -219,8 +218,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
             tooltip: 'Organise subjects, tags and collections',
             icon: const Icon(Icons.folder_outlined),
             onPressed: () async {
-              await Navigator.of(context, rootNavigator: true)
-                  .push<void>(MaterialPageRoute(builder: (_) => const LibraryScreen()));
+              await openRoute(context, Routes.library);
               await _reload();
             },
           ),
@@ -238,22 +236,19 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
             child: Wrap(children: [
               TextButton.icon(
                 key: const Key('open-books'),
-                onPressed: () => Navigator.of(context, rootNavigator: true)
-                    .push<void>(MaterialPageRoute(builder: (_) => const BooksScreen())),
+                onPressed: () => openRoute(context, Routes.books),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: const Text('Books (PDF)'),
               ),
               TextButton.icon(
                 key: const Key('open-duplicates'),
-                onPressed: () => Navigator.of(context, rootNavigator: true)
-                    .push<void>(MaterialPageRoute(builder: (_) => const DuplicatesScreen())),
+                onPressed: () => openRoute(context, Routes.duplicates),
                 icon: const Icon(Icons.difference_outlined),
                 label: const Text('Find duplicates'),
               ),
               TextButton.icon(
                 key: const Key('open-prompt-maker'),
-                onPressed: () => Navigator.of(context, rootNavigator: true)
-                    .push<void>(MaterialPageRoute(builder: (_) => const PromptMakerScreen())),
+                onPressed: () => openRoute(context, Routes.promptMaker),
                 icon: const Icon(Icons.auto_awesome_outlined),
                 label: const Text('Make AI questions'),
               ),
@@ -284,8 +279,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                     label: Text(label),
                     onPressed: () async {
                       if (sync.conflicts > 0) {
-                        await Navigator.of(context, rootNavigator: true)
-                            .push<void>(MaterialPageRoute(builder: (_) => const ConflictsScreen()));
+                        await openRoute(context, Routes.conflicts);
                         await _reload();
                       } else {
                         ref.read(syncControllerProvider.notifier).kick();
@@ -361,8 +355,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                     SnackBar(content: Text(added == 0 ? 'Already in your review list.' : 'Added to your review list.')));
                 ref.read(syncControllerProvider.notifier).kick();
               } else if (v == 'note') {
-                await Navigator.of(context, rootNavigator: true).push<void>(
-                    MaterialPageRoute(builder: (_) => NoteEditorScreen(questionId: q.id)));
+                await openRoute(context, Routes.note(questionId: q.id));
                 ref.read(syncControllerProvider.notifier).kick();
               } else if (v == 'organise') {
                 await showOrganiseSheet(context, q.id);

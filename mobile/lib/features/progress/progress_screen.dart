@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/routes.dart';
 import '../../app/widgets/progress_ring.dart';
 import '../../app/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,8 +59,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     }
     if (!mounted) return;
     final attemptId = id;
-    await Navigator.of(context, rootNavigator: true)
-        .push<void>(MaterialPageRoute(builder: (_) => PlayerScreen(attemptId: attemptId)));
+    await openRoute(context, Routes.session(attemptId));
     await _load();
   }
 

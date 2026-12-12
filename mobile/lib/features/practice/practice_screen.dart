@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/routes.dart';
 import '../../app/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -158,8 +159,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   }
 
   Future<void> _editExam([SavedExam? e]) async {
-    final saved = await Navigator.of(context, rootNavigator: true)
-        .push<bool>(MaterialPageRoute(builder: (_) => ExamEditorScreen(exam: e)));
+    final saved = await openRoute(context, Routes.examEditor, extra: e);
     if (saved == true) {
       ref.read(syncControllerProvider.notifier).kick();
       await _load();
@@ -193,8 +193,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   }
 
   Future<void> _open(String id) async {
-    await Navigator.of(context, rootNavigator: true)
-        .push<void>(MaterialPageRoute(builder: (_) => PlayerScreen(attemptId: id)));
+    await openRoute(context, Routes.session(id));
     await _load();
   }
 
@@ -407,8 +406,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                 title: Text('${a.kind == 'exam' ? '${a.title}: ' : ''}${formatMarks(a.score)} of ${formatMarks(a.questionCount * a.marksCorrect)}'),
                 subtitle: Text('${a.correctCount ?? 0} correct, ${a.wrongCount} wrong, ${a.unansweredCount} skipped'),
                 onTap: () async {
-                  await Navigator.of(context, rootNavigator: true)
-                      .push<void>(MaterialPageRoute(builder: (_) => ResultsScreen(attemptId: a.id)));
+                  await openRoute(context, Routes.results(a.id));
                 },
               ),
           ],

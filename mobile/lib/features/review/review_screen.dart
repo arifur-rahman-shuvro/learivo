@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/routes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
@@ -45,8 +46,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   }
 
   Future<void> _startReview() async {
-    await Navigator.of(context, rootNavigator: true)
-        .push<void>(MaterialPageRoute(builder: (_) => const ReviewSessionScreen()));
+    await openRoute(context, Routes.reviewSession);
     ref.read(syncControllerProvider.notifier).kick();
     await _load();
   }
@@ -90,8 +90,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                   title: const Text('Flashcards'),
                   subtitle: const Text('Your own cards, studied on a schedule'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context, rootNavigator: true)
-                      .push<void>(MaterialPageRoute(builder: (_) => const FlashcardsScreen())),
+                  onTap: () => openRoute(context, Routes.flashcards),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -99,8 +98,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                   title: const Text('Glossary'),
                   subtitle: const Text('Terms and what they mean'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context, rootNavigator: true)
-                      .push<void>(MaterialPageRoute(builder: (_) => const GlossaryScreen())),
+                  onTap: () => openRoute(context, Routes.glossary),
                 ),
                 const SizedBox(height: 8),
                 _section('Mistakes', _mistakes, empty: 'No mistakes from finished sessions.', action: 'Add all to review'),

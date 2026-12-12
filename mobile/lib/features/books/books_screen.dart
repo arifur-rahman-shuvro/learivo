@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/routes.dart';
 import '../../app/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,7 +58,7 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
   }
 
   Future<void> _open(Book b) async {
-    await Navigator.of(context, rootNavigator: true).push<void>(MaterialPageRoute(builder: (_) => ReaderScreen(bookId: b.id)));
+    await openRoute(context, Routes.book(b.id));
     await _load();
   }
 
