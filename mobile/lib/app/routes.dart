@@ -64,11 +64,10 @@ abstract final class Routes {
   static const aiConnection = '/study/ai';
   static const books = '/books';
 
-  static String note({String? noteId, String? questionId}) => Uri(
-        path: '/notes/edit',
-        queryParameters: {if (noteId != null) 'noteId': noteId, if (questionId != null) 'questionId': questionId},
-      ).toString();
-  static String question([String? id]) => Uri(path: '/study/question', queryParameters: {if (id != null) 'id': id}).toString();
+  static String _with(String path, Map<String, String> query) => Uri(path: path, queryParameters: query.isEmpty ? null : query).toString();
+  static String note({String? noteId, String? questionId}) =>
+      _with('/notes/edit', {if (noteId != null) 'noteId': noteId, if (questionId != null) 'questionId': questionId});
+  static String question([String? id]) => _with('/study/question', {if (id != null) 'id': id});
   static String session(String attemptId) => '/practice/session/$attemptId';
   static String results(String attemptId) => '/practice/results/$attemptId';
   static String book(String bookId) => '/books/read/$bookId';
