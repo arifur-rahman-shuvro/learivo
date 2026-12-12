@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'game_settings.dart';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -61,6 +62,7 @@ class _TicTacToeScreenState extends State<TicTacToeScreen> {
 
   void _tap(int i) {
     if (isOver(_board) || _botsTurn || _board[i] != null) return;
+    GameFeedback.instance.tap();
     setState(() {
       _board = place(_board, i, turnOf(_board));
       _afterMove();

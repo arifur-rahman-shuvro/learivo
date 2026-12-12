@@ -1,4 +1,5 @@
 
+import 'game_settings.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -118,11 +119,11 @@ class _PingPongScreenState extends State<PingPongScreen> {
 // ---- touches (a port of the web `controls.ts`) ----
 
 class _Touches {
-  _Touches(this.split);
+  _Touches(this.split) : sensitivity = GameFeedback.instance.settings.value.sensitivity;
   final bool split;
+  final double sensitivity;
   final Map<int, Player> _owner = {};
   final List<int?> _held = [null, null];
-  static const sensitivity = 1.15;
 
   double aim(double nx) => clampX(tableW / 2 + (nx - 0.5) * tableW * sensitivity);
   Player playerAt(double ny) => !split || ny >= 0.5 ? 0 : 1;
@@ -224,6 +225,7 @@ class _PlayViewState extends State<_PlayView> with SingleTickerProviderStateMixi
     _frame.value++;
     if (_game.version != _version) {
       _version = _game.version;
+      GameFeedback.instance.tap();
       setState(() {});
     }
   }
@@ -354,7 +356,7 @@ class _PlayViewState extends State<_PlayView> with SingleTickerProviderStateMixi
                             child: ExcludeSemantics(
                               child: ValueListenableBuilder<int>(
                                 valueListenable: _frame,
-                                builder: (_, __, ___) => CustomPaint(painter: _TablePainter(g, _clock)),
+                                builder: (_, __, ___) => CustomPaint(painter: _TablePainter(g, _clock, GameFeedback.instance.settings.value.table)),
                               ),
                             ),
                           ),
@@ -463,9 +465,10 @@ class _PlayViewState extends State<_PlayView> with SingleTickerProviderStateMixi
 }
 
 class _TablePainter extends CustomPainter {
-  _TablePainter(this.g, this.clock);
+  _TablePainter(this.g, this.clock, this.table);
   final PingGame g;
   final double clock;
+  final TableColour table;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -474,9 +477,9 @@ class _TablePainter extends CustomPainter {
     p.color = const Color(0xFF0D1426);
     canvas.drawRect(const Rect.fromLTWH(0, 0, _w, _h), p);
     final a = _project(0, 0), c = _project(tableW, tableL), mid = _project(0, tableMidY);
-    p.color = const Color(0xFF1B3A8A);
+    p.color = switch (table) { TableColour.blue => const Color(0xFF1B3A8A), TableColour.green => const Color(0xFF1B6B3A), TableColour.red => const Color(0xFF8A1B2B) };
     canvas.drawRect(Rect.fromPoints(a, Offset(c.dx, mid.dy)), p);
-    p.color = const Color(0xFF1F43A0);
+    p.color = switch (table) { TableColour.blue => const Color(0xFF1F43A0), TableColour.green => const Color(0xFF1F7A44), TableColour.red => const Color(0xFF9E2236) };
     canvas.drawRect(Rect.fromPoints(Offset(a.dx, mid.dy), c), p);
     final line = Paint()
       ..color = Colors.white

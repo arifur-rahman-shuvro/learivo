@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'game_settings_screen.dart';
 import '../../app/widgets/icon_badge.dart';
 import 'brain_games.dart';
 import 'cricket_screen.dart';
@@ -16,7 +17,14 @@ class GamesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Games')),
+      appBar: AppBar(title: const Text('Games'), actions: [
+        IconButton(
+          key: const Key('games-settings'),
+          tooltip: 'Game settings',
+          icon: const Icon(Icons.tune),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GameSettingsScreen())),
+        ),
+      ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text('Brain Gym', style: Theme.of(context).textTheme.titleMedium),
         const Text('Quick games built from your own questions. Nothing here changes your practice results or streak.'),

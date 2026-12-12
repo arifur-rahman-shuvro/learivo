@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'game_settings.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,12 +88,15 @@ class _RacingScreenState extends ConsumerState<RacingScreen> with SingleTickerPr
     for (final e in _race.advance(dt)) {
       switch (e.type) {
         case RaceEventType.crash:
+          GameFeedback.instance.bad();
           _flash = e.livesLeft > 0 ? 'Crash!' : '';
           _flashLeft = 0.9;
         case RaceEventType.near:
+          GameFeedback.instance.tap();
           _flash = 'Close call +$nearBonus';
           _flashLeft = 0.9;
         case RaceEventType.bolt:
+          GameFeedback.instance.point();
           _flash = 'Nitro!';
           _flashLeft = 0.9;
         case RaceEventType.over:

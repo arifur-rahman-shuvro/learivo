@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'features/games/game_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -22,6 +23,7 @@ Future<void> _start() async {
   };
   await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseKey);
   final look = await PrefsAppearanceStore().load();
+  await GameFeedback.instance.load();
   runApp(ProviderScope(overrides: [appearanceInitialProvider.overrideWithValue(look)], child: const LearivoApp()));
 }
 

@@ -1,5 +1,6 @@
 import 'dart:math' as m;
 
+import 'game_settings.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -176,6 +177,7 @@ class _MatchState extends ConsumerState<_Match> with SingleTickerProviderStateMi
     _frame.value++;
     if (_eng.version != _version) {
       _version = _eng.version;
+      GameFeedback.instance.point();
       setState(() {});
       if (_eng.phase == c.Phase.over && !_saved) {
         _saved = true;
@@ -195,6 +197,7 @@ class _MatchState extends ConsumerState<_Match> with SingleTickerProviderStateMi
 
   void _tap(PointerDownEvent e, double width) {
     final aim = width > 0 ? (e.localPosition.dx / width - 0.5) * 2 : 0.0;
+    GameFeedback.instance.tap();
     _eng.swing(aim);
   }
 

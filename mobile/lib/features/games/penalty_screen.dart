@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'game_settings.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/games/penalty.dart';
@@ -37,6 +38,11 @@ class _PenaltyScreenState extends State<PenaltyScreen> {
     } else {
       final s = botShot(_rnd.nextDouble);
       kick = Kick(shooter: Side.bot, aim: s.aim, power: s.power, dive: zone, outcome: resolveKick(s.aim, s.power, zone, _rnd.nextDouble));
+    }
+    if (kick.outcome == Outcome.goal) {
+      GameFeedback.instance.point();
+    } else {
+      GameFeedback.instance.bad();
     }
     setState(() {
       _kicks.add(kick);
