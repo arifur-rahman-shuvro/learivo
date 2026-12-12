@@ -1,7 +1,7 @@
 // Writes shared test fixtures for the Android app from the web app's own domain code.
 // Run: node --experimental-transform-types scripts/android-fixtures.mjs
 // The Dart tests in mobile/test read these files, so Web and Android must agree.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import {
   grade,
   tally,
@@ -3173,5 +3173,122 @@ const coachBank = <String, Map<String, List<(String, String)>>>{
       decideCases.push({ facts: f, nowIso: now.toISOString(), out: res });
   }
   write("coach_decide.json", decideCases);
+}
+
+// ---- backup file (format learivo-backup, version 3) ----
+{
+  const { createHash } = await import("node:crypto");
+  const { seal } = await import("../src/account/backup/seal.ts");
+  const answer = (...t) => ({ options: t.map((x, i) => ({ text: x, correct: i === 0 })) });
+  const body = {
+    format: "learivo-backup",
+    version: 3,
+    createdAt: "2026-12-01T10:00:00.000Z",
+    questions: [
+      {
+        type: "sba",
+        stem: "Which nerve supplies the diaphragm? \u2014 \u09b8\u09cd\u09a8\u09be\u09af\u09bc\u09c1",
+        explanation: "C3-C5 keeps the diaphragm alive.",
+        options: [
+          { text: "Phrenic", correct: true },
+          { text: "Vagus", correct: false },
+        ],
+        subject: "Anatomy",
+      },
+    ],
+    notes: [{ questionHash: null, title: 'Ward "round"', body: "line one\nline two\ttabbed" }],
+    bookmarks: ["abc123"],
+    flashcards: [{ front: "ECG lead I", back: "Left arm vs right arm" }],
+    glossary: [{ term: "Ischaemia", definition: "Low blood supply" }],
+    examTarget: { title: "Final", date: "2027-06-01", subjectIds: [] },
+    dailyGoal: 25,
+    cards: [
+      {
+        questionHash: "abc123",
+        card: {
+          state: "review",
+          due: "2026-12-20T00:00:00.000Z",
+          stability: 4.5,
+          difficulty: 6,
+          reps: 3,
+          lapses: 1,
+          lastReview: "2026-12-10T00:00:00.000Z",
+        },
+      },
+    ],
+    exams: [
+      {
+        title: "Mock 1",
+        instructions: "",
+        timeLimitSec: 3600,
+        marksCorrect: 1,
+        marksWrong: 0.25,
+        randomize: true,
+        rules: [{ path: ["Anatomy"], count: 10 }],
+      },
+    ],
+    attempts: [
+      {
+        kind: "practice",
+        title: "Quick practice",
+        examTitle: null,
+        instantFeedback: true,
+        timeLimitSec: null,
+        marksCorrect: 1,
+        marksWrong: 0,
+        startedAt: "2026-12-02T08:00:00.000Z",
+        submittedAt: "2026-12-02T08:05:00.000Z",
+        secondsSpent: 300,
+        items: [
+          {
+            questionHash: "abc123",
+            snapshot: {
+              qtype: "sba",
+              stem: "Which nerve supplies the diaphragm?",
+              explanation: "",
+              answer: answer("Phrenic", "Vagus"),
+              difficulty: 2,
+              path: ["Anatomy"],
+            },
+            response: { choices: [0] },
+            flagged: true,
+            seconds: 20,
+            mistakeReason: null,
+            confidence: "sure",
+            verdict: "correct",
+            credit: 1,
+            marks: 1,
+          },
+        ],
+      },
+    ],
+    collections: [{ name: "Revise soon", hashes: ["abc123"] }],
+    homeLayout: null,
+  };
+  const COUNTED = [
+    "questions",
+    "notes",
+    "bookmarks",
+    "flashcards",
+    "glossary",
+    "cards",
+    "exams",
+    "attempts",
+    "collections",
+  ];
+  const withManifest = (b) => ({
+    ...b,
+    manifest: {
+      schema: 3,
+      counts: Object.fromEntries(COUNTED.map((k) => [k, b[k].length])),
+      sha256: createHash("sha256").update(JSON.stringify(b)).digest("hex"),
+    },
+  });
+  const file = JSON.stringify(withManifest(body), null, 2);
+  write("backup_v3.json", JSON.parse(file));
+  // Sealing uses a random salt, so this file is made once and kept (the drift check must not rewrite it).
+  const sealedPath = `${out}/backup_v3_sealed.json`;
+  if (!existsSync(sealedPath))
+    writeFileSync(sealedPath, (await seal(file, "correct horse battery")) + "\n");
 }
 process.exit(0); // askAi leaves a 90 s timeout timer pending
