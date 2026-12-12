@@ -311,6 +311,130 @@ class AttemptsRepository {
     });
   }
 
+  /// Puts a finished session back from a backup and queues it for the account, like a session finished
+  /// here. [items] carry the frozen question and what the student did.
+  Future<String> restoreFinished({
+    required String kind,
+    required String title,
+    required String? examId,
+    required bool instantFeedback,
+    required int? timeLimitSec,
+    required double marksCorrect,
+    required double marksWrong,
+    required DateTime startedAt,
+    required DateTime submittedAt,
+    required int secondsSpent,
+    required List<
+            ({
+              String? questionId,
+              Map<String, dynamic> snapshot,
+              Map<String, dynamic>? response,
+              bool flagged,
+              int seconds,
+              String? mistakeReason,
+              String? confidence,
+              String verdict,
+              double credit,
+              double marks,
+            })>
+        items,
+  }) async {
+    final id = newId();
+    int count(String v) => items.where((x) => x.verdict == v).length;
+    final score = (items.fold<double>(0, (n, x) => n + x.marks) * 100).round() / 100;
+    final safeTitle = title.trim().isEmpty ? 'Practice' : title;
+    await db.transaction(() async {
+      await db.into(db.attempts).insert(AttemptsCompanion.insert(
+            id: id,
+            kind: kind,
+            status: 'submitted',
+            questionCount: items.length,
+            title: Value(safeTitle),
+            instantFeedback: Value(instantFeedback),
+            timeLimitSec: Value(timeLimitSec),
+            marksCorrect: Value(marksCorrect),
+            marksWrong: Value(marksWrong),
+            startedAt: Value(startedAt.toUtc()),
+            examId: Value(examId),
+            score: Value(score),
+            correctCount: Value(count('correct')),
+            partialCount: Value(count('partial')),
+            wrongCount: Value(count('wrong')),
+            unansweredCount: Value(count('unanswered')),
+            secondsSpent: Value(secondsSpent),
+            submittedAt: Value(submittedAt.toUtc()),
+          ));
+      for (var i = 0; i < items.length; i++) {
+        final x = items[i];
+        await db.into(db.attemptItems).insert(AttemptItemsCompanion.insert(
+              id: newId(),
+              attemptId: id,
+              position: i,
+              questionId: Value(x.questionId),
+              snapshot: jsonEncode(x.snapshot),
+              response: Value(x.response == null ? null : jsonEncode(x.response)),
+              flagged: Value(x.flagged),
+              isCorrect: Value(x.verdict == 'correct'),
+              marks: Value(x.marks),
+              credit: Value(x.credit),
+              mistakeReason: Value(x.mistakeReason),
+              seconds: Value(x.seconds),
+              confidence: Value(x.confidence),
+            ));
+      }
+      await db.into(db.outbox).insert(OutboxCompanion.insert(
+            entity: 'attempt',
+            entityId: id,
+            op: 'submit',
+            payload: jsonEncode({
+              'attempt': {
+                'id': id,
+                'exam_id': examId,
+                'kind': kind,
+                'title': safeTitle,
+                'instant_feedback': instantFeedback,
+                'time_limit_sec': timeLimitSec,
+                'marks_correct': marksCorrect,
+                'marks_wrong': marksWrong,
+                'question_count': items.length,
+                'started_at': startedAt.toUtc().toIso8601String(),
+              },
+              'totals': {
+                'score': score,
+                'correct_count': count('correct'),
+                'partial_count': count('partial'),
+                'wrong_count': count('wrong'),
+                'unanswered_count': count('unanswered'),
+                'seconds_spent': secondsSpent,
+                'submitted_at': submittedAt.toUtc().toIso8601String(),
+              },
+              'items': [
+                for (var i = 0; i < items.length; i++)
+                  {
+                    'position': i,
+                    'question_id': items[i].questionId,
+                    'snapshot': items[i].snapshot,
+                    'response': items[i].response,
+                    'flagged': items[i].flagged,
+                    'is_correct': items[i].verdict == 'correct',
+                    'credit': items[i].credit,
+                    'marks': items[i].marks,
+                    'seconds': items[i].seconds.clamp(0, 86400),
+                    'confidence': items[i].confidence,
+                  },
+              ],
+            }),
+            createdAt: submittedAt.toUtc(),
+          ));
+      // The reason for a mistake travels as its own change, as when it is set here.
+      for (var i = 0; i < items.length; i++) {
+        final r = items[i].mistakeReason;
+        if (r != null) await setMistakeReason(id, i, r);
+      }
+    });
+    return id;
+  }
+
   /// The student's own reason for a missed question. Pass null to clear it. Last change wins.
   Future<void> setMistakeReason(String attemptId, int position, String? reason) async {
     const allowed = {'careless', 'not_known', 'mixed_up', 'guessed'};

@@ -23,6 +23,7 @@ import 'exams_repository.dart';
 import 'focus_repository.dart';
 import 'reminder_service.dart';
 import '../platform/notifier.dart';
+import 'backup_repository.dart';
 import 'coach_service.dart';
 import 'workspace_repository.dart';
 
@@ -89,6 +90,17 @@ final coachServiceProvider = Provider<CoachService>((ref) => CoachService(
       workspace: ref.watch(workspaceRepositoryProvider),
       review: ref.watch(reviewRepositoryProvider),
       stats: ref.watch(statsRepositoryProvider),
+    ));
+
+final backupRepositoryProvider = Provider<BackupRepository>((ref) => BackupRepository(
+      db: ref.watch(databaseProvider),
+      importExport: ref.watch(importExportRepositoryProvider),
+      workspace: ref.watch(workspaceRepositoryProvider),
+      review: ref.watch(reviewRepositoryProvider),
+      cards: ref.watch(cardsRepositoryProvider),
+      exams: ref.watch(examsRepositoryProvider),
+      attempts: ref.watch(attemptsRepositoryProvider),
+      structure: ref.watch(structureRepositoryProvider),
     ));
 
 final aiKeyStoreProvider = Provider<AiKeyStore>((ref) => SecureAiKeyStore());

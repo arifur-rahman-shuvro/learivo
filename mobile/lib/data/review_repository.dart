@@ -101,6 +101,27 @@ class ReviewRepository {
     return next;
   }
 
+  /// Puts a card back from a backup. A question that already has a card keeps its own. Returns true when added.
+  Future<bool> restoreCard(String questionId, FsrsCard c) async {
+    var added = false;
+    await db.transaction(() async {
+      if (await card(questionId) != null) return;
+      await db.into(db.reviewCards).insert(ReviewCardsCompanion.insert(
+            questionId: questionId,
+            state: Value(c.state),
+            due: Value(c.due.toUtc()),
+            stability: Value(c.stability),
+            difficulty: Value(c.difficulty),
+            reps: Value(c.reps),
+            lapses: Value(c.lapses),
+            lastReview: Value(c.lastReview?.toUtc()),
+          ));
+      await _queue('card', questionId, 'card_save', cardPayload(questionId, c));
+      added = true;
+    });
+    return added;
+  }
+
   Future<void> removeCard(String questionId) async {
     await db.transaction(() async {
       await (db.delete(db.reviewCards)..where((t) => t.questionId.equals(questionId))).go();

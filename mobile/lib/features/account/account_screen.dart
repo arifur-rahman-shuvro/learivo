@@ -62,6 +62,15 @@ class AccountScreen extends ConsumerWidget {
           trailing: const Icon(Icons.chevron_right),
           onTap: () => openRoute<void>(context, Routes.coach),
         ),
+        ListTile(
+          key: const Key('backup-tile'),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.save_alt_outlined),
+          title: const Text('Backup and restore'),
+          subtitle: const Text('Save everything to a file, or bring a file back'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => openRoute<void>(context, Routes.backup),
+        ),
         const BackgroundSyncTile(),
         const SizedBox(height: 8),
         FilledButton.tonalIcon(
