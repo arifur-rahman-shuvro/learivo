@@ -7,7 +7,6 @@ import '../../data/db/app_database.dart';
 import '../../data/file_gateway.dart';
 import '../../data/providers.dart';
 import '../../domain/reading_clock.dart';
-import 'reader_screen.dart';
 
 String sizeText(int bytes) {
   if (bytes >= 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';

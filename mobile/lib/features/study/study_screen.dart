@@ -10,15 +10,7 @@ import '../../data/providers.dart';
 import '../../data/questions_repository.dart';
 import '../../domain/question_validation.dart';
 import '../../sync/sync_controller.dart';
-import '../books/books_screen.dart';
-import '../transfer/prompt_maker_screen.dart';
-import 'duplicates_screen.dart';
-import '../library/library_screen.dart';
 import '../library/organise_sheet.dart';
-import '../notes/notes_screen.dart';
-import '../transfer/transfer_screen.dart';
-import 'conflicts_screen.dart';
-import 'question_editor_screen.dart';
 
 /// Question bank: search, list, add, edit, archive, delete. Works fully offline.
 class StudyScreen extends ConsumerStatefulWidget {

@@ -9,7 +9,6 @@ import '../../data/providers.dart';
 import '../../domain/grading.dart';
 import 'palette_cell.dart';
 import 'response_input.dart';
-import 'results_screen.dart';
 import '../cards/glossary_text.dart';
 
 /// Answers a session one question at a time. Every change is saved at once.

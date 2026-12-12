@@ -8,8 +8,6 @@ import '../../domain/ai/ai_client.dart';
 import '../../domain/ai/ai_generate.dart';
 import '../../domain/ai/ai_providers.dart';
 import '../../domain/prompt_builder.dart';
-import 'ai_connection_screen.dart';
-import 'transfer_screen.dart';
 
 /// Builds a ready-to-paste prompt for an AI chat (ChatGPT, Claude, any), the same text the web makes.
 /// The AI's answer comes back through Import.

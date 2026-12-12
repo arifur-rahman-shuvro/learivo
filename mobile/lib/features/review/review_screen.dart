@@ -5,9 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../sync/sync_controller.dart';
-import '../cards/flashcards_screen.dart';
-import '../cards/glossary_screen.dart';
-import 'review_session_screen.dart';
 
 /// Review tab: cards due today, bookmarks and mistakes.
 class ReviewScreen extends ConsumerStatefulWidget {

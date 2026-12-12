@@ -12,9 +12,6 @@ import '../../domain/grading.dart';
 import '../../domain/practice_pick.dart';
 import '../../data/exams_repository.dart';
 import '../../data/file_gateway.dart';
-import 'exam_editor_screen.dart';
-import 'player_screen.dart';
-import 'results_screen.dart';
 
 class PracticeScreen extends ConsumerStatefulWidget {
   const PracticeScreen({super.key});

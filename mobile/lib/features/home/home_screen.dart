@@ -16,14 +16,7 @@ import '../../platform/notifier.dart';
 import '../../app/theme.dart';
 import '../../app/widgets/progress_ring.dart';
 import '../../app/app_lock.dart';
-import '../account/account_screen.dart';
-import '../notes/notes_screen.dart';
-import '../progress/achievements_screen.dart';
-import '../focus/focus_screen.dart';
-import '../games/games_screen.dart';
 import 'exam_card.dart';
-import '../practice/player_screen.dart';
-import '../review/review_session_screen.dart';
 
 /// Home: today's progress, streak, due cards and the way back into an unfinished session.
 class HomeScreen extends ConsumerStatefulWidget {

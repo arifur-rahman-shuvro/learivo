@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/attempts_repository.dart';
 import '../../data/providers.dart';
-import '../practice/player_screen.dart';
 import '../../data/stats_repository.dart';
 import '../../domain/insights.dart';
 import '../../domain/streak.dart';
