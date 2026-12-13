@@ -146,31 +146,70 @@ html[data-effects="low"]:is([data-theme="forest"], [data-theme="default"], [data
 }
 
 /*
- * Forest panels are faded: a soft sage-to-white wash, a light edge, and just enough see-through
- * that the forest shows. The scene colours are contrast-checked against text, so this stays readable.
+ * Forest panels fade into the forest: solid in the middle, melting away at the left and right
+ * edges, with hairlines that fade the same way. Text sits well inside the solid part, and the
+ * scene behind is contrast-checked, so reading stays safe. Raised panels (menus, dialogs) stay
+ * whole so they never blend into the page behind them.
  */
-html[data-theme="forest"] .lv-card,
-html[data-theme="forest"] .lv-glass-bar {
-  background-color: color-mix(in srgb, var(--lv-surface-1) 86%, transparent);
+html[data-theme="forest"] .lv-card:not(.lv-card-raised) {
+  --lv-fill: color-mix(in srgb, var(--lv-surface-1) 74%, transparent);
+  background-color: var(--lv-fill);
   background-image: linear-gradient(
     150deg,
-    rgb(255 255 255 / 0.28),
-    transparent 55%,
-    color-mix(in srgb, var(--lv-accent) 7%, transparent)
+    rgb(255 255 255 / 0.3),
+    transparent 60%,
+    color-mix(in srgb, var(--lv-accent) 8%, transparent)
   );
+  border-color: color-mix(in srgb, var(--lv-accent) 20%, transparent);
+  /* a soft halo of the same colour melts the edge into the forest */
+  box-shadow: 0 0 22px 4px color-mix(in srgb, var(--lv-surface-1) 55%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+/* The greeting has no box at all: the words sit straight on the forest, like the reference. */
+html[data-theme="forest"] .lv-card.lv-card-bare:not(.lv-card-raised) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="forest"] .lv-card-raised,
+html[data-theme="forest"] .lv-glass-bar {
+  background-color: color-mix(in srgb, var(--lv-surface-1) 92%, transparent);
   border-color: color-mix(in srgb, var(--lv-accent) 22%, var(--lv-border));
 }
-html[data-theme="forest"][data-mode="dark"] .lv-card,
-html[data-theme="forest"][data-mode="dark"] .lv-glass-bar {
-  background-image: linear-gradient(
-    150deg,
-    rgb(128 184 138 / 0.1),
-    transparent 55%,
-    rgb(0 0 0 / 0.1)
-  );
+html[data-theme="forest"][data-mode="dark"] .lv-card:not(.lv-card-raised) {
+  --lv-fill: color-mix(in srgb, var(--lv-surface-1) 66%, transparent);
+  box-shadow: 0 0 22px 4px color-mix(in srgb, var(--lv-bg) 40%, transparent);
 }
-html[data-effects="low"][data-theme="forest"] :is(.lv-card, .lv-glass-bar) {
+html[data-theme="forest"] .lv-card-interactive:hover {
+  transform: none;
+  filter: brightness(1.05);
+}
+html[data-effects="low"][data-theme="forest"] .lv-card:not(.lv-card-raised) {
+  background-color: var(--lv-surface-1);
   background-image: none;
+  border-color: var(--lv-border);
+}
+
+/* Forest photo (optional): a real picture of the forest behind everything, softened by a veil. */
+.lv-forest-photo {
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 600ms ease;
+}
+.lv-forest-photo[data-mode="light"] {
+  background-image:
+    linear-gradient(180deg, rgb(241 245 236 / 0.55), rgb(241 245 236 / 0.7)), var(--lv-photo);
+}
+.lv-forest-photo[data-mode="dark"] {
+  background-image:
+    linear-gradient(180deg, rgb(16 31 23 / 0.5), rgb(16 31 23 / 0.68)), var(--lv-photo);
+}
+.lv-forest-photo[data-quiet="true"] {
+  opacity: 0.55;
 }
 .lv-foliage-bl {
   bottom: 56px;

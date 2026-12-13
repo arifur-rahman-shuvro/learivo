@@ -25,7 +25,7 @@ export default function HomeGreeting({
   });
   const mark = initials(name);
   return (
-    <header className="lv-card flex items-start justify-between gap-3 p-4 sm:items-center sm:p-6">
+    <header className="lv-card lv-card-bare flex items-start justify-between gap-3 p-4 sm:items-center sm:p-6">
       <div className="flex min-w-0 items-center gap-4">
         {mark && (
           <span
