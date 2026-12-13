@@ -103,3 +103,7 @@ Settings is a screen (`#/settings`), not a stack of dialogs. The avatar menu has
 ## Screen headers and the starter page
 
 Every main screen (Study, Practice, Review, Progress, Questions, Settings) opens with `PageHeader`: one h1, one line of help, one action on the right. On a phone the Home greeting hides its avatar chip (the top bar already shows it) so the name and date fit in two lines. The starter Home page (no questions yet) holds only what a new student can act on: greeting, the three first actions, the features shelf and the three-step guide. It no longer shows empty counters or an empty daily goal.
+
+## Review hub
+
+Review opens on today's revision: one card with the number of cards to revise (questions due plus flashcards due) and a Start revision button, or "You are caught up" with a link to Practice. Under it the tools are in two groups, Revise (Due now, Mistakes, Flashcards) and Your library (Notes, Bookmarks, Glossary). `Tile` takes a `hue` (accent, success, warning, danger) so the icons are told apart by colour. Code: `ReviewHub.tsx`.

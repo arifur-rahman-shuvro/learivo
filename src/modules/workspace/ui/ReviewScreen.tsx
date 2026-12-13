@@ -5,20 +5,13 @@ import GlossaryText from "./GlossaryText.tsx";
 import { useEffect, useMemo, useState } from "react";
 import {
   Badge,
-  BookmarkIcon,
   Button,
-  CardsIcon,
   CheckIcon,
   EmptyState,
-  GlossaryIcon,
-  MistakeIcon,
-  NoteIcon,
   PageHeader,
   QuestionsIcon,
   ReviewIcon,
   PanelSkeleton,
-  Tile,
-  TileGrid,
   CaughtUpScene,
   SavedScene,
 } from "../../../ui-kit/index.ts";
@@ -33,6 +26,7 @@ import GlossaryPanel from "./GlossaryPanel.tsx";
 import NoteDialog from "./NoteDialog.tsx";
 import { useWorkspace } from "./workspace.tsx";
 import { List, DueNow, type Data } from "./ReviewParts.tsx";
+import { ReviewHub } from "./ReviewHub.tsx";
 import { inGroup, MISTAKE_GROUPS, type MistakeGroup } from "../../practice/domain/groups.ts";
 
 /** The mistake groups plus the questions the student skipped. */
@@ -243,67 +237,19 @@ export default function ReviewScreen({ onNavigate }: { onNavigate: (route: strin
       )}
 
       {tab === null && (
-        <TileGrid>
-          <Tile
-            tone="accent"
-            icon={<ReviewIcon />}
-            title="Due now"
-            help={due.length > 0 ? "Cards ready to revise" : "Nothing due. You are caught up."}
-            count={due.length}
-            countLabel="due"
-            onClick={() => setTab("due")}
-          />
-          <Tile
-            icon={<MistakeIcon />}
-            title="Mistakes"
-            help="Questions you missed or skipped"
-            count={mistakeTotal}
-            countLabel="to review"
-            onClick={() => setTab("mistakes")}
-          />
-          <Tile
-            icon={<CardsIcon />}
-            title="Flashcards"
-            help={
-              extra.flashcards === 0
-                ? "Write your own cards"
-                : `${extra.flashcards} card${extra.flashcards === 1 ? "" : "s"} in your deck`
-            }
-            count={extra.flashcardsDue}
-            countLabel="due"
-            onClick={() => setTab("flashcards")}
-          />
-          <Tile
-            icon={<NoteIcon />}
-            title="Notes"
-            help={
-              counts.notes === 0
-                ? "Keep your own notes"
-                : `${counts.notes} note${counts.notes === 1 ? "" : "s"}`
-            }
-            onClick={() => setTab("notes")}
-          />
-          <Tile
-            icon={<BookmarkIcon />}
-            title="Bookmarks"
-            help={
-              marked.length === 0
-                ? "Save questions to come back to"
-                : `${marked.length} saved question${marked.length === 1 ? "" : "s"}`
-            }
-            onClick={() => setTab("bookmarks")}
-          />
-          <Tile
-            icon={<GlossaryIcon />}
-            title="Glossary"
-            help={
-              extra.terms === 0
-                ? "Build your own word list"
-                : `${extra.terms} term${extra.terms === 1 ? "" : "s"}`
-            }
-            onClick={() => setTab("glossary")}
-          />
-        </TileGrid>
+        <ReviewHub
+          counts={{
+            due: due.length,
+            mistakes: mistakeTotal,
+            flashcards: extra.flashcards,
+            flashcardsDue: extra.flashcardsDue,
+            notes: counts.notes,
+            bookmarks: marked.length,
+            terms: extra.terms,
+          }}
+          onOpen={setTab}
+          onPractise={() => onNavigate("#/practice")}
+        />
       )}
 
       {error && (

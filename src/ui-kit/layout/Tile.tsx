@@ -2,6 +2,13 @@ import type { ReactNode } from "react";
 import { cx } from "../cx.ts";
 import { ChevronIcon } from "../icons/icons.tsx";
 
+const HUE = {
+  accent: "text-accent",
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+} as const;
+
 /** A big, tappable entry to one tool: icon, name, one line of help and an optional live count. */
 export function Tile({
   icon,
@@ -11,6 +18,7 @@ export function Tile({
   countLabel,
   badge,
   tone = "plain",
+  hue = "accent",
   stack,
   onClick,
 }: {
@@ -24,6 +32,8 @@ export function Tile({
   /** A small label on a tile, such as "New". */
   badge?: string;
   tone?: "plain" | "accent";
+  /** Colour of the icon on a plain tile, so a page of tiles is easy to tell apart at a glance. */
+  hue?: "accent" | "success" | "warning" | "danger";
   /** Icon on top and text below, for two tiles side by side on a phone. */
   stack?: boolean;
   onClick?: () => void;
@@ -35,7 +45,7 @@ export function Tile({
           aria-hidden
           className={cx(
             "grid size-11 place-items-center rounded-control",
-            tone === "accent" ? "bg-accent text-on-accent" : "bg-surface-2 text-accent",
+            tone === "accent" ? "bg-accent text-on-accent" : cx("bg-surface-2", HUE[hue]),
           )}
         >
           {icon}
@@ -62,7 +72,7 @@ export function Tile({
         aria-hidden
         className={cx(
           "grid size-12 shrink-0 place-items-center rounded-control",
-          tone === "accent" ? "bg-accent text-on-accent" : "bg-surface-2 text-accent",
+          tone === "accent" ? "bg-accent text-on-accent" : cx("bg-surface-2", HUE[hue]),
         )}
       >
         {icon}
