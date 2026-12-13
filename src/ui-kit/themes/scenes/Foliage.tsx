@@ -56,30 +56,50 @@ export function Foliage({ spec }: { spec: FoliageSpec }) {
 }
 
 /**
- * An optional real photograph of the forest (public/themes/forest-bg-light.webp and
- * forest-bg-dark.webp). It is shown only once the file has loaded, so without the files the drawn
- * scene stays as it is. A veil keeps text readable; reading pages get a stronger one.
+ * A real picture of the forest behind everything (public/themes/forest-bg-light.webp and
+ * forest-bg-dark.webp, portrait). On wide screens a landscape version (forest-bg-light-wide.webp,
+ * forest-bg-dark-wide.webp) is used if it exists; otherwise the portrait one is shown, anchored low
+ * so trees rather than sky fill the screen. It appears only once loaded, so without the files the
+ * drawn scene stays. A veil keeps text readable; reading pages get a stronger one.
  */
+function load(url: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+
 export function ForestPhoto({ mode }: { mode: "light" | "dark" }) {
   const quiet = useQuiet();
-  const url = `${import.meta.env.BASE_URL}themes/forest-bg-${mode}.webp`;
-  const [ready, setReady] = useState(false);
+  const base = `${import.meta.env.BASE_URL}themes/forest-bg-${mode}`;
+  const [shown, setShown] = useState<{ url: string; wide: boolean } | null>(null);
   useEffect(() => {
-    setReady(false);
-    const img = new Image();
-    img.onload = () => setReady(true);
-    img.src = url;
+    let alive = true;
+    setShown(null);
+    void (async () => {
+      const landscape = window.matchMedia?.("(min-aspect-ratio: 1/1)").matches ?? false;
+      if (landscape && (await load(`${base}-wide.webp`))) {
+        if (alive) setShown({ url: `${base}-wide.webp`, wide: true });
+        return;
+      }
+      if (await load(`${base}.webp`)) {
+        if (alive) setShown({ url: `${base}.webp`, wide: false });
+      }
+    })();
     return () => {
-      img.onload = null;
+      alive = false;
     };
-  }, [url]);
-  if (!ready) return null;
+  }, [base]);
+  if (!shown) return null;
   return (
     <div
       className="lv-bg-art lv-forest-photo"
       data-mode={mode}
+      data-wide={shown.wide ? "true" : "false"}
       data-quiet={quiet ? "true" : "false"}
-      style={{ ["--lv-photo" as string]: `url("${url}")` }}
+      style={{ ["--lv-photo" as string]: `url("${shown.url}")` }}
       aria-hidden="true"
     />
   );

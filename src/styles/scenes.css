@@ -201,16 +201,32 @@ html[data-effects="low"][data-theme="forest"] .lv-card:not(.lv-card-raised) {
   background-position: center;
   transition: opacity 600ms ease;
 }
+.lv-forest-photo {
+  --lv-veil-a: 0.22;
+  --lv-veil-b: 0.38;
+}
+.lv-forest-photo[data-quiet="true"] {
+  --lv-veil-a: 0.5;
+  --lv-veil-b: 0.62;
+}
 .lv-forest-photo[data-mode="light"] {
   background-image:
-    linear-gradient(180deg, rgb(241 245 236 / 0.55), rgb(241 245 236 / 0.7)), var(--lv-photo);
+    linear-gradient(
+      180deg,
+      rgb(241 245 236 / var(--lv-veil-a)),
+      rgb(241 245 236 / var(--lv-veil-b))
+    ),
+    var(--lv-photo);
 }
 .lv-forest-photo[data-mode="dark"] {
   background-image:
-    linear-gradient(180deg, rgb(16 31 23 / 0.5), rgb(16 31 23 / 0.68)), var(--lv-photo);
+    linear-gradient(180deg, rgb(16 31 23 / var(--lv-veil-a)), rgb(16 31 23 / var(--lv-veil-b))),
+    var(--lv-photo);
 }
-.lv-forest-photo[data-quiet="true"] {
-  opacity: 0.55;
+@media (min-aspect-ratio: 1/1) {
+  .lv-forest-photo[data-wide="false"] {
+    background-position: center 80%;
+  }
 }
 .lv-foliage-bl {
   bottom: 56px;
