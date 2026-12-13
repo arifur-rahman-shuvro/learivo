@@ -49,6 +49,8 @@ export function Foliage({ spec }: { spec: FoliageSpec }) {
       <Spray seed={31} spec={spec} className="lv-foliage-tl" />
       <Spray seed={47} spec={spec} className="lv-foliage-tr" />
       <Spray seed={63} spec={spec} className="lv-foliage-side" />
+      <Spray seed={79} spec={spec} className="lv-foliage-bl" />
+      <Spray seed={97} spec={spec} className="lv-foliage-br" />
     </div>
   );
 }

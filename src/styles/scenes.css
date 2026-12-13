@@ -145,9 +145,44 @@ html[data-effects="low"]:is([data-theme="forest"], [data-theme="default"], [data
   }
 }
 
-/* Forest panels are mostly solid: a hint of the scene shows, nothing more. */
+/*
+ * Forest panels are faded: a soft sage-to-white wash, a light edge, and just enough see-through
+ * that the forest shows. The scene colours are contrast-checked against text, so this stays readable.
+ */
 html[data-theme="forest"] .lv-card,
 html[data-theme="forest"] .lv-glass-bar {
-  background-color: color-mix(in srgb, var(--lv-surface-1) 94%, transparent);
-  border-color: var(--lv-border);
+  background-color: color-mix(in srgb, var(--lv-surface-1) 86%, transparent);
+  background-image: linear-gradient(
+    150deg,
+    rgb(255 255 255 / 0.28),
+    transparent 55%,
+    color-mix(in srgb, var(--lv-accent) 7%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--lv-accent) 22%, var(--lv-border));
+}
+html[data-theme="forest"][data-mode="dark"] .lv-card,
+html[data-theme="forest"][data-mode="dark"] .lv-glass-bar {
+  background-image: linear-gradient(
+    150deg,
+    rgb(128 184 138 / 0.1),
+    transparent 55%,
+    rgb(0 0 0 / 0.1)
+  );
+}
+html[data-effects="low"][data-theme="forest"] :is(.lv-card, .lv-glass-bar) {
+  background-image: none;
+}
+.lv-foliage-bl {
+  bottom: 56px;
+  left: -14px;
+  transform: scaleY(-1);
+  width: clamp(110px, 28vw, 230px);
+  opacity: 0.85;
+}
+.lv-foliage-br {
+  bottom: 56px;
+  right: -14px;
+  transform: scale(-1, -1);
+  width: clamp(110px, 28vw, 230px);
+  opacity: 0.85;
 }

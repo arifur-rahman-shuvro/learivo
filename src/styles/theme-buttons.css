@@ -3,52 +3,102 @@
  * stays what themes.test.ts checks; only the shape, the surface and the depth change.
  */
 
-/* Forest: a rich green gradient with a lit top edge; sage secondary; green ghost; pill corners. */
+/*
+ * Forest: soft, faded, botanical. Primary is a green gradient with a faint leaf pattern on the
+ * right and a lit top edge; secondary is pale sage; ghost is plain green text; danger is a filled
+ * red (never green). Pill corners, restrained shadows, a gentle press-down.
+ */
+html[data-theme="forest"] {
+  --lv-btn-leaf: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='56' viewBox='0 0 140 56'><g fill='white' fill-opacity='0.11'><path d='M70 40C80 22 104 16 126 22C116 38 92 46 70 40Z'/><path d='M96 18C102 6 118 2 132 6C126 18 110 24 96 18Z'/><path d='M104 52C110 40 126 36 140 40C134 50 118 56 104 52Z'/></g><g stroke='white' stroke-opacity='0.14' stroke-width='1' fill='none'><path d='M72 39L122 24'/><path d='M98 17L128 7'/></g></svg>");
+}
 html[data-theme="forest"] .lv-btn {
   border-radius: var(--lv-radius-pill);
 }
 html[data-theme="forest"] .lv-btn-primary {
-  background-image:
-    linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.16)), var(--lv-surface-texture);
   background-color: var(--lv-accent);
+  background-image:
+    var(--lv-btn-leaf), linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.14)),
+    linear-gradient(100deg, rgb(255 255 255 / 0.08), rgb(0 0 0 / 0.22));
+  background-repeat: no-repeat;
+  background-position:
+    right -6px center,
+    0 0,
+    0 0;
+  background-size:
+    auto 120%,
+    100% 100%,
+    100% 100%;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
     inset 0 -1px 0 rgb(0 0 0 / 0.2),
     var(--lv-button-shadow);
 }
 html[data-theme="forest"] .lv-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.36),
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
     inset 0 -1px 0 rgb(0 0 0 / 0.2),
     var(--lv-button-shadow-hover);
-  transform: translateY(-1px);
 }
 html[data-theme="forest"] .lv-btn-primary:active:not(:disabled) {
   transform: translateY(2px);
-  filter: brightness(0.9);
-  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3);
-}
-html[data-theme="forest"] .lv-btn-secondary {
-  background-color: color-mix(in srgb, var(--lv-accent) 14%, var(--lv-surface-1));
-  border-color: color-mix(in srgb, var(--lv-accent) 40%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
-}
-html[data-theme="forest"] .lv-btn-secondary:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--lv-accent) 24%, var(--lv-surface-1));
-}
-html[data-theme="forest"] .lv-btn-secondary:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.14);
-}
-html[data-theme="forest"] .lv-btn-ghost {
-  color: var(--lv-accent-text, var(--lv-text));
+  filter: brightness(0.88);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.35);
 }
 html[data-theme="forest"][data-mode="dark"] .lv-btn-primary {
+  background-color: #2a7653;
+  color: #fff;
+  border-color: rgb(128 184 138 / 0.55);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.3),
     inset 0 -1px 0 rgb(0 0 0 / 0.25),
     var(--lv-button-shadow),
-    0 0 18px rgb(128 184 138 / 0.25);
+    0 0 20px rgb(128 184 138 / 0.22);
+}
+/* Secondary: pale sage, dark text in both modes (like the reference). */
+html[data-theme="forest"] .lv-btn-secondary {
+  color: #14281d;
+  border-color: rgb(46 125 91 / 0.28);
+  background-image: linear-gradient(180deg, #eef6e8, #d3e6ca);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 2px 0 rgb(46 125 91 / 0.16),
+    0 6px 12px rgb(27 67 50 / 0.1);
+}
+html[data-theme="forest"][data-mode="dark"] .lv-btn-secondary {
+  background-image: linear-gradient(180deg, #e2efdc, #b9d3b3);
+  border-color: rgb(167 196 160 / 0.5);
+}
+html[data-theme="forest"] .lv-btn-secondary:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+html[data-theme="forest"] .lv-btn-secondary:active:not(:disabled) {
+  transform: translateY(1px);
+  filter: brightness(0.94);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.16);
+}
+/* Ghost: just green text; a faint sage wash on hover. */
+html[data-theme="forest"] .lv-btn-ghost {
+  color: var(--lv-accent);
+}
+html[data-theme="forest"] .lv-btn-ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--lv-accent) 14%, transparent);
+}
+/* Danger: filled red with white text. */
+html[data-theme="forest"] .lv-btn-danger {
+  color: #fff;
+  border-color: transparent;
+  background-color: #b3261e;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(0 0 0 / 0.16));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 2px 0 rgb(90 14 10 / 0.4);
+}
+html[data-theme="forest"] .lv-btn-danger:hover:not(:disabled) {
+  background-color: #c4302a;
+  filter: brightness(1.05);
 }
 
 /* Space: a lit edge and a soft glow, like a control on a ship's panel. */
@@ -84,7 +134,7 @@ html[data-theme="default"] .lv-btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
-html[data-effects="low"] :is(.lv-btn-primary, .lv-btn-secondary) {
+html[data-effects="low"] :is(.lv-btn-primary, .lv-btn-secondary, .lv-btn-danger) {
   background-image: none;
 }
 @media (prefers-reduced-motion: reduce) {

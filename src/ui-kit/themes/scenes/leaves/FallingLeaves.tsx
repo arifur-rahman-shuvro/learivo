@@ -3,11 +3,12 @@ import { rng } from "../geometry.ts";
 import { spawn, step, type Leaf } from "./physics.ts";
 import { LEAF_COLORS, LEAF_KINDS, SPRITE_SIZE, buildSprites } from "./sprites.ts";
 
-/** True when motion should be off: the system asks for less, or the student chose Low effects. */
+/** True when motion should be off: the system asks for less, or the student chose Low effects or switched the leaves off. */
 function motionOff(): boolean {
   return (
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
-    document.documentElement.getAttribute("data-effects") === "low"
+    document.documentElement.getAttribute("data-effects") === "low" ||
+    document.documentElement.getAttribute("data-leaves") === "off"
   );
 }
 
@@ -100,7 +101,7 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
     const watch = new MutationObserver(sync);
     watch.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-effects"],
+      attributeFilter: ["data-effects", "data-leaves"],
     });
     sync();
     return () => {

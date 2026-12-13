@@ -57,6 +57,24 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     expect(screen.getByRole("radio", { name: "Dark" }).hasAttribute("disabled")).toBe(true);
   });
 
+  it("switches the falling leaves off and on in Forest and remembers it", () => {
+    localStorage.setItem("learivo.theme", "forest");
+    renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    const sw = screen.getByRole("switch", { name: "Falling leaves" });
+    expect(sw.getAttribute("aria-checked")).toBe("true");
+    expect(document.documentElement.getAttribute("data-leaves")).toBe("on");
+    fireEvent.click(sw);
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    expect(document.documentElement.getAttribute("data-leaves")).toBe("off");
+    expect(localStorage.getItem("learivo.leaves")).toBe("off");
+  });
+
+  it("hides the leaves switch in themes that have no leaves", () => {
+    localStorage.setItem("learivo.theme", "space");
+    renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    expect(screen.queryByRole("switch", { name: "Falling leaves" })).toBeNull();
+  });
+
   it("lets a mode choice persist", () => {
     renderWithTheme(<ThemeSwitcher />);
     fireEvent.click(screen.getByRole("radio", { name: "Dark" }));

@@ -139,3 +139,10 @@ Only the look changed; layouts, components and navigation are the same.
 - Cards are 94% solid (almost no glass); borders are soft green.
 - Buttons: primary is a green gradient with a lit top edge, secondary is sage, ghost is plain, danger stays red. All use pill corners, a restrained shadow and a press-down state.
 - Low effects and reduced motion keep the scene but drop the textures and falling leaves.
+
+## Forest, faded look and leaves switch
+
+- Buttons (`styles/theme-buttons.css`): primary is a green gradient pill with a faint leaf pattern on the right and a lit top edge (deeper green with white text in dark mode); secondary is pale sage with dark text; ghost is green text; danger is a filled red. Hover lifts, press sinks.
+- Cards and bars are faded: a soft sage-to-white wash, a light green edge, about 86% opaque so the forest shows through. Colours of the scene stay contrast-checked.
+- Foliage now also sits at the bottom corners (behind the navigation bar).
+- Settings, Appearance has a "Falling leaves" switch when Forest is chosen. It is saved in the browser (`learivo.leaves`), sets `data-leaves` on the page, and stops the falling-leaves canvas. Default is on.
