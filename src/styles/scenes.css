@@ -223,10 +223,9 @@ html[data-effects="low"][data-theme="forest"] .lv-card:not(.lv-card-raised) {
     linear-gradient(180deg, rgb(16 31 23 / var(--lv-veil-a)), rgb(16 31 23 / var(--lv-veil-b))),
     var(--lv-photo);
 }
-@media (min-aspect-ratio: 1/1) {
-  .lv-forest-photo[data-wide="false"] {
-    background-position: center 80%;
-  }
+/* A portrait picture on a wider screen is anchored low so trees, not sky, fill the screen. */
+.lv-forest-photo[data-shape="phone"]:not([data-screen="phone"]) {
+  background-position: center 80%;
 }
 .lv-foliage-bl {
   bottom: 56px;
