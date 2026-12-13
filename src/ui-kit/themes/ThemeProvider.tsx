@@ -12,6 +12,7 @@ import type { Mode, ModePreference, ThemeDefinition, ThemeId } from "./types.ts"
 
 const THEME_KEY = "learivo.theme";
 const MODE_KEY = "learivo.mode";
+const LEAVES_KEY = "learivo.leaves";
 
 interface ThemeContextValue {
   theme: ThemeDefinition;
@@ -22,6 +23,9 @@ interface ThemeContextValue {
   mode: Mode;
   setTheme: (id: ThemeId) => void;
   setModePreference: (m: ModePreference) => void;
+  /** Forest only: whether leaves fall over the app. On by default. */
+  leavesOn: boolean;
+  setLeavesOn: (on: boolean) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -58,6 +62,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const saved = read(MODE_KEY);
     return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
   });
+  const [leavesOn, setLeaves] = useState<boolean>(() => read(LEAVES_KEY) !== "off");
   const [system, setSystem] = useState<Mode>(systemMode);
 
   useEffect(() => {
@@ -78,6 +83,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.setAttribute("data-mode", mode);
   }, [theme.id, mode]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-leaves", leavesOn ? "on" : "off");
+  }, [leavesOn]);
+
   const setTheme = useCallback((id: ThemeId) => {
     setThemeId(id);
     write(THEME_KEY, id);
@@ -88,9 +97,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     write(MODE_KEY, m);
   }, []);
 
+  const setLeavesOn = useCallback((on: boolean) => {
+    setLeaves(on);
+    write(LEAVES_KEY, on ? "on" : "off");
+  }, []);
+
   const value = useMemo(
-    () => ({ theme, themeId: theme.id, modePreference, mode, setTheme, setModePreference }),
-    [theme, modePreference, mode, setTheme, setModePreference],
+    () => ({
+      theme,
+      themeId: theme.id,
+      modePreference,
+      mode,
+      setTheme,
+      setModePreference,
+      leavesOn,
+      setLeavesOn,
+    }),
+    [theme, modePreference, mode, setTheme, setModePreference, leavesOn, setLeavesOn],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
