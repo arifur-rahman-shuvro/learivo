@@ -21,6 +21,7 @@
     "pdfdata": "node scripts/pdfdata.mjs",
     "pdfperf": "node scripts/pdfperf.mjs",
     "design": "node scripts/design.mjs",
+    "theme-shots": "node scripts/theme-shots.mjs",
     "envcheck": "node scripts/envcheck.mjs",
     "bundle": "node scripts/bundlesize.mjs",
     "livecheck": "node scripts/livecheck.mjs",

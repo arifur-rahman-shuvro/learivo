@@ -128,6 +128,14 @@ describe("account menu", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Appearance/ }));
     expect(await screen.findByRole("heading", { level: 1, name: "Appearance" })).toBeTruthy();
     expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeTruthy();
+    // Each theme is a big card with swipeable pictures of the app.
+    expect(
+      screen.getAllByRole("radio", { name: /^(Default|Forest|Space|AMOLED|Glass)/ }),
+    ).toHaveLength(5);
+    expect(screen.getAllByRole("group", { name: /previews/ })).toHaveLength(5);
+    expect(
+      screen.getAllByRole("img", { name: /theme, (dark|light) mode: the Home screen/ }),
+    ).toHaveLength(5);
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeTruthy();
   });

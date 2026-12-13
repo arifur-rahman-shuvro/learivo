@@ -1,5 +1,6 @@
 import { supportedModes, themeList } from "./registry.ts";
 import { useTheme } from "./ThemeProvider.tsx";
+import { ThemeGallery } from "./ThemeGallery.tsx";
 import type { ModePreference } from "./types.ts";
 
 const modeLabels: Record<ModePreference, string> = {
@@ -8,7 +9,11 @@ const modeLabels: Record<ModePreference, string> = {
   dark: "Dark",
 };
 
-export function ThemeSwitcher() {
+/**
+ * Theme and mode choice. `gallery` shows each theme as a large card with swipeable pictures of
+ * the app (used in Settings); the default is the compact row of buttons for small spaces.
+ */
+export function ThemeSwitcher({ variant = "compact" }: { variant?: "compact" | "gallery" }) {
   const { theme, themeId, setTheme, modePreference, setModePreference } = useTheme();
   const available = supportedModes(theme);
   const modeOptions: ModePreference[] =
@@ -16,46 +21,80 @@ export function ThemeSwitcher() {
 
   return (
     <div className="flex flex-col gap-4">
-      <fieldset className="m-0 border-0 p-0">
-        <legend className="mb-2 text-sm font-semibold">Theme</legend>
-        <div role="radiogroup" aria-label="Theme" className="flex flex-wrap gap-2">
-          {themeList.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="radio"
-              aria-checked={t.id === themeId}
-              onClick={() => setTheme(t.id)}
-              className={`lv-btn ${t.id === themeId ? "lv-btn-primary" : "lv-btn-secondary"}`}
-            >
-              {t.name}
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-sm text-muted">{theme.description}</p>
-      </fieldset>
+      {variant === "gallery" ? (
+        <>
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="mb-2 text-sm font-semibold">Mode</legend>
+            <div role="radiogroup" aria-label="Mode" className="flex flex-wrap gap-2">
+              {modeOptions.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={available.length > 1 ? m === modePreference : true}
+                  disabled={available.length === 1}
+                  onClick={() => setModePreference(m)}
+                  className={`lv-btn lv-btn-sm ${(available.length > 1 ? m === modePreference : true) ? "lv-btn-primary" : "lv-btn-secondary"}`}
+                >
+                  {modeLabels[m]}
+                </button>
+              ))}
+            </div>
+            {available.length === 1 && (
+              <p className="mt-2 text-sm text-muted">{theme.name} has one mode only.</p>
+            )}
+          </fieldset>
+          <section aria-labelledby="theme-gallery-title" className="flex flex-col gap-2">
+            <h2 id="theme-gallery-title" className="m-0 text-sm font-semibold">
+              Theme
+            </h2>
+            <ThemeGallery />
+          </section>
+        </>
+      ) : (
+        <>
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="mb-2 text-sm font-semibold">Theme</legend>
+            <div role="radiogroup" aria-label="Theme" className="flex flex-wrap gap-2">
+              {themeList.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={t.id === themeId}
+                  onClick={() => setTheme(t.id)}
+                  className={`lv-btn ${t.id === themeId ? "lv-btn-primary" : "lv-btn-secondary"}`}
+                >
+                  {t.name}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-muted">{theme.description}</p>
+          </fieldset>
 
-      <fieldset className="m-0 border-0 p-0">
-        <legend className="mb-2 text-sm font-semibold">Mode</legend>
-        <div role="radiogroup" aria-label="Mode" className="flex flex-wrap gap-2">
-          {modeOptions.map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="radio"
-              aria-checked={available.length > 1 ? m === modePreference : true}
-              disabled={available.length === 1}
-              onClick={() => setModePreference(m)}
-              className={`lv-btn lv-btn-sm ${(available.length > 1 ? m === modePreference : true) ? "lv-btn-primary" : "lv-btn-secondary"}`}
-            >
-              {modeLabels[m]}
-            </button>
-          ))}
-        </div>
-        {available.length === 1 && (
-          <p className="mt-2 text-sm text-muted">{theme.name} has one mode only.</p>
-        )}
-      </fieldset>
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="mb-2 text-sm font-semibold">Mode</legend>
+            <div role="radiogroup" aria-label="Mode" className="flex flex-wrap gap-2">
+              {modeOptions.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={available.length > 1 ? m === modePreference : true}
+                  disabled={available.length === 1}
+                  onClick={() => setModePreference(m)}
+                  className={`lv-btn lv-btn-sm ${(available.length > 1 ? m === modePreference : true) ? "lv-btn-primary" : "lv-btn-secondary"}`}
+                >
+                  {modeLabels[m]}
+                </button>
+              ))}
+            </div>
+            {available.length === 1 && (
+              <p className="mt-2 text-sm text-muted">{theme.name} has one mode only.</p>
+            )}
+          </fieldset>
+        </>
+      )}
     </div>
   );
 }

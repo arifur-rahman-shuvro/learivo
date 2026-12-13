@@ -130,11 +130,7 @@ function SubPage({ page, onNavigate }: { page: Page; onNavigate: (r: string) => 
           </div>
         </>
       )}
-      {page === "appearance" && (
-        <div className={card}>
-          <ThemeSwitcher />
-        </div>
-      )}
+      {page === "appearance" && <ThemeSwitcher variant="gallery" />}
       {page === "study" && (
         <div className={card}>
           <label className="flex items-start gap-3 text-sm">
