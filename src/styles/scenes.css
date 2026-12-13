@@ -96,3 +96,58 @@ html[data-effects="low"]:is([data-theme="forest"], [data-theme="default"], [data
   pointer-events: none;
   z-index: 15;
 }
+
+/* Forest foliage: leafy branches in the corners, quiet on pages that are mostly reading. */
+.lv-foliage-wrap {
+  z-index: 0;
+  overflow: hidden;
+  transition: opacity 400ms ease;
+}
+.lv-foliage-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(420px 320px at 0% 0%, var(--lv-foliage-light), transparent 70%);
+}
+.lv-foliage-wrap[data-quiet="true"] {
+  opacity: 0.45;
+}
+.lv-foliage {
+  position: absolute;
+  width: clamp(130px, 34vw, 280px);
+  height: auto;
+  overflow: visible;
+}
+.lv-foliage-tl {
+  top: -6px;
+  left: -10px;
+}
+.lv-foliage-tr {
+  top: -6px;
+  right: -10px;
+  transform: scaleX(-1);
+}
+.lv-foliage-side {
+  top: 46%;
+  right: -34px;
+  width: clamp(90px, 22vw, 190px);
+  transform: scaleX(-1) rotate(70deg);
+  opacity: 0.8;
+}
+@media (min-width: 900px) {
+  .lv-foliage-wrap[data-quiet="true"] .lv-foliage-side {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-foliage-wrap {
+    transition: none;
+  }
+}
+
+/* Forest panels are mostly solid: a hint of the scene shows, nothing more. */
+html[data-theme="forest"] .lv-card,
+html[data-theme="forest"] .lv-glass-bar {
+  background-color: color-mix(in srgb, var(--lv-surface-1) 94%, transparent);
+  border-color: var(--lv-border);
+}
