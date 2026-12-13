@@ -107,3 +107,7 @@ Every main screen (Study, Practice, Review, Progress, Questions, Settings) opens
 ## Review hub
 
 Review opens on today's revision: one card with the number of cards to revise (questions due plus flashcards due) and a Start revision button, or "You are caught up" with a link to Practice. Under it the tools are in two groups, Revise (Due now, Mistakes, Flashcards) and Your library (Notes, Bookmarks, Glossary). `Tile` takes a `hue` (accent, success, warning, danger) so the icons are told apart by colour. Code: `ReviewHub.tsx`.
+
+## Progress screen
+
+Progress sections are pills (Overview, Subjects, Exams, Study time, Achievements). Overview opens with the accuracy ring and a row of four totals (answered, sessions, day streak, study time), then three labelled groups: Where you stand (readiness, strongest and weakest subject with a bar), How you study (why you lose marks, how sure you are) and Over time (12-week activity, 30-day accuracy). The group labels are the h2s; the cards inside are h3.
