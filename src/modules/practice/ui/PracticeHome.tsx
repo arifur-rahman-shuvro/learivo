@@ -13,6 +13,7 @@ import {
   StopwatchIcon,
   Tile,
   TileGrid,
+  PageHeader,
 } from "../../../ui-kit/index.ts";
 import { errorText, useBank, useLoad } from "../../question-bank/ui/bank.tsx";
 import type { Attempt, Exam } from "../data/repo.ts";
@@ -172,12 +173,7 @@ export default function PracticeHome({
 
   return (
     <div className="flex flex-col gap-5">
-      <header>
-        <h1 id="module-title" className="m-0 text-3xl font-bold">
-          Practice
-        </h1>
-        <p className="m-0 text-sm text-muted">Practise from your own bank, or sit a timed exam.</p>
-      </header>
+      <PageHeader title="Practice" help="Practise from your own bank, or sit a timed exam." />
 
       {error && (
         <p

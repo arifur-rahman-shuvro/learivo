@@ -13,6 +13,7 @@ import {
   ProgressRing,
   PanelSkeleton,
   InsightsScene,
+  PageHeader,
 } from "../../../ui-kit/index.ts";
 import { clock } from "../../practice/ui/practice.tsx";
 import { useInsightsData } from "./useInsightsData.ts";
@@ -107,14 +108,7 @@ export default function InsightsScreen({ onNavigate }: { onNavigate: (route: str
 
   return (
     <div className="flex flex-col gap-4">
-      <header>
-        <h1 id="module-title" className="m-0 text-3xl font-bold">
-          Progress
-        </h1>
-        <p className="m-0 text-sm text-muted">
-          What your finished sessions say about your studying.
-        </p>
-      </header>
+      <PageHeader title="Progress" help="What your finished sessions say about your studying." />
 
       {error && (
         <p
