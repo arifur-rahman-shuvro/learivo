@@ -99,3 +99,7 @@ The top of Home says "Good morning / afternoon / evening, Name" (5 to 11, 12 to 
 ## Settings screen
 
 Settings is a screen (`#/settings`), not a stack of dialogs. The avatar menu has only Settings, User guide and Sign out. The screen is a profile card plus grouped rows: Account (Profile and email, Password and account), Look and feel (Appearance), Study (Revision, Notifications, AI connection), Your data (Back up and restore, Storage and clearing), Help (User guide, Report a problem, Send feedback), then Sign out. Rows open a short page (`#/settings/profile`, `password`, `appearance`, `study`, `notifications`) with a Back button, or a dialog for the bigger tools. To add a setting, add a row to the right group in `src/account/SettingsScreen.tsx`.
+
+## Screen headers and the starter page
+
+Every main screen (Study, Practice, Review, Progress, Questions, Settings) opens with `PageHeader`: one h1, one line of help, one action on the right. On a phone the Home greeting hides its avatar chip (the top bar already shows it) so the name and date fit in two lines. The starter Home page (no questions yet) holds only what a new student can act on: greeting, the three first actions, the features shelf and the three-step guide. It no longer shows empty counters or an empty daily goal.

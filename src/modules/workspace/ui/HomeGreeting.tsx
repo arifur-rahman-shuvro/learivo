@@ -25,12 +25,12 @@ export default function HomeGreeting({
   });
   const mark = initials(name);
   return (
-    <header className="lv-card flex items-start justify-between gap-3 p-5 sm:items-center sm:p-6">
+    <header className="lv-card flex items-start justify-between gap-3 p-4 sm:items-center sm:p-6">
       <div className="flex min-w-0 items-center gap-4">
         {mark && (
           <span
             aria-hidden="true"
-            className="grid size-12 shrink-0 place-items-center rounded-full text-lg font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]"
+            className="hidden size-12 shrink-0 place-items-center sm:grid rounded-full text-lg font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]"
             style={{ backgroundColor: avatarColor(shared?.profile.avatar ?? "sky") }}
           >
             {mark}

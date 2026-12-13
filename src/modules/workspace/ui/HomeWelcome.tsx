@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Badge, Button, PlusIcon, ProgressRing } from "../../../ui-kit/index.ts";
+import { Badge, Button, PlusIcon } from "../../../ui-kit/index.ts";
 import FeaturesDialog from "../../../help/FeaturesDialog.tsx";
 import { openGuide } from "../../../core/dialogs/guide.ts";
 import { sendIntent } from "../../../core/intents.ts";
@@ -9,13 +9,6 @@ const steps = [
   { title: "Add your questions", detail: "Type them in, or import a JSON or CSV file." },
   { title: "Practise a set", detail: "Pick a subject or topic and answer with instant feedback." },
   { title: "Review your mistakes", detail: "Questions you miss come back for revision." },
-];
-
-const stats = [
-  { label: "Questions", value: "0" },
-  { label: "Due for revision", value: "0" },
-  { label: "Day streak", value: "0" },
-  { label: "Accuracy", value: "–" },
 ];
 
 /** A question card as it will look when practising. Static example, not stored data. */
@@ -122,10 +115,12 @@ export default function Home({
                 Try sample questions
               </Button>
             )}
-            <Button variant="secondary" onClick={() => setFeatures(true)}>
+          </div>
+          <div className="flex flex-wrap gap-x-2">
+            <Button variant="ghost" size="sm" onClick={() => setFeatures(true)}>
               All features
             </Button>
-            <Button variant="ghost" onClick={openGuide}>
+            <Button variant="ghost" size="sm" onClick={openGuide}>
               User guide
             </Button>
           </div>
@@ -133,52 +128,26 @@ export default function Home({
         <ExampleCard />
       </section>
 
-      <section aria-label="Your numbers" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="lv-card p-4">
-            <div className="text-3xl font-bold tabular-nums">{s.value}</div>
-            <div className="mt-1 text-sm text-muted">{s.label}</div>
-          </div>
-        ))}
-      </section>
-
       {shelf?.(() => setFeatures(true))}
 
-      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <section aria-labelledby="start-title" className="lv-card p-5 sm:p-6">
-          <h2 id="start-title" className="m-0 mb-4 text-lg font-bold">
-            Get started
-          </h2>
-          <ol className="m-0 flex list-none flex-col gap-4 p-0">
-            {steps.map((s, i) => (
-              <li key={s.title} className="flex gap-3.5">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-sm font-bold">
-                  {i + 1}
-                </span>
-                <div>
-                  <div className="font-semibold">{s.title}</div>
-                  <div className="text-sm text-muted">{s.detail}</div>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section
-          aria-labelledby="goal-title"
-          className="lv-card flex items-center gap-5 p-5 sm:p-6"
-        >
-          <ProgressRing value={0} size={88} label="Daily goal progress" />
-          <div>
-            <h2 id="goal-title" className="m-0 text-lg font-bold">
-              Daily goal
-            </h2>
-            <p className="m-0 mt-1 text-sm text-muted">
-              0 of 20 questions today. Set your own target in Settings once practice is built.
-            </p>
-          </div>
-        </section>
-      </div>
+      <section aria-labelledby="start-title" className="lv-card p-5 sm:p-6">
+        <h2 id="start-title" className="m-0 mb-4 text-lg font-bold">
+          Get started
+        </h2>
+        <ol className="m-0 flex list-none flex-col gap-4 p-0">
+          {steps.map((s, i) => (
+            <li key={s.title} className="flex gap-3.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-sm font-bold">
+                {i + 1}
+              </span>
+              <div>
+                <div className="font-semibold">{s.title}</div>
+                <div className="text-sm text-muted">{s.detail}</div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
       <FeaturesDialog open={features} onClose={() => setFeatures(false)} onNavigate={onNavigate} />
     </div>
   );
