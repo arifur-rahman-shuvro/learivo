@@ -1,0 +1,116 @@
+import { useEffect, useRef } from "react";
+import { rng } from "../geometry.ts";
+import { spawn, step, type Leaf } from "./physics.ts";
+import { LEAF_COLORS, LEAF_KINDS, SPRITE_SIZE, buildSprites } from "./sprites.ts";
+
+/** True when motion should be off: the system asks for less, or the student chose Low effects. */
+function motionOff(): boolean {
+  return (
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.getAttribute("data-effects") === "low"
+  );
+}
+
+/**
+ * Leaves drifting down over the app (Forest theme). A canvas that ignores touches, hidden from
+ * screen readers, stopped when the tab is hidden, and not drawn at all with reduced motion or Low
+ * effects. Few and small, so they never get in the way of reading.
+ */
+export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const g = canvas?.getContext("2d");
+    if (!canvas || !g) return;
+    const sprites = buildSprites(mode);
+    const rand = rng(2024);
+    let raf = 0;
+    let running = false;
+    let leaves: Leaf[] = [];
+    let w = 0;
+    let h = 0;
+    let t = 0;
+    let last = 0;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = w < 560 ? 8 : 14;
+      if (leaves.length !== count) {
+        leaves = Array.from({ length: count }, () =>
+          spawn(rand, w, h, LEAF_KINDS, LEAF_COLORS[mode].length),
+        );
+        // Start with leaves already part-way down, not all queued above the screen.
+        leaves.forEach((l) => (l.y = rand() * h * 0.9));
+      }
+    };
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now;
+      g.clearRect(0, 0, w, h);
+      for (const l of leaves) {
+        // Two small steps per frame keep the physics steady on slow devices.
+        step(l, t, dt / 2, rand);
+        step(l, t + dt / 2, dt / 2, rand);
+        if (l.y > h + 40 || l.x > w + 80 || l.x < -80) {
+          Object.assign(l, spawn(rand, w, h, LEAF_KINDS, LEAF_COLORS[mode].length));
+          l.y = -l.size - rand() * 60;
+        }
+        const across = Math.abs(Math.cos(l.flip));
+        const sprite = sprites[l.kind]?.[l.color];
+        if (!sprite) continue;
+        g.save();
+        g.translate(l.x, l.y);
+        g.rotate(l.turn);
+        // Seen edge-on the leaf narrows; one face is a little darker than the other.
+        g.scale(0.2 + 0.8 * across, 0.55 + 0.45 * Math.abs(Math.cos(l.tilt)));
+        g.globalAlpha = Math.cos(l.flip) < 0 ? 0.78 : 0.92;
+        const s = l.size;
+        g.drawImage(sprite, -s / 2, -s / 2, s, s * (SPRITE_SIZE / SPRITE_SIZE));
+        g.restore();
+      }
+      t += dt;
+    };
+
+    const start = () => {
+      if (running || motionOff() || document.hidden) return;
+      running = true;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+      g.clearRect(0, 0, w, h);
+    };
+    const sync = () => (motionOff() || document.hidden ? stop() : start());
+
+    resize();
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", sync);
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    mq?.addEventListener("change", sync);
+    const watch = new MutationObserver(sync);
+    watch.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-effects"],
+    });
+    sync();
+    return () => {
+      stop();
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", sync);
+      mq?.removeEventListener("change", sync);
+      watch.disconnect();
+    };
+  }, [mode]);
+
+  return <canvas ref={ref} className="lv-leaves" aria-hidden="true" />;
+}

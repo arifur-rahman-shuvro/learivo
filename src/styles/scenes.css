@@ -86,3 +86,13 @@ html[data-effects="low"]:is([data-theme="forest"], [data-theme="default"], [data
     backdrop-filter: none;
   }
 }
+
+/* Falling leaves (Forest): over the page, under the navigation bar, never catching a touch. */
+.lv-leaves {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 15;
+}
