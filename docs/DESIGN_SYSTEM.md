@@ -129,3 +129,13 @@ Rule: text must stay readable over the scene. `themes.test.ts` checks every scen
 **Leaves (Forest).** A canvas over the page, under the navigation bar, that ignores touches and is hidden from screen readers (`src/ui-kit/themes/scenes/leaves/`). Eight leaves on a phone, fourteen on a wide screen, in three shapes (five-lobed maple, toothed birch, lobed oak) with veins and light and shade, in autumn colours for light and dark. They fall by simple physics, not by a fixed path: air pushes on a tilted leaf at right angles to its surface, so it slides sideways, swings back past level, and flutters; wind (a steady drift, slow swells, now and then a gust) carries it along; small turbulence keeps every leaf different; it rolls over its length (drawn as narrowing and widening) and one face is a little darker. `physics.ts` holds the model (pure functions, tested in `physics.test.ts`: it falls at a gentle speed, flutters both ways, drifts with the wind, is repeatable and stays finite). Leaves stop when the tab is hidden, with reduced motion, and with Low effects.
 
 **Buttons.** `src/styles/theme-buttons.css`: Forest buttons have leaf corners (opposite corners round and sharp), a moss surface with a lit top edge, and press down; the secondary one looks like parchment. Space buttons have a lit edge and a cyan glow. Default buttons are slightly raised with a fine highlight. Colours still come from the theme tokens, so contrast is unchanged; Glass and AMOLED keep their own.
+
+## Forest redesign (morning forest and deep woodland)
+
+Only the look changed; layouts, components and navigation are the same.
+
+- Palette (tokens in `themes/forest/tokens.ts`): light is ivory and sage (#F1F5EC, #E4EDDF, white cards); dark is deep evergreen (#101F17, #1A3325, cards #203B2B, accent #80B88A). The light accent is a slightly deeper green (#27704F) than the brand green so green text on tinted chips stays readable (design audit).
+- Background: the pine-valley scene is recoloured to sage and evergreen. `scenes/Foliage.tsx` adds leafy branches in the top corners and one at the side, made from numbers (`scenes/foliage.ts`, seeded). On Questions, Practice, PDF and Study the foliage fades to 45% so reading stays clean. Foliage colours are checked for text contrast in `themes.test.ts`.
+- Cards are 94% solid (almost no glass); borders are soft green.
+- Buttons: primary is a green gradient with a lit top edge, secondary is sage, ghost is plain, danger stays red. All use pill corners, a restrained shadow and a press-down state.
+- Low effects and reduced motion keep the scene but drop the textures and falling leaves.

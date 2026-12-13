@@ -25,6 +25,15 @@ export interface Fog {
   seconds: number;
 }
 
+/** Leafy branches in the corners of a landscape. Every colour must keep text readable. */
+export interface FoliageSpec {
+  tones: [string, string, string];
+  branch: string;
+  vein: string;
+  /** A soft patch of light that filters in from the top corner. */
+  light: string;
+}
+
 export interface LandscapeSpec {
   kind: "landscape";
   /** Sky from the top of the screen down: [position 0 to 1, colour]. */
@@ -36,6 +45,7 @@ export interface LandscapeSpec {
   fog: Fog[];
   stars?: { count: number; color: string };
   fireflies?: { count: number; color: string };
+  foliage?: FoliageSpec;
 }
 
 export interface SpaceSpec {
@@ -70,67 +80,79 @@ export const scenes: Partial<Record<ThemeId, Partial<Record<Mode, SceneSpec>>>> 
     light: {
       kind: "landscape",
       sky: [
-        [0, "#F5F0E1"],
-        [0.4, "#F8EBCB"],
-        [0.62, "#FADFAE"],
-        [1, "#F5E3BF"],
+        [0, "#F1F5EC"],
+        [0.4, "#EDF3E4"],
+        [0.62, "#E4EDDF"],
+        [1, "#DCE8D5"],
       ],
-      light: { cx: 276, cy: 428, r: 30, color: "#FFF6D6", glow: "#FFD27A", glowOpacity: 0.55 },
-      rays: { color: "#FFE9A8", opacity: 0.22 },
+      light: { cx: 64, cy: 96, r: 24, color: "#FFFCE8", glow: "#FFF0A8", glowOpacity: 0.5 },
+      rays: { color: "#FFF4C2", opacity: 0.2 },
+      foliage: {
+        tones: ["#BCD7B0", "#B7D3AB", "#C9DFBE"],
+        branch: "#A3BF98",
+        vein: "#8FB084",
+        light: "rgb(255 246 200 / 0.55)",
+      },
       layers: [
-        { seed: 11, baseY: 470, amp: 90, rough: 0.9, color: "#E6E2C6" },
+        { seed: 11, baseY: 470, amp: 90, rough: 0.9, color: "#DDE9D5" },
         {
           seed: 12,
           baseY: 530,
           amp: 70,
           rough: 0.85,
-          color: "#D6DEBB",
-          trees: { count: 90, size: [6, 11], color: "#CBD8B1" },
-          rim: { color: "#FFF1C2", opacity: 0.7 },
+          color: "#D0E1C7",
+          trees: { count: 90, size: [6, 11], color: "#C4D9BA" },
+          rim: { color: "#F8FFE6", opacity: 0.7 },
         },
         {
           seed: 13,
           baseY: 595,
           amp: 55,
           rough: 0.8,
-          color: "#CCDAB4",
-          trees: { count: 56, size: [10, 18], color: "#C3D3A9" },
+          color: "#C4D8BA",
+          trees: { count: 56, size: [10, 18], color: "#BBD1B0" },
         },
         {
           seed: 14,
           baseY: 665,
           amp: 40,
           rough: 0.75,
-          color: "#C8D8B0",
-          trees: { count: 30, size: [18, 30], color: "#C6D6AC" },
+          color: "#BCD2B1",
+          trees: { count: 30, size: [18, 30], color: "#BCD3B0" },
         },
         {
           seed: 15,
           baseY: 748,
           amp: 28,
           rough: 0.7,
-          color: "#A9BC98",
+          color: "#9FBA94",
           foreground: true,
-          trees: { count: 14, size: [42, 78], color: "#9AAE8A" },
+          trees: { count: 14, size: [42, 78], color: "#8EAE84" },
         },
       ],
       fog: [
-        { before: 1, y: 520, color: "#FFF4D8", opacity: 0.7, seconds: 140 },
-        { before: 2, y: 585, color: "#FFF4D8", opacity: 0.6, seconds: 110 },
-        { before: 3, y: 655, color: "#FFF8E6", opacity: 0.55, seconds: 90 },
+        { before: 1, y: 520, color: "#F7FBEF", opacity: 0.7, seconds: 140 },
+        { before: 2, y: 585, color: "#F7FBEF", opacity: 0.6, seconds: 110 },
+        { before: 3, y: 655, color: "#F7FBEF", opacity: 0.55, seconds: 90 },
       ],
     },
     dark: {
       kind: "landscape",
       sky: [
-        [0, "#0E1A12"],
-        [0.45, "#10261C"],
-        [0.7, "#17392C"],
-        [1, "#122E22"],
+        [0, "#101F17"],
+        [0.45, "#132A1E"],
+        [0.7, "#1A3325"],
+        [1, "#16301F"],
       ],
       light: { cx: 205, cy: 26, r: 11, color: "#E8F0DC", glow: "#9FD8C0", glowOpacity: 0.32 },
       rays: { color: "#A8E0C8", opacity: 0.07 },
       stars: { count: 26, color: "#DDEBD3" },
+      foliage: {
+        tones: ["#1E4A32", "#235337", "#194029"],
+        branch: "#2B5F41",
+        vein: "#3F7F58",
+        light: "rgb(128 184 138 / 0.22)",
+      },
       layers: [
         { seed: 21, baseY: 480, amp: 90, rough: 0.9, color: "#1B3C2F" },
         {

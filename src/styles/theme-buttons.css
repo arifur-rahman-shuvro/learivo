@@ -3,48 +3,52 @@
  * stays what themes.test.ts checks; only the shape, the surface and the depth change.
  */
 
-/* Forest: a leaf-cornered moss button that sits on the page and presses down; parchment for the rest. */
+/* Forest: a rich green gradient with a lit top edge; sage secondary; green ghost; pill corners. */
 html[data-theme="forest"] .lv-btn {
-  border-radius: var(--lv-radius-control) 5px var(--lv-radius-control) 5px;
+  border-radius: var(--lv-radius-pill);
 }
 html[data-theme="forest"] .lv-btn-primary {
   background-image:
-    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.1)), var(--lv-surface-texture);
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.16)), var(--lv-surface-texture);
+  background-color: var(--lv-accent);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.28),
-    inset 0 -1px 0 rgb(0 0 0 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(0 0 0 / 0.2),
     var(--lv-button-shadow);
 }
 html[data-theme="forest"] .lv-btn-primary:hover:not(:disabled) {
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.34),
-    inset 0 -1px 0 rgb(0 0 0 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.36),
+    inset 0 -1px 0 rgb(0 0 0 / 0.2),
     var(--lv-button-shadow-hover);
   transform: translateY(-1px);
 }
 html[data-theme="forest"] .lv-btn-primary:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow:
-    inset 0 2px 3px rgb(0 0 0 / 0.25),
-    0 0 0 rgb(0 0 0 / 0);
+  filter: brightness(0.9);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3);
 }
 html[data-theme="forest"] .lv-btn-secondary {
-  background-image:
-    linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(0 0 0 / 0.04)), var(--lv-surface-texture);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.25),
-    0 2px 0 rgb(80 66 30 / 0.18);
+  background-color: color-mix(in srgb, var(--lv-accent) 14%, var(--lv-surface-1));
+  border-color: color-mix(in srgb, var(--lv-accent) 40%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+html[data-theme="forest"] .lv-btn-secondary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--lv-accent) 24%, var(--lv-surface-1));
 }
 html[data-theme="forest"] .lv-btn-secondary:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.18);
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.14);
+}
+html[data-theme="forest"] .lv-btn-ghost {
+  color: var(--lv-accent-text, var(--lv-text));
 }
 html[data-theme="forest"][data-mode="dark"] .lv-btn-primary {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.3),
     inset 0 -1px 0 rgb(0 0 0 / 0.25),
     var(--lv-button-shadow),
-    0 0 18px rgb(123 196 127 / 0.22);
+    0 0 18px rgb(128 184 138 / 0.25);
 }
 
 /* Space: a lit edge and a soft glow, like a control on a ship's panel. */
