@@ -67,7 +67,7 @@ html[data-theme="forest"] .lv-btn-secondary {
     0 6px 12px rgb(27 67 50 / 0.1);
 }
 html[data-theme="forest"][data-mode="dark"] .lv-btn-secondary {
-  background-image: linear-gradient(180deg, #e2efdc, #b9d3b3);
+  background-image: linear-gradient(180deg, #cfe3c9, #a4c19e);
   border-color: rgb(167 196 160 / 0.5);
 }
 html[data-theme="forest"] .lv-btn-secondary:hover:not(:disabled) {

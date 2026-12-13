@@ -152,3 +152,10 @@ Only the look changed; layouts, components and navigation are the same.
 - Cards (not menus or dialogs) are translucent, softly blurred, with a soft halo so their edges melt into the forest. The Home greeting (`lv-card-bare`) has no box at all; its words sit on the forest.
 - Buttons stay solid and full forest green (no fading); only the boxes around them blend.
 - Optional real photo background: put `forest-bg-light.webp` and `forest-bg-dark.webp` in `public/themes/` (portrait, about 1080 x 1920, under 200 KB). `ForestPhoto` shows them only once loaded, under a veil that keeps text readable (stronger on reading pages). Without the files the drawn scene stays. Photo contrast cannot be unit-tested, so pick soft, low-contrast pictures.
+
+## Forest audit (all screens, both modes, phone, tablet, desktop)
+
+Checked 13 screens and the add-questions dialog in light and dark at 390, 820 and 1366 px. Changes from the audit:
+
+- The falling-leaves canvas now sits behind the content (z-index 5, content is 10), so leaves never cover text; they show through the translucent cards and in the gaps.
+- Dark-mode secondary buttons are a little dimmer so they no longer glare.
