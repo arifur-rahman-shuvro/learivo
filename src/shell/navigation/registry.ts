@@ -1,7 +1,16 @@
 /** Module registry: the app shell reads this list, so adding a feature means adding a manifest. */
 
 export type ModuleId =
-  "home" | "questions" | "practice" | "study" | "focus" | "pdf" | "review" | "insights" | "games";
+  | "home"
+  | "questions"
+  | "practice"
+  | "study"
+  | "focus"
+  | "pdf"
+  | "review"
+  | "insights"
+  | "games"
+  | "settings";
 
 export interface ModuleManifest {
   id: ModuleId;
@@ -83,6 +92,17 @@ export const MODULES: readonly ModuleManifest[] = [
     keywords: "play fun",
     label: "Mini games",
     route: "#/games",
+    primary: true,
+    nav: false,
+    navParent: "home",
+    builtInPhase: 8,
+  },
+  {
+    id: "settings",
+    keywords:
+      "settings account password email profile appearance theme notifications backup data help",
+    label: "Settings",
+    route: "#/settings",
     primary: true,
     nav: false,
     navParent: "home",

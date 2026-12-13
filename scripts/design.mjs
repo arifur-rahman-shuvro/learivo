@@ -163,6 +163,11 @@ try {
         "review/notes",
         "review/glossary",
         "insights",
+        "settings",
+        "settings/profile",
+        "settings/password",
+        "settings/appearance",
+        "settings/study",
       ]) {
         step = route;
         await page.evaluate((r) => (location.hash = `#/${r}`), route);

@@ -132,3 +132,4 @@ The **Focus timer** (route `#/study`, reached from Home, Practice, the floating 
 - Fixed: toasts, the Guide and Features dialog items, Results cards and a few tiles had no background (they used a colour class that does not exist). A test now fails if any colour class names a colour missing from `theme.css`.
 - **Resilience:** database requests time out after 30 seconds (shown as a dropped connection, nothing lost); a tab left open across a new release reloads once to pick up the new version.
 - **Speed:** the signed-in app loads as a separate file after sign-in, so a first-time visitor downloads far less; crash reporting and a small, anonymous speed measurement (one visit in five) start only after the page has settled.
+- Settings screen: grouped list (Account, Look and feel, Study, Your data, Help) with a profile card on top and Sign out at the bottom; password, email and account deletion are on their own pages.

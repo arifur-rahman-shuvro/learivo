@@ -95,3 +95,7 @@ Glass is the default theme for a device that has not chosen one. It is frosted p
 ## Home greeting
 
 The top of Home says "Good morning / afternoon / evening, Name" (5 to 11, 12 to 16, 17 to 21; "Up late" from 22 to 4), today's date, the profile avatar and one line from the real streak and goal. The name comes from the student's profile (first word); with no name it is just the greeting. The profile is loaded once and shared by the account menu and Home (`ProfileProvider`).
+
+## Settings screen
+
+Settings is a screen (`#/settings`), not a stack of dialogs. The avatar menu has only Settings, User guide and Sign out. The screen is a profile card plus grouped rows: Account (Profile and email, Password and account), Look and feel (Appearance), Study (Revision, Notifications, AI connection), Your data (Back up and restore, Storage and clearing), Help (User guide, Report a problem, Send feedback), then Sign out. Rows open a short page (`#/settings/profile`, `password`, `appearance`, `study`, `notifications`) with a Back button, or a dialog for the bigger tools. To add a setting, add a row to the right group in `src/account/SettingsScreen.tsx`.

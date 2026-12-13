@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { ThemeProvider } from "../ui-kit/themes/ThemeProvider.tsx";
 import AppShell from "../shell/AppShell.tsx";
 import { AuthProvider } from "../auth/AuthProvider.tsx";
@@ -39,6 +39,15 @@ const openMenu = async () => {
   return screen.getByRole("menu", { name: "Account" });
 };
 
+/** Opens a Settings page by its address and returns the screen, so a test can fill in its forms. */
+const openPage = async (page: string) => {
+  await screen.findByRole("button", { name: /^Account menu/ });
+  window.location.hash = `#/settings/${page}`;
+  const title = page === "profile" ? "Profile and email" : "Password and account";
+  await screen.findByRole("heading", { level: 1, name: title });
+  return screen.getByRole("main");
+};
+
 afterEach(() => {
   cleanup();
   window.location.hash = "";
@@ -56,7 +65,7 @@ describe("account menu", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((i) => i.textContent),
-    ).toEqual(["Account", "Appearance", "User guide", "Settings", "Sign out"]);
+    ).toEqual(["Settings", "User guide", "Sign out"]);
   });
 
   it("moves focus into the menu, supports arrow keys and closes on Escape", async () => {
@@ -69,7 +78,7 @@ describe("account menu", () => {
     expect(document.activeElement).toBe(items[1]);
     fireEvent.keyDown(document, { key: "ArrowUp" });
     fireEvent.keyDown(document, { key: "ArrowUp" });
-    expect(document.activeElement).toBe(items[4]);
+    expect(document.activeElement).toBe(items[2]);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
     expect(document.activeElement).toBe(trigger);
@@ -77,9 +86,7 @@ describe("account menu", () => {
 
   it("saves a name and avatar, and the avatar then shows initials", async () => {
     const { profile } = shell();
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Account" }));
-    const dialog = await screen.findByRole("dialog", { name: "Account" });
+    const dialog = await openPage("profile");
     expect(
       (within(dialog).getByRole("button", { name: "Save details" }) as HTMLButtonElement).disabled,
     ).toBe(true);
@@ -90,7 +97,6 @@ describe("account menu", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Save details" }));
     expect(await within(dialog).findByText("Profile saved.")).toBeTruthy();
     expect(await profile.get()).toEqual({ displayName: "sara jahan rahman", avatar: "rose" });
-    fireEvent.click(within(dialog).getAllByRole("button", { name: "Close" })[0]!);
     const menu = await openMenu();
     expect(within(menu).getByText("sara jahan rahman")).toBeTruthy();
     expect(screen.getAllByText("SR").length).toBeGreaterThan(0);
@@ -104,35 +110,42 @@ describe("account menu", () => {
       },
     };
     shell(failing);
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Account" }));
-    const dialog = await screen.findByRole("dialog", { name: "Account" });
+    const dialog = await openPage("profile");
     fireEvent.change(within(dialog).getByLabelText("Your name"), { target: { value: "Sara" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Save details" }));
     expect((await within(dialog).findByRole("alert")).textContent).toContain("session has ended");
     expect((within(dialog).getByLabelText("Your name") as HTMLInputElement).value).toBe("Sara");
   });
 
-  it("opens Appearance and Settings, and Settings leads to Your data", async () => {
+  it("opens Settings as a screen of grouped rows, and each row opens its own page", async () => {
     shell();
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Appearance" }));
-    const look = await screen.findByRole("dialog", { name: "Appearance" });
-    expect(within(look).getByRole("radiogroup", { name: "Theme" })).toBeTruthy();
-    fireEvent.click(within(look).getByRole("button", { name: "Done" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Appearance" })).toBeNull());
+    const menu = await openMenu();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Settings" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeTruthy();
+    for (const g of ["Account", "Look and feel", "Study", "Your data", "Help"]) {
+      expect(screen.getByRole("heading", { level: 2, name: g })).toBeTruthy();
+    }
+    fireEvent.click(screen.getByRole("button", { name: /^Appearance/ }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Appearance" })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeTruthy();
+  });
 
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Settings" }));
-    const settings = await screen.findByRole("dialog", { name: "Settings" });
-    expect(within(settings).getByText("Shortcuts")).toBeTruthy();
+  it("puts password, email and account deletion on their own pages, not in the list", async () => {
+    shell();
+    const menu = await openMenu();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Settings" }));
+    await screen.findByRole("heading", { level: 1, name: "Settings" });
+    expect(screen.queryByRole("form", { name: "Change password" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Password and account/ }));
+    expect(await screen.findByRole("form", { name: "Change password" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Delete account" })).toBeTruthy();
   });
 
   it("changes the password only when the form is valid, and shows the reason when it fails", async () => {
     const { client } = shell();
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Account" }));
-    const dialog = await screen.findByRole("dialog", { name: "Account" });
+    const dialog = await openPage("password");
     const form = within(dialog).getByRole("form", { name: "Change password" });
     const submit = within(form).getByRole("button", {
       name: "Change password",
@@ -162,9 +175,7 @@ describe("account menu", () => {
 
   it("changes the email only with the password, and says to confirm from the inbox", async () => {
     const { client } = shell();
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Account" }));
-    const dialog = await screen.findByRole("dialog", { name: "Account" });
+    const dialog = await openPage("profile");
     const form = within(dialog).getByRole("form", { name: "Change email" });
     const send = within(form).getByRole("button", {
       name: "Send confirmation",
@@ -199,24 +210,9 @@ describe("account menu", () => {
     expect(within(dialog).getByText(/Your sign-in email is sara@example.test/)).toBeTruthy();
   });
 
-  it("Settings has one Account section that opens the Account dialog, with no password form of its own", async () => {
-    shell();
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Settings" }));
-    const settings = await screen.findByRole("dialog", { name: "Settings" });
-    expect(within(settings).queryByRole("form", { name: "Change password" })).toBeNull();
-    fireEvent.click(within(settings).getByRole("button", { name: "Account" }));
-    const account = await screen.findByRole("dialog", { name: "Account" });
-    expect(within(account).getByRole("form", { name: "Change password" })).toBeTruthy();
-    expect(within(account).getByRole("region", { name: "Account details" })).toBeTruthy();
-    expect(within(account).getByRole("region", { name: "Delete account" })).toBeTruthy();
-  });
-
   it("deletes the account only after the password and the word DELETE, and signs out", async () => {
     const { client } = shell();
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Account" }));
-    const account = await screen.findByRole("dialog", { name: "Account" });
+    const account = await openPage("password");
     fireEvent.click(within(account).getByRole("button", { name: "Delete account" }));
     const confirm = await screen.findByRole("dialog", { name: "Delete your account?" });
     const go = within(confirm).getByRole("button", {
@@ -258,9 +254,7 @@ describe("an account made with Google", () => {
 
   it("can add a password without a current one", async () => {
     const { client } = shell(new MemoryProfile(), google);
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Account" }));
-    const account = await screen.findByRole("dialog", { name: "Account" });
+    const account = await openPage("password");
     const form = within(account).getByRole("form", { name: "Add a password" });
     expect(within(form).queryByLabelText("Current password")).toBeNull();
     fireEvent.change(within(form).getByLabelText("New password"), {
@@ -276,18 +270,14 @@ describe("an account made with Google", () => {
 
   it("shows no email form, because Google manages that email", async () => {
     shell(new MemoryProfile(), google);
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Account" }));
-    const account = await screen.findByRole("dialog", { name: "Account" });
+    const account = await openPage("profile");
     expect(within(account).queryByRole("form", { name: "Change email" })).toBeNull();
     expect(within(account).getByText(/managed by Google/)).toBeTruthy();
   });
 
   it("confirms account deletion with its email address instead of a password", async () => {
     const { client } = shell(new MemoryProfile(), google);
-    await openMenu();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Account" }));
-    const account = await screen.findByRole("dialog", { name: "Account" });
+    const account = await openPage("password");
     fireEvent.click(within(account).getByRole("button", { name: "Delete account" }));
     const confirm = await screen.findByRole("dialog", { name: "Delete your account?" });
     expect(within(confirm).queryByLabelText("Your password")).toBeNull();

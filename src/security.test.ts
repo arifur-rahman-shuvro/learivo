@@ -34,7 +34,7 @@ describe("code that could let text run as script", () => {
     // technical facts only, never student content).
     expect(hits.sort()).toEqual(
       [
-        "./account/AccountDialogs.tsx",
+        "./account/SettingsScreen.tsx",
         "./landing/Landing.tsx",
         "./modules/ai/AiConnectionDialog.tsx",
         "./ui-kit/feedback/ErrorBoundary.tsx",

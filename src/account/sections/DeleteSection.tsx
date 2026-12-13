@@ -37,7 +37,7 @@ export function DeleteSection() {
 
   return (
     <section aria-label="Delete account" className="flex flex-col gap-2">
-      <h3 className="m-0 text-base font-semibold text-danger">Delete account</h3>
+      <h2 className="m-0 text-base font-semibold text-danger">Delete account</h2>
       <p className="m-0 text-sm text-muted">
         Permanently deletes your account with all your questions, practice history, notes and
         flashcards. Download a backup first if you may want them later. This cannot be undone.
