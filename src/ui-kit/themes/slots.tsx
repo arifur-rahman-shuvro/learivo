@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Mode, ThemeId } from "./types.ts";
 import { Scene } from "./scenes/Scene.tsx";
+import { FallingLeaves } from "./scenes/leaves/FallingLeaves.tsx";
 import { scenes } from "./scenes/specs.ts";
 
 /**
@@ -73,7 +74,12 @@ const DefaultSlots: ThemeSlots = {
 };
 
 const ForestSlots: ThemeSlots = {
-  Background: ({ mode }) => <SceneFor theme="forest" mode={mode} />,
+  Background: ({ mode }) => (
+    <>
+      <SceneFor theme="forest" mode={mode} />
+      <FallingLeaves mode={mode} />
+    </>
+  ),
   Loader: ({ size = 28 }) => (
     <svg
       width={size}
