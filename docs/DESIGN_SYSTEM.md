@@ -146,3 +146,9 @@ Only the look changed; layouts, components and navigation are the same.
 - Cards and bars are faded: a soft sage-to-white wash, a light green edge, about 86% opaque so the forest shows through. Colours of the scene stay contrast-checked.
 - Foliage now also sits at the bottom corners (behind the navigation bar).
 - Settings, Appearance has a "Falling leaves" switch when Forest is chosen. It is saved in the browser (`learivo.leaves`), sets `data-leaves` on the page, and stops the falling-leaves canvas. Default is on.
+
+## Forest blending (like the reference)
+
+- Cards (not menus or dialogs) are translucent, softly blurred, with a soft halo so their edges melt into the forest. The Home greeting (`lv-card-bare`) has no box at all; its words sit on the forest.
+- Buttons stay solid and full forest green (no fading); only the boxes around them blend.
+- Optional real photo background: put `forest-bg-light.webp` and `forest-bg-dark.webp` in `public/themes/` (portrait, about 1080 x 1920, under 200 KB). `ForestPhoto` shows them only once loaded, under a veil that keeps text readable (stronger on reading pages). Without the files the drawn scene stays. Photo contrast cannot be unit-tested, so pick soft, low-contrast pictures.

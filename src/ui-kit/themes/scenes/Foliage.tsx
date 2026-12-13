@@ -5,7 +5,7 @@ import type { FoliageSpec } from "./specs.ts";
 /** Pages that are mostly reading, tables and questions get a quieter background. */
 const QUIET = ["#/questions", "#/practice", "#/pdf", "#/study"];
 
-function useQuiet(): boolean {
+export function useQuiet(): boolean {
   const read = () => QUIET.some((r) => window.location.hash.startsWith(r));
   const [quiet, setQuiet] = useState(read);
   useEffect(() => {
@@ -52,5 +52,35 @@ export function Foliage({ spec }: { spec: FoliageSpec }) {
       <Spray seed={79} spec={spec} className="lv-foliage-bl" />
       <Spray seed={97} spec={spec} className="lv-foliage-br" />
     </div>
+  );
+}
+
+/**
+ * An optional real photograph of the forest (public/themes/forest-bg-light.webp and
+ * forest-bg-dark.webp). It is shown only once the file has loaded, so without the files the drawn
+ * scene stays as it is. A veil keeps text readable; reading pages get a stronger one.
+ */
+export function ForestPhoto({ mode }: { mode: "light" | "dark" }) {
+  const quiet = useQuiet();
+  const url = `${import.meta.env.BASE_URL}themes/forest-bg-${mode}.webp`;
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(false);
+    const img = new Image();
+    img.onload = () => setReady(true);
+    img.src = url;
+    return () => {
+      img.onload = null;
+    };
+  }, [url]);
+  if (!ready) return null;
+  return (
+    <div
+      className="lv-bg-art lv-forest-photo"
+      data-mode={mode}
+      data-quiet={quiet ? "true" : "false"}
+      style={{ ["--lv-photo" as string]: `url("${url}")` }}
+      aria-hidden="true"
+    />
   );
 }
