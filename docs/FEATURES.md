@@ -51,7 +51,7 @@ What each part does and the rules behind it, written from the code. For where fi
 
 - Email and password, Google sign-in (shown only when Supabase has the provider on), forgot password, change email, change password, add a password to a Google account, profile (name and avatar colour), delete account.
 - **Backup** (version 3 file with record counts and a SHA-256, optional passphrase) and **restore** (additive, safe to run twice). Pending offline changes are sent before a backup, and the rest are listed.
-- Themes: Glass (default), Default, Forest, Space and AMOLED, light and dark where the theme has both; the choice is kept in the browser. Home opens with a greeting for the hour and the student's name.
+- Themes: Glass (default), Default, Forest, Space and AMOLED, light and dark where the theme has both; the choice is kept in the browser. Home opens with a greeting for the hour and the student's name. Forest, Default and Space have a drawn scene behind the app (misty pine valley, alpine peaks, ringed planet).
 
 ## Pages for visitors
 

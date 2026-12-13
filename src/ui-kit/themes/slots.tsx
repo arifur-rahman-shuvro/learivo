@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import type { ThemeId } from "./types.ts";
+import type { Mode, ThemeId } from "./types.ts";
+import { Scene } from "./scenes/Scene.tsx";
+import { scenes } from "./scenes/specs.ts";
 
 /**
  * Theme slots: the few visual parts that must differ structurally between themes,
@@ -7,7 +9,7 @@ import type { ThemeId } from "./types.ts";
  */
 export interface ThemeSlots {
   /** Decorative layer behind the app. Must never receive pointer events. */
-  Background: () => ReactNode;
+  Background: (props: { mode: Mode }) => ReactNode;
   /** Loading indicator. */
   Loader: (props: { size?: number }) => ReactNode;
   /** Illustration for empty states. */
@@ -22,8 +24,14 @@ const stroke = {
   strokeLinejoin: "round",
 } as const;
 
+/** The picture behind the app for a theme and mode, or nothing if the theme has none. */
+function SceneFor({ theme, mode }: { theme: ThemeId; mode: Mode }) {
+  const spec = scenes[theme]?.[mode];
+  return spec ? <Scene spec={spec} uid={`sc-${theme}-${mode}`} /> : null;
+}
+
 const DefaultSlots: ThemeSlots = {
-  Background: () => null,
+  Background: ({ mode }) => <SceneFor theme="default" mode={mode} />,
   Loader: ({ size = 28 }) => (
     <svg
       width={size}
@@ -65,25 +73,7 @@ const DefaultSlots: ThemeSlots = {
 };
 
 const ForestSlots: ThemeSlots = {
-  Background: () => (
-    <svg
-      className="lv-bg-art"
-      viewBox="0 0 400 800"
-      preserveAspectRatio="xMidYMax slice"
-      aria-hidden="true"
-    >
-      {/* Distant tree line */}
-      <g fill="var(--lv-accent)" opacity="0.10">
-        <path d="M0 800V640l30-70 30 70 30-90 34 100 36-120 40 140 30-80 36 110 34-100 30 80 40-90 30 90V800z" />
-      </g>
-      {/* Drifting leaves */}
-      <g fill="var(--lv-accent)" opacity="0.16">
-        <path className="lv-drift" d="M60 120c18-6 34 6 36 22-18 6-34-6-36-22z" />
-        <path className="lv-drift lv-drift-b" d="M300 220c18-6 34 6 36 22-18 6-34-6-36-22z" />
-        <path className="lv-drift lv-drift-c" d="M180 420c18-6 34 6 36 22-18 6-34-6-36-22z" />
-      </g>
-    </svg>
-  ),
+  Background: ({ mode }) => <SceneFor theme="forest" mode={mode} />,
   Loader: ({ size = 28 }) => (
     <svg
       width={size}
@@ -109,20 +99,7 @@ const ForestSlots: ThemeSlots = {
 };
 
 const SpaceSlots: ThemeSlots = {
-  Background: () => (
-    <svg
-      className="lv-bg-art"
-      viewBox="0 0 400 800"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-    >
-      <g fill="none" stroke="var(--lv-accent)" opacity="0.10">
-        <ellipse cx="330" cy="120" rx="150" ry="46" transform="rotate(-24 330 120)" />
-        <ellipse cx="330" cy="120" rx="210" ry="70" transform="rotate(-24 330 120)" />
-      </g>
-      <circle cx="330" cy="120" r="26" fill="var(--lv-chart-2)" opacity="0.16" />
-    </svg>
-  ),
+  Background: ({ mode }) => <SceneFor theme="space" mode={mode} />,
   Loader: ({ size = 28 }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Loading">
       <ellipse
@@ -176,6 +153,6 @@ export const slots: Record<ThemeId, ThemeSlots> = {
   default: DefaultSlots,
   forest: ForestSlots,
   space: SpaceSlots,
-  amoled: DefaultSlots,
+  amoled: { ...DefaultSlots, Background: () => null },
   glass: GlassSlots,
 };
