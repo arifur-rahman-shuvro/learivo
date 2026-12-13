@@ -701,6 +701,11 @@ describe("Review hub", () => {
     for (const name of ["Due now", "Mistakes", "Flashcards", "Notes", "Bookmarks", "Glossary"])
       expect(screen.getByRole("button", { name: new RegExp(name) })).toBeTruthy();
     expect(screen.queryByRole("tab")).toBeNull(); // no row of tiny tabs any more
+    // Today's revision sits on top, and the tools are in two named groups.
+    expect(await screen.findByRole("heading", { level: 2, name: /to revise today/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Start revision" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Revise" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Your library" })).toBeTruthy();
     await waitFor(() =>
       expect(screen.getByRole("button", { name: /Due now/ }).textContent).toContain("1"),
     );
