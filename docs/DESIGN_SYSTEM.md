@@ -163,3 +163,7 @@ Checked 13 screens and the add-questions dialog in light and dark at 390, 820 an
 ## Forest photo backgrounds (added)
 
 `public/themes/forest-bg-light.webp` (misty green forest, 1000x1500) and `forest-bg-dark.webp` (sunset woodland, 900x1599) are now in the repo and used as the Forest background under a veil (light 22-38%, dark 22-38%; reading pages 50-62%). On landscape screens the app first looks for `forest-bg-light-wide.webp` / `forest-bg-dark-wide.webp` (for example 1920x1080); if they do not exist it uses the portrait picture anchored low, so trees fill the screen. Wide pictures are optional.
+
+## Forest photo sizes
+
+`ForestPhoto` picks by screen shape, falling back to the phone picture: `forest-bg-{light,dark}.webp` (phone, about 9:16), `-tablet.webp` (about 3:4, for near-square screens) and `-wide.webp` (16:9, laptops and desktops). Each should be a remake of the same scene at that shape, not a crop. This replaces the earlier note that only `-wide` was looked for.

@@ -56,12 +56,23 @@ export function Foliage({ spec }: { spec: FoliageSpec }) {
 }
 
 /**
- * A real picture of the forest behind everything (public/themes/forest-bg-light.webp and
- * forest-bg-dark.webp, portrait). On wide screens a landscape version (forest-bg-light-wide.webp,
- * forest-bg-dark-wide.webp) is used if it exists; otherwise the portrait one is shown, anchored low
- * so trees rather than sky fill the screen. It appears only once loaded, so without the files the
- * drawn scene stays. A veil keeps text readable; reading pages get a stronger one.
+ * A real picture of the forest behind everything. Pictures live in public/themes/ and are chosen
+ * by the shape of the screen, falling back to the phone picture when a size is missing:
+ *   forest-bg-{light,dark}.webp          phone, portrait (about 9:16)
+ *   forest-bg-{light,dark}-tablet.webp   tablet, near square (about 3:4)
+ *   forest-bg-{light,dark}-wide.webp     laptop and desktop, landscape (16:9)
+ * The picture appears only once loaded, so without any file the drawn scene stays. A veil keeps
+ * text readable; reading pages get a stronger one.
  */
+type Shape = "phone" | "tablet" | "wide";
+
+function shapeNow(): Shape {
+  const ratio = window.innerWidth / Math.max(1, window.innerHeight);
+  if (ratio > 1.15) return "wide";
+  if (ratio > 0.72) return "tablet";
+  return "phone";
+}
+
 function load(url: string): Promise<boolean> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -74,30 +85,36 @@ function load(url: string): Promise<boolean> {
 export function ForestPhoto({ mode }: { mode: "light" | "dark" }) {
   const quiet = useQuiet();
   const base = `${import.meta.env.BASE_URL}themes/forest-bg-${mode}`;
-  const [shown, setShown] = useState<{ url: string; wide: boolean } | null>(null);
+  const [shape, setShape] = useState<Shape>(shapeNow);
+  const [shown, setShown] = useState<{ url: string; shape: Shape } | null>(null);
+  useEffect(() => {
+    const on = () => setShape(shapeNow());
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
   useEffect(() => {
     let alive = true;
-    setShown(null);
     void (async () => {
-      const landscape = window.matchMedia?.("(min-aspect-ratio: 1/1)").matches ?? false;
-      if (landscape && (await load(`${base}-wide.webp`))) {
-        if (alive) setShown({ url: `${base}-wide.webp`, wide: true });
+      const own = shape === "phone" ? null : `${base}-${shape}.webp`;
+      if (own && (await load(own))) {
+        if (alive) setShown({ url: own, shape });
         return;
       }
       if (await load(`${base}.webp`)) {
-        if (alive) setShown({ url: `${base}.webp`, wide: false });
-      }
+        if (alive) setShown({ url: `${base}.webp`, shape: "phone" });
+      } else if (alive) setShown(null);
     })();
     return () => {
       alive = false;
     };
-  }, [base]);
+  }, [base, shape]);
   if (!shown) return null;
   return (
     <div
       className="lv-bg-art lv-forest-photo"
       data-mode={mode}
-      data-wide={shown.wide ? "true" : "false"}
+      data-shape={shown.shape}
+      data-screen={shape}
       data-quiet={quiet ? "true" : "false"}
       style={{ ["--lv-photo" as string]: `url("${shown.url}")` }}
       aria-hidden="true"
