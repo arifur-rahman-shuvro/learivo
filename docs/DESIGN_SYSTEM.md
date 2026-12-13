@@ -80,3 +80,22 @@ Also checked in a real browser by `pnpm a11y` and `pnpm design` (axe, tap target
 ## Persistence
 
 Theme and mode are stored in `localStorage` (`learivo.theme`, `learivo.mode`) and applied before first paint by `public/theme-init.js`. The choice is not saved to the account.
+
+## The Glass theme
+
+Glass is the default theme for a device that has not chosen one. It is frosted panels over a softly lit scene, in light and dark.
+
+- **Tokens** (`src/ui-kit/themes/glass/tokens.ts`) are opaque colours. They are what the contrast tests check and what the browser falls back to.
+- **Look** (`src/styles/glass.css`) makes cards, the bottom bar, dialogs and menus translucent with a backdrop blur, a bright upper edge and a sheen. Only `[data-theme="glass"]` is affected.
+- **Scene** is the theme's Background slot: three slow light pools, a vignette and film grain, all drawn with gradients in code. No picture files, no cost, nothing to download.
+- **Fallbacks**: no backdrop-filter support, the Low effects switch and reduced transparency give plain opaque panels; reduced motion stops the drifting light.
+- **Limit**: it is built from gradients, not photographs. If you want a real photograph behind the glass, add one picture per mode and say so; the scene slot is the one place to change.
+- **Checked**: `pnpm design` (axe contrast and tap targets at 360 px) passes for Glass light and dark. Real phones have not been tried.
+
+## Home greeting
+
+The top of Home says "Good morning / afternoon / evening, Name" (5 to 11, 12 to 16, 17 to 21; "Up late" from 22 to 4), today's date, the profile avatar and one line from the real streak and goal. The name comes from the student's profile (first word); with no name it is just the greeting. The profile is loaded once and shared by the account menu and Home (`ProfileProvider`).
+
+## Settings screen
+
+Settings is a screen (`#/settings`), not a stack of dialogs. The avatar menu has only Settings, User guide and Sign out. The screen is a profile card plus grouped rows: Account (Profile and email, Password and account), Look and feel (Appearance), Study (Revision, Notifications, AI connection), Your data (Back up and restore, Storage and clearing), Help (User guide, Report a problem, Send feedback), then Sign out. Rows open a short page (`#/settings/profile`, `password`, `appearance`, `study`, `notifications`) with a Back button, or a dialog for the bigger tools. To add a setting, add a row to the right group in `src/account/SettingsScreen.tsx`.

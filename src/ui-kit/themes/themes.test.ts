@@ -9,7 +9,13 @@ const modes = themeList.flatMap((theme) =>
 
 describe("theme registry", () => {
   it("registers the launch themes", () => {
-    expect(themeList.map((t) => t.id).sort()).toEqual(["amoled", "default", "forest", "space"]);
+    expect(themeList.map((t) => t.id).sort()).toEqual([
+      "amoled",
+      "default",
+      "forest",
+      "glass",
+      "space",
+    ]);
   });
 
   it("every theme supports at least one mode and its default mode exists", () => {

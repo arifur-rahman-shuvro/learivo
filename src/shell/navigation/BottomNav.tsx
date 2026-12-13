@@ -55,7 +55,7 @@ export function BottomNav({
     <nav
       ref={nav}
       aria-label="Primary"
-      className="relative grid grid-flow-col auto-cols-fr gap-1 rounded-card border border-line bg-surface-1 p-1.5 shadow-[var(--lv-shadow-card)] lg:flex lg:flex-col lg:gap-0.5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+      className="lv-glass-bar relative grid grid-flow-col auto-cols-fr gap-1 rounded-card border border-line bg-surface-1 p-1.5 shadow-[var(--lv-shadow-card)] lg:flex lg:flex-col lg:gap-0.5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
     >
       {slot && (
         <span

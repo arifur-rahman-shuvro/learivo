@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export interface ActionItem {
   label: string;
@@ -90,33 +91,37 @@ export function ActionMenu({ label, items }: Props) {
           <circle cx="12" cy="19" r="1.8" />
         </svg>
       </button>
-      {open && (
-        <div
-          ref={menu}
-          id={id}
-          role="menu"
-          aria-label={label}
-          style={{ position: "fixed", top: at.top, left: at.left, width: WIDTH }}
-          className="lv-menu-in lv-card lv-card-raised z-50 flex origin-top-right flex-col p-1.5"
-        >
-          {items.map((it) => (
-            <button
-              key={it.label}
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                close(true);
-                it.onSelect();
-              }}
-              className={`min-h-[44px] rounded-control px-3 text-left text-sm font-semibold hover:bg-surface-2 focus-visible:bg-surface-2 ${
-                it.danger ? "text-danger" : ""
-              }`}
-            >
-              {it.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {open &&
+        // On the page itself, not inside the row: a row with a blur or transform would otherwise
+        // become the frame its fixed position is measured from, and the menu would open in the wrong place.
+        createPortal(
+          <div
+            ref={menu}
+            id={id}
+            role="menu"
+            aria-label={label}
+            style={{ position: "fixed", top: at.top, left: at.left, width: WIDTH }}
+            className="lv-menu-in lv-card lv-card-raised z-50 flex origin-top-right flex-col p-1.5"
+          >
+            {items.map((it) => (
+              <button
+                key={it.label}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  close(true);
+                  it.onSelect();
+                }}
+                className={`min-h-[44px] rounded-control px-3 text-left text-sm font-semibold hover:bg-surface-2 focus-visible:bg-surface-2 ${
+                  it.danger ? "text-danger" : ""
+                }`}
+              >
+                {it.label}
+              </button>
+            ))}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

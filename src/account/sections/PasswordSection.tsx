@@ -83,9 +83,9 @@ export function PasswordSection() {
       className="flex flex-col gap-3"
       aria-label={googleOnly ? "Add a password" : "Change password"}
     >
-      <h3 className="m-0 text-base font-semibold">
+      <h2 className="m-0 text-base font-semibold">
         {googleOnly ? "Add a password" : "Change password"}
-      </h3>
+      </h2>
       {googleOnly ? (
         <p className="m-0 text-sm text-muted">
           You sign in with Google. You can also add a password to sign in with your email.

@@ -11,11 +11,14 @@ import { ThemeProvider } from "../src/ui-kit/themes/ThemeProvider.tsx";
 import { fakeAuth } from "../src/testing/fakeAuth.ts";
 import { MemoryRepo } from "../src/modules/question-bank/data/memoryRepo.ts";
 import { MemoryAttempts } from "../src/modules/practice/data/memoryAttempts.ts";
+import { MemoryProfile } from "../src/modules/profile/data/memoryProfile.ts";
 import { MemoryWorkspace } from "../src/modules/workspace/data/memoryWorkspace.ts";
 
 const bank = new MemoryRepo();
 const attempts = new MemoryAttempts();
 const workspace = new MemoryWorkspace();
+const profile = new MemoryProfile();
+await profile.save({ displayName: "Sara Rahman", avatar: "teal" });
 
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider>
@@ -24,6 +27,7 @@ createRoot(document.getElementById("root")!).render(
         makeRepo={() => bank}
         makeAttempts={() => attempts}
         makeWorkspace={() => workspace}
+        makeProfile={() => profile}
       />
     </AuthProvider>
   </ThemeProvider>,

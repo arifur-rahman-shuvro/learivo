@@ -21,6 +21,7 @@ const StudyScreen = lazy(() => import("../modules/focus/ui/StudyScreen.tsx"));
 const PdfScreen = lazy(() => import("../modules/pdf/ui/PdfScreen.tsx"));
 const StudyHub = lazy(() => import("../modules/workspace/ui/StudyHub.tsx"));
 const GamesScreen = lazy(() => import("../modules/games/GamesScreen.tsx"));
+const SettingsScreen = lazy(() => import("../account/SettingsScreen.tsx"));
 const InsightsScreen = lazy(() => import("../modules/workspace/ui/InsightsScreen.tsx"));
 
 /**
@@ -68,6 +69,8 @@ export default function ModuleHost({
                     <PdfScreen userId={userId} onNavigate={onNavigate} />
                   ) : module === "games" ? (
                     <GamesScreen onNavigate={onNavigate} />
+                  ) : module === "settings" ? (
+                    <SettingsScreen onNavigate={onNavigate} />
                   ) : module === "review" ? (
                     <ReviewScreen onNavigate={onNavigate} />
                   ) : (

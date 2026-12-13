@@ -17,7 +17,7 @@ export function EmailSection() {
   if (user?.hasPassword === false) {
     return (
       <section aria-label="Email" className="flex flex-col gap-2">
-        <h3 className="m-0 text-base font-semibold">Email</h3>
+        <h2 className="m-0 text-base font-semibold">Email</h2>
         <p className="m-0 text-sm text-muted">
           You sign in with Google, so your email ({user.email}) is managed by Google.
         </p>
@@ -51,7 +51,7 @@ export function EmailSection() {
       className="flex flex-col gap-3"
       aria-label="Change email"
     >
-      <h3 className="m-0 text-base font-semibold">Change email</h3>
+      <h2 className="m-0 text-base font-semibold">Change email</h2>
       <p className="m-0 text-sm text-muted">
         Your sign-in email is {user?.email}. You keep signing in with it until you confirm the new
         one.

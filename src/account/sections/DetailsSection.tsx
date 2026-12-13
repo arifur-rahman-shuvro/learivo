@@ -50,7 +50,7 @@ export function DetailsSection({
 
   return (
     <section aria-label="Account details" className="flex flex-col gap-5">
-      <h3 className="m-0 text-base font-semibold">Account details</h3>
+      <h2 className="m-0 text-base font-semibold">Account details</h2>
       <div className="flex flex-col gap-5">
         <div className="flex items-center gap-4">
           <Avatar initials={initials(name)} color={avatarColor(avatar)} size={64} />

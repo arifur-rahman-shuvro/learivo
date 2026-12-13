@@ -51,7 +51,7 @@ What each part does and the rules behind it, written from the code. For where fi
 
 - Email and password, Google sign-in (shown only when Supabase has the provider on), forgot password, change email, change password, add a password to a Google account, profile (name and avatar colour), delete account.
 - **Backup** (version 3 file with record counts and a SHA-256, optional passphrase) and **restore** (additive, safe to run twice). Pending offline changes are sent before a backup, and the rest are listed.
-- Themes: Default, Forest and Space, light and dark (Space is dark only); the choice is kept in the browser.
+- Themes: Glass (default), Default, Forest, Space and AMOLED, light and dark where the theme has both; the choice is kept in the browser. Home opens with a greeting for the hour and the student's name.
 
 ## Pages for visitors
 
@@ -132,3 +132,4 @@ The **Focus timer** (route `#/study`, reached from Home, Practice, the floating 
 - Fixed: toasts, the Guide and Features dialog items, Results cards and a few tiles had no background (they used a colour class that does not exist). A test now fails if any colour class names a colour missing from `theme.css`.
 - **Resilience:** database requests time out after 30 seconds (shown as a dropped connection, nothing lost); a tab left open across a new release reloads once to pick up the new version.
 - **Speed:** the signed-in app loads as a separate file after sign-in, so a first-time visitor downloads far less; crash reporting and a small, anonymous speed measurement (one visit in five) start only after the page has settled.
+- Settings screen: grouped list (Account, Look and feel, Study, Your data, Help) with a profile card on top and Sign out at the bottom; password, email and account deletion are on their own pages.

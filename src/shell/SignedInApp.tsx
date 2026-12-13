@@ -4,6 +4,7 @@ import { BottomNav } from "./navigation/BottomNav.tsx";
 import type { AuthUser } from "../auth/types.ts";
 import { markReturning } from "./returning.ts";
 import AccountMenu from "../account/AccountMenu.tsx";
+import { ProfileProvider } from "../modules/profile/ui/ProfileContext.tsx";
 import AppFrame from "./AppFrame.tsx";
 import ModuleHost from "./ModuleHost.tsx";
 import { AiGate } from "./Gates.tsx";
@@ -42,11 +43,15 @@ export interface Repos {
 }
 
 /** Builds the profile store once per student, so the menu does not reload it on every render. */
-function AccountHost({ userId, makeProfile }: Pick<Repos, "makeProfile"> & { userId: string }) {
-  const repo = useMemo(
-    () => (makeProfile ? makeProfile(userId) : new SupabaseProfile(supabase, userId)),
+function useProfileRepo(userId: string | undefined, makeProfile: Repos["makeProfile"]) {
+  return useMemo(
+    () =>
+      userId ? (makeProfile ? makeProfile(userId) : new SupabaseProfile(supabase, userId)) : null,
     [userId, makeProfile],
   );
+}
+
+function AccountHost({ repo }: { repo: ProfileRepo }) {
   return <AccountMenu repo={repo} />;
 }
 
@@ -66,6 +71,7 @@ export default function SignedInApp({
   makeLive,
 }: Repos & { hash: string; go: (hash: string) => void; user: AuthUser | null }) {
   const focus = useFocusMode();
+  const profileRepo = useProfileRepo(user?.id, makeProfile);
   useEffect(() => {
     markReturning();
     // Leave the sign-in address behind, so the app opens on Home.
@@ -108,7 +114,7 @@ export default function SignedInApp({
     ) : (
       node
     );
-  return withServices(
+  const inner = (
     <>
       <ThemeBackground />
       <a
@@ -135,7 +141,7 @@ export default function SignedInApp({
             onSelect={(id) => go(modules.find((m) => m.id === id)?.route ?? "#/home")}
           />
         }
-        account={user && <AccountHost userId={user.id} makeProfile={makeProfile} />}
+        account={profileRepo && <AccountHost repo={profileRepo} />}
       >
         {user ? (
           <ModuleHost
@@ -156,6 +162,9 @@ export default function SignedInApp({
           </div>
         )}
       </AppFrame>
-    </>,
+    </>
+  );
+  return withServices(
+    profileRepo ? <ProfileProvider repo={profileRepo}>{inner}</ProfileProvider> : inner,
   );
 }
