@@ -111,3 +111,7 @@ Review opens on today's revision: one card with the number of cards to revise (q
 ## Progress screen
 
 Progress sections are pills (Overview, Subjects, Exams, Study time, Achievements). Overview opens with the accuracy ring and a row of four totals (answered, sessions, day streak, study time), then three labelled groups: Where you stand (readiness, strongest and weakest subject with a bar), How you study (why you lose marks, how sure you are) and Over time (12-week activity, 30-day accuracy). The group labels are the h2s; the cards inside are h3.
+
+## Theme gallery
+
+Settings, Appearance shows each theme as a large card: name, description and an "In use" or "Use <theme>" button on the left; on the right a swipeable strip of four real screenshots (Home, Practice, Review, Progress) with a caption and dots. The pictures follow the chosen mode (a dark-only theme always shows dark). They live in `public/themes/<theme>-<mode>-<screen>.webp` (about 12 KB each, loaded only when the page is open) and are made by `pnpm theme-shots`, which drives the app in a browser with sample data (needs Python with Pillow). Run it after changing a theme's look; a unit test fails if a picture is missing. To add a theme: add it to the registry, add its combos to `scripts/theme-shots.mjs`, and run the script. The small row of theme buttons (`ThemeSwitcher` without `variant="gallery"`) is still used in the landing page and small menus.

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "./contrast.ts";
 import { themeToCss } from "./css.ts";
@@ -113,5 +114,20 @@ describe("AMOLED theme", () => {
   it("is pure black so OLED pixels are off", () => {
     const c = getTokens(getTheme("amoled"), "dark").colors;
     expect(c.bg).toBe("#000000");
+  });
+});
+
+describe("theme preview pictures", () => {
+  it("exist for every theme, mode and screen the gallery shows (run pnpm theme-shots if this fails)", () => {
+    const missing: string[] = [];
+    for (const t of themeList) {
+      for (const m of supportedModes(t)) {
+        for (const screen of ["home", "practice", "review", "progress"]) {
+          const file = `public/themes/${t.id}-${m}-${screen}.webp`;
+          if (!existsSync(file)) missing.push(file);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
   });
 });
