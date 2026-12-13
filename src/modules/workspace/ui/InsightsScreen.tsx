@@ -52,6 +52,19 @@ const dayLabel = (day: string) => {
   return `${Number(d)}/${Number(m)}`;
 };
 
+/** A labelled block of cards, so a long page reads as a few parts instead of one stack. */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = `ins-${title.replace(/\W+/g, "-").toLowerCase()}`;
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <h2 id={id} className="m-0 mt-1 px-1 text-sm font-semibold text-muted">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 export default function InsightsScreen({ onNavigate }: { onNavigate: (route: string) => void }) {
   const { data, error } = useInsightsData();
   const [tab, setTab] = useState<Tab>("overview");
@@ -137,7 +150,7 @@ export default function InsightsScreen({ onNavigate }: { onNavigate: (route: str
           <div
             role="tablist"
             aria-label="Insights sections"
-            className="flex gap-1 overflow-x-auto border-b border-line"
+            className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
           >
             {TABS.map(([k, label]) => (
               <button
@@ -146,8 +159,10 @@ export default function InsightsScreen({ onNavigate }: { onNavigate: (route: str
                 type="button"
                 aria-selected={tab === k}
                 onClick={() => setTab(k)}
-                className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-semibold ${
-                  tab === k ? "border-accent text-fg" : "border-transparent text-muted"
+                className={`min-h-10 shrink-0 rounded-pill border px-4 text-sm font-semibold ${
+                  tab === k
+                    ? "border-accent bg-accent text-on-accent"
+                    : "border-line bg-surface-1 text-fg"
                 }`}
               >
                 {label}
@@ -186,71 +201,107 @@ export default function InsightsScreen({ onNavigate }: { onNavigate: (route: str
                 </div>
               </section>
 
-              <ReadinessCard
-                readiness={view.readiness}
-                plan={allocate(view.readiness, size.questions)}
-                note={size.note}
-                onNavigate={onNavigate}
-              />
+              <section aria-label="Totals" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  { k: "Answered", v: view.all.answered.toLocaleString(), hue: "text-accent" },
+                  {
+                    k: view.sessions === 1 ? "Session" : "Sessions",
+                    v: String(view.sessions),
+                    hue: "text-success",
+                  },
+                  { k: "Day streak", v: String(view.streak), hue: "text-warning" },
+                  { k: "Study time", v: clock(view.totalSeconds), hue: "text-accent" },
+                ].map((t) => (
+                  <div key={t.k} className="lv-card flex flex-col gap-0.5 p-4">
+                    <span className={`text-2xl font-bold tabular-nums ${t.hue}`}>{t.v}</span>
+                    <span className="text-sm text-muted">{t.k}</span>
+                  </div>
+                ))}
+              </section>
 
-              {view.extremes.best && view.extremes.worst && (
-                <section
-                  aria-label="Strongest and weakest"
-                  className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-                >
-                  {[
-                    { k: "Strongest subject", a: view.extremes.best, tone: "success" as const },
-                    { k: "Needs the most work", a: view.extremes.worst, tone: "danger" as const },
-                  ].map(({ k, a, tone }) => (
-                    <div key={k} className="lv-card flex flex-col gap-1 p-4">
-                      <Badge tone={tone}>{k}</Badge>
-                      <p className="m-0 truncate text-lg font-bold">{a.name}</p>
-                      <p className="m-0 text-sm text-muted">
-                        {Math.round(a.accuracy * 100)}% · {a.correct} of {a.total}
-                      </p>
-                      {tone === "danger" && (
-                        <div className="mt-1">
-                          <PractiseArea area={a.name} onNavigate={onNavigate} />
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </section>
-              )}
-
-              <section aria-label="Why you lose marks" className="lv-card flex flex-col gap-3 p-5">
-                <h2 className="m-0 text-lg font-semibold">Why you lose marks</h2>
-                <ReasonBars
-                  rows={view.reasons.rows}
-                  untagged={view.reasons.untagged}
-                  missed={view.reasons.missed}
+              <Group title="Where you stand">
+                <ReadinessCard
+                  readiness={view.readiness}
+                  plan={allocate(view.readiness, size.questions)}
+                  note={size.note}
+                  onNavigate={onNavigate}
                 />
-              </section>
 
-              <section aria-label="Confidence" className="lv-card flex flex-col gap-3 p-5">
-                <h2 className="m-0 text-lg font-semibold">How sure you are</h2>
-                <ConfidenceBars rows={view.confidence.rows} counts={view.confidence.counts} />
-              </section>
-
-              <section aria-label="Activity" className="lv-card flex flex-col gap-3 p-5">
-                <h2 className="m-0 text-lg font-semibold">Your last 12 weeks</h2>
-                <Heatmap days={view.activity} today={today} />
-              </section>
-
-              <section aria-label="Accuracy trend" className="lv-card flex flex-col gap-3 p-5">
-                <h2 className="m-0 text-lg font-semibold">Accuracy, last 30 days</h2>
-                {view.trend.length === 0 ? (
-                  <p className="m-0 text-sm text-muted">No answers in the last 30 days.</p>
-                ) : (
-                  <LineChart
-                    label="Accuracy by day over the last 30 days"
-                    points={view.trend.map((p) => ({
-                      label: dayLabel(p.day),
-                      value: Math.round(p.accuracy * 100),
-                    }))}
-                  />
+                {view.extremes.best && view.extremes.worst && (
+                  <section
+                    aria-label="Strongest and weakest"
+                    className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                  >
+                    {[
+                      { k: "Strongest subject", a: view.extremes.best, tone: "success" as const },
+                      { k: "Needs the most work", a: view.extremes.worst, tone: "danger" as const },
+                    ].map(({ k, a, tone }) => (
+                      <div
+                        key={k}
+                        className={`lv-card flex flex-col gap-1 border-l-4 p-4 ${
+                          tone === "success" ? "border-l-success" : "border-l-danger"
+                        }`}
+                      >
+                        <Badge tone={tone}>{k}</Badge>
+                        <p className="m-0 truncate text-lg font-bold">{a.name}</p>
+                        <p className="m-0 text-sm text-muted">
+                          {Math.round(a.accuracy * 100)}% · {a.correct} of {a.total}
+                        </p>
+                        <ProgressBar
+                          value={a.accuracy * 100}
+                          label={`${a.name}: ${Math.round(a.accuracy * 100)}% correct`}
+                        />
+                        {tone === "danger" && (
+                          <div className="mt-1">
+                            <PractiseArea area={a.name} onNavigate={onNavigate} />
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </section>
                 )}
-              </section>
+              </Group>
+
+              <Group title="How you study">
+                <section
+                  aria-label="Why you lose marks"
+                  className="lv-card flex flex-col gap-3 p-5"
+                >
+                  <h3 className="m-0 text-lg font-semibold">Why you lose marks</h3>
+                  <ReasonBars
+                    rows={view.reasons.rows}
+                    untagged={view.reasons.untagged}
+                    missed={view.reasons.missed}
+                  />
+                </section>
+
+                <section aria-label="Confidence" className="lv-card flex flex-col gap-3 p-5">
+                  <h3 className="m-0 text-lg font-semibold">How sure you are</h3>
+                  <ConfidenceBars rows={view.confidence.rows} counts={view.confidence.counts} />
+                </section>
+              </Group>
+
+              <Group title="Over time">
+                <section aria-label="Activity" className="lv-card flex flex-col gap-3 p-5">
+                  <h3 className="m-0 text-lg font-semibold">Your last 12 weeks</h3>
+                  <Heatmap days={view.activity} today={today} />
+                </section>
+
+                <section aria-label="Accuracy trend" className="lv-card flex flex-col gap-3 p-5">
+                  <h3 className="m-0 text-lg font-semibold">Accuracy, last 30 days</h3>
+                  {view.trend.length === 0 ? (
+                    <p className="m-0 text-sm text-muted">No answers in the last 30 days.</p>
+                  ) : (
+                    <LineChart
+                      label="Accuracy by day over the last 30 days"
+                      points={view.trend.map((p) => ({
+                        label: dayLabel(p.day),
+                        value: Math.round(p.accuracy * 100),
+                      }))}
+                    />
+                  )}
+                </section>
+              </Group>
             </>
           )}
 

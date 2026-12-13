@@ -295,7 +295,7 @@ export function ReadinessCard({
 }) {
   return (
     <section aria-label="Readiness" className="lv-card flex flex-col gap-3 p-5">
-      <h2 className="m-0 text-lg font-semibold">Readiness</h2>
+      <h3 className="m-0 text-lg font-semibold">Readiness</h3>
       {readiness.estimate === null ? (
         <p className="m-0 text-sm text-muted">
           Not enough answers yet for an estimate. You have {readiness.answers} so far; it appears
