@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "./contrast.ts";
 import { themeToCss } from "./css.ts";
+import { scenes } from "./scenes/specs.ts";
 import { getTheme, getTokens, resolveMode, supportedModes, themeList } from "./registry.ts";
 
 const modes = themeList.flatMap((theme) =>
@@ -130,4 +131,40 @@ describe("theme preview pictures", () => {
     }
     expect(missing).toEqual([]);
   });
+});
+
+describe("theme scenes keep text readable", () => {
+  // The picture behind the app must never make normal text hard to read. Layers that sit in the
+  // strip behind the navigation bar (foreground) only need the large-text ratio.
+  for (const t of themeList) {
+    for (const m of supportedModes(t)) {
+      const spec = scenes[t.id]?.[m];
+      if (!spec) continue;
+      it(`${t.id} ${m}: every scene colour has enough contrast with text`, () => {
+        const colors = getTokens(t, m).colors;
+        const fills: { name: string; color: string; min: number }[] = [];
+        for (const [i, [, c]] of spec.sky.entries())
+          fills.push({ name: `sky ${i}`, color: c, min: 4.5 });
+        if (spec.kind === "landscape") {
+          for (const [i, l] of spec.layers.entries()) {
+            const min = l.foreground ? 3 : 4.5;
+            fills.push({ name: `layer ${i}`, color: l.color, min });
+            if (l.trees) fills.push({ name: `trees ${i}`, color: l.trees.color, min });
+          }
+        } else {
+          fills.push(
+            { name: "planet lit", color: spec.planet.lit, min: 4.5 },
+            { name: "planet mid", color: spec.planet.mid, min: 4.5 },
+          );
+        }
+        const bad = fills.flatMap((f) =>
+          [colors.text, colors.textMuted]
+            .map((fg) => ({ f, ratio: contrastRatio(fg, f.color) }))
+            .filter((x) => x.ratio < x.f.min)
+            .map((x) => `${x.f.name} ${x.f.color}: ${x.ratio.toFixed(2)} < ${x.f.min}`),
+        );
+        expect(bad).toEqual([]);
+      });
+    }
+  }
 });

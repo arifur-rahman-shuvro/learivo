@@ -164,7 +164,7 @@ html[data-effects="low"] .lv-fade-in,
 html[data-effects="low"] .lv-rise-in {
   animation: none;
 }
-html[data-effects="low"] .lv-bg-art {
+html[data-effects="low"] .lv-bg-art:not(.lv-scene) {
   display: none;
 }
 html[data-effects="low"] * {

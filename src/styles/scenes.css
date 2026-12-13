@@ -1,0 +1,88 @@
+/* Theme scenes (src/ui-kit/themes/scenes). Slow, quiet motion only; reduced motion stops it all. */
+@keyframes lv-sc-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-400px);
+  }
+}
+@keyframes lv-sc-breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lv-sc-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes lv-sc-fly {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.2;
+    transform: translate(10px, -14px);
+  }
+}
+.lv-sc-fog {
+  animation: lv-sc-drift var(--d, 120s) linear infinite;
+}
+.lv-sc-breathe {
+  animation: lv-sc-breathe 9s ease-in-out infinite alternate;
+}
+.lv-sc-twinkle {
+  animation: lv-sc-twinkle 5s ease-in-out infinite;
+}
+.lv-sc-fly {
+  animation: lv-sc-fly var(--d, 9s) ease-in-out infinite;
+}
+/* In Low effects the scene stays, but still: no drift, no twinkle. */
+html[data-effects="low"] .lv-scene {
+  display: block;
+}
+
+/*
+ * Over a scene, panels are lightly frosted so the picture shows through the gaps and a little
+ * through the cards. They stay mostly solid (84%), so text contrast is the same as on a plain
+ * page. Plain surfaces (.bg-surface-*) stay fully opaque, as in Glass.
+ */
+html:is([data-theme="forest"], [data-theme="default"], [data-theme="space"]) .lv-card,
+html:is([data-theme="forest"], [data-theme="default"], [data-theme="space"]) .lv-glass-bar {
+  background-color: color-mix(in srgb, var(--lv-surface-1) 84%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(1.15);
+  backdrop-filter: blur(8px) saturate(1.15);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  html:is([data-theme="forest"], [data-theme="default"], [data-theme="space"]) .lv-card,
+  html:is([data-theme="forest"], [data-theme="default"], [data-theme="space"]) .lv-glass-bar {
+    background-color: var(--lv-surface-1);
+  }
+}
+html[data-effects="low"]:is([data-theme="forest"], [data-theme="default"], [data-theme="space"])
+  :is(.lv-card, .lv-glass-bar) {
+  background-color: var(--lv-surface-1);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  html:is([data-theme="forest"], [data-theme="default"], [data-theme="space"])
+    :is(.lv-card, .lv-glass-bar) {
+    background-color: var(--lv-surface-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
