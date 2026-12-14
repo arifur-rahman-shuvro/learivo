@@ -1,4 +1,5 @@
 import { rng } from "../geometry.ts";
+import { gustAt } from "../forest/wind.ts";
 
 /**
  * How a leaf falls. A leaf is a light flat plate. Air pushes on it mostly at right angles to its
@@ -38,7 +39,7 @@ export interface Leaf {
 
 /** Wind speed at a place and time: a steady drift, slow swells, and now and then a gust. */
 export function wind(x: number, y: number, t: number): { wx: number; wy: number } {
-  const gust = Math.max(0, Math.sin(t * 0.11 + 1.7)) ** 6 * 46;
+  const gust = gustAt(t) * 46;
   const wx =
     16 + 9 * Math.sin(t * 0.17 + y * 0.004) + 6 * Math.sin(t * 0.53 + 1.3 + x * 0.01) + gust;
   const wy = -5 * Math.sin(t * 0.29 + x * 0.006) - gust * 0.12;

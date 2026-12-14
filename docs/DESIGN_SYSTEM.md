@@ -172,17 +172,22 @@ Checked 13 screens and the add-questions dialog in light and dark at 390, 820 an
 
 All six Forest backgrounds are in `public/themes/`: phone (`forest-bg-{light,dark}.webp`), tablet (`-tablet.webp`, 1086x1448) and wide (`-wide.webp`, 1672x941). The drawn corner foliage is hidden when a picture is showing (the pictures have their own leaves); it is still the fallback if a picture cannot load. Primary buttons tile `forest-button-texture.webp` (white leaves at about 30% opacity) over the green gradient. A transparent corner-branch PNG was supplied but is not used yet because the pictures already frame the corners.
 
-## Forest stage: the living background
+## Forest scene: the living background (layers + WebGL)
 
-`scenes/stage/ForestStage.tsx` replaces the plain Forest picture. A flat picture cannot move, so it is a stack of layers inside a box that has the picture's shape and is scaled to cover the screen (so percentage positions always land on the same spot of the artwork):
+`scenes/forest/ForestScene.tsx` is the Forest background. The owner's layered pictures (phone set, light and dark; originals in `assets-src/forest/phone/`) are cut into transparent WebP layers by `scripts/forest-layers.py` (magenta backgrounds keyed and de-spilled, black backgrounds turned into alpha by brightness) and land in `public/themes/forest/<mode>/`: `plate`, `clouds`, `fog-far`, `fog-near`, `river`, `rays` (light), branches and plants, plus `flat.webp`, the whole scene at rest.
 
-1. **Base picture** with the corner branches removed, and the **branches as transparent sprites** (`public/themes/stage/*`), cut out with `scripts/forest-layers.py` (OpenCV, hue based). At rest base + sprites equal the original (mean error under 0.25 of 255). Light has two branches, dark has one; the dark foreground fern and trees are not separable and stay still.
-2. **Wind:** each sprite has a steady sway (rotate about the corner it hangs from), a small flutter (skew) and a rare gust (Full is stronger).
-3. **Soft textures as masks** (`fog`, `cloud`, `shimmer`, `fall`, all seamless): mist bands and clouds drift sideways, water glints slide across the river, waterfall streaks fall, and in the dark picture warm glints move under the sunset. One texture serves both modes; colour comes from CSS variables.
-4. **Full only:** second mist band, a breathing sun glow, stronger gusts, floating motes.
+- **Motion Off (default):** only `flat.webp` is shown. Nothing else is downloaded.
+- **Subtle / Full, portrait screens (phones, upright tablets):** a WebGL canvas (`engine.ts`) draws every layer over the flat picture. It is not used on landscape screens, which keep the still tablet/wide pictures until layered sets exist.
+- **Wind (`wind.ts`):** one wind for the whole scene, a pure function of time: breeze, slow swells, and a gust about every 57 s. Branches and plants are damped springs (frequency 0.5 to 1.25 Hz, damping 0.16 to 0.22, so they overshoot and ring) pushed by air drag (wind speed squared). A gust reaches each part a moment later (left to right). A faster second spring adds leaf wobble; a small shader flutter adds shimmer. Falling leaves read the same wind, so a gust that bends a branch also carries leaves.
+- **Bending:** each layer is a grid of points; points move in proportion to their distance from where the layer is fixed squared (a lever), so roots stay put and tips swing on a slight arc.
+- **Water:** ripples travel towards the viewer (stronger near the bottom), sparkles run as short dashes, and in the dark scene the waterfall region has falling streaks and a pulse of spray. The cut-out mask stays still, so shores never move.
+- **Sky:** clouds slide on a mirrored loop (no seam), far mist breathes, near mist rolls over the water (Full adds a second band the other way), the sun glow breathes, light rays turn slowly about the sun.
+- **Full only:** fireflies (dark) or pollen (light) drift on the wind, and layers shift a little with phone tilt or the pointer (parallax; layers are drawn 5% larger so no edge shows).
+- **Quiet pages** (Questions, Practice, PDF, Study): motion is halved and the veil is stronger.
+- **No device limits:** there are no reduced-motion, Low-effects, Data Saver, RAM or CPU limits. Canvas resolution is capped (1.5x, and about 0.9 million pixels) and it pauses when the tab is hidden. If WebGL is missing or lost, the flat picture stays.
 
-Regions (river, waterfall, reflection, sun, clouds, mist) are measured per picture in `scenes/stage/regions.ts`; re-measure if a picture is replaced and re-run the script if a picture changes.
+**Settings, Appearance:** "Background motion" Off (default) / Subtle / Full, saved as `learivo.motion`, mirrored on the page as `data-motion`. Off also stops falling leaves.
 
-**Settings, Appearance:** "Background motion" Off (default) / Subtle / Full, saved as `learivo.motion`, mirrored on the page as `data-motion`. Off also stops falling leaves. There are no device limits (no reduced-motion, Low-effects, Data Saver or RAM/CPU clamps): the student's choice is used as given. The drawn corner foliage was removed; layered pictures are planned, see `docs/FOREST_ASSETS.md`.
+**Limits:** the pictures were sent through chat as 756x1344 JPEGs, so layers are softer than a PNG upload would be. The dark `waterfall` upload does not line up with the dark plate, so it is not used; the waterfall is animated inside the `river` layer instead. Tablet and wide sets are not made yet.
 
-**Performance rules:** only `transform` and `opacity` animate; no filters, no blend modes, no JavaScript loop for the stage; everything pauses when the tab is hidden; Forest panels no longer use backdrop blur (a blur behind moving layers is recomputed every frame). Measured in headless Chromium with software rendering and the CPU slowed 4x: phone size 16.7 ms/frame with or without Subtle (60 fps); desktop size 16.8 ms Off and about 27 ms Subtle, which is the worst case without a GPU. Extra download: one base picture and one or two sprites (about 60 to 140 KB) plus 80 KB of textures, only when motion is on.
+**Performance:** measured only in headless Chromium with software GL (no GPU), which is far slower than a phone GPU and says nothing about real frame rates; not yet tested on a real phone.

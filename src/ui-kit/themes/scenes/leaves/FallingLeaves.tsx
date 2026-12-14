@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { rng } from "../geometry.ts";
+import { windTime } from "../forest/wind.ts";
 import { spawn, step, type Leaf } from "./physics.ts";
 import { LEAF_COLORS, LEAF_KINDS, SPRITE_SIZE, buildSprites } from "./sprites.ts";
 
@@ -30,7 +31,6 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
     let leaves: Leaf[] = [];
     let w = 0;
     let h = 0;
-    let t = 0;
     let last = 0;
 
     const resize = () => {
@@ -57,8 +57,10 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
       g.clearRect(0, 0, w, h);
       for (const l of leaves) {
         // Two small steps per frame keep the physics steady on slow devices.
-        step(l, t, dt / 2, rand);
-        step(l, t + dt / 2, dt / 2, rand);
+        // The clock is shared with the scene, so a gust that bends a branch also carries the leaves.
+        const wt = windTime();
+        step(l, wt, dt / 2, rand);
+        step(l, wt + dt / 2, dt / 2, rand);
         if (l.y > h + 40 || l.x > w + 80 || l.x < -80) {
           Object.assign(l, spawn(rand, w, h, LEAF_KINDS, LEAF_COLORS[mode].length));
           l.y = -l.size - rand() * 60;
@@ -76,7 +78,6 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
         g.drawImage(sprite, -s / 2, -s / 2, s, s * (SPRITE_SIZE / SPRITE_SIZE));
         g.restore();
       }
-      t += dt;
     };
 
     const start = () => {
