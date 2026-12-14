@@ -8,7 +8,8 @@ function motionOff(): boolean {
   return (
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
     document.documentElement.getAttribute("data-effects") === "low" ||
-    document.documentElement.getAttribute("data-leaves") === "off"
+    document.documentElement.getAttribute("data-leaves") === "off" ||
+    document.documentElement.getAttribute("data-motion") === "off"
   );
 }
 
@@ -101,7 +102,7 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
     const watch = new MutationObserver(sync);
     watch.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-effects", "data-leaves"],
+      attributeFilter: ["data-effects", "data-leaves", "data-motion"],
     });
     sync();
     return () => {

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Badge, Button, Card, EmptyState, Field, ProgressBar, ProgressRing } from "./index.ts";
 import { ThemeSwitcher } from "./themes/ThemeSwitcher.tsx";
@@ -67,6 +67,18 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     expect(sw.getAttribute("aria-checked")).toBe("false");
     expect(document.documentElement.getAttribute("data-leaves")).toBe("off");
     expect(localStorage.getItem("learivo.leaves")).toBe("off");
+  });
+
+  it("chooses how much the Forest background moves and remembers it", () => {
+    localStorage.setItem("learivo.theme", "forest");
+    renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    const group = screen.getByRole("radiogroup", { name: "Background motion" });
+    expect(document.documentElement.getAttribute("data-motion")).toBe("subtle");
+    const full = within(group).getByRole("radio", { name: "Full" });
+    fireEvent.click(full);
+    expect(full.getAttribute("aria-checked")).toBe("true");
+    expect(document.documentElement.getAttribute("data-motion")).toBe("full");
+    expect(localStorage.getItem("learivo.motion")).toBe("full");
   });
 
   it("hides the leaves switch in themes that have no leaves", () => {

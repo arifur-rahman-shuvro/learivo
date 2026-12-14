@@ -171,3 +171,18 @@ Checked 13 screens and the add-questions dialog in light and dark at 390, 820 an
 ## Forest pictures (all sizes) and button texture
 
 All six Forest backgrounds are in `public/themes/`: phone (`forest-bg-{light,dark}.webp`), tablet (`-tablet.webp`, 1086x1448) and wide (`-wide.webp`, 1672x941). The drawn corner foliage is hidden when a picture is showing (the pictures have their own leaves); it is still the fallback if a picture cannot load. Primary buttons tile `forest-button-texture.webp` (white leaves at about 30% opacity) over the green gradient. A transparent corner-branch PNG was supplied but is not used yet because the pictures already frame the corners.
+
+## Forest stage: the living background
+
+`scenes/stage/ForestStage.tsx` replaces the plain Forest picture. A flat picture cannot move, so it is a stack of layers inside a box that has the picture's shape and is scaled to cover the screen (so percentage positions always land on the same spot of the artwork):
+
+1. **Base picture** with the corner branches removed, and the **branches as transparent sprites** (`public/themes/stage/*`), cut out with `scripts/forest-layers.py` (OpenCV, hue based). At rest base + sprites equal the original (mean error under 0.25 of 255). Light has two branches, dark has one; the dark foreground fern and trees are not separable and stay still.
+2. **Wind:** each sprite has a steady sway (rotate about the corner it hangs from), a small flutter (skew) and a rare gust (Full is stronger).
+3. **Soft textures as masks** (`fog`, `cloud`, `shimmer`, `fall`, all seamless): mist bands and clouds drift sideways, water glints slide across the river, waterfall streaks fall, and in the dark picture warm glints move under the sunset. One texture serves both modes; colour comes from CSS variables.
+4. **Full only:** second mist band, a breathing sun glow, stronger gusts, floating motes.
+
+Regions (river, waterfall, reflection, sun, clouds, mist) are measured per picture in `scenes/stage/regions.ts`; re-measure if a picture is replaced and re-run the script if a picture changes.
+
+**Settings, Appearance:** "Background motion" Off / Subtle (default) / Full, saved as `learivo.motion`, mirrored on the page as `data-motion`. Off also stops falling leaves. Reduced-motion, `data-effects="low"` and Data Saver force Off; Full is trimmed to Subtle on devices with 4 GB RAM or fewer, or 4 or fewer cores.
+
+**Performance rules:** only `transform` and `opacity` animate; no filters, no blend modes, no JavaScript loop for the stage; everything pauses when the tab is hidden; Forest panels no longer use backdrop blur (a blur behind moving layers is recomputed every frame). Measured in headless Chromium with software rendering and the CPU slowed 4x: phone size 16.7 ms/frame with or without Subtle (60 fps); desktop size 16.8 ms Off and about 27 ms Subtle, which is the worst case without a GPU. Extra download: one base picture and one or two sprites (about 60 to 140 KB) plus 80 KB of textures, only when motion is on.

@@ -13,6 +13,10 @@ import type { Mode, ModePreference, ThemeDefinition, ThemeId } from "./types.ts"
 const THEME_KEY = "learivo.theme";
 const MODE_KEY = "learivo.mode";
 const LEAVES_KEY = "learivo.leaves";
+const MOTION_KEY = "learivo.motion";
+
+/** How much the Forest background moves: nothing, a quiet default, or everything. */
+export type MotionLevel = "off" | "subtle" | "full";
 
 interface ThemeContextValue {
   theme: ThemeDefinition;
@@ -26,6 +30,9 @@ interface ThemeContextValue {
   /** Forest only: whether leaves fall over the app. On by default. */
   leavesOn: boolean;
   setLeavesOn: (on: boolean) => void;
+  /** What the student chose for background motion. Reduced-motion settings still win. */
+  motion: MotionLevel;
+  setMotion: (m: MotionLevel) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -63,6 +70,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
   });
   const [leavesOn, setLeaves] = useState<boolean>(() => read(LEAVES_KEY) !== "off");
+  const [motion, setMotionState] = useState<MotionLevel>(() => {
+    const saved = read(MOTION_KEY);
+    return saved === "off" || saved === "full" ? saved : "subtle";
+  });
   const [system, setSystem] = useState<Mode>(systemMode);
 
   useEffect(() => {
@@ -86,6 +97,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.setAttribute("data-leaves", leavesOn ? "on" : "off");
   }, [leavesOn]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-motion", motion);
+  }, [motion]);
+
+  const setMotion = useCallback((m: MotionLevel) => {
+    setMotionState(m);
+    write(MOTION_KEY, m);
+  }, []);
 
   const setTheme = useCallback((id: ThemeId) => {
     setThemeId(id);
@@ -112,8 +132,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setModePreference,
       leavesOn,
       setLeavesOn,
+      motion,
+      setMotion,
     }),
-    [theme, modePreference, mode, setTheme, setModePreference, leavesOn, setLeavesOn],
+    [
+      theme,
+      modePreference,
+      mode,
+      setTheme,
+      setModePreference,
+      leavesOn,
+      setLeavesOn,
+      motion,
+      setMotion,
+    ],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -153,7 +153,7 @@ html[data-effects="low"]:is([data-theme="forest"], [data-theme="default"], [data
  * whole so they never blend into the page behind them.
  */
 html[data-theme="forest"] .lv-card:not(.lv-card-raised) {
-  --lv-fill: color-mix(in srgb, var(--lv-surface-1) 74%, transparent);
+  --lv-fill: color-mix(in srgb, var(--lv-surface-1) 82%, transparent);
   background-color: var(--lv-fill);
   background-image: linear-gradient(
     150deg,
@@ -164,8 +164,15 @@ html[data-theme="forest"] .lv-card:not(.lv-card-raised) {
   border-color: color-mix(in srgb, var(--lv-accent) 20%, transparent);
   /* a soft halo of the same colour melts the edge into the forest */
   box-shadow: 0 0 22px 4px color-mix(in srgb, var(--lv-surface-1) 55%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+}
+/*
+ * No backdrop blur in Forest: the picture behind now moves, and a blur behind moving layers is
+ * recomputed every frame (it halved the frame rate on a software renderer and would hurt cheap
+ * phones). The panels are a little more opaque instead.
+ */
+html[data-theme="forest"] :is(.lv-card, .lv-glass-bar) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 /* The greeting has no box at all: the words sit straight on the forest, like the reference. */
 html[data-theme="forest"] .lv-card.lv-card-bare:not(.lv-card-raised) {
@@ -181,7 +188,7 @@ html[data-theme="forest"] .lv-glass-bar {
   border-color: color-mix(in srgb, var(--lv-accent) 22%, var(--lv-border));
 }
 html[data-theme="forest"][data-mode="dark"] .lv-card:not(.lv-card-raised) {
-  --lv-fill: color-mix(in srgb, var(--lv-surface-1) 66%, transparent);
+  --lv-fill: color-mix(in srgb, var(--lv-surface-1) 76%, transparent);
   box-shadow: 0 0 22px 4px color-mix(in srgb, var(--lv-bg) 40%, transparent);
 }
 html[data-theme="forest"] .lv-card-interactive:hover {
@@ -194,55 +201,7 @@ html[data-effects="low"][data-theme="forest"] .lv-card:not(.lv-card-raised) {
   border-color: var(--lv-border);
 }
 
-/* Forest photo (optional): a real picture of the forest behind everything, softened by a veil. */
-.lv-forest-photo {
-  z-index: 0;
-  background-size: cover;
-  background-position: center;
-  transition: opacity 600ms ease;
-}
-.lv-forest-photo {
-  --lv-veil-a: 0.22;
-  --lv-veil-b: 0.38;
-}
-.lv-forest-photo[data-quiet="true"] {
-  --lv-veil-a: 0.5;
-  --lv-veil-b: 0.62;
-}
-.lv-forest-photo[data-mode="light"] {
-  background-image:
-    linear-gradient(
-      180deg,
-      rgb(241 245 236 / var(--lv-veil-a)),
-      rgb(241 245 236 / var(--lv-veil-b))
-    ),
-    var(--lv-photo);
-}
-.lv-forest-photo[data-mode="dark"] {
-  background-image:
-    linear-gradient(180deg, rgb(16 31 23 / var(--lv-veil-a)), rgb(16 31 23 / var(--lv-veil-b))),
-    var(--lv-photo);
-}
-/* A portrait picture on a wider screen is anchored low so trees, not sky, fill the screen. */
-.lv-forest-photo[data-shape="phone"]:not([data-screen="phone"]) {
-  background-position: center 80%;
-}
-.lv-foliage-bl {
-  bottom: 56px;
-  left: -14px;
-  transform: scaleY(-1);
-  width: clamp(110px, 28vw, 230px);
-  opacity: 0.85;
-}
-.lv-foliage-br {
-  bottom: 56px;
-  right: -14px;
-  transform: scale(-1, -1);
-  width: clamp(110px, 28vw, 230px);
-  opacity: 0.85;
-}
-
 /* A real forest picture already has its own leaves in the corners, so the drawn ones step aside. */
-.lv-forest-photo ~ .lv-foliage-wrap {
+.lv-stage ~ .lv-foliage-wrap {
   display: none;
 }
