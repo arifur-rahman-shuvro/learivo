@@ -1,5 +1,7 @@
 # Forest layered assets: what to generate
 
+See `docs/FOREST_PROMPTS.md` for one prompt per file.
+
 Goal: every part of the Forest scene as its own picture so the app can animate each part
 (wind in branches, drifting clouds and fog, river flow, falling leaves, parallax, animated buttons).
 Upload the files into `public/themes/forest-layers/` (GitHub: Add file → Upload files, up to 100 files per commit).
