@@ -131,7 +131,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.*", "src/testing/**"],
+      // The WebGL engine only runs in a real browser (checked by screenshot), not in jsdom.
+      exclude: ["src/**/*.test.*", "src/testing/**", "src/ui-kit/themes/scenes/forest/engine.ts"],
       reporter: ["text-summary", "json-summary"],
       // A floor a little under what was measured on 2026-11-22 (lines 81, branches 72), so it can only go up.
       thresholds: { lines: 78, statements: 75, functions: 70, branches: 68 },
