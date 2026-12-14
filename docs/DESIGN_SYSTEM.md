@@ -167,3 +167,7 @@ Checked 13 screens and the add-questions dialog in light and dark at 390, 820 an
 ## Forest photo sizes
 
 `ForestPhoto` picks by screen shape, falling back to the phone picture: `forest-bg-{light,dark}.webp` (phone, about 9:16), `-tablet.webp` (about 3:4, for near-square screens) and `-wide.webp` (16:9, laptops and desktops). Each should be a remake of the same scene at that shape, not a crop. This replaces the earlier note that only `-wide` was looked for.
+
+## Forest pictures (all sizes) and button texture
+
+All six Forest backgrounds are in `public/themes/`: phone (`forest-bg-{light,dark}.webp`), tablet (`-tablet.webp`, 1086x1448) and wide (`-wide.webp`, 1672x941). The drawn corner foliage is hidden when a picture is showing (the pictures have their own leaves); it is still the fallback if a picture cannot load. Primary buttons tile `forest-button-texture.webp` (white leaves at about 30% opacity) over the green gradient. A transparent corner-branch PNG was supplied but is not used yet because the pictures already frame the corners.
