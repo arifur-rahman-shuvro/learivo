@@ -241,3 +241,8 @@ html[data-effects="low"][data-theme="forest"] .lv-card:not(.lv-card-raised) {
   width: clamp(110px, 28vw, 230px);
   opacity: 0.85;
 }
+
+/* A real forest picture already has its own leaves in the corners, so the drawn ones step aside. */
+.lv-forest-photo ~ .lv-foliage-wrap {
+  display: none;
+}
