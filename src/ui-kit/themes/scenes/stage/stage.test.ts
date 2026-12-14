@@ -61,22 +61,19 @@ describe("effectiveMotion", () => {
     expect(effectiveMotion("off")).toBe("off");
   });
 
-  it("is always off for reduced motion and Low effects", () => {
+  it("has no device limits: the choice is used as given", () => {
+    vi.stubGlobal("navigator", {
+      deviceMemory: 1,
+      hardwareConcurrency: 2,
+      connection: { saveData: true },
+    });
     vi.stubGlobal("matchMedia", () => ({
       matches: true,
       addEventListener() {},
       removeEventListener() {},
     }));
-    expect(effectiveMotion("full")).toBe("off");
-    vi.unstubAllGlobals();
-    document.documentElement.setAttribute("data-effects", "low");
-    expect(effectiveMotion("full")).toBe("off");
-  });
-
-  it("trims Full to Subtle on modest hardware and turns off for Data Saver", () => {
-    vi.stubGlobal("navigator", { deviceMemory: 2, hardwareConcurrency: 8 });
-    expect(effectiveMotion("full")).toBe("subtle");
-    vi.stubGlobal("navigator", { connection: { saveData: true } });
-    expect(effectiveMotion("subtle")).toBe("off");
+    expect(effectiveMotion("full")).toBe("full");
+    expect(effectiveMotion("subtle")).toBe("subtle");
+    expect(effectiveMotion("off")).toBe("off");
   });
 });

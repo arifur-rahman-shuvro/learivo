@@ -73,7 +73,7 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     localStorage.setItem("learivo.theme", "forest");
     renderWithTheme(<ThemeSwitcher variant="gallery" />);
     const group = screen.getByRole("radiogroup", { name: "Background motion" });
-    expect(document.documentElement.getAttribute("data-motion")).toBe("subtle");
+    expect(document.documentElement.getAttribute("data-motion")).toBe("off");
     const full = within(group).getByRole("radio", { name: "Full" });
     fireEvent.click(full);
     expect(full.getAttribute("aria-checked")).toBe("true");

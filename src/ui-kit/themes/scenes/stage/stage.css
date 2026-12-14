@@ -274,12 +274,7 @@
   }
 }
 
-/* ---- rules: hidden tab, reduced motion ---- */
+/* ---- rules: hidden tab ---- */
 .lv-stage[data-paused="true"] * {
   animation-play-state: paused !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lv-stage * {
-    animation: none !important;
-  }
 }

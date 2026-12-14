@@ -151,9 +151,6 @@ describe("theme scenes keep text readable", () => {
             fills.push({ name: `layer ${i}`, color: l.color, min });
             if (l.trees) fills.push({ name: `trees ${i}`, color: l.trees.color, min });
           }
-          if (spec.foliage)
-            for (const [i, c] of spec.foliage.tones.entries())
-              fills.push({ name: `foliage ${i}`, color: c, min: 4.5 });
         } else {
           fills.push(
             { name: "planet lit", color: spec.planet.lit, min: 4.5 },

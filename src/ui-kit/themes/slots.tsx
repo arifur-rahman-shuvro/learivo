@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { Mode, ThemeId } from "./types.ts";
 import { Scene } from "./scenes/Scene.tsx";
-import { Foliage } from "./scenes/Foliage.tsx";
 import { ForestStage } from "./scenes/stage/ForestStage.tsx";
 import { FallingLeaves } from "./scenes/leaves/FallingLeaves.tsx";
 import { scenes } from "./scenes/specs.ts";
@@ -75,17 +74,11 @@ const DefaultSlots: ThemeSlots = {
   ),
 };
 
-function ForestFoliage({ mode }: { mode: Mode }) {
-  const spec = scenes.forest?.[mode];
-  return spec?.kind === "landscape" && spec.foliage ? <Foliage spec={spec.foliage} /> : null;
-}
-
 const ForestSlots: ThemeSlots = {
   Background: ({ mode }) => (
     <>
       <SceneFor theme="forest" mode={mode} />
       <ForestStage mode={mode} />
-      <ForestFoliage mode={mode} />
       <FallingLeaves mode={mode} />
     </>
   ),

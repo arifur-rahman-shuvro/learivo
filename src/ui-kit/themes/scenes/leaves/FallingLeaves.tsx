@@ -3,11 +3,9 @@ import { rng } from "../geometry.ts";
 import { spawn, step, type Leaf } from "./physics.ts";
 import { LEAF_COLORS, LEAF_KINDS, SPRITE_SIZE, buildSprites } from "./sprites.ts";
 
-/** True when motion should be off: the system asks for less, or the student chose Low effects or switched the leaves off. */
+/** True when motion should be off: the student switched the motion or the leaves off. */
 function motionOff(): boolean {
   return (
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
-    document.documentElement.getAttribute("data-effects") === "low" ||
     document.documentElement.getAttribute("data-leaves") === "off" ||
     document.documentElement.getAttribute("data-motion") === "off"
   );
@@ -15,8 +13,8 @@ function motionOff(): boolean {
 
 /**
  * Leaves drifting down over the app (Forest theme). A canvas that ignores touches, hidden from
- * screen readers, stopped when the tab is hidden, and not drawn at all with reduced motion or Low
- * effects. Few and small, so they never get in the way of reading.
+ * screen readers, stopped when the tab is hidden, and off by default.
+ * Few and small, so they never get in the way of reading.
  */
 export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -97,19 +95,16 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
     resize();
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", sync);
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    mq?.addEventListener("change", sync);
     const watch = new MutationObserver(sync);
     watch.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-effects", "data-leaves", "data-motion"],
+      attributeFilter: ["data-leaves", "data-motion"],
     });
     sync();
     return () => {
       stop();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", sync);
-      mq?.removeEventListener("change", sync);
       watch.disconnect();
     };
   }, [mode]);

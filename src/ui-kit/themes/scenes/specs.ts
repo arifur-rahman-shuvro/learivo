@@ -25,15 +25,6 @@ export interface Fog {
   seconds: number;
 }
 
-/** Leafy branches in the corners of a landscape. Every colour must keep text readable. */
-export interface FoliageSpec {
-  tones: [string, string, string];
-  branch: string;
-  vein: string;
-  /** A soft patch of light that filters in from the top corner. */
-  light: string;
-}
-
 export interface LandscapeSpec {
   kind: "landscape";
   /** Sky from the top of the screen down: [position 0 to 1, colour]. */
@@ -45,7 +36,6 @@ export interface LandscapeSpec {
   fog: Fog[];
   stars?: { count: number; color: string };
   fireflies?: { count: number; color: string };
-  foliage?: FoliageSpec;
 }
 
 export interface SpaceSpec {
@@ -87,12 +77,6 @@ export const scenes: Partial<Record<ThemeId, Partial<Record<Mode, SceneSpec>>>> 
       ],
       light: { cx: 64, cy: 96, r: 24, color: "#FFFCE8", glow: "#FFF0A8", glowOpacity: 0.5 },
       rays: { color: "#FFF4C2", opacity: 0.2 },
-      foliage: {
-        tones: ["#BCD7B0", "#B7D3AB", "#C9DFBE"],
-        branch: "#A3BF98",
-        vein: "#8FB084",
-        light: "rgb(255 246 200 / 0.55)",
-      },
       layers: [
         { seed: 11, baseY: 470, amp: 90, rough: 0.9, color: "#DDE9D5" },
         {
@@ -147,12 +131,6 @@ export const scenes: Partial<Record<ThemeId, Partial<Record<Mode, SceneSpec>>>> 
       light: { cx: 205, cy: 26, r: 11, color: "#E8F0DC", glow: "#9FD8C0", glowOpacity: 0.32 },
       rays: { color: "#A8E0C8", opacity: 0.07 },
       stars: { count: 26, color: "#DDEBD3" },
-      foliage: {
-        tones: ["#1E4A32", "#235337", "#194029"],
-        branch: "#2B5F41",
-        vein: "#3F7F58",
-        light: "rgb(128 184 138 / 0.22)",
-      },
       layers: [
         { seed: 21, baseY: 480, amp: 90, rough: 0.9, color: "#1B3C2F" },
         {

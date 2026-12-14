@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useTheme, type MotionLevel } from "../../ThemeProvider.tsx";
-import { useQuiet } from "../Foliage.tsx";
+import { useQuiet } from "./useQuiet.ts";
 import { STAGE_LAYERS, type SpriteLayer } from "./layers.generated.ts";
 import { REGIONS, type Box } from "./regions.ts";
 import "./stage.css";
@@ -33,18 +33,8 @@ function shapeNow(): Shape {
 
 /** What the student asked for, trimmed down by what the device and its settings allow. */
 export function effectiveMotion(pref: MotionLevel): MotionLevel {
-  if (typeof window === "undefined") return "off";
-  const root = document.documentElement;
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return "off";
-  if (root.getAttribute("data-effects") === "low") return "off";
-  const nav = navigator as Navigator & {
-    deviceMemory?: number;
-    connection?: { saveData?: boolean };
-  };
-  if (nav.connection?.saveData) return "off";
-  const modest = (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4;
-  if (pref === "full" && modest) return "subtle";
-  return pref;
+  // Off until the student switches it on. Once they have, it runs on every device.
+  return typeof window === "undefined" ? "off" : pref;
 }
 
 function load(url: string): Promise<boolean> {
@@ -136,16 +126,7 @@ export function ForestStage({ mode }: { mode: Mode }) {
   }, []);
 
   useEffect(() => {
-    const update = () => setLevel(effectiveMotion(motion));
-    update();
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    mq?.addEventListener("change", update);
-    const mo = new MutationObserver(update);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-effects"] });
-    return () => {
-      mq?.removeEventListener("change", update);
-      mo.disconnect();
-    };
+    setLevel(effectiveMotion(motion));
   }, [motion]);
 
   useEffect(() => {
