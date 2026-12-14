@@ -30,7 +30,7 @@ interface ThemeContextValue {
   /** Forest only: whether leaves fall over the app. On by default. */
   leavesOn: boolean;
   setLeavesOn: (on: boolean) => void;
-  /** What the student chose for background motion. Reduced-motion settings still win. */
+  /** What the student chose for background motion. Off until they switch it on; no device limits. */
   motion: MotionLevel;
   setMotion: (m: MotionLevel) => void;
 }
@@ -72,7 +72,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [leavesOn, setLeaves] = useState<boolean>(() => read(LEAVES_KEY) !== "off");
   const [motion, setMotionState] = useState<MotionLevel>(() => {
     const saved = read(MOTION_KEY);
-    return saved === "off" || saved === "full" ? saved : "subtle";
+    return saved === "subtle" || saved === "full" ? saved : "off";
   });
   const [system, setSystem] = useState<Mode>(systemMode);
 
