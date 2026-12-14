@@ -1,0 +1,55 @@
+/*
+ * Forest scene: a flat picture, a WebGL canvas over it when motion is on, and a veil that keeps
+ * text readable. Both fill the screen like background-size: cover; the portrait scene is drawn a
+ * little larger (5%) so tilting the phone never shows an edge, so the flat picture matches.
+ */
+.lv-stage {
+  z-index: 0;
+  overflow: hidden;
+  --lv-veil-a: 0.22;
+  --lv-veil-b: 0.38;
+}
+.lv-stage[data-quiet="true"] {
+  --lv-veil-a: 0.5;
+  --lv-veil-b: 0.62;
+}
+.lv-stage-img,
+.lv-stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.lv-stage-img {
+  object-fit: cover;
+}
+.lv-stage[data-portrait="true"] .lv-stage-img {
+  transform: scale(1.05);
+}
+.lv-stage-canvas {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.lv-stage-canvas[data-ready="true"] {
+  opacity: 1;
+}
+.lv-stage-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lv-stage[data-mode="light"] .lv-stage-veil {
+  background: linear-gradient(
+    180deg,
+    rgb(241 245 236 / var(--lv-veil-a)),
+    rgb(241 245 236 / var(--lv-veil-b))
+  );
+}
+.lv-stage[data-mode="dark"] .lv-stage-veil {
+  background: linear-gradient(
+    180deg,
+    rgb(16 31 23 / var(--lv-veil-a)),
+    rgb(16 31 23 / var(--lv-veil-b))
+  );
+}

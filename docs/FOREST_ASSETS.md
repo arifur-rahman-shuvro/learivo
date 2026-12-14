@@ -67,3 +67,7 @@ Soft layers on black: the app turns brightness into transparency. Hard-edged lay
 
 Background motion is Off by default (Settings → Appearance → Background motion: Off / Subtle / Full).
 There are no device restrictions; once chosen, it runs on every device. It still pauses when the tab is hidden.
+
+## Status (2026-12-14)
+
+Phone sets (light 10 layers, dark 7 layers) were received through chat and are processed into `public/themes/forest/`; originals are in `assets-src/forest/phone/`. The dark `waterfall` file is a different, larger picture that does not line up with the dark plate, so it is unused (the waterfall is animated inside the river layer). Tablet and wide sets are still to come: add them as `light-tablet-*.png` etc. and ask Claude to wire them in.
