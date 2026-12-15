@@ -1,6 +1,6 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useTheme, type MotionLevel } from "./ThemeProvider.tsx";
-import { playForestUi } from "./sound/soundEngine.ts";
+import { playForestUi, previewForestSound } from "./sound/soundEngine.ts";
 import { setSound, useSoundSettings, type SoundSettings } from "./sound/soundSettings.ts";
 
 function Row({
@@ -92,6 +92,7 @@ export function ForestSettings({ id }: { id: string }) {
   const { motion, setMotion, leavesOn, setLeavesOn } = useTheme();
   const sound = useSoundSettings();
   const animated = motion !== "off";
+  const [tested, setTested] = useState<"idle" | "ok" | "silent">("idle");
   return (
     <section
       id={id}
@@ -163,6 +164,21 @@ export function ForestSettings({ id }: { id: string }) {
               field="effects"
               settings={sound}
             />
+            <div className="flex flex-col gap-1">
+              <button
+                type="button"
+                className="lv-btn lv-btn-secondary lv-btn-sm self-start"
+                onClick={() => setTested(previewForestSound() ? "ok" : "silent")}
+              >
+                Test sound
+              </button>
+              <div role="status" className="text-sm text-muted">
+                {tested === "ok" &&
+                  "You should hear a chime and a bird. If not, raise your phone's media volume (not the ringer) and check that it is not on silent or Bluetooth."}
+                {tested === "silent" &&
+                  "The browser is holding the sound back. Tap anywhere on the screen, then tap Test sound again."}
+              </div>
+            </div>
             <p className="m-0 text-xs text-muted">
               Sound plays only while the Forest theme is in use, gets quieter on reading and
               question pages, and pauses when you leave the app.

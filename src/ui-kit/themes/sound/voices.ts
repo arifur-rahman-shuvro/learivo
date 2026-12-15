@@ -54,6 +54,8 @@ interface NoteOpts {
   vib?: [number, number];
   /** Seconds the note takes to reach full volume. */
   attack?: number;
+  /** Set on the octave-up copy so it does not add another one. */
+  noHarm?: boolean;
 }
 
 /** One pitched note whose pitch glides from f0 to f1 and whose volume rises quickly and dies away. */
@@ -82,6 +84,10 @@ function note(ctx: Ctx, out: AudioNode, t: number, o: NoteOpts) {
   osc.start(t);
   osc.stop(t + o.dur + 0.05);
   osc.onended = () => extra.forEach((n) => n.disconnect());
+  // Low notes get a second tone an octave up: a phone speaker cannot play the deep one on its own.
+  if (o.f0 < 900 && !o.noHarm) {
+    note(ctx, out, t, { ...o, f0: o.f0 * 2, f1: o.f1 * 2, gain: o.gain * 0.7, noHarm: true });
+  }
 }
 
 export interface BirdOpts {
