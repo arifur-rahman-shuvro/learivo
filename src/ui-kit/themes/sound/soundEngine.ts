@@ -88,9 +88,9 @@ class ForestSoundEngine {
     const master = ctx.createGain();
     master.gain.value = 0;
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -16;
+    comp.threshold.value = -10;
     comp.knee.value = 12;
-    comp.ratio.value = 5;
+    comp.ratio.value = 4;
     comp.attack.value = 0.005;
     comp.release.value = 0.25;
     master.connect(comp).connect(ctx.destination);
@@ -123,22 +123,20 @@ class ForestSoundEngine {
       void ctx.resume().catch(() => {});
     };
     wake();
-    if (ctx.state !== "running") {
-      // No tap yet since the page opened: the first one starts the sound.
-      const unlock = () => {
-        wake();
-        remove();
-      };
-      const remove = () => {
-        window.removeEventListener("pointerdown", unlock, true);
-        window.removeEventListener("keydown", unlock, true);
-      };
-      window.addEventListener("pointerdown", unlock, true);
-      window.addEventListener("keydown", unlock, true);
-      this.cleanups.push(remove);
-    } else {
-      this.playUi("chime");
-    }
+    // If the browser keeps the sound paused (no tap yet since the page opened, or a call took the
+    // audio away), every tap tries again until it runs.
+    const unlock = () => {
+      if (ctx.state !== "running") wake();
+    };
+    window.addEventListener("pointerdown", unlock, true);
+    window.addEventListener("touchend", unlock, true);
+    window.addEventListener("keydown", unlock, true);
+    this.cleanups.push(() => {
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("touchend", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+    });
+    if (ctx.state === "running") this.playUi("chime");
 
     void loadSamples(ctx).then((samples) => {
       if (this.run !== run) return;
@@ -223,6 +221,21 @@ class ForestSoundEngine {
     uiSound(run.ctx, run.effects, run.ctx.currentTime + 0.004, kind);
   }
 
+  /**
+   * "Test sound": a chime and a bird call right now. Returns false when the audio is not running
+   * (switched off, or the browser is still holding it back), so the screen can say so.
+   */
+  preview(): boolean {
+    const run = this.run;
+    if (!run) return false;
+    void run.ctx.resume().catch(() => {});
+    if (run.ctx.state !== "running") return false;
+    this.lastUi = 0;
+    this.playUi("chime");
+    run.ambience?.chirp(0, run.ctx.currentTime + 0.7);
+    return true;
+  }
+
   /** A bird crosses the picture: it calls a few times on the way, moving from one ear to the other. */
   private birdCrossing(dir: 1 | -1): void {
     const run = this.run;
@@ -274,6 +287,11 @@ export function installUiSounds(play: (k: UiSound) => void): () => void {
     document.removeEventListener("pointerdown", onDown, true);
     document.removeEventListener("click", onClick, true);
   };
+}
+
+/** The "Test sound" button. */
+export function previewForestSound(): boolean {
+  return forestSound.preview();
 }
 
 /** For the rest of the app (a message appears): does nothing unless Forest sound is running. */

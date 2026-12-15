@@ -72,11 +72,11 @@ export function fillNoise(out: Float32Array, color: NoiseColor, seed: number): v
 /** Slider position to loudness. Squared, because ears hear loudness on a curve. */
 export const loudness = (slider: number) => clamp(slider) ** 2;
 
-/** Lifts the whole nature group so a middle slider sounds like a comfortable room-level bed. */
-export const NATURE_TRIM = 1.6;
+/** Lifts each group so a middle slider is clearly audible on a phone speaker, which is quiet and has no deep bass. */
+export const NATURE_TRIM = 3.4;
 /** The same for birds and crickets (quiet noises in themselves) and for the interface sounds. */
-export const WILDLIFE_TRIM = 2.2;
-export const EFFECTS_TRIM = 1.6;
+export const WILDLIFE_TRIM = 3.6;
+export const EFFECTS_TRIM = 2.8;
 
 export interface BusGains {
   nature: number;
@@ -105,7 +105,7 @@ export const windAmount = (speed: number) => clamp((speed - 0.15) / 1.75);
 export const windGainFor = (speed: number) => 0.045 + 0.175 * windAmount(speed) ** 1.3;
 
 /** Centre pitch of the wind: it moves up as it gets stronger. */
-export const windHzFor = (speed: number) => 240 + 560 * windAmount(speed);
+export const windHzFor = (speed: number) => 420 + 800 * windAmount(speed);
 
 /** The thin whistle only appears in a real gust. */
 export const whistleGainFor = (gust: number) => 0.05 * clamp(gust) ** 1.5;

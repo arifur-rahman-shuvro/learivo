@@ -103,7 +103,7 @@ export class Ambience {
       this.windBand.frequency.value = 400;
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
-      lp.frequency.value = 2200;
+      lp.frequency.value = 3200;
       wind.connect(this.windBand).connect(lp).connect(this.windGain);
       // A thin whistle that only appears in a real gust.
       this.whistleBand = ctx.createBiquadFilter();
@@ -170,20 +170,20 @@ export class Ambience {
       s.connect(lv).connect(out);
     } else if (mode === "light") {
       // A small stream: a soft body of sound and a few bright, bubbling voices.
-      this.body(g, add, 700, 0.075, "brown", out);
+      this.body(g, add, 1700, 0.07, "pink", out);
       for (const [hz, gain, rate] of [
-        [520, 0.05, 0.37],
-        [1150, 0.045, 0.61],
-        [2400, 0.03, 0.93],
+        [800, 0.05, 0.37],
+        [1600, 0.05, 0.61],
+        [3200, 0.035, 0.93],
       ] as const) {
         this.babble(g, add, hz, gain, rate, out);
       }
     } else {
       // A waterfall: a broad rush, hiss and a low rumble underneath.
-      this.body(g, add, 1500, 0.17, "brown", out);
-      this.body(g, add, 160, 0.14, "brown", out);
-      this.babble(g, add, 2600, 0.05, 0.43, out);
-      this.babble(g, add, 900, 0.05, 0.71, out);
+      this.body(g, add, 2400, 0.12, "pink", out);
+      this.body(g, add, 220, 0.05, "brown", out);
+      this.babble(g, add, 3200, 0.05, 0.43, out);
+      this.babble(g, add, 1300, 0.06, 0.71, out);
     }
 
     if (mode === "dark") {

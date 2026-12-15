@@ -119,6 +119,15 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     expect(screen.queryByRole("slider", { name: "Volume" })).toBeNull();
   });
 
+  it("has a Test sound button that says when the browser is holding the sound back", () => {
+    renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    openForestSettings();
+    fireEvent.click(screen.getByRole("switch", { name: "Sound effects" }));
+    // No audio device in the test browser, so the sound is not running.
+    fireEvent.click(screen.getByRole("button", { name: "Test sound" }));
+    expect(screen.getByRole("status").textContent).toMatch(/holding the sound back/);
+  });
+
   it("has no Settings button on themes without extra settings", () => {
     renderWithTheme(<ThemeSwitcher variant="gallery" />);
     expect(screen.getAllByRole("button", { name: "Forest settings" })).toHaveLength(1);
