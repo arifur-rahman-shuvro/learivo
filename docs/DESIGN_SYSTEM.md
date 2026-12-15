@@ -204,3 +204,11 @@ Pictures from the owner (originals in `assets-src/forest/extras/`, cut by `pytho
 - **Birds and butterflies (Full):** birds cross the sky every 14 to 36 s (four wing poses, drift with the wind); two butterflies wander over the flowers in the light scene.
 - **Cards:** panels are more see-through (about 64% fill instead of 82% / 76%) with a smaller halo, so the picture shows through.
 - Not used: `fireflies-glow` (the engine draws the same glow in code).
+
+### Forest sound and settings
+
+- The Forest card in Settings → Appearance has a **Settings** button beside "Use Forest". It opens an inline panel: Animation (on/off, Calm or Full), Falling leaves (on/off) and Sound effects (on/off, then sliders Volume, Nature, Wildlife and Buttons). The old separate "Background motion" and "Falling leaves" cards were removed. Choices are kept in `learivo.motion`, `learivo.leaves` and `learivo.sound` (JSON).
+- Code: `src/ui-kit/themes/sound/`. `soundSettings.ts` (saved choices), `soundLogic.ts` (pure decisions: wind to loudness and pitch, which bird, volume curve, which sound a control makes; unit tested), `voices.ts` (one-shot sounds: birds, button sounds, wind chime), `ambience.ts` (wind, water, rustle, crickets, bubbles, birds, scheduled 1.5 s ahead), `soundEngine.ts` (the AudioContext, mixer with limiter and one outdoor reverb, pause on hidden tab, tap sounds, recordings loader), `ForestSound.tsx` (mounted in the Forest background so it exists only in Forest).
+- The wind sound reads the same `windSpeed`/`gustAt`/`turbulence` as the picture, shifted to audio time, so a gust that bends the branches is also heard rising. A bird that crosses the picture sends `lv:bird`, and the sound calls a few times while it moves from one ear to the other.
+- Browsers only allow sound after a tap: switching sound on is a tap; after a reload the first tap wakes it. Nothing plays in the background and the audio device is released when sound is switched off.
+- Checked by an offline render of the synth in Chromium (no clipping, peak 0.47 with button sounds, gust about 5 dB above a lull) and by running the app with sound on. Not heard on a real phone: levels are set by measurement and need the owner's ears.

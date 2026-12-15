@@ -68,6 +68,23 @@ Soft layers on black: the app turns brightness into transparency. Hard-edged lay
 Background motion is Off by default (Settings → Appearance → Background motion: Off / Subtle / Full).
 There are no device restrictions; once chosen, it runs on every device. It still pauses when the tab is hidden.
 
+## Forest sound
+
+Sound is Off by default (Settings → Appearance → Forest card → Settings → Sound effects). It is synthesized
+on the device (Web Audio, `src/ui-kit/themes/sound/`), so no files are needed. Optional real recordings
+replace the matching synthesized layer. Put them in `public/themes/forest/sound/` as mp3 (loops of 20 to 60 s,
+no silence at the ends, mono or stereo, about 96 to 128 kbps, free for commercial use):
+
+| File              | Replaces                                             | Search words         |
+| ----------------- | ---------------------------------------------------- | -------------------- |
+| `wind.mp3`        | wind bed (volume and swell still follow the wind)    | forest wind loop     |
+| `water-light.mp3` | daytime stream                                       | stream water loop    |
+| `water-dark.mp3`  | night waterfall                                      | waterfall loop       |
+| `birds-light.mp3` | daytime birds (random calls and crossing birds stop) | forest birds morning |
+| `night-dark.mp3`  | crickets                                             | night crickets loop  |
+
+A file that is missing, not audio or cannot be decoded is ignored and the synthesized sound plays.
+
 ## Status (2026-12-14)
 
 Phone sets (light 10 layers, dark 7 layers) were received through chat and are processed into `public/themes/forest/`; originals are in `assets-src/forest/phone/`. The dark `waterfall` file is a different, larger picture that does not line up with the dark plate, so it is unused (the waterfall is animated inside the river layer). Tablet and wide sets are still to come: add them as `light-tablet-*.png` etc. and ask Claude to wire them in.

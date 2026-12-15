@@ -27,6 +27,7 @@ export { Picker, type PickerOption } from "./overlays/Picker.tsx";
 export { ActionMenu, type ActionItem } from "./overlays/ActionMenu.tsx";
 export { ThemeBackground } from "./themes/ThemeBackground.tsx";
 export { ThemeSwitcher } from "./themes/ThemeSwitcher.tsx";
+export { playForestUi } from "./themes/sound/soundEngine.ts";
 export * from "./brand/Logo.tsx";
 export * from "./icons/icons.tsx";
 export { PageHeader } from "./layout/PageHeader.tsx";

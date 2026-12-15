@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { playForestUi } from "../../ui-kit/index.ts";
 import { canAnimate } from "../../motion/index.ts";
 import { dismissToast, useToast } from "../../core/toast.ts";
 
@@ -20,6 +21,10 @@ export default function ToastHost() {
     else if (!leaving) setLeaving(true);
   }
   const toast = leaving ? shown : current;
+  const toastId = current?.id;
+  useEffect(() => {
+    if (toastId !== undefined) playForestUi("chime");
+  }, [toastId]);
   useEffect(() => {
     if (!leaving) return;
     const t = window.setTimeout(() => {

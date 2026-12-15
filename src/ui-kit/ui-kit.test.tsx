@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Badge, Button, Card, EmptyState, Field, ProgressBar, ProgressRing } from "./index.ts";
 import { ThemeSwitcher } from "./themes/ThemeSwitcher.tsx";
 import { ThemeProvider } from "./themes/ThemeProvider.tsx";
+import { reloadSound } from "./themes/sound/soundSettings.ts";
 
 function renderWithTheme(ui: React.ReactNode) {
   return render(<ThemeProvider>{ui}</ThemeProvider>);
@@ -10,6 +11,7 @@ function renderWithTheme(ui: React.ReactNode) {
 
 beforeEach(() => {
   localStorage.clear();
+  reloadSound();
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.removeAttribute("data-mode");
   // jsdom has no matchMedia
@@ -57,9 +59,25 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     expect(screen.getByRole("radio", { name: "Dark" }).hasAttribute("disabled")).toBe(true);
   });
 
-  it("switches the falling leaves off and on in Forest and remembers it", () => {
-    localStorage.setItem("learivo.theme", "forest");
+  function openForestSettings() {
+    fireEvent.click(screen.getByRole("button", { name: "Forest settings" }));
+  }
+
+  it("shows a Settings button beside Use Forest that opens the Forest controls", () => {
     renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    expect(screen.getByRole("button", { name: "Use Forest" })).toBeTruthy();
+    const settings = screen.getByRole("button", { name: "Forest settings" });
+    expect(settings.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("switch", { name: "Animation" })).toBeNull();
+    fireEvent.click(settings);
+    expect(settings.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("switch", { name: "Animation" })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Sound effects" })).toBeTruthy();
+  });
+
+  it("switches the falling leaves off and on in Forest and remembers it", () => {
+    renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    openForestSettings();
     const sw = screen.getByRole("switch", { name: "Falling leaves" });
     expect(sw.getAttribute("aria-checked")).toBe("true");
     expect(document.documentElement.getAttribute("data-leaves")).toBe("on");
@@ -69,22 +87,41 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     expect(localStorage.getItem("learivo.leaves")).toBe("off");
   });
 
-  it("chooses how much the Forest background moves and remembers it", () => {
-    localStorage.setItem("learivo.theme", "forest");
+  it("switches the Forest animation on and off and chooses Calm or Full", () => {
     renderWithTheme(<ThemeSwitcher variant="gallery" />);
-    const group = screen.getByRole("radiogroup", { name: "Background motion" });
+    openForestSettings();
+    const sw = screen.getByRole("switch", { name: "Animation" });
+    expect(sw.getAttribute("aria-checked")).toBe("false");
     expect(document.documentElement.getAttribute("data-motion")).toBe("off");
-    const full = within(group).getByRole("radio", { name: "Full" });
-    fireEvent.click(full);
-    expect(full.getAttribute("aria-checked")).toBe("true");
+    expect(screen.queryByRole("radiogroup", { name: "Background motion" })).toBeNull();
+    fireEvent.click(sw);
     expect(document.documentElement.getAttribute("data-motion")).toBe("full");
     expect(localStorage.getItem("learivo.motion")).toBe("full");
+    const group = screen.getByRole("radiogroup", { name: "Background motion" });
+    fireEvent.click(within(group).getByRole("radio", { name: "Calm" }));
+    expect(document.documentElement.getAttribute("data-motion")).toBe("subtle");
+    fireEvent.click(screen.getByRole("switch", { name: "Animation" }));
+    expect(document.documentElement.getAttribute("data-motion")).toBe("off");
   });
 
-  it("hides the leaves switch in themes that have no leaves", () => {
-    localStorage.setItem("learivo.theme", "space");
+  it("switches Forest sound on, shows the volume sliders and remembers them", () => {
     renderWithTheme(<ThemeSwitcher variant="gallery" />);
-    expect(screen.queryByRole("switch", { name: "Falling leaves" })).toBeNull();
+    openForestSettings();
+    expect(screen.queryByRole("slider", { name: "Volume" })).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: "Sound effects" }));
+    expect(JSON.parse(localStorage.getItem("learivo.sound")!).on).toBe(true);
+    const nature = screen.getByRole("slider", { name: "Nature" }) as HTMLInputElement;
+    fireEvent.change(nature, { target: { value: "30" } });
+    expect(JSON.parse(localStorage.getItem("learivo.sound")!).nature).toBeCloseTo(0.3);
+    expect(screen.getByRole("slider", { name: "Wildlife" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Buttons" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("switch", { name: "Sound effects" }));
+    expect(screen.queryByRole("slider", { name: "Volume" })).toBeNull();
+  });
+
+  it("has no Settings button on themes without extra settings", () => {
+    renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    expect(screen.getAllByRole("button", { name: "Forest settings" })).toHaveLength(1);
   });
 
   it("lets a mode choice persist", () => {
