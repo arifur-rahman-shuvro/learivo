@@ -450,6 +450,8 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
           born: t,
         });
         nextBird = t + 14 + Math.random() * 22;
+        // The sound follows the picture: a call is heard as the bird crosses.
+        window.dispatchEvent(new CustomEvent("lv:bird", { detail: { dir } }));
       }
       for (let i = birds.length - 1; i >= 0; i--) {
         const b = birds[i]!;

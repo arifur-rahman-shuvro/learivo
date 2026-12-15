@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { CheckIcon } from "../icons/icons.tsx";
+import { useId, useRef, useState } from "react";
+import { CheckIcon, SettingsIcon } from "../icons/icons.tsx";
+import { ForestSettings } from "./ForestSettings.tsx";
 import { resolveMode, supportedModes, themeList } from "./registry.ts";
 import { useTheme } from "./ThemeProvider.tsx";
 import type { Mode, ThemeDefinition } from "./types.ts";
@@ -65,9 +66,12 @@ function Previews({ theme, mode }: { theme: ThemeDefinition; mode: Mode }) {
 /**
  * Every theme as a large card: name and a button on the left, swipeable pictures of the real app
  * on the right. The pictures follow the chosen mode (light or dark) where the theme has it.
+ * Forest has a Settings button beside "Use Forest" that opens its animation and sound controls.
  */
 export function ThemeGallery() {
   const { themeId, setTheme, modePreference } = useTheme();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const panelId = useId();
   const wanted: Mode =
     modePreference === "system"
       ? typeof window !== "undefined" &&
@@ -80,41 +84,62 @@ export function ThemeGallery() {
       {themeList.map((t) => {
         const selected = t.id === themeId;
         const modes = supportedModes(t);
+        const hasSettings = t.id === "forest";
         return (
           <div
             key={t.id}
-            className={`lv-card flex items-stretch gap-3 p-3 ${selected ? "ring-2 ring-accent" : ""}`}
+            className={`lv-card flex flex-col gap-3 p-3 ${selected ? "ring-2 ring-accent" : ""}`}
           >
-            <button
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => setTheme(t.id)}
-              className="flex min-w-0 flex-1 flex-col justify-between gap-4 rounded-control p-2 text-left"
-            >
-              <span className="flex flex-col gap-1.5">
-                <span className="text-xl font-bold leading-tight">{t.name}</span>
-                <span className="text-sm text-muted">{t.description}</span>
-                <span className="mt-1 text-xs text-muted">
-                  {modes.length > 1 ? "Light and dark" : "Dark only"}
-                </span>
-              </span>
-              <span
-                className={`inline-flex min-h-10 items-center justify-center gap-1.5 self-start rounded-pill px-4 text-sm font-semibold ${
-                  selected ? "bg-accent text-on-accent" : "border border-line-strong"
-                }`}
-              >
-                {selected ? (
-                  <>
-                    <CheckIcon size={16} />
-                    In use
-                  </>
-                ) : (
-                  `Use ${t.name}`
-                )}
-              </span>
-            </button>
-            <Previews theme={t} mode={resolveMode(t, wanted)} />
+            <div className="flex items-stretch gap-3">
+              <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setTheme(t.id)}
+                  className="flex flex-col gap-1.5 rounded-control p-2 text-left"
+                >
+                  <span className="text-xl font-bold leading-tight">{t.name}</span>
+                  <span className="text-sm text-muted">{t.description}</span>
+                  <span className="mt-1 text-xs text-muted">
+                    {modes.length > 1 ? "Light and dark" : "Dark only"}
+                  </span>
+                </button>
+                <div className="flex flex-wrap items-center gap-2 px-2">
+                  {selected ? (
+                    <span className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-pill bg-accent px-4 text-sm font-semibold text-on-accent">
+                      <CheckIcon size={16} />
+                      In use
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setTheme(t.id)}
+                      className="inline-flex min-h-10 items-center justify-center rounded-pill border border-line-strong px-4 text-sm font-semibold"
+                    >
+                      Use {t.name}
+                    </button>
+                  )}
+                  {hasSettings && (
+                    <button
+                      type="button"
+                      aria-label={`${t.name} settings`}
+                      aria-expanded={settingsOpen}
+                      aria-controls={panelId}
+                      onClick={() => setSettingsOpen((o) => !o)}
+                      className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-pill border px-4 text-sm font-semibold ${
+                        settingsOpen ? "border-accent text-accent" : "border-line-strong"
+                      }`}
+                    >
+                      <SettingsIcon size={16} />
+                      Settings
+                    </button>
+                  )}
+                </div>
+              </div>
+              <Previews theme={t} mode={resolveMode(t, wanted)} />
+            </div>
+            {hasSettings && settingsOpen && <ForestSettings id={panelId} />}
           </div>
         );
       })}

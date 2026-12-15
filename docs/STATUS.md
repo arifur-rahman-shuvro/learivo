@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-03. This is the one place that says what is built, what has been proven, what is accepted and what is still open. Behaviour is in `FEATURES.md`; running and recovery in `OPERATIONS.md` and `RUNBOOK.md`; real-device checks in `QA.md`.
+Last updated 2026-12-15. This is the one place that says what is built, what has been proven, what is accepted and what is still open. Behaviour is in `FEATURES.md`; running and recovery in `OPERATIONS.md` and `RUNBOOK.md`; real-device checks in `QA.md`.
 
 ## Where the project stands
 
@@ -26,6 +26,7 @@ Built and in use: question bank, practice and exams, review (revision, mistakes,
 
 - how anything feels on a real phone, including the PDF reader speed (numbers come from a slowed desktop Chromium, not a phone)
 - a real stylus, and an iPhone
+- Forest sound (wind, water, birds, crickets, button sounds) and the Forest animation on a real phone: sound was measured by an offline render and run in headless Chromium, never heard; levels and bird size or speed need the owner's ears and eyes
 - the owner's own real PDFs
 - the AI-decides plan with a real AI (tested with a fake AI only)
 - many students on one database; 100,000 questions on a low-end phone
