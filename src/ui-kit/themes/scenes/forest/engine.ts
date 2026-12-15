@@ -4,9 +4,11 @@ import {
   FRAG_LAYER,
   FRAG_RAYS,
   FRAG_SPECK,
+  FRAG_SPRITE,
   FRAG_WATER,
   VERT,
   VERT_SPECK,
+  VERT_SPRITE,
 } from "./shaders.ts";
 import { Spring, turbulence, windForce, windSpeed, windTime } from "./wind.ts";
 
@@ -151,7 +153,18 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     "uAngle",
   ]);
   const speck = compile(gl, VERT_SPECK, FRAG_SPECK, ["uT", "uSize", "uColor"]);
-  if (!layer || !water || !glow || !rays || !speck) return null;
+  const sprite = compile(gl, VERT_SPRITE, FRAG_SPRITE, [
+    "uT",
+    "uPos",
+    "uH",
+    "uAspect",
+    "uRot",
+    "uFlip",
+    "uFrame",
+    "uTex",
+    "uAlpha",
+  ]);
+  if (!layer || !water || !glow || !rays || !speck || !sprite) return null;
 
   const dir = `${o.base}themes/forest/${o.mode}/`;
   const names = [
@@ -163,13 +176,22 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     "rays",
     ...cfg.benders.map((b) => b.file),
   ];
-  const images = await Promise.all(names.map((n) => loadImage(`${dir}${n}.webp`)));
+  const extra = `${o.base}themes/forest/extras/`;
+  const [images, birdImg, flyImg] = await Promise.all([
+    Promise.all(names.map((n) => loadImage(`${dir}${n}.webp`))),
+    loadImage(`${extra}birds.webp`),
+    o.mode === "light" ? loadImage(`${extra}butterflies.webp`) : Promise.resolve(null),
+  ]);
   if (!images[0]) return null; // no plate, nothing to draw
 
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   const tex = new Map<string, WebGLTexture>();
-  names.forEach((n, i) => {
-    const img = images[i];
+  const all: [string, HTMLImageElement | null][] = [
+    ...names.map((n, i): [string, HTMLImageElement | null] => [n, images[i] ?? null]),
+    ["birds", birdImg],
+    ["butterflies", flyImg],
+  ];
+  all.forEach(([n, img]) => {
     if (!img) return;
     const t = gl.createTexture();
     if (!t) return;
@@ -215,6 +237,55 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     main: new Spring(b.freq, b.damping),
     wobble: new Spring(b.freq * 3.4, 0.14),
   }));
+
+  // Creatures: birds cross the sky now and then, butterflies wander over the flowers by day.
+  const cornerBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1]),
+    gl.STATIC_DRAW,
+  );
+  interface Bird {
+    x: number;
+    y: number;
+    dir: number;
+    speed: number;
+    phase: number;
+    born: number;
+  }
+  const birds: Bird[] = [];
+  let nextBird = windTime() + 5;
+  const drawSprite = (
+    name: string,
+    x: number,
+    y: number,
+    h: number,
+    frame: number,
+    flip: boolean,
+    rot: number,
+    alpha: number,
+  ) => {
+    if (!tex.has(name)) return;
+    gl.useProgram(sprite.p);
+    const T = transform(0.5);
+    gl.uniform4f(sprite.u.uT!, T[0], T[1], T[2], T[3]);
+    gl.uniform2f(sprite.u.uPos!, x, y);
+    gl.uniform1f(sprite.u.uH!, h);
+    gl.uniform1f(sprite.u.uAspect!, 256 / 341);
+    gl.uniform1f(sprite.u.uRot!, rot);
+    gl.uniform1f(sprite.u.uFlip!, flip ? 1 : 0);
+    gl.uniform1f(sprite.u.uFrame!, frame);
+    gl.uniform1f(sprite.u.uAlpha!, alpha);
+    gl.uniform1i(sprite.u.uTex!, 0);
+    bindTex(name);
+    gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
+    const loc = gl.getAttribLocation(sprite.p, "aC");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.disableVertexAttribArray(loc);
+  };
 
   let level = o.level;
   let quiet = o.quiet;
@@ -366,6 +437,39 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     );
     draw();
 
+    // birds
+    if (level === "full" && !quiet) {
+      if (t > nextBird && birds.length < 2 && tex.has("birds")) {
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        birds.push({
+          x: dir > 0 ? -0.08 : 1.08,
+          y: 0.1 + Math.random() * 0.24,
+          dir,
+          speed: 0.05 + Math.random() * 0.03,
+          phase: Math.random() * 6,
+          born: t,
+        });
+        nextBird = t + 14 + Math.random() * 22;
+      }
+      for (let i = birds.length - 1; i >= 0; i--) {
+        const b = birds[i]!;
+        b.x += (b.dir * b.speed + 0.012 * (windSpeed(t) - 0.5)) * dt;
+        const bob = Math.sin((t - b.born) * 1.7 + b.phase) * 0.012;
+        const flap = Math.floor(t * 7 + b.phase) % 4;
+        drawSprite(
+          "birds",
+          b.x,
+          b.y + bob,
+          0.05,
+          flap,
+          b.dir < 0,
+          -b.dir * Math.cos((t - b.born) * 1.7 + b.phase) * 0.12,
+          0.92,
+        );
+        if (b.x < -0.12 || b.x > 1.12) birds.splice(i, 1);
+      }
+    } else if (birds.length) birds.length = 0;
+
     if (cfg.rays && tex.has("rays")) {
       gl.useProgram(rays.p);
       bindMesh(rays);
@@ -406,6 +510,32 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
         mirror: true,
         scroll: 0.37 - t * cfg.fogNear.speed * 0.7,
       });
+    }
+
+    // butterflies (day only)
+    if (level === "full" && !quiet && tex.has("butterflies")) {
+      for (let i = 0; i < 2; i++) {
+        const cx = i === 0 ? 0.3 : 0.7;
+        const cy = i === 0 ? 0.76 : 0.68;
+        const tt = t * 0.35 + i * 3.1;
+        const x =
+          cx +
+          0.2 * Math.sin(tt * 0.7 + i) +
+          0.04 * Math.sin(tt * 3.1) +
+          0.02 * (windSpeed(t) - 0.5);
+        const y = cy + 0.07 * Math.sin(tt * 1.1 + 2 * i) + 0.02 * Math.sin(tt * 4.3);
+        const vx = 0.2 * 0.7 * Math.cos(tt * 0.7 + i);
+        drawSprite(
+          "butterflies",
+          x,
+          y,
+          0.034,
+          Math.floor(t * 9 + i * 2) % 4,
+          vx < 0,
+          0.18 * Math.sin(tt * 2.3),
+          0.95,
+        );
+      }
     }
 
     // fireflies / pollen

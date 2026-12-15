@@ -156,3 +156,29 @@ void main() {
   float g = exp(-r * r * 3.0) * vB;
   gl_FragColor = vec4(uColor * g, 0.0);
 }`;
+
+/** Birds and butterflies: one pose of a four-pose strip on a small quad. */
+export const VERT_SPRITE = `
+attribute vec2 aC;
+uniform vec4 uT;
+uniform vec2 uPos;     // centre, in picture space
+uniform float uH;      // height, in picture heights
+uniform float uAspect; // cell width / cell height
+uniform float uRot;
+uniform float uFlip;
+uniform float uFrame;
+varying vec2 vUv;
+void main() {
+  vec2 c = (aC - 0.5) * vec2(uAspect * uH, uH);   // in picture-height units
+  float cs = cos(uRot), sn = sin(uRot);
+  c = vec2(cs * c.x - sn * c.y, sn * c.x + cs * c.y);
+  vec2 p = uPos + vec2(c.x / 0.5625, c.y);
+  float u = uFlip > 0.5 ? 1.0 - aC.x : aC.x;
+  vUv = vec2((u + uFrame) / 4.0, aC.y);
+  gl_Position = vec4(p.x * uT.x + uT.z, uT.w - p.y * uT.y, 0.0, 1.0);
+}`;
+export const FRAG_SPRITE = `precision mediump float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+uniform float uAlpha;
+void main() { gl_FragColor = texture2D(uTex, vUv) * uAlpha; }`;

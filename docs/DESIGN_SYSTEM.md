@@ -191,3 +191,16 @@ All six Forest backgrounds are in `public/themes/`: phone (`forest-bg-{light,dar
 **Limits:** the pictures were sent through chat as 756x1344 JPEGs, so layers are softer than a PNG upload would be. The dark `waterfall` upload does not line up with the dark plate, so it is not used; the waterfall is animated inside the `river` layer instead. Tablet and wide sets are not made yet.
 
 **Performance:** measured only in headless Chromium with software GL (no GPU), which is far slower than a phone GPU and says nothing about real frame rates; not yet tested on a real phone.
+
+### Forest extras: buttons, decorations and creatures
+
+Pictures from the owner (originals in `assets-src/forest/extras/`, cut by `python3 scripts/forest-layers.py --extras` into `public/themes/forest/extras/`). Styles are in `src/styles/forest-extras.css`; everything that moves runs only when Background motion is not Off.
+
+- **Main buttons:** new leaf tile (light and dark) on the green. With motion on, a sheen sweeps across on hover, focus and press. Pressing also makes vines sprout from both ends (`data-bloom`, about 1.2 s, clipped inside the button) and throws 7 leaves (`scenes/forest/buttonFx.ts`): launched up, then gravity, air drag, the shared wind and spin act on each, sampled into keyframes and played with the Web Animations API.
+- **Progress bars:** filled with flowing green (seamless tile that slides).
+- **Loading spinner:** a leaf that tumbles. It always moves, even with motion Off, because a still spinner looks broken.
+- **Home main card:** a vine in its top-left corner that sways gently (`lv-vine-corner`).
+- **Falling leaves:** the owner's 8 leaves (`leaves/atlas.ts`) replace the drawn ones once loaded (dimmed a little in the dark scene).
+- **Birds and butterflies (Full):** birds cross the sky every 14 to 36 s (four wing poses, drift with the wind); two butterflies wander over the flowers in the light scene.
+- **Cards:** panels are more see-through (about 64% fill instead of 82% / 76%) with a smaller halo, so the picture shows through.
+- Not used: `fireflies-glow` (the engine draws the same glow in code).

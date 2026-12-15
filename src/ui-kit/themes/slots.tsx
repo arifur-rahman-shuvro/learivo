@@ -83,18 +83,14 @@ const ForestSlots: ThemeSlots = {
     </>
   ),
   Loader: ({ size = 28 }) => (
-    <svg
+    <img
+      src={`${import.meta.env.BASE_URL}themes/forest/extras/spinner.webp`}
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      className="lv-sway"
-      role="img"
-      aria-label="Loading"
-    >
-      <path d="M12 21V11" {...stroke} />
-      <path d="M12 12C12 7 8 4.5 4 5c0 4.5 3 7.5 8 7z" fill="var(--lv-accent)" opacity="0.9" />
-      <path d="M12 15c0-4 3-6.5 8-6.5 0 4.2-3 6.8-8 6.5z" fill="var(--lv-accent)" opacity="0.55" />
-    </svg>
+      className="lv-leaf-spin"
+      alt="Loading"
+      draggable={false}
+    />
   ),
   EmptyArt: () => (
     <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">

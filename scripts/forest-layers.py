@@ -57,7 +57,84 @@ def save_rgba(path, c, a):
     Image.fromarray(arr, "RGBA").save(path, "WEBP", quality=82, alpha_quality=92, method=5)
 
 
+EXTRAS_SRC = "assets-src/forest/extras"
+EXTRAS_OUT = "public/themes/forest/extras"
+
+
+def rgba_image(c, a):
+    return Image.fromarray(np.dstack([np.clip(c, 0, 255), np.clip(a, 0, 1) * 255]).astype(np.uint8), "RGBA")
+
+
+def components(a, min_area=1500):
+    n, lab, stats, _ = cv2.connectedComponentsWithStats((a > 0.4).astype(np.uint8), 8)
+    boxes = [tuple(stats[i, :4]) + (stats[i, cv2.CC_STAT_AREA],) for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] > min_area]
+    return boxes
+
+
+def atlas(path, cols, rows, cell, order_rows=True):
+    """Cut every separate object out of a magenta sheet and centre it in a cell of an atlas."""
+    c, a = key_magenta(load(path))
+    boxes = components(a)
+    boxes.sort(key=lambda b: (round((b[1] + b[3] / 2) / (c.shape[0] / rows) - 0.5), b[0]))
+    out = Image.new("RGBA", (cols * cell, rows * cell), (0, 0, 0, 0))
+    for i, (x, y, w, h, _) in enumerate(boxes[: cols * rows]):
+        pad = 6
+        sub = rgba_image(c[y:y + h, x:x + w], a[y:y + h, x:x + w])
+        k = (cell - 2 * pad) / max(w, h)
+        sub = sub.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
+        out.paste(sub, ((i % cols) * cell + (cell - sub.width) // 2, (i // cols) * cell + (cell - sub.height) // 2))
+    return out, len(boxes)
+
+
+def trimmed(path, height):
+    c, a = key_magenta(load(path))
+    ys, xs = np.where(a > 0.08)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    im = rgba_image(c[y0:y1, x0:x1], a[y0:y1, x0:x1])
+    k = height / im.height
+    return im.resize((max(1, round(im.width * k)), height), Image.LANCZOS)
+
+
+def sheet4(path, width):
+    """A strip of four poses: keyed and shrunk, each pose stays in its own quarter."""
+    c, a = key_magenta(load(path))
+    im = rgba_image(c, a)
+    return im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+
+
+def save_webp(im, name, q=84):
+    os.makedirs(EXTRAS_OUT, exist_ok=True)
+    im.save(f"{EXTRAS_OUT}/{name}.webp", "WEBP", quality=q, alpha_quality=92, method=5)
+
+
+def extras():
+    S = EXTRAS_SRC
+    for m in ("light", "dark"):
+        c, a = key_black(load(f"{S}/button-leaf-tile-{m}.webp"), floor=10)
+        a = np.clip(a * 1.6, 0, 1)
+        im = rgba_image(c, a)
+        save_webp(im.resize((720, round(im.height * 720 / im.width)), Image.LANCZOS), f"tile-{m}")
+        pf = Image.open(f"{S}/progress-fill-{m}.webp").convert("RGB")
+        pf.resize((480, round(pf.height * 480 / pf.width)), Image.LANCZOS).save(f"{EXTRAS_OUT}/progress-{m}.webp", "WEBP", quality=82)
+    burst, n1 = atlas(f"{S}/button-leaf-burst.webp", 5, 2, 96)
+    save_webp(burst, "burst")
+    leaves, n2 = atlas(f"{S}/falling-leaves-sheet.webp", 4, 2, 128)
+    save_webp(leaves, "leaves")
+    save_webp(trimmed(f"{S}/button-vine-left.webp", 96), "vine-left")
+    save_webp(trimmed(f"{S}/button-vine-right.webp", 96), "vine-right")
+    save_webp(trimmed(f"{S}/card-corner-vine.webp", 340), "corner")
+    sp = trimmed(f"{S}/spinner-leaf.webp", 112)
+    canvas = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    canvas.paste(sp, ((128 - sp.width) // 2, (128 - sp.height) // 2))
+    save_webp(canvas, "spinner")
+    save_webp(sheet4(f"{S}/birds-sheet.webp", 1024), "birds")
+    save_webp(sheet4(f"{S}/butterflies-sheet.webp", 1024), "butterflies")
+    print(json.dumps({"burst": n1, "leaves": n2}))
+
+
 def main():
+    if "--extras" in sys.argv:
+        return extras()
     report = {}
     for mode in ("light", "dark"):
         d = os.path.join(OUT, mode)
