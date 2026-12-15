@@ -75,7 +75,7 @@ export default function Home({
           )
         }
       />
-      <section className="lv-card grid gap-6 p-5 sm:p-7 md:grid-cols-[1.15fr_1fr] md:items-center">
+      <section className="lv-card lv-vine-corner grid gap-6 p-5 sm:p-7 md:grid-cols-[1.15fr_1fr] md:items-center">
         <div className="flex flex-col gap-4">
           <h1 id="module-title" className="m-0 text-3xl font-bold leading-tight sm:text-4xl">
             Your question bank starts here

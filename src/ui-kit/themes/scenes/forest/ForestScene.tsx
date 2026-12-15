@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../ThemeProvider.tsx";
+import { installButtonFx } from "./buttonFx.ts";
 import { createEngine, type Engine } from "./engine.ts";
 import type { Mode } from "./config.ts";
 import { useQuiet } from "./useQuiet.ts";
@@ -75,6 +76,12 @@ export function ForestScene({ mode }: { mode: Mode }) {
     // level and quiet are pushed to a running engine below; they must not rebuild it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, mode]);
+
+  // Buttons sprout and throw leaves while motion is on (any screen shape).
+  useEffect(
+    () => (motion === "off" ? undefined : installButtonFx(import.meta.env.BASE_URL)),
+    [motion],
+  );
 
   useEffect(() => engine.current?.setLevel(level), [level]);
   useEffect(() => engine.current?.setQuiet(quiet), [quiet]);

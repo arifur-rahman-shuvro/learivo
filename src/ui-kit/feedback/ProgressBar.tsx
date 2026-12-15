@@ -10,10 +10,10 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(clamped)}
-      className="h-2.5 w-full overflow-hidden rounded-pill bg-surface-3"
+      className="lv-progress h-2.5 w-full overflow-hidden rounded-pill bg-surface-3"
     >
       <div
-        className="h-full rounded-pill bg-accent"
+        className="lv-progress-fill h-full rounded-pill bg-accent"
         style={{
           width: `${grown ? clamped : 0}%`,
           transition: "width 600ms var(--lv-ease)",

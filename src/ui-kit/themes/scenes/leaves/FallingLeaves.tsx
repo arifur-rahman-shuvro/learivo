@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { rng } from "../geometry.ts";
 import { windTime } from "../forest/wind.ts";
 import { spawn, step, type Leaf } from "./physics.ts";
+import { ATLAS_LEAVES, atlasSprites, loadLeafAtlas } from "./atlas.ts";
 import { LEAF_COLORS, LEAF_KINDS, SPRITE_SIZE, buildSprites } from "./sprites.ts";
 
 /** True when motion should be off: the student switched the motion or the leaves off. */
@@ -24,7 +25,11 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
     const canvas = ref.current;
     const g = canvas?.getContext("2d");
     if (!canvas || !g) return;
-    const sprites = buildSprites(mode);
+    // Drawn leaves at first; the owner's leaf pictures replace them as soon as they have loaded.
+    let sprites = buildSprites(mode);
+    let kinds = LEAF_KINDS;
+    let colors: number = LEAF_COLORS[mode].length;
+    let gone = false;
     const rand = rng(2024);
     let raf = 0;
     let running = false;
@@ -42,9 +47,7 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       const count = w < 560 ? 8 : 14;
       if (leaves.length !== count) {
-        leaves = Array.from({ length: count }, () =>
-          spawn(rand, w, h, LEAF_KINDS, LEAF_COLORS[mode].length),
-        );
+        leaves = Array.from({ length: count }, () => spawn(rand, w, h, kinds, colors));
         // Start with leaves already part-way down, not all queued above the screen.
         leaves.forEach((l) => (l.y = rand() * h * 0.9));
       }
@@ -62,7 +65,7 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
         step(l, wt, dt / 2, rand);
         step(l, wt + dt / 2, dt / 2, rand);
         if (l.y > h + 40 || l.x > w + 80 || l.x < -80) {
-          Object.assign(l, spawn(rand, w, h, LEAF_KINDS, LEAF_COLORS[mode].length));
+          Object.assign(l, spawn(rand, w, h, kinds, colors));
           l.y = -l.size - rand() * 60;
         }
         const across = Math.abs(Math.cos(l.flip));
@@ -93,6 +96,17 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
     };
     const sync = () => (motionOff() || document.hidden ? stop() : start());
 
+    void loadLeafAtlas(import.meta.env.BASE_URL).then((img) => {
+      if (!img || gone) return;
+      sprites = atlasSprites(img, mode);
+      kinds = ATLAS_LEAVES;
+      colors = 1;
+      for (const l of leaves) {
+        l.kind = Math.floor(rand() * kinds);
+        l.color = 0;
+      }
+    });
+
     resize();
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", sync);
@@ -103,6 +117,7 @@ export function FallingLeaves({ mode }: { mode: "light" | "dark" }) {
     });
     sync();
     return () => {
+      gone = true;
       stop();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", sync);
