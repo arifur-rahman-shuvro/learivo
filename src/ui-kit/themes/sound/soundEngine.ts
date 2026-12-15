@@ -168,8 +168,8 @@ class ForestSoundEngine {
     this.cleanups.push(() => document.removeEventListener("visibilitychange", onVis));
     this.cleanups.push(installUiSounds((k) => this.playUi(k)));
     const onBird = (e: Event) => {
-      const d = (e as CustomEvent<{ dir: 1 | -1 }>).detail;
-      this.birdCrossing(d?.dir ?? 1);
+      const d = (e as CustomEvent<{ dir: 1 | -1; seconds?: number }>).detail;
+      this.birdCrossing(d?.dir ?? 1, d?.seconds ?? 20);
     };
     window.addEventListener("lv:bird", onBird);
     this.cleanups.push(() => window.removeEventListener("lv:bird", onBird));
@@ -237,14 +237,16 @@ class ForestSoundEngine {
   }
 
   /** A bird crosses the picture: it calls a few times on the way, moving from one ear to the other. */
-  private birdCrossing(dir: 1 | -1): void {
+  private birdCrossing(dir: 1 | -1, total: number): void {
     const run = this.run;
     if (!run?.ambience || this.mode !== "light") return;
-    const total = 20; // about the time a bird takes to cross
-    [1.2, 6.5, 12.5].forEach((delay, i) => {
-      if (i > 0 && Math.random() < 0.35) return;
-      run.ambience!.chirp(birdPan(dir, delay / total), run.ctx.currentTime + delay);
-    });
+    // Three calls spread over the crossing (the time it takes is sent with the event).
+    [0.06, 0.32, 0.62]
+      .map((f) => f * total)
+      .forEach((delay, i) => {
+        if (i > 0 && Math.random() < 0.35) return;
+        run.ambience!.chirp(birdPan(dir, delay / total), run.ctx.currentTime + delay);
+      });
   }
 }
 

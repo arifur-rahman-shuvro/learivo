@@ -91,18 +91,53 @@ describe("ForestScene", () => {
     expect(container.querySelector("img")).not.toBeNull();
   });
 
-  it("uses the still landscape pictures on wide screens, with no canvas", () => {
+  it("uses the wide layered set on landscape screens, and animates it when motion is on", async () => {
     size(1366, 768);
-    localStorage.setItem("learivo.motion", "full");
-    const { container } = view("dark");
+    const { container, rerender } = view("dark");
+    // Motion is Off by default: the flat wide picture only.
     expect(container.querySelector("canvas")).toBeNull();
-    expect(container.querySelector("img")?.getAttribute("src")).toContain("forest-bg-dark-wide");
-    expect(container.querySelector(".lv-stage")?.getAttribute("data-portrait")).toBe("false");
+    expect(container.querySelector("img")?.getAttribute("src")).toContain(
+      "themes/forest/dark-wide/flat.webp",
+    );
+    expect(container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("wide");
+    cleanup();
+    localStorage.setItem("learivo.motion", "full");
+    const again = view("light");
+    expect(again.container.querySelector("canvas")).not.toBeNull();
+    await waitFor(() => expect(calls).toContain("start"));
+    const { createEngine } = await import("./engine.ts");
+    const last = vi.mocked(createEngine).mock.calls.at(-1)![0];
+    expect(last.layout).toBe("wide");
+    expect(last.mode).toBe("light");
+    void rerender;
   });
 
-  it("uses the tablet picture on near-square screens", () => {
-    size(1024, 900);
+  it("passes the phone layout on portrait screens", async () => {
+    localStorage.setItem("learivo.motion", "subtle");
+    view();
+    await waitFor(() => expect(calls).toContain("start"));
+    const { createEngine } = await import("./engine.ts");
+    expect(vi.mocked(createEngine).mock.calls.at(-1)![0].layout).toBe("phone");
+  });
+
+  it("rebuilds the scene when the screen is turned sideways", async () => {
+    localStorage.setItem("learivo.motion", "subtle");
     const { container } = view();
+    await waitFor(() => expect(calls).toContain("start"));
+    calls.length = 0;
+    size(844, 390);
+    window.dispatchEvent(new Event("resize"));
+    await waitFor(() => expect(calls).toContain("destroy"));
+    await waitFor(() => expect(calls).toContain("start"));
+    expect(container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("wide");
+  });
+
+  it("uses the still tablet picture on near-square screens, with no canvas", () => {
+    size(1024, 900);
+    localStorage.setItem("learivo.motion", "full");
+    const { container } = view();
+    expect(container.querySelector("canvas")).toBeNull();
     expect(container.querySelector("img")?.getAttribute("src")).toContain("forest-bg-light-tablet");
+    expect(container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("still");
   });
 });

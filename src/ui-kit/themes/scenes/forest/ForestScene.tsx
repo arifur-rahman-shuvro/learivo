@@ -2,42 +2,49 @@ import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../ThemeProvider.tsx";
 import { installButtonFx } from "./buttonFx.ts";
 import { createEngine, type Engine } from "./engine.ts";
-import type { Mode } from "./config.ts";
+import { folderFor, type Layout, type Mode } from "./config.ts";
 import { useQuiet } from "./useQuiet.ts";
 import "./scene.css";
 
 /**
  * The Forest background.
  *
- * Portrait screens (phones, tablets held upright) get the layered scene: a flat picture while motion
- * is Off, and, once the student switches motion on, a WebGL canvas drawing every layer on top of
- * it (see engine.ts). Landscape screens show the still pictures until their layered sets exist.
+ * Two layered sets: portrait screens (phones, tablets held upright) use the phone set and wide
+ * screens (laptops, tablets held sideways) use the wide set. Each shows its flat picture while
+ * motion is Off and, once the student switches motion on, a WebGL canvas drawing every layer on
+ * top of it (see engine.ts). Nearly square screens (up to 1.15 wide) show a still picture.
  * Motion is Off until chosen, and there are no device limits once it is.
  *
- * Pictures: public/themes/forest/<mode>/ (flat.webp and the layers, made by scripts/forest-layers.py)
- * and public/themes/forest-bg-<mode>-{tablet,wide}.webp for landscape.
+ * Pictures: public/themes/forest/<mode>/ (phone) and <mode>-wide/ (wide): flat.webp and the layers,
+ * made by scripts/forest-layers.py; public/themes/forest-bg-<mode>-tablet.webp for the still one.
  */
-function portraitNow(): boolean {
-  return window.innerWidth / Math.max(1, window.innerHeight) <= 1;
+type Shape = Layout | "still";
+
+function shapeNow(): Shape {
+  const ratio = window.innerWidth / Math.max(1, window.innerHeight);
+  return ratio <= 1 ? "phone" : ratio > 1.15 ? "wide" : "still";
 }
-function stillFor(mode: Mode): string {
-  const wide = window.innerWidth / Math.max(1, window.innerHeight) > 1.15;
-  return `${import.meta.env.BASE_URL}themes/forest-bg-${mode}${wide ? "-wide" : "-tablet"}.webp`;
+
+function pictureFor(shape: Shape, mode: Mode): string {
+  const base = import.meta.env.BASE_URL;
+  return shape === "still"
+    ? `${base}themes/forest-bg-${mode}-tablet.webp`
+    : `${base}themes/forest/${folderFor(shape, mode)}/flat.webp`;
 }
 
 export function ForestScene({ mode }: { mode: Mode }) {
   const { motion } = useTheme();
   const quiet = useQuiet();
-  const [portrait, setPortrait] = useState(portraitNow);
+  const [shape, setShape] = useState<Shape>(shapeNow);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engine | null>(null);
-  const live = motion !== "off" && portrait && !failed;
+  const live = motion !== "off" && shape !== "still" && !failed;
   const level = motion === "full" ? "full" : "subtle";
 
   useEffect(() => {
-    const on = () => setPortrait(portraitNow());
+    const on = () => setShape(shapeNow());
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
@@ -50,6 +57,7 @@ export function ForestScene({ mode }: { mode: Mode }) {
     void createEngine({
       canvas: el,
       mode,
+      layout: shape as Layout,
       level,
       quiet,
       base: import.meta.env.BASE_URL,
@@ -75,7 +83,7 @@ export function ForestScene({ mode }: { mode: Mode }) {
     };
     // level and quiet are pushed to a running engine below; they must not rebuild it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, mode]);
+  }, [live, mode, shape]);
 
   // Buttons sprout and throw leaves while motion is on (any screen shape).
   useEffect(
@@ -86,8 +94,7 @@ export function ForestScene({ mode }: { mode: Mode }) {
   useEffect(() => engine.current?.setLevel(level), [level]);
   useEffect(() => engine.current?.setQuiet(quiet), [quiet]);
 
-  const base = import.meta.env.BASE_URL;
-  const src = portrait ? `${base}themes/forest/${mode}/flat.webp` : stillFor(mode);
+  const src = pictureFor(shape, mode);
 
   return (
     <div
@@ -95,7 +102,7 @@ export function ForestScene({ mode }: { mode: Mode }) {
       data-mode={mode}
       data-quiet={quiet ? "true" : "false"}
       data-live={live && ready ? "true" : "false"}
-      data-portrait={portrait ? "true" : "false"}
+      data-shape={shape}
       aria-hidden="true"
     >
       <img className="lv-stage-img" src={src} alt="" draggable={false} decoding="async" />
