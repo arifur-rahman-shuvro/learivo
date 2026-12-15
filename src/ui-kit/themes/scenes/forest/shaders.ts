@@ -16,7 +16,7 @@ uniform float uBend2;    // second, faster wobble
 uniform float uTime;
 varying vec2 vUv;
 varying float vW;
-const float ASPECT = 0.5625;
+const float ASPECT = __A__;
 void main() {
   vec2 p = aUv;
   float w = 0.0;
@@ -77,20 +77,21 @@ float vnoise(vec2 p) {
 }
 void main() {
   vec2 uv = vUv;
+  vec2 u = uv * vec2(__KX__, __KY__);   // pattern coordinates: the same size in pixels on every picture
   vec4 mask = texture2D(uTex, uv);
   if (mask.a < 0.01) { gl_FragColor = vec4(0.0); return; }
   float near = 0.35 + smoothstep(0.7, 1.0, uv.y);
   float t = uTime;
   vec2 d;
-  d.x = (sin(uv.y * 90.0 - t * 1.7 + sin(uv.x * 14.0 + t * 0.4) * 1.5) * 0.0016
-       + sin(uv.y * 37.0 - t * 1.1 + uv.x * 9.0) * 0.0012) * near * uRipple;
-  d.y = sin(uv.x * 70.0 + t * 1.3 + uv.y * 20.0) * 0.0007 * near * uRipple;
+  d.x = (sin(u.y * 90.0 - t * 1.7 + sin(u.x * 14.0 + t * 0.4) * 1.5) * 0.0016
+       + sin(u.y * 37.0 - t * 1.1 + u.x * 9.0) * 0.0012) * near * uRipple / __KX__;
+  d.y = sin(u.x * 70.0 + t * 1.3 + u.y * 20.0) * 0.0007 * near * uRipple / __KY__;
   vec4 c0 = texture2D(uTex, uv + d);
   vec3 col = c0.rgb / max(c0.a, 0.02);
   // sparkles on the lit parts of the water
   // sparkles: short bright dashes that run towards the viewer
-  float n = vnoise(vec2(uv.x * 110.0 + t * 0.7, uv.y * 380.0 - t * 1.8));
-  float sp = smoothstep(0.8, 0.96, n) * (0.6 + 0.4 * vnoise(vec2(uv.x * 30.0, t * 0.9)));
+  float n = vnoise(vec2(u.x * 110.0 + t * 0.7, u.y * 380.0 - t * 1.8));
+  float sp = smoothstep(0.8, 0.96, n) * (0.6 + 0.4 * vnoise(vec2(u.x * 30.0, t * 0.9)));
   float lit = clamp(dot(col, vec3(0.5, 0.35, 0.15)) * 1.6 - 0.12, 0.0, 1.0);
   col += uTint * sp * uGlint * lit;
   // waterfall: bright streaks sliding down, a pulse of spray at the foot
@@ -99,12 +100,12 @@ void main() {
     vec2 q = vec2((uv.x - uFall.x) / fw, (uv.y - uFall.y) / (uFall.w - uFall.y));
     float inside = smoothstep(0.0, 0.08, q.x) * smoothstep(1.0, 0.92, q.x)
                  * smoothstep(0.0, 0.12, q.y) * smoothstep(1.0, 0.7, q.y);
-    float streak = vnoise(vec2(uv.x * 380.0, uv.y * 36.0 - t * 5.0)) * 0.6
-                 + vnoise(vec2(uv.x * 150.0 + 7.0, uv.y * 22.0 - t * 3.2)) * 0.4;
+    float streak = vnoise(vec2(u.x * 380.0, u.y * 36.0 - t * 5.0)) * 0.6
+                 + vnoise(vec2(u.x * 150.0 + 7.0, u.y * 22.0 - t * 3.2)) * 0.4;
     float body = clamp(q.y * 1.6, 0.0, 1.0) * (1.0 - smoothstep(0.7, 1.0, q.y));
     col += (streak - 0.45) * 0.55 * inside * body;
     float foot = smoothstep(0.62, 0.9, q.y) * inside;
-    col += vec3(0.5, 0.52, 0.52) * foot * (0.12 + 0.1 * vnoise(vec2(uv.x * 90.0 + t * 1.5, t * 1.2)));
+    col += vec3(0.5, 0.52, 0.52) * foot * (0.12 + 0.1 * vnoise(vec2(u.x * 90.0 + t * 1.5, t * 1.2)));
   }
   gl_FragColor = vec4(clamp(col, 0.0, 1.0) * mask.a, mask.a);
 }`;
@@ -116,7 +117,7 @@ export const FRAG_GLOW =
 uniform float uRadius;
 uniform vec3 uColor;
 void main() {
-  vec2 d = vec2((vUv.x - uAt.x) * 0.5625, vUv.y - uAt.y);
+  vec2 d = vec2((vUv.x - uAt.x) * __A__, vUv.y - uAt.y);
   float r = length(d) / uRadius;
   float g = exp(-r * r * 2.2);
   gl_FragColor = vec4(uColor * g * uAlpha, 0.0);
@@ -128,10 +129,10 @@ export const FRAG_RAYS =
   `uniform vec2 uOrigin;
 uniform float uAngle;
 void main() {
-  vec2 p = vec2((vUv.x - uOrigin.x) * 0.5625, vUv.y - uOrigin.y);
+  vec2 p = vec2((vUv.x - uOrigin.x) * __A__, vUv.y - uOrigin.y);
   float c = cos(uAngle), s = sin(uAngle);
   p = vec2(c * p.x - s * p.y, s * p.x + c * p.y);
-  vec2 uv = vec2(p.x / 0.5625 + uOrigin.x, p.y + uOrigin.y);
+  vec2 uv = vec2(p.x / __A__ + uOrigin.x, p.y + uOrigin.y);
   vec4 col = texture2D(uTex, uv);
   gl_FragColor = col * uAlpha;
 }`;
@@ -172,7 +173,7 @@ void main() {
   vec2 c = (aC - 0.5) * vec2(uAspect * uH, uH);   // in picture-height units
   float cs = cos(uRot), sn = sin(uRot);
   c = vec2(cs * c.x - sn * c.y, sn * c.x + cs * c.y);
-  vec2 p = uPos + vec2(c.x / 0.5625, c.y);
+  vec2 p = uPos + vec2(c.x / __A__, c.y);
   float u = uFlip > 0.5 ? 1.0 - aC.x : aC.x;
   vUv = vec2((u + uFrame) / 4.0, aC.y);
   gl_Position = vec4(p.x * uT.x + uT.z, uT.w - p.y * uT.y, 0.0, 1.0);
@@ -182,3 +183,17 @@ varying vec2 vUv;
 uniform sampler2D uTex;
 uniform float uAlpha;
 void main() { gl_FragColor = texture2D(uTex, vUv) * uAlpha; }`;
+
+/**
+ * The shaders are written for the phone picture. `tune` fills in the picture shape: its width over
+ * height (`__A__`) and how much to scale pattern coordinates so that ripples, glints and streaks
+ * are the same size in pixels on the wide picture too (`__KX__`, `__KY__`).
+ */
+export function tune(src: string, aspect: number): string {
+  const kx = aspect / 0.5625;
+  const ky = 0.5625 / aspect;
+  return src
+    .replaceAll("__A__", aspect.toFixed(4))
+    .replaceAll("__KX__", kx.toFixed(4))
+    .replaceAll("__KY__", ky.toFixed(4));
+}

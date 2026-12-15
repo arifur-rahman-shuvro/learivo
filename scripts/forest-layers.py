@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Cut the Forest layer pictures (assets-src/forest/<size>/<mode>-<layer>.jpg) into transparent
-WebP layers for the WebGL scene (public/themes/forest/<mode>/<layer>.webp) plus a flat picture
+WebP layers for the WebGL scene (public/themes/forest/<mode>[-wide]/<layer>.webp) plus a flat picture
 (flat.webp) used when motion is Off. Magenta (#FF00FF) backgrounds are keyed out and de-spilled;
 black backgrounds become alpha by brightness (soft layers: clouds, fog, rays).
 
   python3 scripts/forest-layers.py            (needs numpy, opencv-python, pillow)
+  python3 scripts/forest-layers.py --wide     (only the landscape set; --phone for the portrait set)
 
 The flat picture is composed with the same layer opacities as src/ui-kit/themes/scenes/forest/config.ts.
 """
@@ -12,12 +13,16 @@ import json, os, sys
 import numpy as np, cv2
 from PIL import Image
 
-SRC = "assets-src/forest/phone"
+# Each set: (source folder, output folder suffix). Phone layers are portrait 756x1344, wide layers
+# are landscape 1344x756 (laptops, tablets held sideways).
+SETS = {"phone": ("assets-src/forest/phone", ""), "wide": ("assets-src/forest/wide", "-wide")}
 OUT = "public/themes/forest"
 MAGENTA = ["branch-left", "branch-right", "river", "plants-left", "plants-right"]
 BLACK = ["clouds", "fog-far", "fog-near", "rays"]
 # Opacity each layer is drawn with at rest (keep in sync with config.ts).
 REST = {"clouds": 0.9, "fog-far": 0.75, "fog-near": 0.7, "rays": 0.45}
+# The wide light mist is denser than the phone one, so it is drawn lighter to keep the trees visible.
+REST_WIDE = {"light": {"fog-far": 0.55, "fog-near": 0.5}}
 
 
 def load(p):
@@ -135,31 +140,35 @@ def extras():
 def main():
     if "--extras" in sys.argv:
         return extras()
+    wanted = [k for k in SETS if f"--{k}" in sys.argv] or list(SETS)
     report = {}
-    for mode in ("light", "dark"):
-        d = os.path.join(OUT, mode)
-        os.makedirs(d, exist_ok=True)
-        plate = load(f"{SRC}/{mode}-plate.jpg")
-        Image.fromarray(plate.astype(np.uint8)).save(f"{d}/plate.webp", "WEBP", quality=84, method=5)
-        flat = plate.copy()
-        layers = {}
-        for k in BLACK:
-            p = f"{SRC}/{mode}-{k}.jpg"
-            if os.path.exists(p):
-                layers[k] = key_black(load(p))
-        for k in MAGENTA:
-            p = f"{SRC}/{mode}-{k}.jpg"
-            if os.path.exists(p):
-                layers[k] = key_magenta(load(p), keep_large=(k == "river"))
-        for k, (c, a) in layers.items():
-            save_rgba(f"{d}/{k}.webp", c, a)
-        order = ["clouds", "fog-far", "rays", "river", "fog-near", "branch-left", "branch-right", "plants-left", "plants-right"]
-        for k in order:
-            if k in layers:
-                c, a = layers[k]
-                flat = over(flat, c, a * REST.get(k, 1.0))
-        Image.fromarray(flat.clip(0, 255).astype(np.uint8)).save(f"{d}/flat.webp", "WEBP", quality=84, method=5)
-        report[mode] = sorted(layers)
+    for name in wanted:
+        src, suffix = SETS[name]
+        for mode in ("light", "dark"):
+            d = os.path.join(OUT, mode + suffix)
+            os.makedirs(d, exist_ok=True)
+            plate = load(f"{src}/{mode}-plate.jpg")
+            Image.fromarray(plate.astype(np.uint8)).save(f"{d}/plate.webp", "WEBP", quality=84, method=5)
+            flat = plate.copy()
+            layers = {}
+            for k in BLACK:
+                p = f"{src}/{mode}-{k}.jpg"
+                if os.path.exists(p):
+                    layers[k] = key_black(load(p))
+            for k in MAGENTA:
+                p = f"{src}/{mode}-{k}.jpg"
+                if os.path.exists(p):
+                    layers[k] = key_magenta(load(p), keep_large=(k == "river"))
+            for k, (c, a) in layers.items():
+                save_rgba(f"{d}/{k}.webp", c, a)
+            order = ["clouds", "fog-far", "rays", "river", "fog-near", "branch-left", "branch-right", "plants-left", "plants-right"]
+            for k in order:
+                if k in layers:
+                    c, a = layers[k]
+                    rest = {**REST, **(REST_WIDE.get(mode, {}) if name == "wide" else {})}
+                    flat = over(flat, c, a * rest.get(k, 1.0))
+            Image.fromarray(flat.clip(0, 255).astype(np.uint8)).save(f"{d}/flat.webp", "WEBP", quality=84, method=5)
+            report[mode + suffix] = sorted(layers)
     print(json.dumps(report))
 
 

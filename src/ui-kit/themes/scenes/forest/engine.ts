@@ -1,4 +1,4 @@
-import { CONFIG, IMG_H, IMG_W, type Bender, type Mode } from "./config.ts";
+import { CONFIG, SIZE, folderFor, type Bender, type Layout, type Mode } from "./config.ts";
 import {
   FRAG_GLOW,
   FRAG_LAYER,
@@ -9,6 +9,7 @@ import {
   VERT,
   VERT_SPECK,
   VERT_SPRITE,
+  tune,
 } from "./shaders.ts";
 import { Spring, turbulence, windForce, windSpeed, windTime } from "./wind.ts";
 
@@ -26,15 +27,17 @@ export interface Engine {
 interface Opts {
   canvas: HTMLCanvasElement;
   mode: Mode;
+  /** Which set of pictures: phone (portrait) or wide (landscape). */
+  layout: Layout;
   level: Level;
   quiet: boolean;
-  /** Folder that holds <mode>/<layer>.webp. */
+  /** Site base; the pictures are under <base>themes/forest/. */
   base: string;
   onLost: () => void;
 }
 
-const COLS = 24;
-const ROWS = 42;
+/** Points across and down the mesh every layer is drawn on, per layout. */
+const MESH: Record<Layout, [number, number]> = { phone: [24, 42], wide: [42, 24] };
 const MARGIN = 1.05; // layers are a little larger than the screen so parallax never shows an edge
 
 type Prog = {
@@ -95,9 +98,12 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     powerPreference: "default",
   });
   if (!gl) return null;
-  const cfg = CONFIG[o.mode];
+  const cfg = CONFIG[o.layout][o.mode];
+  const size = SIZE[o.layout];
+  const [COLS, ROWS] = MESH[o.layout];
+  const T = (src: string) => tune(src, size.w / size.h);
 
-  const layer = compile(gl, VERT, FRAG_LAYER, [
+  const layer = compile(gl, T(VERT), T(FRAG_LAYER), [
     "uT",
     "uAnchor",
     "uReach",
@@ -111,7 +117,7 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     "uMirror",
     "uFlutter",
   ]);
-  const water = compile(gl, VERT, FRAG_WATER, [
+  const water = compile(gl, T(VERT), T(FRAG_WATER), [
     "uT",
     "uAnchor",
     "uReach",
@@ -126,7 +132,7 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     "uTint",
     "uFall",
   ]);
-  const glow = compile(gl, VERT, FRAG_GLOW, [
+  const glow = compile(gl, T(VERT), T(FRAG_GLOW), [
     "uT",
     "uAnchor",
     "uReach",
@@ -139,7 +145,7 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     "uRadius",
     "uColor",
   ]);
-  const rays = compile(gl, VERT, FRAG_RAYS, [
+  const rays = compile(gl, T(VERT), T(FRAG_RAYS), [
     "uT",
     "uAnchor",
     "uReach",
@@ -152,8 +158,8 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     "uOrigin",
     "uAngle",
   ]);
-  const speck = compile(gl, VERT_SPECK, FRAG_SPECK, ["uT", "uSize", "uColor"]);
-  const sprite = compile(gl, VERT_SPRITE, FRAG_SPRITE, [
+  const speck = compile(gl, T(VERT_SPECK), T(FRAG_SPECK), ["uT", "uSize", "uColor"]);
+  const sprite = compile(gl, T(VERT_SPRITE), T(FRAG_SPRITE), [
     "uT",
     "uPos",
     "uH",
@@ -166,7 +172,7 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
   ]);
   if (!layer || !water || !glow || !rays || !speck || !sprite) return null;
 
-  const dir = `${o.base}themes/forest/${o.mode}/`;
+  const dir = `${o.base}themes/forest/${folderFor(o.layout, o.mode)}/`;
   const names = [
     "plate",
     "clouds",
@@ -314,7 +320,7 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
   const resize = () => {
     vw = Math.max(1, o.canvas.clientWidth);
     vh = Math.max(1, o.canvas.clientHeight);
-    // Sharp enough for the 756 px pictures, and never more than about 0.9 million pixels to fill.
+    // Sharp enough for the 756 px (phone) and 1344 px (wide) pictures, and never more than about 0.9 million pixels to fill.
     dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(900000 / (vw * vh)));
     o.canvas.width = Math.round(vw * dpr);
     o.canvas.height = Math.round(vh * dpr);
@@ -322,9 +328,9 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
   };
 
   const transform = (depth: number): [number, number, number, number] => {
-    const s = Math.max(vw / IMG_W, vh / IMG_H) * MARGIN;
-    const w = IMG_W * s;
-    const h = IMG_H * s;
+    const s = Math.max(vw / size.w, vh / size.h) * MARGIN;
+    const w = size.w * s;
+    const h = size.h * s;
     const amp = level === "full" ? 0.012 : 0;
     const ox = -par.x * depth * amp * vw;
     const oy = -par.y * depth * amp * vh * 0.6;
@@ -441,28 +447,32 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     if (level === "full" && !quiet) {
       if (t > nextBird && birds.length < 2 && tex.has("birds")) {
         const dir = Math.random() < 0.5 ? 1 : -1;
+        const speed =
+          cfg.birds.speed[0] + Math.random() * (cfg.birds.speed[1] - cfg.birds.speed[0]);
         birds.push({
           x: dir > 0 ? -0.08 : 1.08,
-          y: 0.1 + Math.random() * 0.24,
+          y: cfg.birds.y[0] + Math.random() * (cfg.birds.y[1] - cfg.birds.y[0]),
           dir,
-          speed: 0.05 + Math.random() * 0.03,
+          speed,
           phase: Math.random() * 6,
           born: t,
         });
         nextBird = t + 14 + Math.random() * 22;
         // The sound follows the picture: a call is heard as the bird crosses.
-        window.dispatchEvent(new CustomEvent("lv:bird", { detail: { dir } }));
+        window.dispatchEvent(
+          new CustomEvent("lv:bird", { detail: { dir, seconds: 1.16 / speed } }),
+        );
       }
       for (let i = birds.length - 1; i >= 0; i--) {
         const b = birds[i]!;
-        b.x += (b.dir * b.speed + 0.012 * (windSpeed(t) - 0.5)) * dt;
+        b.x += (b.dir * b.speed + 0.012 * cfg.kx * (windSpeed(t) - 0.5)) * dt;
         const bob = Math.sin((t - b.born) * 1.7 + b.phase) * 0.012;
         const flap = Math.floor(t * 7 + b.phase) % 4;
         drawSprite(
           "birds",
           b.x,
           b.y + bob,
-          0.05,
+          cfg.birds.size,
           flap,
           b.dir < 0,
           -b.dir * Math.cos((t - b.born) * 1.7 + b.phase) * 0.12,
@@ -516,28 +526,26 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
 
     // butterflies (day only)
     if (level === "full" && !quiet && tex.has("butterflies")) {
-      for (let i = 0; i < 2; i++) {
-        const cx = i === 0 ? 0.3 : 0.7;
-        const cy = i === 0 ? 0.76 : 0.68;
+      cfg.flies.forEach((f, i) => {
         const tt = t * 0.35 + i * 3.1;
         const x =
-          cx +
-          0.2 * Math.sin(tt * 0.7 + i) +
-          0.04 * Math.sin(tt * 3.1) +
-          0.02 * (windSpeed(t) - 0.5);
-        const y = cy + 0.07 * Math.sin(tt * 1.1 + 2 * i) + 0.02 * Math.sin(tt * 4.3);
-        const vx = 0.2 * 0.7 * Math.cos(tt * 0.7 + i);
+          f.c[0] +
+          f.rx * Math.sin(tt * 0.7 + i) +
+          0.04 * cfg.kx * Math.sin(tt * 3.1) +
+          0.02 * cfg.kx * (windSpeed(t) - 0.5);
+        const y = f.c[1] + f.ry * Math.sin(tt * 1.1 + 2 * i) + 0.02 * Math.sin(tt * 4.3);
+        const vx = f.rx * 0.7 * Math.cos(tt * 0.7 + i);
         drawSprite(
           "butterflies",
           x,
           y,
-          0.034,
+          cfg.flySize,
           Math.floor(t * 9 + i * 2) % 4,
           vx < 0,
           0.18 * Math.sin(tt * 2.3),
           0.95,
         );
-      }
+      });
     }
 
     // fireflies / pollen
@@ -545,7 +553,7 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
       const wv = windSpeed(t);
       for (let i = 0; i < specks.length; i++) {
         const s = specks[i]!;
-        s.vx += (turbulence(t * 0.6, i) * 0.012 + 0.004 * wv - s.vx * 0.4) * dt * 6;
+        s.vx += ((turbulence(t * 0.6, i) * 0.012 + 0.004 * wv) * cfg.kx - s.vx * 0.4) * dt * 6;
         s.vy += (turbulence(t * 0.5 + 7, i + 31) * 0.01 - s.vy * 0.4) * dt * 6;
         s.x += s.vx * dt;
         s.y += s.vy * dt;
@@ -585,7 +593,7 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
         b,
         bend: sp.main.x * b.sway * amp,
         bend2: sp.wobble.x * b.sway * amp * 0.5,
-        flutter: 0.0011 * wv * amp,
+        flutter: 0.0011 * wv * amp * cfg.kx,
       });
     });
   };
