@@ -9,6 +9,8 @@
   Cache-Control: no-cache
 /asset-manifest.json
   Cache-Control: no-cache
+/forest-offline.json
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
 /assets/*

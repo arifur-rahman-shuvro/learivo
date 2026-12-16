@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Mode, ThemeId } from "./types.ts";
 import { Scene } from "./scenes/Scene.tsx";
+import { ForestOfflineSync } from "./offline/ForestOfflineSync.tsx";
 import { ForestSound } from "./sound/ForestSound.tsx";
 import { ForestScene } from "./scenes/forest/ForestScene.tsx";
 import { FallingLeaves } from "./scenes/leaves/FallingLeaves.tsx";
@@ -82,6 +83,7 @@ const ForestSlots: ThemeSlots = {
       <ForestScene mode={mode} />
       <FallingLeaves mode={mode} />
       <ForestSound mode={mode} />
+      <ForestOfflineSync />
     </>
   ),
   Loader: ({ size = 28 }) => (

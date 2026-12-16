@@ -9,6 +9,7 @@ import { dirname, join, normalize, sep } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { themeToCss } from "./src/ui-kit/themes/css.ts";
 import { motionToCss } from "./src/motion/tokens.ts";
+import { buildForestManifest } from "./src/ui-kit/themes/offline/manifest.ts";
 
 /** Serves the compiled theme tokens as a virtual CSS module. */
 function themeCss(): Plugin {
@@ -106,8 +107,34 @@ function assetManifest(): Plugin {
   };
 }
 
+/**
+ * Writes forest-offline.json: the Forest theme's pictures with sizes and hashes. They are not in the
+ * service worker's install list (4 MB is a lot to push on everyone), so the Forest settings offer
+ * them as an optional download (see src/ui-kit/themes/offline/forestOffline.ts). Served in dev too.
+ */
+function forestOffline(): Plugin {
+  const publicDir = fileURLToPath(new URL("./public", import.meta.url));
+  return {
+    name: "learivo-forest-offline",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.split("?")[0] !== "/forest-offline.json") return next();
+        res.setHeader("Content-Type", "application/json");
+        res.end(JSON.stringify(buildForestManifest(publicDir)));
+      });
+    },
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "forest-offline.json",
+        source: JSON.stringify(buildForestManifest(publicDir)),
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), themeCss(), pdfjsData(), assetManifest()],
+  plugins: [react(), tailwindcss(), themeCss(), pdfjsData(), assetManifest(), forestOffline()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
