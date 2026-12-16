@@ -2,6 +2,7 @@ import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "../../ThemeProvider.tsx";
 import { ForestScene } from "./ForestScene.tsx";
+import { shapeFor } from "./config.ts";
 
 const calls: string[] = [];
 let engineAvailable = true;
@@ -158,12 +159,27 @@ describe("ForestScene", () => {
     expect(container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("wide");
   });
 
-  it("uses the still tablet picture on near-square screens, with no canvas", () => {
-    size(1024, 900);
+  it("animates near-square screens too, with the nearest set", async () => {
     localStorage.setItem("learivo.motion", "full");
-    const { container } = view();
-    expect(container.querySelector("canvas")).toBeNull();
-    expect(container.querySelector("img")?.getAttribute("src")).toContain("forest-bg-light-tablet");
-    expect(container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("still");
+    size(1024, 900);
+    const first = view();
+    expect(first.container.querySelector("canvas")).not.toBeNull();
+    expect(first.container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("tablet");
+    cleanup();
+    size(1100, 900);
+    const second = view();
+    expect(second.container.querySelector("canvas")).not.toBeNull();
+    expect(second.container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("wide");
+  });
+
+  it("shapeFor splits at the geometric means of the sets' shapes", () => {
+    expect(shapeFor(0.46)).toBe("phone");
+    expect(shapeFor(0.5625)).toBe("phone");
+    expect(shapeFor(0.65)).toBe("phone");
+    expect(shapeFor(0.66)).toBe("tablet");
+    expect(shapeFor(1)).toBe("tablet");
+    expect(shapeFor(1.15)).toBe("tablet");
+    expect(shapeFor(1.16)).toBe("wide");
+    expect(shapeFor(2.4)).toBe("wide");
   });
 });

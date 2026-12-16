@@ -22,6 +22,22 @@ export const ASPECT = IMG_W / IMG_H;
 export const folderFor = (layout: Layout, mode: Mode) =>
   layout === "phone" ? mode : `${mode}-${layout}`;
 
+/**
+ * The set whose own shape is nearest the screen: the boundaries are the geometric means of the
+ * sets' shapes (0.5625, 0.75 and 1.7778), so the picture is cropped about equally either way.
+ */
+export function shapeFor(ratio: number): Layout {
+  if (ratio <= 0.65) return "phone";
+  return ratio <= 1.15 ? "tablet" : "wide";
+}
+
+/**
+ * When the screen is shorter than the picture, which part is kept: 0 the top, 1 the bottom. Dark
+ * keeps the river and waterfall at the bottom; light keeps the sun at the top (so the middle).
+ * scene.css uses the same numbers for the flat picture.
+ */
+export const FOCUS_Y: Record<Mode, number> = { light: 0.5, dark: 0.8 };
+
 export interface Bender {
   /** Picture file (without .webp). */
   file: string;

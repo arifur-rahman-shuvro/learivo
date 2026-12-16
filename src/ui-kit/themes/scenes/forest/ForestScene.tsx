@@ -2,37 +2,31 @@ import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../ThemeProvider.tsx";
 import { installButtonFx } from "./buttonFx.ts";
 import { createEngine, type Engine } from "./engine.ts";
-import { folderFor, type Layout, type Mode } from "./config.ts";
+import { folderFor, shapeFor, type Layout, type Mode } from "./config.ts";
 import { useQuiet } from "./useQuiet.ts";
 import "./scene.css";
 
 /**
  * The Forest background.
  *
- * Three layered sets: tall screens (phones, up to 0.66 wide over high) use the phone set, tablets
- * held upright (0.66 to 1) use the tablet set, and wide screens (laptops, tablets held sideways)
- * use the wide set. Each shows its flat picture while motion is Off and, once the student
- * switches motion on, a WebGL canvas drawing every layer on top of it (see engine.ts). Nearly
- * square screens (1 to 1.15 wide) show a still picture.
- * Motion is Off until chosen, and there are no device limits once it is.
+ * Three layered sets, chosen by the screen's shape on every screen and re-chosen when it changes
+ * (rotate, resize, fold): phone (up to 0.65 wide over high), tablet (0.65 to 1.15, tablets held
+ * upright and near-square windows) and wide (above 1.15: laptops, tablets sideways). Each shows its
+ * flat picture while motion is Off and, once the student switches motion on, a WebGL canvas
+ * drawing every layer on top of it (see engine.ts). Motion is Off until chosen, and there are no
+ * device limits once it is.
  *
  * Pictures: public/themes/forest/<mode>/ (phone), <mode>-tablet/ and <mode>-wide/: flat.webp and the layers,
- * made by scripts/forest-layers.py; public/themes/forest-bg-<mode>-tablet.webp for the still one.
+ * made by scripts/forest-layers.py.
  */
-type Shape = Layout | "still";
+type Shape = Layout;
 
 function shapeNow(): Shape {
-  const ratio = window.innerWidth / Math.max(1, window.innerHeight);
-  if (ratio <= 0.66) return "phone";
-  if (ratio <= 1) return "tablet";
-  return ratio > 1.15 ? "wide" : "still";
+  return shapeFor(window.innerWidth / Math.max(1, window.innerHeight));
 }
 
 function pictureFor(shape: Shape, mode: Mode): string {
-  const base = import.meta.env.BASE_URL;
-  return shape === "still"
-    ? `${base}themes/forest-bg-${mode}-tablet.webp`
-    : `${base}themes/forest/${folderFor(shape, mode)}/flat.webp`;
+  return `${import.meta.env.BASE_URL}themes/forest/${folderFor(shape, mode)}/flat.webp`;
 }
 
 export function ForestScene({ mode }: { mode: Mode }) {
@@ -43,7 +37,7 @@ export function ForestScene({ mode }: { mode: Mode }) {
   const [ready, setReady] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engine | null>(null);
-  const live = motion !== "off" && shape !== "still" && !failed;
+  const live = motion !== "off" && !failed;
   const level = motion === "full" ? "full" : "subtle";
 
   useEffect(() => {
@@ -60,7 +54,7 @@ export function ForestScene({ mode }: { mode: Mode }) {
     void createEngine({
       canvas: el,
       mode,
-      layout: shape as Layout,
+      layout: shape,
       level,
       quiet,
       base: import.meta.env.BASE_URL,

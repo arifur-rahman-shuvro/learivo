@@ -26,7 +26,7 @@ Built and in use: question bank, practice and exams, review (revision, mistakes,
 
 - how anything feels on a real phone, including the PDF reader speed (numbers come from a slowed desktop Chromium, not a phone)
 - a real stylus, and an iPhone
-- Forest wide (landscape) and tablet (3:4 upright) animation: checked in headless Chromium at 1366x768, 1180x820, 768x1024 and a phone, never on a real laptop or tablet; bird and butterfly size and speed on those are untested by eye
+- Forest wide (landscape) and tablet (3:4 upright) animation, and the nearest-set choice for odd shapes: checked in headless Chromium at 1366x768, 1180x820, 768x1024, 1024x900, 1000x1000, 1280x1000 and a phone, never on a real laptop or tablet; bird and butterfly size and speed on those are untested by eye
 - Forest sound (wind, water, birds, crickets, button sounds) and the Forest animation on a real phone: sound was measured by an offline render and run in headless Chromium, never heard; levels and bird size or speed need the owner's ears and eyes
 - the owner's own real PDFs
 - the AI-decides plan with a real AI (tested with a fake AI only)

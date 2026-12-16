@@ -1,4 +1,4 @@
-import { CONFIG, SIZE, folderFor, type Bender, type Layout, type Mode } from "./config.ts";
+import { CONFIG, FOCUS_Y, SIZE, folderFor, type Bender, type Layout, type Mode } from "./config.ts";
 import {
   FRAG_GLOW,
   FRAG_LAYER,
@@ -339,7 +339,7 @@ export async function createEngine(o: Opts): Promise<Engine | null> {
     const ox = -par.x * depth * amp * vw;
     const oy = -par.y * depth * amp * vh * 0.6;
     const left = (vw - w) / 2 + ox;
-    const top = (vh - h) / 2 + oy;
+    const top = (vh - h) * FOCUS_Y[o.mode] + oy;
     return [(w / vw) * 2, (h / vh) * 2, (left / vw) * 2 - 1, 1 - (top / vh) * 2];
   };
 
