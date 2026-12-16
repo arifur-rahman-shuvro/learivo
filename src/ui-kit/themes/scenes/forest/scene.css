@@ -23,11 +23,12 @@
 }
 .lv-stage-img {
   object-fit: cover;
-}
-.lv-stage[data-shape="phone"] .lv-stage-img,
-.lv-stage[data-shape="tablet"] .lv-stage-img,
-.lv-stage[data-shape="wide"] .lv-stage-img {
   transform: scale(1.05);
+}
+/* Same focus as FOCUS_Y in config.ts: the part kept when the screen is shorter than the picture. */
+.lv-stage[data-mode="dark"] .lv-stage-img {
+  object-position: 50% 80%;
+  transform-origin: 50% 80%;
 }
 .lv-stage-canvas {
   opacity: 0;
