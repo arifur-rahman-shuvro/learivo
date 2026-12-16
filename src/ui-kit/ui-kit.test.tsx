@@ -125,7 +125,7 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     fireEvent.click(screen.getByRole("switch", { name: "Sound effects" }));
     // No audio device in the test browser, so the sound is not running.
     fireEvent.click(screen.getByRole("button", { name: "Test sound" }));
-    expect(screen.getByRole("status").textContent).toMatch(/holding the sound back/);
+    expect(screen.getByText(/holding the sound back/)).toBeTruthy();
   });
 
   it("has no Settings button on themes without extra settings", () => {

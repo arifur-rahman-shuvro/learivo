@@ -42,6 +42,7 @@ What each part does and the rules behind it, written from the code. For where fi
 
 ## Offline and installed app
 
+- Forest works offline on request: Settings > Appearance > Forest > Settings > Use offline > Download for offline saves the theme's pictures (about 4 MB) on the device, with progress, Cancel, Remove download and a quiet update when a release changes pictures. Sound needs no download.
 - Installable (PWA). A service worker keeps the app files, so after one online visit the app opens with no connection; a banner offers a new version.
 - The whole active question bank is copied to the device (IndexedDB) after sign-in. Offline you can read, search, practise, sit exams and edit; changes wait in a list on the device and are sent in order when online (details, clashes and limits in `OPERATIONS.md` section 2).
 - Sessions done offline are stored first and sent later with their original times; a retry never creates one twice.

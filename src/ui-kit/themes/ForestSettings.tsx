@@ -1,6 +1,14 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useTheme, type MotionLevel } from "./ThemeProvider.tsx";
 import { playForestUi, previewForestSound } from "./sound/soundEngine.ts";
+import {
+  cancelForestDownload,
+  downloadForest,
+  formatSize,
+  refreshForestOffline,
+  removeForestOffline,
+  useForestOffline,
+} from "./offline/forestOffline.ts";
 import { setSound, useSoundSettings, type SoundSettings } from "./sound/soundSettings.ts";
 
 function Row({
@@ -87,7 +95,100 @@ function Volume({
   );
 }
 
-/** Everything the student can change about the Forest theme itself: movement and sound. */
+function useOnlineNow(): boolean {
+  const [on, setOn] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+  useEffect(() => {
+    const up = () => setOn(true);
+    const down = () => setOn(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+  return on;
+}
+
+/** Saves the theme's pictures on the device so Forest looks the same with no internet. */
+function OfflineDownload() {
+  const o = useForestOffline();
+  const online = useOnlineNow();
+  useEffect(() => {
+    void refreshForestOffline();
+  }, []);
+  const size = formatSize(o.totalBytes);
+  const busy = o.status === "downloading";
+  const percent = o.totalBytes ? Math.round((o.bytes / o.totalBytes) * 100) : 0;
+  let hint: string;
+  if (o.status === "unsupported") hint = "This browser cannot save files for offline use.";
+  else if (busy) hint = `Saving ${o.done} of ${o.total} files (${formatSize(o.bytes)} of ${size})…`;
+  else if (o.status === "ready")
+    hint = `Saved on this device${o.totalBytes ? ` (${size})` : ""}. Forest looks the same with no internet.`;
+  else if (o.status === "update")
+    hint = o.hadComplete
+      ? `A newer Forest is ready: ${o.total - o.done} file${o.total - o.done === 1 ? "" : "s"} to update.`
+      : `The download is not finished: ${o.done} of ${o.total} files saved.`;
+  else if (o.status === "error") hint = o.message;
+  else
+    hint = `Save the Forest pictures on this device so the theme looks the same with no internet${o.totalBytes ? ` (about ${size}; Wi-Fi is best)` : ""}. Sound is made on your device, so it already works offline.`;
+  const canDownload = o.status === "idle" || o.status === "update" || o.status === "error";
+  return (
+    <div className="flex flex-col gap-2 border-t border-line pt-3" aria-label="Offline use">
+      <div className="text-sm font-semibold">Use offline</div>
+      <div role="status" className="text-sm text-muted">
+        {hint}
+      </div>
+      {busy && (
+        <progress
+          aria-label="Offline download"
+          value={percent}
+          max={100}
+          className="h-2 w-full accent-[var(--lv-accent)]"
+        />
+      )}
+      <div className="flex flex-wrap gap-2">
+        {canDownload && (
+          <button
+            type="button"
+            className="lv-btn lv-btn-primary lv-btn-sm"
+            disabled={!online}
+            onClick={() => void downloadForest()}
+          >
+            {o.status === "update"
+              ? o.hadComplete
+                ? "Update"
+                : "Continue download"
+              : "Download for offline"}
+          </button>
+        )}
+        {busy && (
+          <button
+            type="button"
+            className="lv-btn lv-btn-secondary lv-btn-sm"
+            onClick={cancelForestDownload}
+          >
+            Cancel
+          </button>
+        )}
+        {(o.status === "ready" || o.status === "update") && o.done > 0 && (
+          <button
+            type="button"
+            className="lv-btn lv-btn-secondary lv-btn-sm"
+            onClick={() => void removeForestOffline()}
+          >
+            Remove download
+          </button>
+        )}
+      </div>
+      {!online && canDownload && (
+        <div className="text-sm text-muted">Connect to the internet to download.</div>
+      )}
+    </div>
+  );
+}
+
+/** Everything the student can change about the Forest theme itself: movement, sound and offline use. */
 export function ForestSettings({ id }: { id: string }) {
   const { motion, setMotion, leavesOn, setLeavesOn } = useTheme();
   const sound = useSoundSettings();
@@ -186,6 +287,7 @@ export function ForestSettings({ id }: { id: string }) {
           </div>
         )}
       </div>
+      <OfflineDownload />
     </section>
   );
 }

@@ -68,6 +68,10 @@ Soft layers on black: the app turns brightness into transparency. Hard-edged lay
 Background motion is Off by default (Settings → Appearance → Background motion: Off / Subtle / Full).
 There are no device restrictions; once chosen, it runs on every device. It still pauses when the tab is hidden.
 
+## Offline copy
+
+Everything under `public/themes/forest/` (and `themes/forest-button-texture.webp`) is listed in `/forest-offline.json` at build time and can be saved by the student for offline use (see `DESIGN_SYSTEM.md`, "Forest offline download"). A new or replaced picture is picked up with no extra step; devices that saved Forest fetch only the changed files.
+
 ## Forest sound
 
 Sound is Off by default (Settings → Appearance → Forest card → Settings → Sound effects). It is synthesized
