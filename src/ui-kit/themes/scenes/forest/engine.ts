@@ -27,7 +27,7 @@ export interface Engine {
 interface Opts {
   canvas: HTMLCanvasElement;
   mode: Mode;
-  /** Which set of pictures: phone (portrait) or wide (landscape). */
+  /** Which set of pictures: phone (portrait), tablet (3:4 portrait) or wide (landscape). */
   layout: Layout;
   level: Level;
   quiet: boolean;
@@ -37,7 +37,11 @@ interface Opts {
 }
 
 /** Points across and down the mesh every layer is drawn on, per layout. */
-const MESH: Record<Layout, [number, number]> = { phone: [24, 42], wide: [42, 24] };
+const MESH: Record<Layout, [number, number]> = {
+  phone: [24, 42],
+  wide: [42, 24],
+  tablet: [30, 40],
+};
 const MARGIN = 1.05; // layers are a little larger than the screen so parallax never shows an edge
 
 type Prog = {

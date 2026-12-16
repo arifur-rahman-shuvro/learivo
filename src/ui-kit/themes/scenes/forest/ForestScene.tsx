@@ -9,20 +9,23 @@ import "./scene.css";
 /**
  * The Forest background.
  *
- * Two layered sets: portrait screens (phones, tablets held upright) use the phone set and wide
- * screens (laptops, tablets held sideways) use the wide set. Each shows its flat picture while
- * motion is Off and, once the student switches motion on, a WebGL canvas drawing every layer on
- * top of it (see engine.ts). Nearly square screens (up to 1.15 wide) show a still picture.
+ * Three layered sets: tall screens (phones, up to 0.66 wide over high) use the phone set, tablets
+ * held upright (0.66 to 1) use the tablet set, and wide screens (laptops, tablets held sideways)
+ * use the wide set. Each shows its flat picture while motion is Off and, once the student
+ * switches motion on, a WebGL canvas drawing every layer on top of it (see engine.ts). Nearly
+ * square screens (1 to 1.15 wide) show a still picture.
  * Motion is Off until chosen, and there are no device limits once it is.
  *
- * Pictures: public/themes/forest/<mode>/ (phone) and <mode>-wide/ (wide): flat.webp and the layers,
+ * Pictures: public/themes/forest/<mode>/ (phone), <mode>-tablet/ and <mode>-wide/: flat.webp and the layers,
  * made by scripts/forest-layers.py; public/themes/forest-bg-<mode>-tablet.webp for the still one.
  */
 type Shape = Layout | "still";
 
 function shapeNow(): Shape {
   const ratio = window.innerWidth / Math.max(1, window.innerHeight);
-  return ratio <= 1 ? "phone" : ratio > 1.15 ? "wide" : "still";
+  if (ratio <= 0.66) return "phone";
+  if (ratio <= 1) return "tablet";
+  return ratio > 1.15 ? "wide" : "still";
 }
 
 function pictureFor(shape: Shape, mode: Mode): string {
