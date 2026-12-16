@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { fractalRidge, forest, ridge, rng, stars } from "./geometry.ts";
-import type { LandscapeSpec, SceneSpec, SpaceSpec } from "./specs.ts";
+import type { LandscapeSpec, SceneSpec } from "./specs.ts";
 
 const VIEW = "0 0 400 800";
 
@@ -190,70 +190,6 @@ function Landscape({ spec, uid }: { spec: LandscapeSpec; uid: string }) {
   );
 }
 
-function Space({ spec, uid }: { spec: SpaceSpec; uid: string }) {
-  const { planet: p } = spec;
-  const ringRx = p.r * 1.5;
-  const ringRy = p.r * 0.36;
-  const tilt = `rotate(-18 ${p.cx} ${p.cy})`;
-  return (
-    <>
-      <Sky id={`${uid}-sky`} stops={spec.sky} />
-      <defs>
-        {spec.nebula.map((n, i) => (
-          <radialGradient key={i} id={`${uid}-neb-${i}`}>
-            <stop offset="0" stopColor={n.color} stopOpacity={n.opacity} />
-            <stop offset="1" stopColor={n.color} stopOpacity="0" />
-          </radialGradient>
-        ))}
-        <radialGradient id={`${uid}-planet`} cx="0.3" cy="0.25" r="0.85">
-          <stop offset="0" stopColor={p.lit} />
-          <stop offset="0.5" stopColor={p.mid} />
-          <stop offset="1" stopColor={p.dark} />
-        </radialGradient>
-        <radialGradient id={`${uid}-atmo`}>
-          <stop offset="0.78" stopColor={p.rim} stopOpacity="0" />
-          <stop offset="0.86" stopColor={p.rim} stopOpacity="0.22" />
-          <stop offset="1" stopColor={p.rim} stopOpacity="0" />
-        </radialGradient>
-        <clipPath id={`${uid}-front`}>
-          <rect x="0" y={p.cy} width="400" height="400" />
-        </clipPath>
-      </defs>
-      {spec.nebula.map((n, i) => (
-        <circle key={i} cx={n.cx} cy={n.cy} r={n.r} fill={`url(#${uid}-neb-${i})`} />
-      ))}
-      <Starfield color={spec.starColor} count={70} />
-      <circle cx={p.cx} cy={p.cy} r={p.r * 1.35} fill={`url(#${uid}-atmo)`} />
-      {/* The ring passes behind the planet, then in front of it, so it wraps the sphere. */}
-      <g transform={tilt} fill="none" stroke={spec.ring.color} strokeOpacity={spec.ring.opacity}>
-        <ellipse cx={p.cx} cy={p.cy} rx={ringRx} ry={ringRy} strokeWidth="9" />
-        <ellipse cx={p.cx} cy={p.cy} rx={ringRx * 1.12} ry={ringRy * 1.12} strokeWidth="2.5" />
-      </g>
-      <circle cx={p.cx} cy={p.cy} r={p.r} fill={`url(#${uid}-planet)`} />
-      <circle
-        cx={p.cx}
-        cy={p.cy}
-        r={p.r}
-        fill="none"
-        stroke={p.rim}
-        strokeOpacity="0.28"
-        strokeWidth="1.2"
-      />
-      <g clipPath={`url(#${uid}-front)`}>
-        <g
-          transform={tilt}
-          fill="none"
-          stroke={spec.ring.color}
-          strokeOpacity={spec.ring.opacity * 1.25}
-        >
-          <ellipse cx={p.cx} cy={p.cy} rx={ringRx} ry={ringRy} strokeWidth="9" />
-          <ellipse cx={p.cx} cy={p.cy} rx={ringRx * 1.12} ry={ringRy * 1.12} strokeWidth="2.5" />
-        </g>
-      </g>
-    </>
-  );
-}
-
 /** A full-screen scene behind the app. Pure SVG, no pictures, no filters. */
 export function Scene({ spec, uid }: { spec: SceneSpec; uid: string }) {
   return (
@@ -263,11 +199,7 @@ export function Scene({ spec, uid }: { spec: SceneSpec; uid: string }) {
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
     >
-      {spec.kind === "landscape" ? (
-        <Landscape spec={spec} uid={uid} />
-      ) : (
-        <Space spec={spec} uid={uid} />
-      )}
+      <Landscape spec={spec} uid={uid} />
     </svg>
   );
 }

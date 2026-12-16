@@ -106,61 +106,7 @@ const ForestSlots: ThemeSlots = {
   ),
 };
 
-const SpaceSlots: ThemeSlots = {
-  Background: ({ mode }) => <SceneFor theme="space" mode={mode} />,
-  Loader: ({ size = 28 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Loading">
-      <ellipse
-        cx="12"
-        cy="12"
-        rx="9.5"
-        ry="4"
-        {...stroke}
-        opacity="0.35"
-        transform="rotate(-25 12 12)"
-      />
-      <circle cx="12" cy="12" r="2.6" fill="var(--lv-accent)" />
-      <g className="lv-orbit">
-        <circle cx="21" cy="12" r="1.8" fill="var(--lv-text)" />
-      </g>
-    </svg>
-  ),
-  EmptyArt: () => (
-    <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
-      <ellipse
-        cx="60"
-        cy="52"
-        rx="48"
-        ry="14"
-        fill="none"
-        stroke="var(--lv-border-strong)"
-        strokeWidth="1.5"
-        transform="rotate(-18 60 52)"
-      />
-      <circle cx="60" cy="48" r="20" fill="var(--lv-accent)" opacity="0.9" />
-      <circle cx="94" cy="40" r="4" fill="var(--lv-text)" />
-      <circle cx="22" cy="22" r="1.6" fill="var(--lv-text)" opacity="0.8" />
-      <circle cx="100" cy="14" r="1.2" fill="var(--lv-text)" opacity="0.6" />
-    </svg>
-  ),
-};
-
-/** Soft light pools drifting slowly behind the glass. Painted with gradients only, no blur filter. */
-const GlassSlots: ThemeSlots = {
-  ...DefaultSlots,
-  Background: () => (
-    <div className="lv-glass-scene" aria-hidden="true">
-      <span className="lv-glass-orb lv-glass-orb-a" />
-      <span className="lv-glass-orb lv-glass-orb-b" />
-      <span className="lv-glass-orb lv-glass-orb-c" />
-    </div>
-  ),
-};
-
 export const slots: Record<ThemeId, ThemeSlots> = {
   default: DefaultSlots,
   forest: ForestSlots,
-  space: SpaceSlots,
-  amoled: { ...DefaultSlots, Background: () => null },
-  glass: GlassSlots,
 };

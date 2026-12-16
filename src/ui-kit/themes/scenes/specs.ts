@@ -38,24 +38,7 @@ export interface LandscapeSpec {
   fireflies?: { count: number; color: string };
 }
 
-export interface SpaceSpec {
-  kind: "space";
-  sky: [number, string][];
-  nebula: { cx: number; cy: number; r: number; color: string; opacity: number }[];
-  planet: {
-    cx: number;
-    cy: number;
-    r: number;
-    lit: string;
-    mid: string;
-    dark: string;
-    rim: string;
-  };
-  ring: { color: string; opacity: number };
-  starColor: string;
-}
-
-export type SceneSpec = LandscapeSpec | SpaceSpec;
+export type SceneSpec = LandscapeSpec;
 
 /*
  * The scenes. Depth comes the way it does in a photograph: far things are paler and bluer
@@ -261,31 +244,6 @@ export const scenes: Partial<Record<ThemeId, Partial<Record<Mode, SceneSpec>>>> 
         { before: 2, y: 650, color: "#8B8DFB", opacity: 0.08, seconds: 120 },
         { before: 3, y: 730, color: "#8B8DFB", opacity: 0.07, seconds: 100 },
       ],
-    },
-  },
-  space: {
-    dark: {
-      kind: "space",
-      sky: [
-        [0, "#070A1A"],
-        [0.6, "#0A0E26"],
-        [1, "#0D1233"],
-      ],
-      nebula: [
-        { cx: 70, cy: 170, r: 230, color: "#A78BFA", opacity: 0.16 },
-        { cx: 340, cy: 430, r: 200, color: "#22D3EE", opacity: 0.1 },
-      ],
-      planet: {
-        cx: 292,
-        cy: 690,
-        r: 170,
-        lit: "#33417A",
-        mid: "#192250",
-        dark: "#070A1A",
-        rim: "#22D3EE",
-      },
-      ring: { color: "#8FA0E8", opacity: 0.34 },
-      starColor: "#F1F4FF",
     },
   },
 };

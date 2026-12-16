@@ -6,7 +6,7 @@ Last updated 2026-12-15. This is the one place that says what is built, what has
 
 Learivo is built and live at https://learivo.pages.dev (Cloudflare Pages). Production Supabase project: `vmtbqoqyplsfmxyjcoiy`. Staging project (used by the two-device sync check): `jnksqmxftjvxueharyhm`. The browser talks to Supabase directly under row-level security. The only server code is one Edge Function for push notifications (`supabase/functions/push`).
 
-Built and in use: question bank, practice and exams, review (revision, mistakes, bookmarks, notes, flashcards, glossary), insights, customisable Home, Study tab with Focus timer, PDF reader with highlight and pen, nine mini games, offline use and sync, backup and restore, five themes (including frosted Glass, the default), AI prompt maker and optional own-key AI, push notifications, introduction, privacy and terms pages.
+Built and in use: question bank, practice and exams, review (revision, mistakes, bookmarks, notes, flashcards, glossary), insights, customisable Home, Study tab with Focus timer, PDF reader with highlight and pen, nine mini games, offline use and sync, backup and restore, two themes (Default and Forest), AI prompt maker and optional own-key AI, push notifications, introduction, privacy and terms pages.
 
 ## How things were checked
 

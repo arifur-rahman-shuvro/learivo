@@ -27,10 +27,6 @@ const combos = [
   ["default", "dark"],
   ["forest", "light"],
   ["forest", "dark"],
-  ["space", "dark"],
-  ["glass", "light"],
-  ["glass", "dark"],
-  ["amoled", "dark"],
 ];
 const screens = [
   ["home", "#/home"],

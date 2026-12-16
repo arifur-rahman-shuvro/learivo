@@ -29,7 +29,7 @@ Keep this split strict. A study game that does not use the student's content bel
 1. **Private and offline-friendly.** A game must run with no network. Brain Gym reads data the app already has in memory or in the offline store; it adds no new server calls.
 2. **Text only.** No image-based features (a standing product rule). Draw with CSS, SVG or canvas shapes and text. Do not use pictures of anatomy or any uploaded image.
 3. **No invented pressure.** No fake timers that punish, no "only 2 left!" tricks. A timer is part of the game only when the tile says so (Speed round).
-4. **Accessible.** 44 px tap targets, keyboard play where the game allows it, a visible focus ring, all text meets contrast in all six theme/mode combinations (default, forest, space, AMOLED; light and dark), and `prefers-reduced-motion` turns animation down. The `a11y` and `design` scripts in `scripts/` must pass with the game open.
+4. **Accessible.** 44 px tap targets, keyboard play where the game allows it, a visible focus ring, all text meets contrast in all four theme/mode combinations (default and forest; light and dark), and `prefers-reduced-motion` turns animation down. The `a11y` and `design` scripts in `scripts/` must pass with the game open.
 5. **Phone first.** 360 px wide, one hand, no sideways scroll. Landscape is a bonus.
 6. **Same bones.** Use `PageHeader` (with Back), `Tile`, `Button` and the colours from `src/ui-kit`. Do not add a new colour or a new button style.
 7. **Pause-safe.** Leaving the tab or locking the phone must not end a round unfairly. Use timestamps, not tick counting (see `src/modules/focus/domain/engine.ts` for the pattern).
