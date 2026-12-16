@@ -25,6 +25,7 @@
   object-fit: cover;
 }
 .lv-stage[data-shape="phone"] .lv-stage-img,
+.lv-stage[data-shape="tablet"] .lv-stage-img,
 .lv-stage[data-shape="wide"] .lv-stage-img {
   transform: scale(1.05);
 }

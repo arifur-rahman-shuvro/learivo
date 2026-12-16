@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
 """Cut the Forest layer pictures (assets-src/forest/<size>/<mode>-<layer>.jpg) into transparent
-WebP layers for the WebGL scene (public/themes/forest/<mode>[-wide]/<layer>.webp) plus a flat picture
+WebP layers for the WebGL scene (public/themes/forest/<mode>[-wide|-tablet]/<layer>.webp) plus a flat picture
 (flat.webp) used when motion is Off. Magenta (#FF00FF) backgrounds are keyed out and de-spilled;
 black backgrounds become alpha by brightness (soft layers: clouds, fog, rays).
 
   python3 scripts/forest-layers.py            (needs numpy, opencv-python, pillow)
-  python3 scripts/forest-layers.py --wide     (only the landscape set; --phone for the portrait set)
+  python3 scripts/forest-layers.py --wide     (only the landscape set; --phone, --tablet for the others)
 
 The flat picture is composed with the same layer opacities as src/ui-kit/themes/scenes/forest/config.ts.
 """
 import json, os, sys
 import numpy as np, cv2
+from scipy import ndimage
 from PIL import Image
 
 # Each set: (source folder, output folder suffix). Phone layers are portrait 756x1344, wide layers
-# are landscape 1344x756 (laptops, tablets held sideways).
-SETS = {"phone": ("assets-src/forest/phone", ""), "wide": ("assets-src/forest/wide", "-wide")}
+# are landscape 1344x756 (laptops, tablets held sideways), tablet layers are portrait 864x1152 (3:4).
+SETS = {
+    "phone": ("assets-src/forest/phone", ""),
+    "wide": ("assets-src/forest/wide", "-wide"),
+    "tablet": ("assets-src/forest/tablet", "-tablet"),
+}
 OUT = "public/themes/forest"
 MAGENTA = ["branch-left", "branch-right", "river", "plants-left", "plants-right"]
 BLACK = ["clouds", "fog-far", "fog-near", "rays"]
@@ -44,6 +49,16 @@ def key_magenta(rgb, keep_large=False):
     a = cv2.GaussianBlur(a, (0, 0), 0.6)
     spill = np.maximum(0, np.minimum(R, B) - G)
     col = np.dstack([R - spill * 0.9, G, B - spill * 0.9])
+    # Edge pixels are a blend of leaf and magenta; subtracting the spill leaves a pink fringe on thin
+    # leaves. Take their colour from the nearest solid, clean pixel instead.
+    clean = (a > 0.98) & (spill < 10)
+    if clean.any() and not clean.all():
+        idx = ndimage.distance_transform_edt(~clean, return_distances=False, return_indices=True)
+        col = col[idx[0], idx[1]]
+    # What is left of a magenta cast (red and blue both above green) is pulled back toward green.
+    r, g, b = col[..., 0], col[..., 1], col[..., 2]
+    cast = np.maximum(0, np.minimum(r, b) - g) * 0.7
+    col = np.dstack([r - cast, g, b - cast])
     return col, a
 
 

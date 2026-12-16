@@ -120,6 +120,32 @@ describe("ForestScene", () => {
     expect(vi.mocked(createEngine).mock.calls.at(-1)![0].layout).toBe("phone");
   });
 
+  it("uses the tablet layered set on upright tablets, and rebuilds when it is turned", async () => {
+    size(768, 1024);
+    localStorage.setItem("learivo.motion", "full");
+    const { container } = view("dark");
+    expect(container.querySelector("img")?.getAttribute("src")).toContain(
+      "themes/forest/dark-tablet/flat.webp",
+    );
+    expect(container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("tablet");
+    await waitFor(() => expect(calls).toContain("start"));
+    const { createEngine } = await import("./engine.ts");
+    expect(vi.mocked(createEngine).mock.calls.at(-1)![0].layout).toBe("tablet");
+    calls.length = 0;
+    size(1024, 768);
+    window.dispatchEvent(new Event("resize"));
+    await waitFor(() => expect(calls).toContain("destroy"));
+    expect(container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("wide");
+  });
+
+  it("picks the set nearest the screen shape: 10:16 stays phone, 4:5 is tablet", () => {
+    size(800, 1000);
+    expect(view().container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("tablet");
+    cleanup();
+    size(800, 1280);
+    expect(view().container.querySelector(".lv-stage")?.getAttribute("data-shape")).toBe("phone");
+  });
+
   it("rebuilds the scene when the screen is turned sideways", async () => {
     localStorage.setItem("learivo.motion", "subtle");
     const { container } = view();

@@ -4,7 +4,7 @@ import { CONFIG, SIZE, folderFor, type Layout } from "./config.ts";
 import { tune } from "./shaders.ts";
 
 describe("Forest scene config", () => {
-  for (const layout of ["phone", "wide"] as const satisfies Layout[]) {
+  for (const layout of ["phone", "tablet", "wide"] as const satisfies Layout[]) {
     for (const mode of ["light", "dark"] as const) {
       const c = CONFIG[layout][mode];
       const dir = `public/themes/forest/${folderFor(layout, mode)}`;
@@ -59,12 +59,16 @@ describe("Forest scene config", () => {
     expect(SIZE.wide.w / SIZE.wide.h).toBeCloseTo(1.7778, 3);
     expect(CONFIG.phone.light.kx).toBe(1);
     expect(CONFIG.wide.light.kx).toBeCloseTo(0.5625, 4);
+    expect(SIZE.tablet.w / SIZE.tablet.h).toBeCloseTo(0.75, 3);
+    expect(CONFIG.tablet.light.kx).toBeGreaterThan(CONFIG.wide.light.kx);
+    expect(CONFIG.tablet.light.kx).toBeLessThan(1);
+    expect(folderFor("tablet", "light")).toBe("light-tablet");
     expect(folderFor("wide", "dark")).toBe("dark-wide");
     expect(folderFor("phone", "dark")).toBe("dark");
   });
 
   it("branches on the light scene hang from the top corners, dark has one on the left", () => {
-    for (const layout of ["phone", "wide"] as const) {
+    for (const layout of ["phone", "tablet", "wide"] as const) {
       expect(CONFIG[layout].light.benders.filter((b) => b.kind === "branch")).toHaveLength(2);
       expect(CONFIG[layout].dark.benders.filter((b) => b.kind === "branch")).toHaveLength(1);
       expect(CONFIG[layout].dark.fall).toBeDefined();

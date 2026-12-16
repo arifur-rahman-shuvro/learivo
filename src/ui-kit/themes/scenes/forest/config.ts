@@ -3,14 +3,16 @@
  * across the picture. There are two sets of pictures, both made by scripts/forest-layers.py:
  *   phone  756 x 1344 portrait   public/themes/forest/<mode>/<layer>.webp
  *   wide   1344 x 756 landscape  public/themes/forest/<mode>-wide/<layer>.webp
+ *   tablet  864 x 1152 portrait  public/themes/forest/<mode>-tablet/<layer>.webp
  * Opacities at rest match the flat picture used when motion is Off.
  */
 export type Mode = "light" | "dark";
-export type Layout = "phone" | "wide";
+export type Layout = "phone" | "wide" | "tablet";
 
 export const SIZE: Record<Layout, { w: number; h: number }> = {
   phone: { w: 756, h: 1344 },
   wide: { w: 1344, h: 756 },
+  tablet: { w: 864, h: 1152 },
 };
 export const IMG_W = SIZE.phone.w;
 export const IMG_H = SIZE.phone.h;
@@ -18,7 +20,7 @@ export const ASPECT = IMG_W / IMG_H;
 
 /** Where a layout's pictures live, below public/themes/forest/. */
 export const folderFor = (layout: Layout, mode: Mode) =>
-  layout === "wide" ? `${mode}-wide` : mode;
+  layout === "phone" ? mode : `${mode}-${layout}`;
 
 export interface Bender {
   /** Picture file (without .webp). */
@@ -43,7 +45,7 @@ export interface Bender {
 export interface ModeConfig {
   /**
    * Sideways speeds are written for the phone picture. A wide picture has more pixels across, so
-   * they are multiplied by this to look equally fast on screen (1 phone, 0.5625 wide).
+   * they are multiplied by this to look equally fast on screen (1 phone, 0.866 tablet, 0.5625 wide).
    */
   kx: number;
   /** Birds crossing the sky: height band, speed (picture widths per second) and size (picture heights). */
@@ -271,4 +273,111 @@ const WIDE: Record<Mode, ModeConfig> = {
   },
 };
 
-export const CONFIG: Record<Layout, Record<Mode, ModeConfig>> = { phone: PHONE, wide: WIDE };
+/** The 3:4 portrait set (tablets held upright). Anchors and reaches were measured from the layer pictures. */
+const TABLET: Record<Mode, ModeConfig> = {
+  light: {
+    kx: 0.866,
+    birds: { y: [0.1, 0.32], speed: [0.042, 0.068], size: 0.05 },
+    flies: [
+      { c: [0.3, 0.78], rx: 0.16, ry: 0.06 },
+      { c: [0.7, 0.7], rx: 0.16, ry: 0.07 },
+    ],
+    flySize: 0.036,
+    benders: [
+      {
+        file: "branch-left",
+        anchor: [0, 0],
+        reach: 0.46,
+        kind: "branch",
+        freq: 0.55,
+        damping: 0.16,
+        sway: 0.026,
+        delay: 0,
+        depth: 0.8,
+      },
+      {
+        file: "branch-right",
+        anchor: [1, 0],
+        reach: 0.46,
+        kind: "branch",
+        freq: 0.7,
+        damping: 0.18,
+        sway: 0.023,
+        delay: 0.5,
+        depth: 0.8,
+      },
+      {
+        file: "plants-left",
+        anchor: [0.2, 1],
+        reach: 0.31,
+        kind: "plant",
+        freq: 0.95,
+        damping: 0.2,
+        sway: 0.014,
+        delay: 0.3,
+        depth: 1,
+      },
+      {
+        file: "plants-right",
+        anchor: [0.8, 1],
+        reach: 0.4,
+        kind: "plant",
+        freq: 1.25,
+        damping: 0.22,
+        sway: 0.014,
+        delay: 0.7,
+        depth: 1,
+      },
+    ],
+    clouds: { opacity: 0.9, speed: 0.003, depth: 0.05 },
+    fogFar: { opacity: 0.75, sway: 0.01, depth: 0.2 },
+    fogNear: { opacity: 0.7, speed: 0.0052, depth: 0.45 },
+    rays: { opacity: 0.45, origin: [0.15, 0.087] },
+    river: { depth: 0.15, ripple: 1, glint: 0.55, tint: [1, 0.98, 0.86] },
+    sun: { at: [0.15, 0.087], radius: 0.28, color: [1.0, 0.95, 0.7], strength: 0.13 },
+    specks: { count: 20, color: [1, 0.97, 0.8], size: 2.2, blink: false },
+  },
+  dark: {
+    kx: 0.866,
+    birds: { y: [0.1, 0.32], speed: [0.042, 0.068], size: 0.05 },
+    flies: [],
+    flySize: 0.036,
+    benders: [
+      {
+        file: "branch-left",
+        anchor: [0, 0],
+        reach: 0.58,
+        kind: "branch",
+        freq: 0.5,
+        damping: 0.16,
+        sway: 0.022,
+        delay: 0,
+        depth: 0.8,
+      },
+      {
+        file: "plants-left",
+        anchor: [0.2, 1],
+        reach: 0.33,
+        kind: "plant",
+        freq: 0.9,
+        damping: 0.2,
+        sway: 0.013,
+        delay: 0.3,
+        depth: 1,
+      },
+    ],
+    clouds: { opacity: 0.9, speed: 0.0026, depth: 0.05 },
+    fogFar: { opacity: 0.75, sway: 0.01, depth: 0.2 },
+    fogNear: { opacity: 0.7, speed: 0.0052, depth: 0.45 },
+    river: { depth: 0.15, ripple: 1, glint: 0.7, tint: [1, 0.78, 0.5] },
+    fall: [0.642, 0.875, 0.84, 0.925],
+    sun: { at: [0.341, 0.478], radius: 0.25, color: [1.0, 0.55, 0.2], strength: 0.3 },
+    specks: { count: 30, color: [0.85, 1, 0.45], size: 3.2, blink: true },
+  },
+};
+
+export const CONFIG: Record<Layout, Record<Mode, ModeConfig>> = {
+  phone: PHONE,
+  wide: WIDE,
+  tablet: TABLET,
+};
