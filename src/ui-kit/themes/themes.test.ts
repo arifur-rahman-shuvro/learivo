@@ -10,14 +10,12 @@ const modes = themeList.flatMap((theme) =>
 );
 
 describe("theme registry", () => {
-  it("registers the launch themes", () => {
-    expect(themeList.map((t) => t.id).sort()).toEqual([
-      "amoled",
-      "default",
-      "forest",
-      "glass",
-      "space",
-    ]);
+  it("registers only Default and Forest", () => {
+    expect(themeList.map((t) => t.id).sort()).toEqual(["default", "forest"]);
+  });
+
+  it("treats the removed themes as unknown, so they open as Default", () => {
+    for (const gone of ["glass", "space", "amoled"]) expect(getTheme(gone).id).toBe("default");
   });
 
   it("every theme supports at least one mode and its default mode exists", () => {
@@ -32,10 +30,11 @@ describe("theme registry", () => {
     expect(getTheme(null).id).toBe("default");
   });
 
-  it("falls back to a supported mode (Space and AMOLED have no light mode)", () => {
-    expect(resolveMode(getTheme("space"), "light")).toBe("dark");
-    expect(resolveMode(getTheme("amoled"), "light")).toBe("dark");
-    expect(resolveMode(getTheme("forest"), "light")).toBe("light");
+  it("both themes have a light and a dark mode", () => {
+    for (const id of ["default", "forest"]) {
+      expect(supportedModes(getTheme(id))).toEqual(["light", "dark"]);
+      expect(resolveMode(getTheme(id), "light")).toBe("light");
+    }
   });
 
   it("every theme and mode defines the same token keys", () => {
@@ -111,13 +110,6 @@ describe("theme CSS generation", () => {
   });
 });
 
-describe("AMOLED theme", () => {
-  it("is pure black so OLED pixels are off", () => {
-    const c = getTokens(getTheme("amoled"), "dark").colors;
-    expect(c.bg).toBe("#000000");
-  });
-});
-
 describe("theme preview pictures", () => {
   it("exist for every theme, mode and screen the gallery shows (run pnpm theme-shots if this fails)", () => {
     const missing: string[] = [];
@@ -145,17 +137,10 @@ describe("theme scenes keep text readable", () => {
         const fills: { name: string; color: string; min: number }[] = [];
         for (const [i, [, c]] of spec.sky.entries())
           fills.push({ name: `sky ${i}`, color: c, min: 4.5 });
-        if (spec.kind === "landscape") {
-          for (const [i, l] of spec.layers.entries()) {
-            const min = l.foreground ? 3 : 4.5;
-            fills.push({ name: `layer ${i}`, color: l.color, min });
-            if (l.trees) fills.push({ name: `trees ${i}`, color: l.trees.color, min });
-          }
-        } else {
-          fills.push(
-            { name: "planet lit", color: spec.planet.lit, min: 4.5 },
-            { name: "planet mid", color: spec.planet.mid, min: 4.5 },
-          );
+        for (const [i, l] of spec.layers.entries()) {
+          const min = l.foreground ? 3 : 4.5;
+          fills.push({ name: `layer ${i}`, color: l.color, min });
+          if (l.trees) fills.push({ name: `trees ${i}`, color: l.trees.color, min });
         }
         const bad = fills.flatMap((f) =>
           [colors.text, colors.textMuted]

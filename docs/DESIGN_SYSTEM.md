@@ -30,29 +30,29 @@ Tokens compile to CSS custom properties named `--lv-<kebab-name>` under `[data-t
 4. Add its slots (background, loader, empty-state art) in `src/ui-kit/themes/slots.tsx`.
 5. Run `pnpm test`. The contrast and key-consistency tests cover the new theme automatically.
 
-A mode a theme does not support falls back to its default mode (Space is dark only).
+A mode a theme does not support falls back to its default mode (Default and Forest both have light and dark).
 
 ## Slots (structural differences)
 
-| Slot            | Default                               | Forest                        | Space                          |
-| --------------- | ------------------------------------- | ----------------------------- | ------------------------------ |
-| Background      | gradient mesh (page background token) | tree line and drifting leaves | starfield, orbit rings, planet |
-| Loader          | spinning ring                         | swaying sprout                | orbiting node                  |
-| Empty-state art | card with check                       | sprout                        | planet with ring               |
+| Slot            | Default                               | Forest                        |
+| --------------- | ------------------------------------- | ----------------------------- |
+| Background      | gradient mesh (page background token) | tree line and drifting leaves |
+| Loader          | spinning ring                         | swaying sprout                |
+| Empty-state art | card with check                       | sprout                        |
 
 The per-theme empty-state art is the fallback. The common empty and error screens use the shared scenes in `src/ui-kit/illustrations/Scenes.tsx` (questions, caught up, insights, search, saved, exams, cards, error). They are drawn only with `var(--lv-*)` colours, so they recolour in every theme, are `aria-hidden`, and are passed to `EmptyState` through its `art` prop.
 
-## The three themes
+## The two themes
 
-|                       | Default              | Forest                                           | Space                       |
-| --------------------- | -------------------- | ------------------------------------------------ | --------------------------- |
-| Modes                 | light, dark          | light (parchment), dark (night forest)           | dark only                   |
-| Headings and body     | Inter                | Fraunces (serif) and Nunito Sans                 | Space Grotesk               |
-| Numbers               | JetBrains Mono       | JetBrains Mono                                   | JetBrains Mono              |
-| Radii (control, card) | 10px, 16px           | 14px, 22px                                       | 8px, 14px                   |
-| Depth                 | soft layered shadows | hard offset shadow plus soft shadow, paper grain | luminous 1px edges and glow |
-| Progress ring         | round cap            | round cap                                        | flat cap with glow          |
-| Motion                | 120ms and 220ms      | 160ms and 320ms (slower, organic)                | 100ms and 200ms (snappy)    |
+|                       | Default              | Forest                                           |
+| --------------------- | -------------------- | ------------------------------------------------ |
+| Modes                 | light, dark          | light (parchment), dark (night forest)           |
+| Headings and body     | Inter                | Fraunces (serif) and Nunito Sans                 |
+| Numbers               | JetBrains Mono       | JetBrains Mono                                   |
+| Radii (control, card) | 10px, 16px           | 14px, 22px                                       |
+| Depth                 | soft layered shadows | hard offset shadow plus soft shadow, paper grain |
+| Progress ring         | round cap            | round cap                                        |
+| Motion                | 120ms and 220ms      | 160ms and 320ms (slower, organic)                |
 
 Fonts are self-hosted Latin-only variable files in `src/ui-kit/themes/fonts/` (loaded by `fonts.css`), so they work offline and call no third-party server. Bangla text falls back to the system font.
 
@@ -81,16 +81,9 @@ Also checked in a real browser by `pnpm a11y` and `pnpm design` (axe, tap target
 
 Theme and mode are stored in `localStorage` (`learivo.theme`, `learivo.mode`) and applied before first paint by `public/theme-init.js`. The choice is not saved to the account.
 
-## The Glass theme
+## Removed themes
 
-Glass is the default theme for a device that has not chosen one. It is frosted panels over a softly lit scene, in light and dark.
-
-- **Tokens** (`src/ui-kit/themes/glass/tokens.ts`) are opaque colours. They are what the contrast tests check and what the browser falls back to.
-- **Look** (`src/styles/glass.css`) makes cards, the bottom bar, dialogs and menus translucent with a backdrop blur, a bright upper edge and a sheen. Only `[data-theme="glass"]` is affected.
-- **Scene** is the theme's Background slot: three slow light pools, a vignette and film grain, all drawn with gradients in code. No picture files, no cost, nothing to download.
-- **Fallbacks**: no backdrop-filter support, the Low effects switch and reduced transparency give plain opaque panels; reduced motion stops the drifting light.
-- **Limit**: it is built from gradients, not photographs. If you want a real photograph behind the glass, add one picture per mode and say so; the scene slot is the one place to change.
-- **Checked**: `pnpm design` (axe contrast and tap targets at 360 px) passes for Glass light and dark. Real phones have not been tried.
+Space, AMOLED and Glass were removed on 2026-12-16: only Default and Forest remain. Their code, styles, preview pictures and the Space Grotesk font are gone. A device that had saved one of them opens as Default (`ThemeProvider` and `public/theme-init.js` accept only `default` and `forest`); the saved choice is replaced the next time the student picks a theme. New devices open as Default.
 
 ## Home greeting
 
@@ -118,7 +111,7 @@ Settings, Appearance shows each theme as a large card: name, description and an 
 
 ## Theme scenes
 
-Forest, Default and Space have a full-screen scene behind the app, drawn in code (SVG, no pictures, no filters), in the spirit of quiet, minimal games: realistic shapes and light, calm flat colour. Forest is a misty pine valley at sunrise (light) or under the moon with fireflies (dark); Default is alpine peaks at dawn or at night; Space is a ringed planet lit from one side with a nebula and three depths of stars. Glass keeps its drifting light pools and AMOLED stays pure black.
+Forest and Default have a full-screen scene behind the app, drawn in code (SVG, no pictures, no filters), in the spirit of quiet, minimal games: realistic shapes and light, calm flat colour. Forest is a misty pine valley at sunrise (light) or under the moon with fireflies (dark); Default is alpine peaks at dawn or at night.
 
 How it looks real: ridges are fractal (midpoint displacement), not triangles; trees are tiered, drooping, leaning pines; far layers are paler (haze), near layers darker; mist banks lie between layers and drift; one light source touches the edges that face it, with a few slow rays. Code: `src/ui-kit/themes/scenes/` (`geometry.ts` makes shapes from seeds, `specs.ts` holds the colours and layers per theme and mode, `Scene.tsx` draws them). Motion (`src/styles/scenes.css`) is slow drift, breathing light and twinkle; reduced motion and Low effects stop it, and Low effects keeps the still picture.
 
@@ -128,7 +121,7 @@ Rule: text must stay readable over the scene. `themes.test.ts` checks every scen
 
 **Leaves (Forest).** A canvas over the page, under the navigation bar, that ignores touches and is hidden from screen readers (`src/ui-kit/themes/scenes/leaves/`). Eight leaves on a phone, fourteen on a wide screen, in three shapes (five-lobed maple, toothed birch, lobed oak) with veins and light and shade, in autumn colours for light and dark. They fall by simple physics, not by a fixed path: air pushes on a tilted leaf at right angles to its surface, so it slides sideways, swings back past level, and flutters; wind (a steady drift, slow swells, now and then a gust) carries it along; small turbulence keeps every leaf different; it rolls over its length (drawn as narrowing and widening) and one face is a little darker. `physics.ts` holds the model (pure functions, tested in `physics.test.ts`: it falls at a gentle speed, flutters both ways, drifts with the wind, is repeatable and stays finite). Leaves stop when the tab is hidden, with reduced motion, and with Low effects.
 
-**Buttons.** `src/styles/theme-buttons.css`: Forest buttons have leaf corners (opposite corners round and sharp), a moss surface with a lit top edge, and press down; the secondary one looks like parchment. Space buttons have a lit edge and a cyan glow. Default buttons are slightly raised with a fine highlight. Colours still come from the theme tokens, so contrast is unchanged; Glass and AMOLED keep their own.
+**Buttons.** `src/styles/theme-buttons.css`: Forest buttons have leaf corners (opposite corners round and sharp), a moss surface with a lit top edge, and press down; the secondary one looks like parchment. Default buttons are slightly raised with a fine highlight. Colours still come from the theme tokens, so contrast is unchanged; Glass and AMOLED keep their own.
 
 ## Forest redesign (morning forest and deep woodland)
 

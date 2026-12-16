@@ -58,29 +58,28 @@ html[data-effects="low"] .lv-scene {
 /*
  * Over a scene, panels are lightly frosted so the picture shows through the gaps and a little
  * through the cards. They stay mostly solid (84%), so text contrast is the same as on a plain
- * page. Plain surfaces (.bg-surface-*) stay fully opaque, as in Glass.
+ * page. Plain surfaces (.bg-surface-*) stay fully opaque.
  */
-html:is([data-theme="forest"], [data-theme="default"], [data-theme="space"]) .lv-card,
-html:is([data-theme="forest"], [data-theme="default"], [data-theme="space"]) .lv-glass-bar {
+html:is([data-theme="forest"], [data-theme="default"]) .lv-card,
+html:is([data-theme="forest"], [data-theme="default"]) .lv-glass-bar {
   background-color: color-mix(in srgb, var(--lv-surface-1) 84%, transparent);
   -webkit-backdrop-filter: blur(8px) saturate(1.15);
   backdrop-filter: blur(8px) saturate(1.15);
 }
 @supports not (backdrop-filter: blur(1px)) {
-  html:is([data-theme="forest"], [data-theme="default"], [data-theme="space"]) .lv-card,
-  html:is([data-theme="forest"], [data-theme="default"], [data-theme="space"]) .lv-glass-bar {
+  html:is([data-theme="forest"], [data-theme="default"]) .lv-card,
+  html:is([data-theme="forest"], [data-theme="default"]) .lv-glass-bar {
     background-color: var(--lv-surface-1);
   }
 }
-html[data-effects="low"]:is([data-theme="forest"], [data-theme="default"], [data-theme="space"])
+html[data-effects="low"]:is([data-theme="forest"], [data-theme="default"])
   :is(.lv-card, .lv-glass-bar) {
   background-color: var(--lv-surface-1);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 @media (prefers-reduced-transparency: reduce) {
-  html:is([data-theme="forest"], [data-theme="default"], [data-theme="space"])
-    :is(.lv-card, .lv-glass-bar) {
+  html:is([data-theme="forest"], [data-theme="default"]) :is(.lv-card, .lv-glass-bar) {
     background-color: var(--lv-surface-1);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

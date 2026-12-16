@@ -35,11 +35,6 @@
     transform: rotate(6deg);
   }
 }
-@keyframes lv-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @keyframes lv-drift {
   0% {
     transform: translate(0, 0) rotate(0);
@@ -54,10 +49,6 @@
 .lv-sway {
   animation: lv-sway 1.6s ease-in-out infinite;
   transform-origin: 50% 90%;
-}
-.lv-orbit {
-  animation: lv-orbit 1.4s linear infinite;
-  transform-origin: 12px 12px;
 }
 .lv-drift {
   animation: lv-drift 22s linear infinite;

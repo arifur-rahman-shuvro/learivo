@@ -26,9 +26,9 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("ThemeProvider and ThemeSwitcher", () => {
-  it("applies the default theme (Glass) and light mode to the document", () => {
+  it("applies the default theme and light mode to the document", () => {
     renderWithTheme(<ThemeSwitcher />);
-    expect(document.documentElement.getAttribute("data-theme")).toBe("glass");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("default");
     expect(document.documentElement.getAttribute("data-mode")).toBe("light");
   });
 
@@ -40,23 +40,34 @@ describe("ThemeProvider and ThemeSwitcher", () => {
   });
 
   it("restores a saved theme on load", () => {
-    localStorage.setItem("learivo.theme", "space");
+    localStorage.setItem("learivo.theme", "forest");
     renderWithTheme(<ThemeSwitcher />);
-    expect(document.documentElement.getAttribute("data-theme")).toBe("space");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("forest");
+  });
+
+  it("opens as Default when the saved theme was one that has been removed", () => {
+    for (const gone of ["glass", "space", "amoled"]) {
+      cleanup();
+      localStorage.setItem("learivo.theme", gone);
+      renderWithTheme(<ThemeSwitcher />);
+      expect(document.documentElement.getAttribute("data-theme")).toBe("default");
+    }
   });
 
   it("ignores an invalid saved theme", () => {
     localStorage.setItem("learivo.theme", "hacked");
     renderWithTheme(<ThemeSwitcher />);
-    expect(document.documentElement.getAttribute("data-theme")).toBe("glass");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("default");
   });
 
-  it("forces dark mode in Space, which has no light mode", () => {
+  it("offers exactly two themes, and light and dark in both", () => {
     renderWithTheme(<ThemeSwitcher />);
-    fireEvent.click(screen.getByRole("radio", { name: "Light" }));
-    fireEvent.click(screen.getByRole("radio", { name: "Space" }));
+    expect(screen.getAllByRole("radio", { name: /^(Default|Forest)$/ })).toHaveLength(2);
+    expect(screen.queryByRole("radio", { name: /Space|AMOLED|Glass/ })).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Forest" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
     expect(document.documentElement.getAttribute("data-mode")).toBe("dark");
-    expect(screen.getByRole("radio", { name: "Dark" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("radio", { name: "Light" }).hasAttribute("disabled")).toBe(false);
   });
 
   function openForestSettings() {
