@@ -60,9 +60,11 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("default");
   });
 
-  it("offers exactly three themes", () => {
+  it("offers exactly four themes", () => {
     renderWithTheme(<ThemeSwitcher />);
-    expect(screen.getAllByRole("radio", { name: /^(Default|Forest|Midnight)$/ })).toHaveLength(3);
+    expect(
+      screen.getAllByRole("radio", { name: /^(Default|Forest|Midnight|Thunderstorm)$/ }),
+    ).toHaveLength(4);
     expect(screen.queryByRole("radio", { name: /Space|AMOLED|Glass/ })).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Forest" }));
     fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
@@ -84,6 +86,28 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     const shoot = screen.getByRole("switch", { name: "Shooting stars" });
     fireEvent.click(shoot);
     expect(shoot.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("the Thunderstorm is dark only and has Settings for rain, lightning, glass and sound", () => {
+    renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    fireEvent.click(screen.getByRole("button", { name: "Use Thunderstorm" }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("storm");
+    expect(document.documentElement.getAttribute("data-mode")).toBe("dark");
+    fireEvent.click(screen.getByRole("button", { name: "Thunderstorm settings" }));
+    expect(screen.getByRole("switch", { name: "Animation" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Downpour" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Soft" }));
+    const saved = JSON.parse(localStorage.getItem("learivo.storm") ?? "{}");
+    expect(saved.rain).toBe("downpour");
+    const glass = screen.getByRole("switch", { name: "Rain on the glass" });
+    fireEvent.click(glass);
+    expect(glass.getAttribute("aria-checked")).toBe("false");
+    // Sound is off until chosen; switching it on shows the sliders and a test button.
+    expect(screen.queryByRole("slider", { name: "Thunder" })).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: "Sound effects" }));
+    expect(screen.getByRole("slider", { name: "Thunder" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Test sound" })).toBeTruthy();
+    expect(screen.getByText("Use offline")).toBeTruthy();
   });
 
   function openForestSettings() {

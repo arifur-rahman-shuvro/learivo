@@ -33,12 +33,16 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-/** Every file under public/themes/forest/ (pictures, and recordings if the project has them) plus the loose ones. */
-export function buildForestManifest(publicDir: string): ForestManifest {
-  const root = join(publicDir, "themes", "forest");
+/** Every file under public/themes/<id>/ (pictures, and recordings if the project has them) plus the loose ones. */
+export function buildThemeManifest(
+  publicDir: string,
+  id: string,
+  loose: string[] = [],
+): ForestManifest {
+  const root = join(publicDir, "themes", id);
   const paths = [
     ...(existsSync(root) ? walk(root) : []),
-    ...LOOSE.map((p) => join(publicDir, p)).filter(existsSync),
+    ...loose.map((p) => join(publicDir, p)).filter(existsSync),
   ];
   const files: ForestFile[] = paths.map((full) => {
     const data = readFileSync(full);
@@ -59,3 +63,7 @@ export function buildForestManifest(publicDir: string): ForestManifest {
     .slice(0, 12);
   return { version, bytes: files.reduce((n, f) => n + f.size, 0), files };
 }
+
+export const buildForestManifest = (publicDir: string) =>
+  buildThemeManifest(publicDir, "forest", LOOSE);
+export const buildStormManifest = (publicDir: string) => buildThemeManifest(publicDir, "storm");

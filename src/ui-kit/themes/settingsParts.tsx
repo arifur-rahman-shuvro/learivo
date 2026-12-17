@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTheme, type MotionLevel } from "./ThemeProvider.tsx";
 
 /** Pieces shared by the theme settings panels (Forest, Midnight). */
@@ -81,5 +82,75 @@ export function MotionControls({ hint, fullHint }: { hint: string; fullHint: str
         </div>
       )}
     </>
+  );
+}
+
+/** A row of choices where exactly one is picked (a radio group made of buttons). */
+export function Choice<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: [T, string][];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-2">
+      {options.map(([v, text]) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={v === value}
+          onClick={() => onChange(v)}
+          className={`lv-btn lv-btn-sm ${v === value ? "lv-btn-primary" : "lv-btn-secondary"}`}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A volume slider, 0 to 100 in steps of 5. */
+export function Slider({
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: number;
+  onChange: (v: number) => void;
+}) {
+  const id = useId();
+  const pct = Math.round(value * 100);
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-semibold">
+          {label}
+        </label>
+        <span className="text-sm tabular-nums text-muted" aria-hidden>
+          {pct}%
+        </span>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={pct}
+        aria-valuetext={`${pct} percent`}
+        onChange={(e) => onChange(Number(e.target.value) / 100)}
+        className="h-11 w-full cursor-pointer accent-[var(--lv-accent)]"
+      />
+      <div className="text-xs text-muted">{hint}</div>
+    </div>
   );
 }

@@ -96,7 +96,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (meta) {
       meta.dataset.original ??= meta.content;
-      meta.content = theme.id === "midnight" ? "#000000" : meta.dataset.original;
+      meta.content =
+        theme.id === "midnight"
+          ? "#000000"
+          : theme.id === "storm"
+            ? "#080B10"
+            : meta.dataset.original;
     }
   }, [theme.id, mode]);
 

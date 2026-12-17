@@ -33,6 +33,7 @@ const combos = [
   ["forest", "light"],
   ["forest", "dark"],
   ["midnight", "dark"],
+  ["storm", "dark"],
   // 320 px is what a 400% zoom of a 1280 px window leaves (WCAG 1.4.10 reflow); the last one also
   // asks the browser for reduced motion.
   ["default", "light", 320],

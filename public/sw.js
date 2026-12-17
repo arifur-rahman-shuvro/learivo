@@ -4,13 +4,13 @@
  *   every screen opens offline, including screens that were never visited online.
  * - Pages: network first, then the cached copy when offline.
  * - Built files (/assets/...): cache first, they never change under the same name.
- * - The Forest theme's pictures: served from their own cache once the student has saved them.
+ * - A theme's pictures (Forest, Storm): served from their own cache once the student has saved them.
  * - Anything on another site (the database, sign-in) is never touched or cached.
  */
 const PREFIX = "learivo-";
-// The Forest theme's pictures, saved by the student from the Forest settings. It has its own name so
+// A theme's pictures, saved by the student from that theme's settings. It has its own name so
 // the clean-up of old builds below never removes it.
-const THEME_CACHE = "lv-theme-forest";
+const THEME_CACHES = ["lv-theme-forest", "lv-theme-storm"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -42,7 +42,7 @@ self.addEventListener("message", (event) => {
 
 async function fromAnyCache(request) {
   for (const key of await caches.keys()) {
-    if (!key.startsWith(PREFIX) && key !== THEME_CACHE) continue;
+    if (!key.startsWith(PREFIX) && !THEME_CACHES.includes(key)) continue;
     const hit = await (
       await caches.open(key)
     ).match(request, { ignoreSearch: true, ignoreVary: true });
@@ -56,7 +56,12 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (["/sw.js", "/asset-manifest.json", "/forest-offline.json"].includes(url.pathname)) return;
+  if (
+    ["/sw.js", "/asset-manifest.json", "/forest-offline.json", "/storm-offline.json"].includes(
+      url.pathname,
+    )
+  )
+    return;
 
   if (request.mode === "navigate") {
     event.respondWith(

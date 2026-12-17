@@ -32,6 +32,7 @@ const combos = [
   ["forest", "light"],
   ["forest", "dark"],
   ["midnight", "dark"],
+  ["storm", "dark"],
 ];
 const problems = [];
 const browser = await chromium.launch();

@@ -3,10 +3,10 @@ try {
   const theme = localStorage.getItem("learivo.theme");
   const mode = localStorage.getItem("learivo.mode");
   // Only the themes that exist; anything else saved earlier (Glass, Space, AMOLED) opens as Default.
-  const known = theme === "forest" || theme === "midnight" ? theme : "default";
+  const known = theme === "forest" || theme === "midnight" || theme === "storm" ? theme : "default";
   document.documentElement.setAttribute("data-theme", known);
-  // Midnight is dark only.
-  const shown = known === "midnight" ? "dark" : mode;
+  // Midnight and the Thunderstorm are dark only.
+  const shown = known === "midnight" || known === "storm" ? "dark" : mode;
   if (shown) document.documentElement.setAttribute("data-mode", shown);
 } catch {
   // Storage can be blocked (private windows); the default theme is fine then.

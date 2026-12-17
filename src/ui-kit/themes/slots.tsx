@@ -3,6 +3,9 @@ import type { Mode, ThemeId } from "./types.ts";
 import { Scene } from "./scenes/Scene.tsx";
 import { ForestOfflineSync } from "./offline/ForestOfflineSync.tsx";
 import { MidnightScene } from "./scenes/midnight/MidnightScene.tsx";
+import { StormScene } from "./scenes/storm/StormScene.tsx";
+import { StormOfflineSync } from "./offline/StormOfflineSync.tsx";
+import { StormSound } from "./sound/StormSound.tsx";
 import { ForestSound } from "./sound/ForestSound.tsx";
 import { ForestScene } from "./scenes/forest/ForestScene.tsx";
 import { FallingLeaves } from "./scenes/leaves/FallingLeaves.tsx";
@@ -151,8 +154,60 @@ const MidnightSlots: ThemeSlots = {
   ),
 };
 
+const StormSlots: ThemeSlots = {
+  Background: () => (
+    <>
+      <StormScene />
+      <StormSound />
+      <StormOfflineSync />
+    </>
+  ),
+  // A thin ring with a small bolt at its head.
+  Loader: ({ size = 28 }) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className="lv-spin"
+      role="img"
+      aria-label="Loading"
+    >
+      <circle cx="12" cy="12" r="9" {...stroke} strokeWidth={1.25} opacity="0.18" />
+      <path d="M12 3a9 9 0 0 1 8.2 5.3" {...stroke} strokeWidth={1.25} />
+      <path d="M20.6 5.8l-2.2 3h2l-1.6 2.8" {...stroke} strokeWidth={1.25} strokeLinejoin="round" />
+    </svg>
+  ),
+  // A cloud with a bolt and two raindrops.
+  EmptyArt: () => (
+    <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
+      <path
+        d="M34 56a16 16 0 0 1 3-31 22 22 0 0 1 42-4 18 18 0 0 1 5 35z"
+        fill="none"
+        stroke="var(--lv-border-strong)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M64 50l-9 14h8l-5 16"
+        fill="none"
+        stroke="var(--lv-accent)"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M38 66l-3 8M84 64l-3 8"
+        stroke="var(--lv-border-strong)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+};
+
 export const slots: Record<ThemeId, ThemeSlots> = {
   default: DefaultSlots,
   forest: ForestSlots,
   midnight: MidnightSlots,
+  storm: StormSlots,
 };

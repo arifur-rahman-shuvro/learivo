@@ -2,6 +2,7 @@ import { useId, useRef, useState } from "react";
 import { CheckIcon, SettingsIcon } from "../icons/icons.tsx";
 import { ForestSettings } from "./ForestSettings.tsx";
 import { MidnightSettings } from "./MidnightSettings.tsx";
+import { StormSettings } from "./StormSettings.tsx";
 import { resolveMode, supportedModes, themeList } from "./registry.ts";
 import { useTheme } from "./ThemeProvider.tsx";
 import type { Mode, ThemeDefinition } from "./types.ts";
@@ -67,7 +68,7 @@ function Previews({ theme, mode }: { theme: ThemeDefinition; mode: Mode }) {
 /**
  * Every theme as a large card: name and a button on the left, swipeable pictures of the real app
  * on the right. The pictures follow the chosen mode (light or dark) where the theme has it.
- * Forest and Midnight have a Settings button beside "Use ..." that opens their animation (and, for Forest, sound) controls.
+ * Forest, Midnight and the Thunderstorm have a Settings button beside "Use ..." that opens their animation (and, for Forest, sound) controls.
  */
 export function ThemeGallery() {
   const { themeId, setTheme, modePreference } = useTheme();
@@ -87,7 +88,7 @@ export function ThemeGallery() {
         const modes = supportedModes(t);
         const settingsOpen = openFor === t.id;
         const settingsId = `${panelId}-${t.id}`;
-        const hasSettings = t.id === "forest" || t.id === "midnight";
+        const hasSettings = t.id === "forest" || t.id === "midnight" || t.id === "storm";
         return (
           <div
             key={t.id}
@@ -146,6 +147,8 @@ export function ThemeGallery() {
               settingsOpen &&
               (t.id === "midnight" ? (
                 <MidnightSettings id={settingsId} />
+              ) : t.id === "storm" ? (
+                <StormSettings id={settingsId} />
               ) : (
                 <ForestSettings id={settingsId} />
               ))}
