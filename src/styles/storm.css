@@ -7,6 +7,18 @@ html[data-theme="storm"] {
   color-scheme: dark;
   --lv-storm-flash: 0;
 }
+/*
+ * Button pictures (made by scripts/storm-layers.py --extras from the owner's pictures). While a
+ * picture is not in public/themes/storm/extras yet its variable stays "none", so nothing 404s.
+ * Flip each to url("/themes/storm/extras/<name>.webp") when the picture is added:
+ * tile.webp (silver veins on main buttons), arc.webp (electric arc at the button ends),
+ * energy.webp (flowing light in progress bars).
+ */
+html[data-theme="storm"] {
+  --lv-storm-tile: none;
+  --lv-storm-arc: none;
+  --lv-storm-energy: none;
+}
 html[data-theme="storm"] ::selection {
   background: rgb(157 184 218 / 0.3);
 }
@@ -43,6 +55,121 @@ html[data-theme="storm"] .lv-btn-primary:active:not(:disabled) {
     0 0 0 7px rgb(157 184 218 / 0.14),
     var(--lv-button-shadow);
 }
+/* Main buttons catch the lightning: their rim glints when the sky flashes (never when motion is off). */
+html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary {
+  box-shadow:
+    var(--lv-button-shadow),
+    0 0 calc(var(--lv-storm-flash) * 16px) rgb(198 214 234 / calc(var(--lv-storm-flash) * 0.5));
+}
+/* Silver veins on the surface (picture), and a cold sheen that sweeps across on hover, focus and press. */
+html[data-theme="storm"] .lv-btn-primary {
+  background-image: var(--lv-storm-tile), linear-gradient(180deg, #b4c8e2, var(--lv-accent));
+  background-size:
+    360px auto,
+    100% 100%;
+  background-blend-mode: multiply, normal;
+}
+html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary {
+  overflow: hidden;
+  background-image:
+    linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%),
+    var(--lv-storm-tile), linear-gradient(180deg, #b4c8e2, var(--lv-accent));
+  background-size:
+    260% 100%,
+    360px auto,
+    100% 100%;
+  background-position:
+    170% 0,
+    center,
+    0 0;
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-blend-mode: normal, multiply, normal;
+}
+html[data-theme="storm"]:not([data-motion="off"])
+  .lv-btn-primary:is(:hover, :focus-visible, [data-arc]):not(:disabled) {
+  animation: lv-storm-sheen 800ms ease-out 1;
+}
+@keyframes lv-storm-sheen {
+  from {
+    background-position:
+      170% 0,
+      center,
+      0 0;
+  }
+  to {
+    background-position:
+      -70% 0,
+      center,
+      0 0;
+  }
+}
+/* An electric arc crackles at both ends for about a second after a press (two soft flickers only). */
+html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary::before,
+html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--lv-storm-arc) no-repeat center / auto 120%;
+  mix-blend-mode: screen;
+}
+html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary::before {
+  left: 0;
+  background-position: left center;
+}
+html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary::after {
+  right: 0;
+  background-position: right center;
+  transform: scaleX(-1);
+}
+html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary[data-arc]::before,
+html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary[data-arc]::after {
+  animation: lv-storm-arc 900ms ease-out 1 both;
+}
+@keyframes lv-storm-arc {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  40% {
+    opacity: 0.35;
+  }
+  55% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Progress bars: a cool streak of light runs along the fill. */
+html[data-theme="storm"] .lv-progress-fill {
+  background-image: var(--lv-storm-energy);
+  background-size: 240px auto;
+}
+html[data-theme="storm"]:not([data-motion="off"]) .lv-progress-fill {
+  background-image:
+    linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%),
+    var(--lv-storm-energy);
+  background-size:
+    120px 100%,
+    240px auto;
+  background-repeat: repeat-x, repeat;
+  animation: lv-storm-flow 3.2s linear infinite;
+}
+@keyframes lv-storm-flow {
+  to {
+    background-position:
+      240px 0,
+      -240px 50%;
+  }
+}
+
 /* Wet slate on secondary buttons: a faint rain-streak texture. */
 html[data-theme="storm"] .lv-btn-secondary {
   background-color: color-mix(in srgb, var(--lv-surface-2) 80%, transparent);
@@ -61,5 +188,13 @@ html[data-theme="storm"] .lv-btn-danger {
 @media (prefers-reduced-motion: reduce) {
   html[data-theme="storm"] .lv-card {
     box-shadow: var(--lv-shadow-card);
+  }
+  html[data-theme="storm"] .lv-btn-primary,
+  html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary {
+    box-shadow: var(--lv-button-shadow);
+    animation: none;
+  }
+  html[data-theme="storm"] .lv-progress-fill {
+    animation: none !important;
   }
 }

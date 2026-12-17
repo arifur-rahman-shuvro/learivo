@@ -196,3 +196,17 @@ Use the attached picture (the current Thunderstorm {size} base picture) as exact
 ```
 Use the attached picture (the current Thunderstorm {size} base picture) as exact reference. Output a PNG of exactly the same canvas size. Keep the same framing, scale and position of every element; do not move, resize, redraw or restyle anything. No text, no border, no watermark, no rain streaks, no lightning bolt (the app draws those). Output ONLY the foreground windswept grass blades at the bottom-left, nothing else, dark with a faint cold rim light, on flat pure magenta #FF00FF.
 ```
+
+## Button and progress pictures (added 2026-12-18)
+
+All optional, one set for every size, put in `assets-src/storm/extras/` (JPG or PNG; the script reads `.jpg`). Full prompts are on the Storm assets page (HTML).
+
+| File                 | Size                        | Background | Used for                                                 |
+| -------------------- | --------------------------- | ---------- | -------------------------------------------------------- |
+| `button-silver-tile` | 1024x256, tiles both ways   | black      | silver crack veins on main buttons                       |
+| `button-arc`         | 512x128                     | black      | electric arc at the button ends (mirrored for the right) |
+| `button-sparks`      | 1280x128, 10 sprites of 128 | magenta    | sparks and droplets thrown by a press                    |
+| `button-crown`       | 1152x192, 6 frames of 192   | black      | water crown splash under the finger                      |
+| `progress-energy`    | 960x96, tiles sideways      | black      | flowing light in progress bars                           |
+
+Then run `python3 scripts/storm-layers.py --extras` and set the matching variable in `src/styles/storm.css` from `none` to the picture (`tile`, `arc`, `energy`; sparks and crown are found by the code on their own).

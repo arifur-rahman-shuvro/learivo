@@ -4,6 +4,7 @@ import { useQuiet } from "../forest/useQuiet.ts";
 import { FOCUS, setFor, type Layout } from "./config.ts";
 import { useStorm } from "./stormSettings.ts";
 import { createStorm, type Storm } from "./stormRender.ts";
+import { installStormButtonFx } from "./buttonFx.ts";
 import "./scene.css";
 
 /**
@@ -35,6 +36,12 @@ export function StormScene() {
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
+
+  // Buttons ripple and spark on a press while motion is on (any screen shape).
+  useEffect(
+    () => (motion === "off" ? undefined : installStormButtonFx(import.meta.env.BASE_URL)),
+    [motion],
+  );
 
   useEffect(() => {
     const el = canvas.current;
