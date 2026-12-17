@@ -10,8 +10,8 @@ const modes = themeList.flatMap((theme) =>
 );
 
 describe("theme registry", () => {
-  it("registers Default, Forest and Midnight", () => {
-    expect(themeList.map((t) => t.id).sort()).toEqual(["default", "forest", "midnight"]);
+  it("registers Default, Forest, Midnight and Thunderstorm", () => {
+    expect(themeList.map((t) => t.id).sort()).toEqual(["default", "forest", "midnight", "storm"]);
   });
 
   it("treats the removed themes as unknown, so they open as Default", () => {

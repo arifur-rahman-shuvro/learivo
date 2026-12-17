@@ -30,6 +30,7 @@ const combos = [
   ["forest", "light"],
   ["forest", "dark"],
   ["midnight", "dark"],
+  ["storm", "dark"],
 ].filter(([t]) => !only || t === only);
 const screens = [
   ["home", "#/home"],

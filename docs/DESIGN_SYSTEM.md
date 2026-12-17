@@ -30,7 +30,7 @@ Tokens compile to CSS custom properties named `--lv-<kebab-name>` under `[data-t
 4. Add its slots (background, loader, empty-state art) in `src/ui-kit/themes/slots.tsx`.
 5. Run `pnpm test`. The contrast and key-consistency tests cover the new theme automatically.
 
-A mode a theme does not support falls back to its default mode (Default and Forest have light and dark; Midnight is dark only).
+A mode a theme does not support falls back to its default mode (Default and Forest have light and dark; Midnight and Thunderstorm are dark only).
 
 ## Slots (structural differences)
 
@@ -84,6 +84,12 @@ Theme and mode are stored in `localStorage` (`learivo.theme`, `learivo.mode`) an
 ## Midnight
 
 Dark only, background `#000000`, surfaces `#0A0B0D` to `#191C21`, hairline borders, single accent mint `#5EEAD4`, Inter. No shadows; cards use a 1 px ring. The background is `scenes/midnight/MidnightScene.tsx`: a 2D canvas (`skyRender.ts`, maths in `sky.ts`, tested) with aurora on a small stretched buffer, stars at three depths, shooting stars, frame cap 24 fps Calm / 40 Full, one still frame when Animation is Off, Low effects or reduced motion. Options are in `learivo.midnight` (`aurora`, `shooting`). `<meta name="theme-color">` becomes black.
+
+## Thunderstorm
+
+Dark only (id `storm`). Background `#080B10` (obsidian), surfaces `#0E141C` to `#1B2634` (storm navy), border `#252E3A` (cloud charcoal), strong border `#627F9F` (cold blue), accent `#9DB8DA` (lightning silver), Inter. Cards are slightly see-through (`src/styles/storm.css`), primary buttons are silver with a rim and send out a ring when pressed, secondary buttons carry a faint wet-slate texture.
+
+Scene: `scenes/storm/`. Pictures from `scripts/storm-layers.py` (`assets-src/storm/<size>/` to `public/themes/storm/<size>/`): plate, clouds far and near, mist far and near, sea, spray, tree, grass, and `plate-lit`, `clouds-far-lit`, `clouds-near-lit` (the same ground and clouds lit by lightning, faded in for a flash). Extras in `public/themes/storm/extras/`: droplets, debris (blown leaves), wet texture. `StormScene.tsx` shows the flat picture and, with Animation on, a 2D canvas drawn by `stormRender.ts` (rules in `storm.ts`: phases, strikes, flash profile, bolt, rain, thunder delay). Flash safety: at most three pulses per strike, at least 0.2 s apart, strikes at least 7 s apart, never a full white-out (cap 0.55 Soft, 0.9 Full), reading pages dimmer, none with Low effects or reduced motion. Only the phone set (756x1344) exists; other screens use it cropped (`AVAILABLE` in `config.ts`). Sound: `sound/stormSound.ts` (Web Audio, no recordings; thunder follows `stormBus` strikes), options in `learivo.stormSound`; settings in `learivo.storm`. Offline copy: `lv-theme-storm`, listed in `/storm-offline.json`, shared code in `offline/themeOffline.ts`.
 
 ## Removed themes
 

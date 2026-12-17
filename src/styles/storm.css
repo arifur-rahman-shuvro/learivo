@@ -1,0 +1,65 @@
+/*
+ * Thunderstorm: colours come from the theme tokens (contrast is checked by themes.test.ts); this file
+ * shapes cards, buttons and the small touches that tie the interface to the storm. Cards are slightly
+ * see-through. No blur: it is costly on phones and the sky is dark already.
+ */
+html[data-theme="storm"] {
+  color-scheme: dark;
+  --lv-storm-flash: 0;
+}
+html[data-theme="storm"] ::selection {
+  background: rgb(157 184 218 / 0.3);
+}
+
+/* Cards: dark glass. When lightning flashes (Soft or Full) their edge catches a little of the light. */
+html[data-theme="storm"] .lv-card {
+  background-color: color-mix(in srgb, var(--lv-surface-1) 88%, transparent);
+  box-shadow:
+    var(--lv-shadow-card),
+    0 0 0 1px rgb(170 184 202 / calc(var(--lv-storm-flash) * 0.35));
+}
+html[data-theme="storm"] .lv-glass-bar {
+  background-color: color-mix(in srgb, var(--lv-bg) 92%, transparent);
+  border-top: 1px solid var(--lv-border);
+}
+
+/* Primary: cool silver with a faint rim; a press sends a ring out like a raindrop in a puddle. */
+html[data-theme="storm"] .lv-btn-primary {
+  background: linear-gradient(180deg, #b4c8e2, var(--lv-accent));
+  box-shadow: var(--lv-button-shadow);
+  position: relative;
+  transition:
+    box-shadow var(--lv-motion-base) var(--lv-ease),
+    transform var(--lv-motion-fast) var(--lv-ease),
+    filter var(--lv-motion-fast) var(--lv-ease);
+}
+html[data-theme="storm"] .lv-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow: var(--lv-button-shadow-hover);
+}
+html[data-theme="storm"] .lv-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow:
+    0 0 0 7px rgb(157 184 218 / 0.14),
+    var(--lv-button-shadow);
+}
+/* Wet slate on secondary buttons: a faint rain-streak texture. */
+html[data-theme="storm"] .lv-btn-secondary {
+  background-color: color-mix(in srgb, var(--lv-surface-2) 80%, transparent);
+  background-image: url("/themes/storm/extras/wet.webp");
+  background-size: 320px auto;
+  background-blend-mode: soft-light;
+}
+html[data-theme="storm"] .lv-btn-secondary:hover:not(:disabled) {
+  background-color: var(--lv-surface-3);
+  border-color: var(--lv-text);
+}
+html[data-theme="storm"] .lv-btn-danger {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="storm"] .lv-card {
+    box-shadow: var(--lv-shadow-card);
+  }
+}

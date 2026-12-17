@@ -9,7 +9,7 @@ import { dirname, join, normalize, sep } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { themeToCss } from "./src/ui-kit/themes/css.ts";
 import { motionToCss } from "./src/motion/tokens.ts";
-import { buildForestManifest } from "./src/ui-kit/themes/offline/manifest.ts";
+import { buildForestManifest, buildStormManifest } from "./src/ui-kit/themes/offline/manifest.ts";
 
 /** Serves the compiled theme tokens as a virtual CSS module. */
 function themeCss(): Plugin {
@@ -112,29 +112,34 @@ function assetManifest(): Plugin {
  * service worker's install list (4 MB is a lot to push on everyone), so the Forest settings offer
  * them as an optional download (see src/ui-kit/themes/offline/forestOffline.ts). Served in dev too.
  */
-function forestOffline(): Plugin {
+function themeOffline(id: string, build: (publicDir: string) => unknown): Plugin {
   const publicDir = fileURLToPath(new URL("./public", import.meta.url));
+  const file = `${id}-offline.json`;
   return {
-    name: "learivo-forest-offline",
+    name: `learivo-${id}-offline`,
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (req.url?.split("?")[0] !== "/forest-offline.json") return next();
+        if (req.url?.split("?")[0] !== `/${file}`) return next();
         res.setHeader("Content-Type", "application/json");
-        res.end(JSON.stringify(buildForestManifest(publicDir)));
+        res.end(JSON.stringify(build(publicDir)));
       });
     },
     generateBundle() {
-      this.emitFile({
-        type: "asset",
-        fileName: "forest-offline.json",
-        source: JSON.stringify(buildForestManifest(publicDir)),
-      });
+      this.emitFile({ type: "asset", fileName: file, source: JSON.stringify(build(publicDir)) });
     },
   };
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), themeCss(), pdfjsData(), assetManifest(), forestOffline()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    themeCss(),
+    pdfjsData(),
+    assetManifest(),
+    themeOffline("forest", buildForestManifest),
+    themeOffline("storm", buildStormManifest),
+  ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
@@ -168,6 +173,8 @@ export default defineConfig({
         "src/ui-kit/themes/sound/ambience.ts",
         "src/ui-kit/themes/sound/soundEngine.ts",
         "src/ui-kit/themes/scenes/midnight/skyRender.ts",
+        "src/ui-kit/themes/scenes/storm/stormRender.ts",
+        "src/ui-kit/themes/sound/stormSound.ts",
       ],
       reporter: ["text-summary", "json-summary"],
       // A floor a little under what was measured on 2026-11-22 (lines 81, branches 72), so it can only go up.
