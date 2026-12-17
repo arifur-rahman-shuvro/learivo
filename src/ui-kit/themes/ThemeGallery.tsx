@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { CheckIcon, SettingsIcon } from "../icons/icons.tsx";
 import { ForestSettings } from "./ForestSettings.tsx";
+import { MidnightSettings } from "./MidnightSettings.tsx";
 import { resolveMode, supportedModes, themeList } from "./registry.ts";
 import { useTheme } from "./ThemeProvider.tsx";
 import type { Mode, ThemeDefinition } from "./types.ts";
@@ -66,11 +67,11 @@ function Previews({ theme, mode }: { theme: ThemeDefinition; mode: Mode }) {
 /**
  * Every theme as a large card: name and a button on the left, swipeable pictures of the real app
  * on the right. The pictures follow the chosen mode (light or dark) where the theme has it.
- * Forest has a Settings button beside "Use Forest" that opens its animation and sound controls.
+ * Forest and Midnight have a Settings button beside "Use ..." that opens their animation (and, for Forest, sound) controls.
  */
 export function ThemeGallery() {
   const { themeId, setTheme, modePreference } = useTheme();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [openFor, setOpenFor] = useState<string | null>(null);
   const panelId = useId();
   const wanted: Mode =
     modePreference === "system"
@@ -84,7 +85,9 @@ export function ThemeGallery() {
       {themeList.map((t) => {
         const selected = t.id === themeId;
         const modes = supportedModes(t);
-        const hasSettings = t.id === "forest";
+        const settingsOpen = openFor === t.id;
+        const settingsId = `${panelId}-${t.id}`;
+        const hasSettings = t.id === "forest" || t.id === "midnight";
         return (
           <div
             key={t.id}
@@ -125,8 +128,8 @@ export function ThemeGallery() {
                       type="button"
                       aria-label={`${t.name} settings`}
                       aria-expanded={settingsOpen}
-                      aria-controls={panelId}
-                      onClick={() => setSettingsOpen((o) => !o)}
+                      aria-controls={settingsId}
+                      onClick={() => setOpenFor(settingsOpen ? null : t.id)}
                       className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-pill border px-4 text-sm font-semibold ${
                         settingsOpen ? "border-accent text-accent" : "border-line-strong"
                       }`}
@@ -139,7 +142,13 @@ export function ThemeGallery() {
               </div>
               <Previews theme={t} mode={resolveMode(t, wanted)} />
             </div>
-            {hasSettings && settingsOpen && <ForestSettings id={panelId} />}
+            {hasSettings &&
+              settingsOpen &&
+              (t.id === "midnight" ? (
+                <MidnightSettings id={settingsId} />
+              ) : (
+                <ForestSettings id={settingsId} />
+              ))}
           </div>
         );
       })}

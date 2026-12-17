@@ -1,6 +1,6 @@
 // Makes the preview pictures shown in Settings, Appearance: each theme and mode, on four real
 // screens, with sample data. Output: public/themes/<theme>-<mode>-<screen>.webp (about 280 px wide).
-// Run it after a visual change to a theme: `pnpm theme-shots`. Needs Python with Pillow to shrink
+// Run it after a visual change to a theme: `pnpm theme-shots` (or `pnpm theme-shots <theme>`). Needs Python with Pillow to shrink
 // the pictures. Uses the test-only entry e2e/main.tsx, so no account or network is needed.
 import { chromium } from "playwright";
 import { spawn, execFileSync } from "node:child_process";
@@ -22,12 +22,15 @@ for (let i = 0; ; i++) {
   await new Promise((r) => setTimeout(r, 300));
 }
 
+// `pnpm theme-shots midnight` makes the pictures for one theme only.
+const only = process.argv[2];
 const combos = [
   ["default", "light"],
   ["default", "dark"],
   ["forest", "light"],
   ["forest", "dark"],
-];
+  ["midnight", "dark"],
+].filter(([t]) => !only || t === only);
 const screens = [
   ["home", "#/home"],
   ["practice", "#/practice"],

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Mode, ThemeId } from "./types.ts";
 import { Scene } from "./scenes/Scene.tsx";
 import { ForestOfflineSync } from "./offline/ForestOfflineSync.tsx";
+import { MidnightScene } from "./scenes/midnight/MidnightScene.tsx";
 import { ForestSound } from "./sound/ForestSound.tsx";
 import { ForestScene } from "./scenes/forest/ForestScene.tsx";
 import { FallingLeaves } from "./scenes/leaves/FallingLeaves.tsx";
@@ -106,7 +107,52 @@ const ForestSlots: ThemeSlots = {
   ),
 };
 
+const MidnightSlots: ThemeSlots = {
+  Background: () => <MidnightScene />,
+  // A thin arc with a dot at its head, like a satellite crossing.
+  Loader: ({ size = 28 }) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className="lv-spin"
+      role="img"
+      aria-label="Loading"
+    >
+      <circle cx="12" cy="12" r="9" {...stroke} strokeWidth={1.25} opacity="0.18" />
+      <path d="M12 3a9 9 0 0 1 8.2 5.3" {...stroke} strokeWidth={1.25} />
+      <circle cx="20.2" cy="8.3" r="1.6" fill="currentColor" />
+    </svg>
+  ),
+  // A crescent moon and two stars in hairline strokes.
+  EmptyArt: () => (
+    <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
+      <path
+        d="M70 20a30 30 0 1 0 22 50 24 24 0 0 1-22-50z"
+        fill="none"
+        stroke="var(--lv-border-strong)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M96 22v10M91 27h10"
+        stroke="var(--lv-accent)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M30 24v6M27 27h6"
+        stroke="var(--lv-border-strong)"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+      />
+      <circle cx="40" cy="72" r="1.5" fill="var(--lv-accent)" />
+    </svg>
+  ),
+};
+
 export const slots: Record<ThemeId, ThemeSlots> = {
   default: DefaultSlots,
   forest: ForestSlots,
+  midnight: MidnightSlots,
 };

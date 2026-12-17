@@ -1,4 +1,4 @@
-export type ThemeId = "default" | "forest";
+export type ThemeId = "default" | "forest" | "midnight";
 export type Mode = "light" | "dark";
 export type ModePreference = Mode | "system";
 

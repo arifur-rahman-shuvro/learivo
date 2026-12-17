@@ -10,8 +10,8 @@ const modes = themeList.flatMap((theme) =>
 );
 
 describe("theme registry", () => {
-  it("registers only Default and Forest", () => {
-    expect(themeList.map((t) => t.id).sort()).toEqual(["default", "forest"]);
+  it("registers Default, Forest and Midnight", () => {
+    expect(themeList.map((t) => t.id).sort()).toEqual(["default", "forest", "midnight"]);
   });
 
   it("treats the removed themes as unknown, so they open as Default", () => {
@@ -30,11 +30,13 @@ describe("theme registry", () => {
     expect(getTheme(null).id).toBe("default");
   });
 
-  it("both themes have a light and a dark mode", () => {
+  it("Default and Forest have a light and a dark mode, Midnight is dark only", () => {
     for (const id of ["default", "forest"]) {
       expect(supportedModes(getTheme(id))).toEqual(["light", "dark"]);
       expect(resolveMode(getTheme(id), "light")).toBe("light");
     }
+    expect(supportedModes(getTheme("midnight"))).toEqual(["dark"]);
+    expect(resolveMode(getTheme("midnight"), "light")).toBe("dark");
   });
 
   it("every theme and mode defines the same token keys", () => {

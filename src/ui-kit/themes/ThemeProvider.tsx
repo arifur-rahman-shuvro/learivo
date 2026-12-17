@@ -92,6 +92,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme.id);
     root.setAttribute("data-mode", mode);
+    // The browser's address bar and the phone's status bar follow the theme where it is pure black.
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) {
+      meta.dataset.original ??= meta.content;
+      meta.content = theme.id === "midnight" ? "#000000" : meta.dataset.original;
+    }
   }, [theme.id, mode]);
 
   useEffect(() => {

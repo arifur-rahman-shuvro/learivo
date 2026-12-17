@@ -6,7 +6,7 @@ Last updated 2026-12-15. This is the one place that says what is built, what has
 
 Learivo is built and live at https://learivo.pages.dev (Cloudflare Pages). Production Supabase project: `vmtbqoqyplsfmxyjcoiy`. Staging project (used by the two-device sync check): `jnksqmxftjvxueharyhm`. The browser talks to Supabase directly under row-level security. The only server code is one Edge Function for push notifications (`supabase/functions/push`).
 
-Built and in use: question bank, practice and exams, review (revision, mistakes, bookmarks, notes, flashcards, glossary), insights, customisable Home, Study tab with Focus timer, PDF reader with highlight and pen, nine mini games, offline use and sync, backup and restore, two themes (Default and Forest), AI prompt maker and optional own-key AI, push notifications, introduction, privacy and terms pages.
+Built and in use: question bank, practice and exams, review (revision, mistakes, bookmarks, notes, flashcards, glossary), insights, customisable Home, Study tab with Focus timer, PDF reader with highlight and pen, nine mini games, offline use and sync, backup and restore, three themes (Default, Forest and the all-black Midnight), AI prompt maker and optional own-key AI, push notifications, introduction, privacy and terms pages.
 
 ## How things were checked
 
@@ -62,3 +62,7 @@ Engineering, only if wanted:
 - CI against a local Supabase (CI uses plain Postgres for the SQL checks today).
 - Pen strokes synced across devices, and exported into the PDF.
 - A timer started from Practice, and Coach push messages about study time (left out on purpose).
+
+## Midnight theme (2026-12-17)
+
+Added a dark-only, pure-black theme. Checked: unit tests (sky maths, settings, scene with a mocked canvas, gallery Settings), design, accessibility and end-to-end scripts with Midnight included, and screenshots of the live sky in headless Chromium (phone, Animation Off, wide). Not done: no Midnight sound yet; the sky has not been seen on a real phone or OLED screen; colour contrast is checked by the automated tests only.
