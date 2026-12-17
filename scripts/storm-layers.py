@@ -4,7 +4,7 @@ canvas scene (public/themes/storm/<size>/<layer>.webp) plus a flat picture (flat
 
   python3 scripts/storm-layers.py            (needs numpy, opencv-python, scipy, pillow)
   python3 scripts/storm-layers.py --phone    (only one size: --phone, --tablet, --wide)
-  python3 scripts/storm-layers.py --extras   (debris, droplets, wet texture)
+  python3 scripts/storm-layers.py --extras   (debris, droplets, wet texture, and the button pictures when present)
 
 Soft layers (clouds, fog, spray) are on black: brightness becomes transparency. Hard layers (sea, tree,
 grass) are on magenta #FF00FF: the magenta is keyed out and de-spilled. The *-lit twins are the same clouds
@@ -101,7 +101,38 @@ def extras():
     im = rgba_image(c, np.clip(a * 1.5, 0, 1))
     im = im.resize((640, round(im.height * 640 / im.width)), Image.LANCZOS)
     im.save(f"{OUT}/extras/wet.webp", "WEBP", quality=80, alpha_quality=90, method=5)
-    print(json.dumps({"debris": n1, "droplets": n2}))
+    out = {"debris": n1, "droplets": n2}
+    # Button pictures (all optional: made only when the source picture exists).
+    b = f"{SRC}/extras"
+    if os.path.exists(f"{b}/button-silver-tile.jpg"):
+        c, a = key_black(load(f"{b}/button-silver-tile.jpg"), floor=10)
+        # multiplied over silver: keep it as a mostly white image with darker veins
+        g = np.clip(255 - a[..., None] * np.array([70.0, 62.0, 52.0]), 0, 255)
+        Image.fromarray(g.astype(np.uint8)).resize((1024, 256), Image.LANCZOS).save(
+            f"{OUT}/extras/tile.webp", "WEBP", quality=82, method=5)
+        out["tile"] = 1
+    if os.path.exists(f"{b}/button-arc.jpg"):
+        c, a = key_black(load(f"{b}/button-arc.jpg"), floor=14)
+        rgba_image(c, np.clip(a * 1.4, 0, 1)).resize((256, 64), Image.LANCZOS).save(
+            f"{OUT}/extras/arc.webp", "WEBP", quality=86, alpha_quality=95, method=5)
+        out["arc"] = 1
+    if os.path.exists(f"{b}/button-sparks.jpg"):
+        im, n = cells(f"{b}/button-sparks.jpg", 10, 128, group=70)
+        im.resize((10 * 44, 44), Image.LANCZOS).save(
+            f"{OUT}/extras/sparks.webp", "WEBP", quality=88, alpha_quality=95, method=5)
+        out["sparks"] = n
+    if os.path.exists(f"{b}/button-crown.jpg"):
+        c, a = key_black(load(f"{b}/button-crown.jpg"), floor=12)
+        im = rgba_image(c, np.clip(a * 1.3, 0, 1))
+        im.resize((6 * 168, 168), Image.LANCZOS).save(
+            f"{OUT}/extras/crown.webp", "WEBP", quality=86, alpha_quality=95, method=5)
+        out["crown"] = 1
+    if os.path.exists(f"{b}/progress-energy.jpg"):
+        c, a = key_black(load(f"{b}/progress-energy.jpg"), floor=10)
+        rgba_image(c, np.clip(a * 1.3, 0, 1)).resize((480, 48), Image.LANCZOS).save(
+            f"{OUT}/extras/energy.webp", "WEBP", quality=82, alpha_quality=92, method=5)
+        out["energy"] = 1
+    print(json.dumps(out))
 
 
 def main():
