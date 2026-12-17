@@ -8,16 +8,15 @@ html[data-theme="storm"] {
   --lv-storm-flash: 0;
 }
 /*
- * Button pictures (made by scripts/storm-layers.py --extras from the owner's pictures). While a
- * picture is not in public/themes/storm/extras yet its variable stays "none", so nothing 404s.
- * Flip each to url("/themes/storm/extras/<name>.webp") when the picture is added:
+ * Button pictures (made by scripts/storm-layers.py --extras from the owner's pictures). If one
+ * is ever missing, set its variable back to none so nothing 404s:
  * tile.webp (silver veins on main buttons), arc.webp (electric arc at the button ends),
  * energy.webp (flowing light in progress bars).
  */
 html[data-theme="storm"] {
-  --lv-storm-tile: none;
-  --lv-storm-arc: none;
-  --lv-storm-energy: none;
+  --lv-storm-tile: url("/themes/storm/extras/tile.webp");
+  --lv-storm-arc: url("/themes/storm/extras/arc.webp");
+  --lv-storm-energy: url("/themes/storm/extras/energy.webp");
 }
 html[data-theme="storm"] ::selection {
   background: rgb(157 184 218 / 0.3);
@@ -110,10 +109,10 @@ html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary::after {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 44px;
+  width: 72px;
   opacity: 0;
   pointer-events: none;
-  background: var(--lv-storm-arc) no-repeat center / auto 120%;
+  background: var(--lv-storm-arc) no-repeat center / auto 130%;
   mix-blend-mode: screen;
 }
 html[data-theme="storm"]:not([data-motion="off"]) .lv-btn-primary::before {
