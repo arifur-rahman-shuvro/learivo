@@ -138,6 +138,7 @@ function crown(x: number, y: number, base: string) {
     backgroundImage: `url(${base}themes/storm/extras/crown.webp)`,
     backgroundSize: `${CROWN * CROWN_FRAMES}px ${CROWN}px`,
     backgroundRepeat: "no-repeat",
+    opacity: "0.85",
   });
   play(
     el,

@@ -102,35 +102,63 @@ def extras():
     im = im.resize((640, round(im.height * 640 / im.width)), Image.LANCZOS)
     im.save(f"{OUT}/extras/wet.webp", "WEBP", quality=80, alpha_quality=90, method=5)
     out = {"debris": n1, "droplets": n2}
-    # Button pictures (all optional: made only when the source picture exists).
+    # Button pictures (all optional: made only when the source picture exists). The sources may have
+    # any size; each is cropped to the part that matters, then resized.
     b = f"{SRC}/extras"
+    X = f"{OUT}/extras"
+
+    def crop_h(img, frac_top, frac_bot):
+        h = img.shape[0]
+        return img[int(h * frac_top):int(h * frac_bot)]
+
     if os.path.exists(f"{b}/button-silver-tile.jpg"):
-        c, a = key_black(load(f"{b}/button-silver-tile.jpg"), floor=10)
-        # multiplied over silver: keep it as a mostly white image with darker veins
-        g = np.clip(255 - a[..., None] * np.array([70.0, 62.0, 52.0]), 0, 255)
-        Image.fromarray(g.astype(np.uint8)).resize((1024, 256), Image.LANCZOS).save(
-            f"{OUT}/extras/tile.webp", "WEBP", quality=82, method=5)
+        src = load(f"{b}/button-silver-tile.jpg")
+        h = src.shape[0]
+        band = src[(h - round(src.shape[1] / 4)) // 2:][: round(src.shape[1] / 4)]  # centre 4:1 band
+        c, a = key_black(band, floor=10)
+        half = cv2.resize(a, (512, 128), interpolation=cv2.INTER_AREA)
+        # mirror the tile both ways so its edges match whatever the picture was
+        top = np.hstack([half, half[:, ::-1]])
+        a2 = np.vstack([top, top[::-1]])
+        g = np.clip(255 - a2[..., None] * np.array([105.0, 92.0, 76.0]), 0, 255)
+        Image.fromarray(g.astype(np.uint8)).save(f"{X}/tile.webp", "WEBP", quality=82, method=5)
         out["tile"] = 1
     if os.path.exists(f"{b}/button-arc.jpg"):
-        c, a = key_black(load(f"{b}/button-arc.jpg"), floor=14)
-        rgba_image(c, np.clip(a * 1.4, 0, 1)).resize((256, 64), Image.LANCZOS).save(
-            f"{OUT}/extras/arc.webp", "WEBP", quality=86, alpha_quality=95, method=5)
+        src = load(f"{b}/button-arc.jpg")
+        w = src.shape[1]
+        c, a = key_black(src[int(src.shape[0] * 0.18):int(src.shape[0] * 0.82), : int(w * 0.54)], floor=14)
+        im = rgba_image(c, np.clip(a * 1.4, 0, 1))
+        im.resize((320, round(320 * im.height / im.width)), Image.LANCZOS).save(
+            f"{X}/arc.webp", "WEBP", quality=86, alpha_quality=95, method=5)
         out["arc"] = 1
     if os.path.exists(f"{b}/button-sparks.jpg"):
         im, n = cells(f"{b}/button-sparks.jpg", 10, 128, group=70)
         im.resize((10 * 44, 44), Image.LANCZOS).save(
-            f"{OUT}/extras/sparks.webp", "WEBP", quality=88, alpha_quality=95, method=5)
+            f"{X}/sparks.webp", "WEBP", quality=88, alpha_quality=95, method=5)
         out["sparks"] = n
     if os.path.exists(f"{b}/button-crown.jpg"):
-        c, a = key_black(load(f"{b}/button-crown.jpg"), floor=12)
+        src = load(f"{b}/button-crown.jpg")
+        h, w = src.shape[:2]
+        fw = w // 6
+        top = (h - fw) // 2 + 20  # frames sit slightly below the middle
+        band = src[top:top + fw, : fw * 6]
+        c, a = key_black(band, floor=12)
         im = rgba_image(c, np.clip(a * 1.3, 0, 1))
         im.resize((6 * 168, 168), Image.LANCZOS).save(
-            f"{OUT}/extras/crown.webp", "WEBP", quality=86, alpha_quality=95, method=5)
+            f"{X}/crown.webp", "WEBP", quality=86, alpha_quality=95, method=5)
         out["crown"] = 1
     if os.path.exists(f"{b}/progress-energy.jpg"):
-        c, a = key_black(load(f"{b}/progress-energy.jpg"), floor=10)
-        rgba_image(c, np.clip(a * 1.3, 0, 1)).resize((480, 48), Image.LANCZOS).save(
-            f"{OUT}/extras/energy.webp", "WEBP", quality=82, alpha_quality=92, method=5)
+        src = crop_h(load(f"{b}/progress-energy.jpg"), 0.25, 0.75)
+        c, a = key_black(src, floor=10)
+        # fade the two ends into each other so the strip repeats without a seam
+        n = a.shape[1] // 8
+        ramp = np.linspace(0, 1, n)[None, :]
+        a[:, :n] = a[:, :n] * ramp + a[:, -n:] * (1 - ramp)
+        c[:, :n] = c[:, :n] * ramp[..., None] + c[:, -n:] * (1 - ramp[..., None])
+        a, c = a[:, :-n], c[:, :-n]
+        im = rgba_image(c, np.clip(a * 1.3, 0, 1))
+        im.resize((480, round(480 * im.height / im.width)), Image.LANCZOS).save(
+            f"{X}/energy.webp", "WEBP", quality=82, alpha_quality=92, method=5)
         out["energy"] = 1
     print(json.dumps(out))
 
