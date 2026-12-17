@@ -1,5 +1,6 @@
 import { defaultTheme } from "./default/tokens.ts";
 import { forestTheme } from "./forest/tokens.ts";
+import { midnightTheme } from "./midnight/tokens.ts";
 import type { Mode, ThemeDefinition, ThemeId, ThemeTokenSet } from "./types.ts";
 
 /**
@@ -9,6 +10,7 @@ import type { Mode, ThemeDefinition, ThemeId, ThemeTokenSet } from "./types.ts";
 const themes: Record<ThemeId, ThemeDefinition> = {
   default: defaultTheme,
   forest: forestTheme,
+  midnight: midnightTheme,
 };
 
 export const themeList: ThemeDefinition[] = Object.values(themes);

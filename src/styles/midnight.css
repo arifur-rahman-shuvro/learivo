@@ -1,0 +1,67 @@
+/*
+ * Midnight: pure black, quiet and exact. Colours come from the theme tokens (so contrast is what
+ * themes.test.ts checks); this file only shapes the sky and the buttons. No shadows or blur: on
+ * black they do not show, and a plain surface is cheaper to draw.
+ */
+.lv-sky {
+  background: #000;
+}
+.lv-sky-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+html[data-theme="midnight"] {
+  color-scheme: dark;
+}
+html[data-theme="midnight"] ::selection {
+  background: rgb(94 234 212 / 0.28);
+}
+
+/* Cards: a hairline and a step of grey. The bottom bar is black with a hairline above it. */
+html[data-theme="midnight"] .lv-card {
+  box-shadow: none;
+}
+html[data-theme="midnight"] .lv-glass-bar {
+  background-color: #000;
+  border-top: 1px solid var(--lv-border);
+}
+
+/* Primary: solid mint with a thin lit ring; the ring widens when pressed, like a pulse. */
+html[data-theme="midnight"] .lv-btn-primary {
+  background: var(--lv-accent);
+  box-shadow: var(--lv-button-shadow);
+  transition:
+    box-shadow var(--lv-motion-base) var(--lv-ease),
+    transform var(--lv-motion-fast) var(--lv-ease),
+    filter var(--lv-motion-fast) var(--lv-ease);
+}
+html[data-theme="midnight"] .lv-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: var(--lv-button-shadow-hover);
+}
+html[data-theme="midnight"] .lv-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow:
+    0 0 0 6px rgb(94 234 212 / 0.16),
+    var(--lv-button-shadow);
+}
+/* Secondary: outline only. */
+html[data-theme="midnight"] .lv-btn-secondary {
+  background: transparent;
+}
+html[data-theme="midnight"] .lv-btn-secondary:hover:not(:disabled) {
+  background: var(--lv-surface-2);
+  border-color: var(--lv-text);
+}
+html[data-theme="midnight"] .lv-btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+html[data-theme="midnight"] .lv-btn-danger {
+  background: transparent;
+}
+
+/* Low effects and reduced transparency need nothing more here: there is no blur to remove. */

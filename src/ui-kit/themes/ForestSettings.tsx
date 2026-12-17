@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { useTheme, type MotionLevel } from "./ThemeProvider.tsx";
+import { useTheme } from "./ThemeProvider.tsx";
 import { playForestUi, previewForestSound } from "./sound/soundEngine.ts";
 import {
   cancelForestDownload,
@@ -9,50 +9,8 @@ import {
   removeForestOffline,
   useForestOffline,
 } from "./offline/forestOffline.ts";
+import { MotionControls, Row, Switch } from "./settingsParts.tsx";
 import { setSound, useSoundSettings, type SoundSettings } from "./sound/soundSettings.ts";
-
-function Row({
-  title,
-  hint,
-  children,
-}: {
-  title: string;
-  hint: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0">
-        <div className="text-sm font-semibold">{title}</div>
-        <div className="text-sm text-muted">{hint}</div>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function Switch({
-  label,
-  on,
-  onChange,
-}: {
-  label: string;
-  on: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className={`lv-btn lv-btn-sm min-w-16 shrink-0 ${on ? "lv-btn-primary" : "lv-btn-secondary"}`}
-    >
-      {on ? "On" : "Off"}
-    </button>
-  );
-}
 
 function Volume({
   label,
@@ -190,9 +148,8 @@ function OfflineDownload() {
 
 /** Everything the student can change about the Forest theme itself: movement, sound and offline use. */
 export function ForestSettings({ id }: { id: string }) {
-  const { motion, setMotion, leavesOn, setLeavesOn } = useTheme();
+  const { leavesOn, setLeavesOn } = useTheme();
   const sound = useSoundSettings();
-  const animated = motion !== "off";
   const [tested, setTested] = useState<"idle" | "ok" | "silent">("idle");
   return (
     <section
@@ -201,37 +158,10 @@ export function ForestSettings({ id }: { id: string }) {
       className="flex flex-col gap-4 border-t border-line pt-3"
     >
       <div className="flex flex-col gap-3">
-        <Row title="Animation" hint="Wind in the branches, drifting fog, flowing water, birds.">
-          <Switch label="Animation" on={animated} onChange={(v) => setMotion(v ? "full" : "off")} />
-        </Row>
-        {animated && (
-          <div
-            role="radiogroup"
-            aria-label="Background motion"
-            className="flex flex-wrap items-center gap-2"
-          >
-            {(
-              [
-                ["subtle", "Calm"],
-                ["full", "Full"],
-              ] as [MotionLevel, string][]
-            ).map(([m, label]) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={m === motion}
-                onClick={() => setMotion(m)}
-                className={`lv-btn lv-btn-sm ${m === motion ? "lv-btn-primary" : "lv-btn-secondary"}`}
-              >
-                {label}
-              </button>
-            ))}
-            <span className="text-sm text-muted">
-              Full adds birds, butterflies, fireflies and sway with your phone.
-            </span>
-          </div>
-        )}
+        <MotionControls
+          hint="Wind in the branches, drifting fog, flowing water, birds."
+          fullHint="Full adds birds, butterflies, fireflies and sway with your phone."
+        />
         <Row title="Falling leaves" hint="Leaves drift down over the screen.">
           <Switch label="Falling leaves" on={leavesOn} onChange={setLeavesOn} />
         </Row>

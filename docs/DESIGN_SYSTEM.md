@@ -30,7 +30,7 @@ Tokens compile to CSS custom properties named `--lv-<kebab-name>` under `[data-t
 4. Add its slots (background, loader, empty-state art) in `src/ui-kit/themes/slots.tsx`.
 5. Run `pnpm test`. The contrast and key-consistency tests cover the new theme automatically.
 
-A mode a theme does not support falls back to its default mode (Default and Forest both have light and dark).
+A mode a theme does not support falls back to its default mode (Default and Forest have light and dark; Midnight is dark only).
 
 ## Slots (structural differences)
 
@@ -42,7 +42,7 @@ A mode a theme does not support falls back to its default mode (Default and Fore
 
 The per-theme empty-state art is the fallback. The common empty and error screens use the shared scenes in `src/ui-kit/illustrations/Scenes.tsx` (questions, caught up, insights, search, saved, exams, cards, error). They are drawn only with `var(--lv-*)` colours, so they recolour in every theme, are `aria-hidden`, and are passed to `EmptyState` through its `art` prop.
 
-## The two themes
+## The three themes
 
 |                       | Default              | Forest                                           |
 | --------------------- | -------------------- | ------------------------------------------------ |
@@ -81,9 +81,13 @@ Also checked in a real browser by `pnpm a11y` and `pnpm design` (axe, tap target
 
 Theme and mode are stored in `localStorage` (`learivo.theme`, `learivo.mode`) and applied before first paint by `public/theme-init.js`. The choice is not saved to the account.
 
+## Midnight
+
+Dark only, background `#000000`, surfaces `#0A0B0D` to `#191C21`, hairline borders, single accent mint `#5EEAD4`, Inter. No shadows; cards use a 1 px ring. The background is `scenes/midnight/MidnightScene.tsx`: a 2D canvas (`skyRender.ts`, maths in `sky.ts`, tested) with aurora on a small stretched buffer, stars at three depths, shooting stars, frame cap 24 fps Calm / 40 Full, one still frame when Animation is Off, Low effects or reduced motion. Options are in `learivo.midnight` (`aurora`, `shooting`). `<meta name="theme-color">` becomes black.
+
 ## Removed themes
 
-Space, AMOLED and Glass were removed on 2026-12-16: only Default and Forest remain. Their code, styles, preview pictures and the Space Grotesk font are gone. A device that had saved one of them opens as Default (`ThemeProvider` and `public/theme-init.js` accept only `default` and `forest`); the saved choice is replaced the next time the student picks a theme. New devices open as Default.
+Space, AMOLED and Glass were removed on 2026-12-16: only Default and Forest remained, and Midnight was added on 2026-12-17. Their code, styles, preview pictures and the Space Grotesk font are gone. A device that had saved one of them opens as Default (`ThemeProvider` and `public/theme-init.js` accept only `default`, `forest` and `midnight`); the saved choice is replaced the next time the student picks a theme. New devices open as Default.
 
 ## Home greeting
 

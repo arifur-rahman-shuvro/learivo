@@ -60,14 +60,30 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("default");
   });
 
-  it("offers exactly two themes, and light and dark in both", () => {
+  it("offers exactly three themes", () => {
     renderWithTheme(<ThemeSwitcher />);
-    expect(screen.getAllByRole("radio", { name: /^(Default|Forest)$/ })).toHaveLength(2);
+    expect(screen.getAllByRole("radio", { name: /^(Default|Forest|Midnight)$/ })).toHaveLength(3);
     expect(screen.queryByRole("radio", { name: /Space|AMOLED|Glass/ })).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Forest" }));
     fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
     expect(document.documentElement.getAttribute("data-mode")).toBe("dark");
     expect(screen.getByRole("radio", { name: "Light" }).hasAttribute("disabled")).toBe(false);
+  });
+
+  it("Midnight is dark only and has its own Settings with sky controls", () => {
+    renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    fireEvent.click(screen.getByRole("button", { name: "Use Midnight" }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("midnight");
+    expect(document.documentElement.getAttribute("data-mode")).toBe("dark");
+    fireEvent.click(screen.getByRole("button", { name: "Midnight settings" }));
+    expect(screen.getByRole("switch", { name: "Animation" })).toBeTruthy();
+    const aurora = screen.getByRole("switch", { name: "Aurora" });
+    fireEvent.click(aurora);
+    expect(aurora.getAttribute("aria-checked")).toBe("false");
+    expect(JSON.parse(localStorage.getItem("learivo.midnight") ?? "{}").aurora).toBe(false);
+    const shoot = screen.getByRole("switch", { name: "Shooting stars" });
+    fireEvent.click(shoot);
+    expect(shoot.getAttribute("aria-checked")).toBe("false");
   });
 
   function openForestSettings() {

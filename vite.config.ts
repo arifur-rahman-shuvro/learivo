@@ -167,6 +167,7 @@ export default defineConfig({
         "src/ui-kit/themes/sound/voices.ts",
         "src/ui-kit/themes/sound/ambience.ts",
         "src/ui-kit/themes/sound/soundEngine.ts",
+        "src/ui-kit/themes/scenes/midnight/skyRender.ts",
       ],
       reporter: ["text-summary", "json-summary"],
       // A floor a little under what was measured on 2026-11-22 (lines 81, branches 72), so it can only go up.
