@@ -57,6 +57,25 @@ describe("StormScene", () => {
     expect(createStorm).not.toHaveBeenCalled();
   });
 
+  it("swaps to the picture set of the new shape after a rotate, once it has loaded", async () => {
+    vi.useFakeTimers();
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    try {
+      const { container } = view();
+      const box = () => container.querySelector(".lv-storm");
+      expect(box()?.getAttribute("data-set")).toBe("wide"); // jsdom starts landscape
+      Object.assign(window, { innerWidth: 390, innerHeight: 844 });
+      window.dispatchEvent(new Event("resize"));
+      expect(box()?.getAttribute("data-set")).toBe("wide"); // waits for the picture
+      await vi.advanceTimersByTimeAsync(1300);
+      expect(box()?.getAttribute("data-set")).toBe("phone");
+    } finally {
+      Object.assign(window, { innerWidth: w, innerHeight: h });
+      vi.useRealTimers();
+    }
+  });
+
   it("starts the storm when Animation is On and fades the canvas in", async () => {
     localStorage.setItem("learivo.motion", "full");
     const { container } = view();
