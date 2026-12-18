@@ -48,8 +48,9 @@ describe("Thunderstorm bus and pictures", () => {
     stormBus.setLive(false);
   });
 
-  it("uses the phone set for every screen until other sets exist", () => {
-    expect(AVAILABLE).toEqual(["phone"]);
-    for (const ratio of [0.45, 0.75, 1.0, 1.78]) expect(setFor(ratio)).toBe("phone");
+  it("uses the wide set for wide screens and the phone set for the rest", () => {
+    expect(AVAILABLE).toEqual(["phone", "wide"]);
+    for (const ratio of [0.45, 0.75, 1.0]) expect(setFor(ratio)).toBe("phone");
+    for (const ratio of [1.3, 1.78, 2.4]) expect(setFor(ratio)).toBe("wide");
   });
 });

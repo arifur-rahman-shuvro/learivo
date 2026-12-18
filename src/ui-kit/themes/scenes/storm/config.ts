@@ -1,8 +1,8 @@
 /**
  * What the Thunderstorm scene is made of. Pictures are made by scripts/storm-layers.py:
  *   public/themes/storm/<size>/<layer>.webp (and flat.webp for motion Off).
- * Only the phone set exists so far (756 x 1344). Screens of other shapes use it, cropped to fill;
- * when tablet and wide sets are added, list them in AVAILABLE and the scene picks the nearest.
+ * The phone (756 x 1344) and wide (1344 x 756) sets exist. Tablet-shaped screens use the phone set,
+ * cropped to fill; when a tablet set is added, list it in AVAILABLE and the scene picks the nearest.
  */
 import { shapeFor, type Layout } from "../forest/config.ts";
 
@@ -15,7 +15,7 @@ export const SIZE: Record<Layout, { w: number; h: number }> = {
 };
 
 /** Sets that have pictures. */
-export const AVAILABLE: Layout[] = ["phone"];
+export const AVAILABLE: Layout[] = ["phone", "wide"];
 
 /** The set to use for a screen of this width over height. */
 export function setFor(ratio: number): Layout {
