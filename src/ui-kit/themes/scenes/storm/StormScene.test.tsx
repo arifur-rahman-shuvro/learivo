@@ -48,8 +48,9 @@ const view = () =>
 describe("StormScene", () => {
   it("shows only the flat picture while Animation is Off (the default)", () => {
     const { container } = view();
+    // jsdom's window is landscape (1024 x 768), so the wide set is chosen
     expect(container.querySelector("img")?.getAttribute("src")).toContain(
-      "themes/storm/phone/flat.webp",
+      "themes/storm/wide/flat.webp",
     );
     expect(container.querySelector("canvas")).toBeNull();
     expect(container.querySelector(".lv-storm")?.getAttribute("data-live")).toBe("false");
