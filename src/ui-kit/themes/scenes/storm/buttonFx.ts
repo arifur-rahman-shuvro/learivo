@@ -159,7 +159,9 @@ export function installStormButtonFx(base: string): () => void {
       ".lv-btn-primary, .lv-btn-secondary",
     ) as HTMLElement | null;
     if (!btn || (btn as HTMLButtonElement).disabled) return;
-    ripples(e.clientX, e.clientY, btn.classList.contains("lv-btn-primary") ? 132 : 96);
+    // the rings grow with the button, so a wide desktop button does not get a tiny ring
+    const reach = Math.max(96, Math.min(240, btn.getBoundingClientRect().width * 0.8));
+    ripples(e.clientX, e.clientY, btn.classList.contains("lv-btn-primary") ? reach * 1.2 : reach);
     if (!btn.classList.contains("lv-btn-primary")) return;
     btn.setAttribute("data-arc", "");
     window.setTimeout(() => btn.removeAttribute("data-arc"), 1000);

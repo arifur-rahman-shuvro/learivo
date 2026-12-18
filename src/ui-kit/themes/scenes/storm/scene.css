@@ -43,3 +43,25 @@
     rgb(8 11 16 / var(--lv-veil-b))
   );
 }
+
+/*
+ * Other shapes of screen. Landscape phones and very wide windows show the picture across a short
+ * box, so the veil is a little stronger there (text sits on more of the picture); a small phone gets
+ * the same so the rain does not fight the words; tall folded screens keep the default.
+ */
+@media (max-height: 520px) and (orientation: landscape), (min-aspect-ratio: 21 / 9) {
+  .lv-storm {
+    --lv-veil-a: 0.3;
+    --lv-veil-b: 0.46;
+  }
+}
+@media (max-width: 380px) {
+  .lv-storm {
+    --lv-veil-a: 0.26;
+    --lv-veil-b: 0.42;
+  }
+}
+/* The flat picture swaps without a blink while another set loads. */
+.lv-storm-img {
+  background: #080b10;
+}

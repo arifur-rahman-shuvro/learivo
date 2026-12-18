@@ -1,14 +1,15 @@
 import { Spring, gustAt, turbulence, windForce, windSpeed, windTime } from "../forest/wind.ts";
 import {
   DEPTH,
-  FOCUS,
   LAYERS,
   REST,
   SEA_TOP,
   SIZE,
+  focusFor,
   type Layout,
   type LayerName,
 } from "./config.ts";
+import { TIERS, createGovernor, readHardware, startTier, type Tier } from "./stormQuality.ts";
 import {
   FLASH_CAP,
   NEXT_PHASE,
@@ -59,7 +60,6 @@ interface Opts extends StormOptions {
 
 const MARGIN = 1.05; // the picture is a little larger than the screen so parallax never shows an edge
 const PARALLAX = 0.016;
-const STRIPS = 22;
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -131,6 +131,10 @@ export async function createStorm(o: Opts): Promise<Storm | null> {
   let last = -1;
   let destroyed = false;
   const par = { tx: 0, ty: 0, x: 0, y: 0 };
+  // Quality: starts by the hardware, steps down by itself when frames are missed.
+  let tier: Tier = startTier(readHardware());
+  let unit = 1; // sizes of streaks, drops and leaves follow the screen
+  const governor = createGovernor(() => TIERS[tier]!.fps || (opts.level === "full" ? 48 : 30));
 
   // Storm phases.
   // Each visit starts somewhere in the storm: gathering, at its height or fading.
@@ -150,7 +154,10 @@ export async function createStorm(o: Opts): Promise<Storm | null> {
   let drops = makeDrops(1, rnd);
   let dropCount = 0;
   const setRain = () => {
-    const n = rainCount(W * H, opts.rain, phase, opts.quiet);
+    const n = Math.max(
+      8,
+      Math.round(rainCount(W * H, opts.rain, phase, opts.quiet) * TIERS[tier]!.rain),
+    );
     if (Math.abs(n - dropCount) > Math.max(4, dropCount * 0.1)) {
       dropCount = n;
       drops = makeDrops(n, rnd);
@@ -180,14 +187,18 @@ export async function createStorm(o: Opts): Promise<Storm | null> {
   const resize = () => {
     const vw = Math.max(1, o.canvas.clientWidth);
     const vh = Math.max(1, o.canvas.clientHeight);
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(900000 / (vw * vh)));
+    dpr =
+      Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(900000 / (vw * vh))) * TIERS[tier]!.dpr;
+    unit = Math.max(0.85, Math.min(1.6, Math.min(vw, vh) / 600));
     W = o.canvas.width = Math.round(vw * dpr);
     H = o.canvas.height = Math.round(vh * dpr);
     const s = Math.max(W / iw, H / ih) * MARGIN;
     dw = iw * s;
     dh = ih * s;
-    bx = -(dw - W) * FOCUS.x;
-    by = -(dh - H) * FOCUS.y;
+    const focus = focusFor(o.layout, vw / vh);
+    bx = -(dw - W) * focus.x;
+    by = -(dh - H) * focus.y;
+    governor.reset(performance.now());
     dropCount = 0;
     setRain();
   };
@@ -233,7 +244,7 @@ export async function createStorm(o: Opts): Promise<Storm | null> {
       ctx.strokeStyle = color;
       ctx.globalAlpha = Math.min(1, a * alpha);
       for (const s of bolt) {
-        ctx.lineWidth = Math.max(0.6, width * s.w * dpr);
+        ctx.lineWidth = Math.max(0.6, width * s.w * dpr * unit);
         ctx.beginPath();
         ctx.moveTo(x + s.x1 * h, y + s.y1 * h);
         ctx.lineTo(x + s.x2 * h, y + s.y2 * h);
@@ -247,12 +258,12 @@ export async function createStorm(o: Opts): Promise<Storm | null> {
   }
 
   const glassStep = (dt: number, t: number) => {
-    const want = opts.glass ? (full() ? 12 : 8) : 0;
+    const want = opts.glass ? Math.round((full() ? 12 : 8) * TIERS[tier]!.glass) : 0;
     while (glassDrops.length < want)
       glassDrops.push({
         x: rnd() * W,
         y: rnd() * H * 0.9,
-        size: (16 + rnd() * 20) * dpr,
+        size: (16 + rnd() * 20) * dpr * unit,
         cell: Math.floor(rnd() * 6),
         until: t + rnd() * 3,
         running: false,
@@ -276,10 +287,15 @@ export async function createStorm(o: Opts): Promise<Storm | null> {
   function frame(now: number) {
     if (!running || destroyed) return;
     raf = requestAnimationFrame(frame);
-    const cap = full() ? 1000 / 48 : 1000 / 30;
+    const cap = 1000 / (TIERS[tier]!.fps || (full() ? 48 : 30));
     if (last >= 0 && now - last < cap - 1) return;
     const dt = last < 0 ? 0.016 : Math.min(0.1, (now - last) / 1000);
     last = now;
+    if (governor.frame(now) && tier < 2) {
+      tier = (tier + 1) as Tier;
+      if (import.meta.env.DEV) (window as unknown as { __stormTier?: number }).__stormTier = tier;
+      resize();
+    }
     const t = windTime();
 
     // Phases and lightning.
@@ -342,11 +358,12 @@ export async function createStorm(o: Opts): Promise<Storm | null> {
       const px = bx + par.x * d * PARALLAX * dw;
       const py = by + par.y * d * PARALLAX * dh;
       const sy0 = Math.floor(ih * SEA_TOP);
-      const sh = (ih - sy0) / STRIPS;
+      const strips = TIERS[tier]!.strips;
+      const sh = (ih - sy0) / strips;
       ctx.globalAlpha = 1;
       ctx.drawImage(sea, 0, 0, iw, sy0, px, py, dw, (dh * sy0) / ih);
-      for (let i = 0; i < STRIPS; i++) {
-        const k = 0.4 + i / STRIPS;
+      for (let i = 0; i < strips; i++) {
+        const k = 0.4 + i / strips;
         const dx = Math.sin(t * 1.15 + i * 0.7) * 0.0035 * dw * k * (0.8 + ws * 0.25);
         ctx.drawImage(
           sea,
@@ -372,7 +389,7 @@ export async function createStorm(o: Opts): Promise<Storm | null> {
     // Far and middle rain, behind the tree and the grass.
     const dim = stormDim(opts.quiet).rain;
     const streaks = (list: typeof drops.far, width: number, alpha: number) => {
-      ctx.lineWidth = width * dpr;
+      ctx.lineWidth = width * dpr * unit;
       ctx.strokeStyle = "rgb(176 192 214)";
       ctx.globalAlpha = alpha * dim;
       ctx.beginPath();
@@ -419,7 +436,7 @@ export async function createStorm(o: Opts): Promise<Storm | null> {
       ctx.restore();
     }
     // Blown leaves (Full).
-    if (full() && leafImg && t > nextLeaf && leaves.length < 2) {
+    if (full() && TIERS[tier]!.leaves && leafImg && t > nextLeaf && leaves.length < 2) {
       nextLeaf = t + 10 + rnd() * 18;
       leaves.push({
         x: W * 1.1,
@@ -427,7 +444,7 @@ export async function createStorm(o: Opts): Promise<Storm | null> {
         vx: -(0.2 + rnd() * 0.25) * W * (0.8 + ws * 0.4),
         rot: rnd() * 6,
         spin: (rnd() - 0.5) * 5,
-        size: (34 + rnd() * 30) * dpr,
+        size: (34 + rnd() * 30) * dpr * unit,
         cell: Math.floor(rnd() * 4),
         phase: rnd() * 6,
       });

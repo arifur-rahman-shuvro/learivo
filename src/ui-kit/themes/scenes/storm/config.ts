@@ -22,8 +22,30 @@ export function setFor(ratio: number): Layout {
   return AVAILABLE.includes(want) ? want : "phone";
 }
 
+/**
+ * Switching between sets near a boundary (0.65 and 1.15) would reload the pictures again and again
+ * while a window is dragged or a foldable opens, so a set that is already showing is kept for a
+ * little way past the boundary.
+ */
+export function setForStable(ratio: number, prev: Layout): Layout {
+  const near = [0.65, 1.15].some((t) => Math.abs(ratio - t) < 0.05);
+  return near && AVAILABLE.includes(prev) ? prev : setFor(ratio);
+}
+
 /** Which part of the picture is kept when it is cropped: 0 left/top, 1 right/bottom. The storm sits right of centre. */
 export const FOCUS = { x: 0.58, y: 0.5 };
+
+/**
+ * The focus for a screen. A very wide screen (21:9, a window dragged flat) crops a lot of the wide
+ * picture top and bottom, so it keeps more of the sea and less of the empty sky; a very narrow one
+ * (a folded phone) keeps the storm on the right.
+ */
+export function focusFor(layout: Layout, ratio: number): { x: number; y: number } {
+  if (layout === "wide" && ratio > 2)
+    return { x: FOCUS.x, y: Math.min(0.72, 0.5 + (ratio - 2) * 0.3) };
+  if (layout === "phone" && ratio < 0.5) return { x: 0.66, y: FOCUS.y };
+  return FOCUS;
+}
 
 /** The pictures drawn by the canvas, back to front. */
 export const LAYERS = [
