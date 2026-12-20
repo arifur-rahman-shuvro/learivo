@@ -3,6 +3,10 @@ import type { Mode, ThemeId } from "./types.ts";
 import { Scene } from "./scenes/Scene.tsx";
 import { ForestOfflineSync } from "./offline/ForestOfflineSync.tsx";
 import { MidnightScene } from "./scenes/midnight/MidnightScene.tsx";
+import { SnowScene } from "./scenes/snow/SnowScene.tsx";
+import { SnowOfflineSync } from "./offline/SnowOfflineSync.tsx";
+import { SnowSound } from "./sound/SnowSound.tsx";
+import { useTheme } from "./ThemeProvider.tsx";
 import { StormScene } from "./scenes/storm/StormScene.tsx";
 import { StormOfflineSync } from "./offline/StormOfflineSync.tsx";
 import { StormSound } from "./sound/StormSound.tsx";
@@ -205,9 +209,54 @@ const StormSlots: ThemeSlots = {
   ),
 };
 
+/** The pine and lantern picture of the current mode for empty states. */
+function SnowEmpty() {
+  const { mode } = useTheme();
+  return (
+    <img
+      src={`${import.meta.env.BASE_URL}themes/snow/extras/empty-${mode}.webp`}
+      width={120}
+      height={120}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      style={{ height: 96, width: "auto" }}
+    />
+  );
+}
+
+const SnowSlots: ThemeSlots = {
+  Background: ({ mode }) => (
+    <>
+      <SnowScene mode={mode} />
+      <SnowSound />
+      <SnowOfflineSync />
+    </>
+  ),
+  // A thin ring with a small six-armed snowflake at its head.
+  Loader: ({ size = 28 }) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className="lv-spin"
+      role="img"
+      aria-label="Loading"
+    >
+      <circle cx="12" cy="12" r="9" {...stroke} strokeWidth={1.25} opacity="0.18" />
+      <path d="M12 3a9 9 0 0 1 8.2 5.3" {...stroke} strokeWidth={1.25} />
+      <g {...stroke} strokeWidth={1}>
+        <path d="M20.2 5.7v5.2M17.9 7l4.5 2.6M17.9 9.6L22.4 7" />
+      </g>
+    </svg>
+  ),
+  EmptyArt: SnowEmpty,
+};
+
 export const slots: Record<ThemeId, ThemeSlots> = {
   default: DefaultSlots,
   forest: ForestSlots,
   midnight: MidnightSlots,
   storm: StormSlots,
+  snow: SnowSlots,
 };

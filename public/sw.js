@@ -4,13 +4,13 @@
  *   every screen opens offline, including screens that were never visited online.
  * - Pages: network first, then the cached copy when offline.
  * - Built files (/assets/...): cache first, they never change under the same name.
- * - A theme's pictures (Forest, Storm): served from their own cache once the student has saved them.
+ * - A theme's pictures (Forest, Storm, Snow): served from their own cache once the student has saved them.
  * - Anything on another site (the database, sign-in) is never touched or cached.
  */
 const PREFIX = "learivo-";
 // A theme's pictures, saved by the student from that theme's settings. It has its own name so
 // the clean-up of old builds below never removes it.
-const THEME_CACHES = ["lv-theme-forest", "lv-theme-storm"];
+const THEME_CACHES = ["lv-theme-forest", "lv-theme-storm", "lv-theme-snow"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -57,9 +57,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (
-    ["/sw.js", "/asset-manifest.json", "/forest-offline.json", "/storm-offline.json"].includes(
-      url.pathname,
-    )
+    [
+      "/sw.js",
+      "/asset-manifest.json",
+      "/forest-offline.json",
+      "/storm-offline.json",
+      "/snow-offline.json",
+    ].includes(url.pathname)
   )
     return;
 

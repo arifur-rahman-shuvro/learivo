@@ -67,3 +67,4 @@ export function buildThemeManifest(
 export const buildForestManifest = (publicDir: string) =>
   buildThemeManifest(publicDir, "forest", LOOSE);
 export const buildStormManifest = (publicDir: string) => buildThemeManifest(publicDir, "storm");
+export const buildSnowManifest = (publicDir: string) => buildThemeManifest(publicDir, "snow");

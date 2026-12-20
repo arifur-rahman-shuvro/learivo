@@ -13,6 +13,8 @@
   Cache-Control: no-cache
 /storm-offline.json
   Cache-Control: no-cache
+/snow-offline.json
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
 /assets/*

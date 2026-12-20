@@ -30,7 +30,7 @@ Tokens compile to CSS custom properties named `--lv-<kebab-name>` under `[data-t
 4. Add its slots (background, loader, empty-state art) in `src/ui-kit/themes/slots.tsx`.
 5. Run `pnpm test`. The contrast and key-consistency tests cover the new theme automatically.
 
-A mode a theme does not support falls back to its default mode (Default and Forest have light and dark; Midnight and Thunderstorm are dark only).
+A mode a theme does not support falls back to its default mode (Default, Forest and Snow have light and dark; Midnight and Thunderstorm are dark only).
 
 ## Slots (structural differences)
 
@@ -234,3 +234,9 @@ The app files are installed by the service worker (`public/sw.js`, list in `asse
 - Service worker: reads `lv-theme-forest` as well as the build caches (the clean-up of old builds never touches it), so saved pictures load with no connection. `/forest-offline.json` is never cached (`_headers`: no-cache).
 - Screen: Forest settings > Use offline: Download for offline (disabled with a note when there is no internet), progress bar, Cancel, Update / Continue download, Remove download.
 - Limits: the files are not saved until the student asks (data use); the browser may still clear them if the phone runs very low on space (the screen then shows Update / Download again); sound is synthesized on the device and needs no files, optional recordings in `public/themes/forest/sound/` are included if present.
+
+## Snow
+
+Light and dark (id `snow`). Light: background `#EAF0FB` (status colours `#146142`, `#7E4F08`, `#A62B3E`, darkened so they stay readable on the translucent cards), surfaces `#F7F9FF` to `#E2E9F7`, text `#1B2540`, accent `#3F62C8` (white on it 5.5:1), strong border `#6E83B8`. Dark: background `#060B18`, surfaces `#0B1224` to `#17233F`, text `#E8EEFB`, accent `#9FC3F2`, strong border `#5C78AD`. Inter. Cards are slightly see-through (`src/styles/snow.css`), main buttons have a cool gradient with a frost tile picture and a glint, secondary buttons a frosted texture, progress bars a flowing cool light.
+
+Scene: `scenes/snow/`. Pictures from `scripts/snow-layers.py` (`assets-src/snow/<light|dark>/phone/` to `public/themes/snow/<light|dark>/phone/`): plate, clouds far and near, mist, lake, glow-warm, sun-glow (Light) or aurora and moon-glow (Dark), pines, branch, bush-front, plus `flat.webp`. Extras in `public/themes/snow/extras/` (`--extras`): flakes, burst, glints, smoke, birds, ring, drift, frost-corner, frost, tile-light, tile-dark, ice, empty-light, empty-dark. `SnowScene.tsx` shows the flat picture of the mode and, with Animation on, a 2D canvas drawn by `snowRender.ts` (rules in `snow.ts`: flake counts, wind, aurora cap, flicker of 4 to 8 percent, shooting star, frost timing). It reuses Storm's quality tiers and governor (`stormQuality.ts`) and Forest's wind and `flightPath`. Reading pages get a third of the flakes, no glints and a stronger veil. The aurora is capped (0.4 Soft, 0.7 Full). Settings in `learivo.snow`; sound (`sound/snowSound.ts`, Web Audio, options in `learivo.snowSound`); offline copy `lv-theme-snow` listed in `/snow-offline.json`. Only the phone picture set exists (`AVAILABLE` in `config.ts`).

@@ -1,0 +1,158 @@
+/*
+ * Snow scene: a flat picture, a canvas over it when motion is on, and a veil that keeps text
+ * readable. Both fill the screen like background-size: cover, drawn 5% larger so tilting never shows
+ * an edge. The focus (object-position) is set from FOCUS in config.ts. Light has a pale veil,
+ * Dark a navy one.
+ */
+.lv-snow {
+  z-index: 0;
+  overflow: hidden;
+  --lv-veil-rgb: 234 240 251;
+  --lv-veil-a: 0.3;
+  --lv-veil-b: 0.5;
+  --lv-snow-frost: 0;
+  background: #eaf0fb;
+}
+.lv-snow[data-mode="dark"] {
+  --lv-veil-rgb: 6 11 24;
+  --lv-veil-a: 0.2;
+  --lv-veil-b: 0.4;
+  background: #060b18;
+}
+.lv-snow[data-quiet="true"] {
+  --lv-veil-a: 0.52;
+  --lv-veil-b: 0.66;
+}
+.lv-snow[data-mode="dark"][data-quiet="true"] {
+  --lv-veil-a: 0.44;
+  --lv-veil-b: 0.6;
+}
+.lv-snow-img,
+.lv-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.lv-snow-img {
+  object-fit: cover;
+  transform: scale(1.05);
+}
+.lv-snow-canvas {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.lv-snow-canvas[data-ready="true"] {
+  opacity: 1;
+}
+.lv-snow-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--lv-veil-rgb) / var(--lv-veil-a)),
+    rgb(var(--lv-veil-rgb) / var(--lv-veil-b))
+  );
+}
+
+/* Frost that grows in the corners while the screen is untouched; a touch melts it quickly. */
+.lv-snow-frost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--lv-snow-frost);
+  transition: opacity 5s ease-in;
+}
+.lv-snow[data-melt="true"] .lv-snow-frost {
+  transition: opacity 0.7s ease-out;
+}
+.lv-snow-corner {
+  position: absolute;
+  width: min(62vw, 420px);
+  height: auto;
+  user-select: none;
+}
+.lv-snow-corner-tl {
+  top: 0;
+  left: 0;
+}
+.lv-snow-corner-tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+.lv-snow-corner-bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+.lv-snow-corner-br {
+  bottom: 0;
+  right: 0;
+  transform: scale(-1, -1);
+}
+[data-mode="light"] .lv-snow-corner {
+  filter: brightness(0.9) saturate(1.2);
+}
+
+/* A cold veil sweeps across when Light and Dark switch: about 0.9 s, once. */
+.lv-snow-wipe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 55%,
+    rgb(232 240 255 / 0.9),
+    rgb(196 214 244 / 0.7) 55%,
+    rgb(170 196 236 / 0.5)
+  );
+  animation: lv-snow-wipe 900ms ease-out 1 both;
+}
+.lv-snow-wipe[data-mode="dark"] {
+  background: radial-gradient(
+    ellipse at 50% 55%,
+    rgb(30 52 96 / 0.85),
+    rgb(12 22 48 / 0.75) 55%,
+    rgb(6 11 24 / 0.7)
+  );
+}
+@keyframes lv-snow-wipe {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-snow-wipe,
+  .lv-snow-frost {
+    display: none;
+  }
+}
+
+/* Landscape phones and very wide windows show the picture through a short box: stronger veil. */
+@media (max-height: 520px) and (orientation: landscape), (min-aspect-ratio: 21 / 9) {
+  .lv-snow {
+    --lv-veil-a: 0.4;
+    --lv-veil-b: 0.58;
+  }
+  .lv-snow[data-mode="dark"] {
+    --lv-veil-a: 0.32;
+    --lv-veil-b: 0.5;
+  }
+}
+@media (max-width: 380px) {
+  .lv-snow {
+    --lv-veil-a: 0.38;
+    --lv-veil-b: 0.56;
+  }
+}
+.lv-snow-img {
+  background: #eaf0fb;
+}
+.lv-snow[data-mode="dark"] .lv-snow-img {
+  background: #060b18;
+}

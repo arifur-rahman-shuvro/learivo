@@ -9,7 +9,11 @@ import { dirname, join, normalize, sep } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { themeToCss } from "./src/ui-kit/themes/css.ts";
 import { motionToCss } from "./src/motion/tokens.ts";
-import { buildForestManifest, buildStormManifest } from "./src/ui-kit/themes/offline/manifest.ts";
+import {
+  buildForestManifest,
+  buildSnowManifest,
+  buildStormManifest,
+} from "./src/ui-kit/themes/offline/manifest.ts";
 
 /** Serves the compiled theme tokens as a virtual CSS module. */
 function themeCss(): Plugin {
@@ -139,6 +143,7 @@ export default defineConfig({
     assetManifest(),
     themeOffline("forest", buildForestManifest),
     themeOffline("storm", buildStormManifest),
+    themeOffline("snow", buildSnowManifest),
   ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
@@ -174,6 +179,8 @@ export default defineConfig({
         "src/ui-kit/themes/sound/soundEngine.ts",
         "src/ui-kit/themes/scenes/midnight/skyRender.ts",
         "src/ui-kit/themes/scenes/storm/stormRender.ts",
+        "src/ui-kit/themes/scenes/snow/snowRender.ts",
+        "src/ui-kit/themes/sound/snowSound.ts",
         "src/ui-kit/themes/sound/stormSound.ts",
       ],
       reporter: ["text-summary", "json-summary"],
