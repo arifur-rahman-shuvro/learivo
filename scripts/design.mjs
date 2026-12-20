@@ -33,6 +33,8 @@ const combos = [
   ["forest", "dark"],
   ["midnight", "dark"],
   ["storm", "dark"],
+  ["snow", "light"],
+  ["snow", "dark"],
 ];
 const problems = [];
 const browser = await chromium.launch();
@@ -95,6 +97,7 @@ try {
     );
     const page = await ctx.newPage();
     page.setDefaultTimeout(8000);
+    page.setDefaultNavigationTimeout(40000); // slow CI runners
     page.on("pageerror", (e) => problems.push(`${tag}: page error: ${e.message}`));
     let step = "start";
     try {

@@ -60,11 +60,11 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("default");
   });
 
-  it("offers exactly four themes", () => {
+  it("offers exactly five themes", () => {
     renderWithTheme(<ThemeSwitcher />);
     expect(
-      screen.getAllByRole("radio", { name: /^(Default|Forest|Midnight|Thunderstorm)$/ }),
-    ).toHaveLength(4);
+      screen.getAllByRole("radio", { name: /^(Default|Forest|Midnight|Thunderstorm|Snow)$/ }),
+    ).toHaveLength(5);
     expect(screen.queryByRole("radio", { name: /Space|AMOLED|Glass/ })).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Forest" }));
     fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
@@ -108,6 +108,44 @@ describe("ThemeProvider and ThemeSwitcher", () => {
     expect(screen.getByRole("slider", { name: "Thunder" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Test sound" })).toBeTruthy();
     expect(screen.getByText("Use offline")).toBeTruthy();
+  });
+
+  it("Snow has Light and Dark and Settings for snowfall, wind, frost, aurora and sound", () => {
+    localStorage.setItem("learivo.mode", "light");
+    renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    fireEvent.click(screen.getByRole("button", { name: "Use Snow" }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("snow");
+    expect(document.documentElement.getAttribute("data-mode")).toBe("light");
+    fireEvent.click(screen.getByRole("button", { name: "Snow settings" }));
+    expect(screen.getByRole("switch", { name: "Animation" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Heavy" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Gusty" }));
+    const saved = JSON.parse(localStorage.getItem("learivo.snow") ?? "{}");
+    expect(saved).toMatchObject({ density: "heavy", wind: "gusty" });
+    const frost = screen.getByRole("switch", { name: "Frost effects" });
+    fireEvent.click(frost);
+    expect(frost.getAttribute("aria-checked")).toBe("false");
+    // The aurora only exists at night.
+    expect(screen.queryByRole("radiogroup", { name: "Aurora" })).toBeNull();
+    const snowfall = screen.getByRole("switch", { name: "Snowfall" });
+    fireEvent.click(snowfall);
+    expect(screen.queryByRole("radiogroup", { name: "Density" })).toBeNull();
+    // Sound is off until chosen; switching it on shows the sliders and a test button.
+    expect(screen.queryByRole("slider", { name: "Hearth" })).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: "Sound effects" }));
+    expect(screen.getByRole("slider", { name: "Hearth" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Test sound" })).toBeTruthy();
+    expect(screen.getByText("Use offline")).toBeTruthy();
+  });
+
+  it("Snow shows the aurora choice in Dark mode", () => {
+    localStorage.setItem("learivo.mode", "dark");
+    renderWithTheme(<ThemeSwitcher variant="gallery" />);
+    fireEvent.click(screen.getByRole("button", { name: "Use Snow" }));
+    fireEvent.click(screen.getByRole("button", { name: "Snow settings" }));
+    expect(screen.getByRole("radiogroup", { name: "Aurora" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Full" }));
+    expect(JSON.parse(localStorage.getItem("learivo.snow") ?? "{}").aurora).toBe("full");
   });
 
   function openForestSettings() {

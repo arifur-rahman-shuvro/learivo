@@ -34,6 +34,8 @@ const combos = [
   ["forest", "dark"],
   ["midnight", "dark"],
   ["storm", "dark"],
+  ["snow", "light"],
+  ["snow", "dark"],
   // 320 px is what a 400% zoom of a 1280 px window leaves (WCAG 1.4.10 reflow); the last one also
   // asks the browser for reduced motion.
   ["default", "light", 320],
@@ -84,6 +86,7 @@ try {
       }),
     );
     const page = await ctx.newPage();
+    page.setDefaultNavigationTimeout(60000); // slow CI runners
     if (BROWSER !== "chromium") {
       // Other engines: say what the page complained about, so a failure can be traced.
       page.on("console", (m) => m.type() === "error" && console.log(`[page error] ${m.text()}`));

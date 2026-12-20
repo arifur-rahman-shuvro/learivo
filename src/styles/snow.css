@@ -1,0 +1,171 @@
+/*
+ * Snow: colours come from the theme tokens (contrast is checked by themes.test.ts); this file shapes
+ * cards, buttons and the small touches that tie the interface to the snow. Cards are slightly
+ * see-through (no blur: it is costly on phones). Light and Dark share the shapes; only the
+ * surface pictures and glints differ.
+ *
+ * Button pictures (made by scripts/snow-layers.py --extras): tile-light.webp (near white, multiplied onto
+ * main buttons in Light), tile-dark.webp (pale frost veins on main buttons in Dark), ice.webp
+ * (flowing light in progress bars) and frost.webp (frosted texture on secondary buttons). If one is ever
+ * missing, set its variable back to none so nothing 404s.
+ */
+html[data-theme="snow"] {
+  --lv-snow-tile: url("/themes/snow/extras/tile-light.webp");
+  --lv-snow-ice: url("/themes/snow/extras/ice.webp");
+  --lv-snow-frost-tex: url("/themes/snow/extras/frost.webp");
+}
+html[data-theme="snow"][data-mode="dark"] {
+  --lv-snow-tile: url("/themes/snow/extras/tile-dark.webp");
+}
+html[data-theme="snow"][data-mode="light"] {
+  color-scheme: light;
+}
+html[data-theme="snow"][data-mode="dark"] {
+  color-scheme: dark;
+}
+html[data-theme="snow"] ::selection {
+  background: rgb(120 160 230 / 0.35);
+}
+
+/* Cards: frosted glass. */
+html[data-theme="snow"] .lv-card {
+  background-color: color-mix(in srgb, var(--lv-surface-1) 94%, transparent);
+}
+html[data-theme="snow"][data-mode="dark"] .lv-card {
+  background-color: color-mix(in srgb, var(--lv-surface-1) 86%, transparent);
+}
+html[data-theme="snow"] .lv-glass-bar {
+  background-color: color-mix(in srgb, var(--lv-bg) 92%, transparent);
+  border-top: 1px solid var(--lv-border);
+}
+
+/* Primary: a cool gradient with a faint rim; a press sends a ring of frost and snow crystals out. */
+html[data-theme="snow"][data-mode="light"] .lv-btn-primary {
+  --snow-a: #5a7ad8;
+  --snow-b: var(--lv-accent);
+}
+html[data-theme="snow"][data-mode="dark"] .lv-btn-primary {
+  --snow-a: #c4dcf8;
+  --snow-b: var(--lv-accent);
+}
+html[data-theme="snow"] .lv-btn-primary {
+  background: linear-gradient(180deg, var(--snow-a), var(--snow-b));
+  box-shadow: var(--lv-button-shadow);
+  position: relative;
+  transition:
+    box-shadow var(--lv-motion-base) var(--lv-ease),
+    transform var(--lv-motion-fast) var(--lv-ease),
+    filter var(--lv-motion-fast) var(--lv-ease);
+}
+html[data-theme="snow"] .lv-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: var(--lv-button-shadow-hover);
+}
+html[data-theme="snow"] .lv-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow:
+    0 0 0 7px rgb(120 160 230 / 0.16),
+    var(--lv-button-shadow);
+}
+/* Frost on the surface (picture), and a cold glint that sweeps across on hover, focus and press. */
+html[data-theme="snow"][data-mode="light"] .lv-btn-primary {
+  background-image: var(--lv-snow-tile), linear-gradient(180deg, var(--snow-a), var(--snow-b));
+  background-size:
+    360px auto,
+    100% 100%;
+  background-blend-mode: multiply, normal;
+}
+html[data-theme="snow"][data-mode="dark"] .lv-btn-primary {
+  background-image: var(--lv-snow-tile), linear-gradient(180deg, var(--snow-a), var(--snow-b));
+  background-size:
+    360px auto,
+    100% 100%;
+  background-blend-mode: overlay, normal;
+}
+html[data-theme="snow"]:not([data-motion="off"]) .lv-btn-primary {
+  overflow: hidden;
+  background-image:
+    linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%),
+    var(--lv-snow-tile), linear-gradient(180deg, var(--snow-a), var(--snow-b));
+  background-size:
+    260% 100%,
+    360px auto,
+    100% 100%;
+  background-position:
+    170% 0,
+    center,
+    0 0;
+  background-repeat: no-repeat, repeat, no-repeat;
+}
+html[data-theme="snow"][data-mode="light"]:not([data-motion="off"]) .lv-btn-primary {
+  background-blend-mode: normal, multiply, normal;
+}
+html[data-theme="snow"][data-mode="dark"]:not([data-motion="off"]) .lv-btn-primary {
+  background-blend-mode: normal, overlay, normal;
+}
+html[data-theme="snow"]:not([data-motion="off"])[data-snow-frost="on"]
+  .lv-btn-primary:is(:hover, :focus-visible, [data-frost]):not(:disabled) {
+  animation: lv-snow-sheen 800ms ease-out 1;
+}
+@keyframes lv-snow-sheen {
+  from {
+    background-position:
+      170% 0,
+      center,
+      0 0;
+  }
+  to {
+    background-position:
+      -70% 0,
+      center,
+      0 0;
+  }
+}
+
+/* Progress bars: a cool light runs along the fill. */
+html[data-theme="snow"] .lv-progress-fill {
+  background-image: var(--lv-snow-ice);
+  background-size: 240px auto;
+}
+html[data-theme="snow"]:not([data-motion="off"]) .lv-progress-fill {
+  background-image:
+    linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%),
+    var(--lv-snow-ice);
+  background-size:
+    120px 100%,
+    240px auto;
+  background-repeat: repeat-x, repeat;
+  animation: lv-snow-flow 3.4s linear infinite;
+}
+@keyframes lv-snow-flow {
+  to {
+    background-position:
+      240px 0,
+      -240px 50%;
+  }
+}
+
+/* Secondary buttons: frosted glass. */
+html[data-theme="snow"] .lv-btn-secondary {
+  background-color: color-mix(in srgb, var(--lv-surface-2) 84%, transparent);
+  background-image: var(--lv-snow-frost-tex);
+  background-size: 260px auto;
+  background-blend-mode: soft-light;
+}
+html[data-theme="snow"] .lv-btn-secondary:hover:not(:disabled) {
+  background-color: var(--lv-surface-3);
+  border-color: var(--lv-text);
+}
+html[data-theme="snow"] .lv-btn-danger {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="snow"] .lv-btn-primary,
+  html[data-theme="snow"]:not([data-motion="off"]) .lv-btn-primary {
+    animation: none;
+  }
+  html[data-theme="snow"] .lv-progress-fill {
+    animation: none !important;
+  }
+}

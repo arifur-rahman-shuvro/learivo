@@ -10,8 +10,14 @@ const modes = themeList.flatMap((theme) =>
 );
 
 describe("theme registry", () => {
-  it("registers Default, Forest, Midnight and Thunderstorm", () => {
-    expect(themeList.map((t) => t.id).sort()).toEqual(["default", "forest", "midnight", "storm"]);
+  it("registers Default, Forest, Midnight, Thunderstorm and Snow", () => {
+    expect(themeList.map((t) => t.id).sort()).toEqual([
+      "default",
+      "forest",
+      "midnight",
+      "snow",
+      "storm",
+    ]);
   });
 
   it("treats the removed themes as unknown, so they open as Default", () => {
@@ -30,8 +36,8 @@ describe("theme registry", () => {
     expect(getTheme(null).id).toBe("default");
   });
 
-  it("Default and Forest have a light and a dark mode, Midnight is dark only", () => {
-    for (const id of ["default", "forest"]) {
+  it("Default, Forest and Snow have a light and a dark mode, Midnight is dark only", () => {
+    for (const id of ["default", "forest", "snow"]) {
       expect(supportedModes(getTheme(id))).toEqual(["light", "dark"]);
       expect(resolveMode(getTheme(id), "light")).toBe("light");
     }

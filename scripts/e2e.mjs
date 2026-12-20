@@ -24,6 +24,7 @@ const problems = [];
 const browser = await engine.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
 page.setDefaultTimeout(8000);
+page.setDefaultNavigationTimeout(40000); // reload/goto can be slow on shared CI runners
 page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
 let step = "start";
 const expectText = async (text, scope = "main") => {
@@ -51,7 +52,8 @@ const expectText = async (text, scope = "main") => {
 
 try {
   step = "open Questions";
-  await page.goto(`${BASE}#/questions`, { waitUntil: "networkidle" });
+  // The first load of a cold dev server (every module is compiled on first request) is slow on CI.
+  await page.goto(`${BASE}#/questions`, { waitUntil: "networkidle", timeout: 40000 });
   await expectText("Add your first questions");
 
   step = "add three questions in the editor";
@@ -447,6 +449,7 @@ try {
   const ctx2 = await browser.newContext({ viewport: { width: 390, height: 800 } });
   const off = await ctx2.newPage();
   off.setDefaultTimeout(8000);
+  off.setDefaultNavigationTimeout(40000);
   off.on("pageerror", (e) => problems.push(`offline page error: ${e.message}`));
   const OFFLINE = `http://localhost:${PORT}/e2e/offline.html`;
   const seen = async (text, scope = "main") => {

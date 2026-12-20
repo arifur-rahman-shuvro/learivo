@@ -44,6 +44,7 @@ try {
   for (const [name, profile] of profiles) {
     const context = await browser.newContext(profileFor(profile));
     const page = await context.newPage();
+    page.setDefaultNavigationTimeout(60000); // slow CI runners
     page.on("pageerror", (e) => problems.push(`${name}: page error: ${e.message}`));
     page.on("console", (m) => {
       if (m.type() === "error") problems.push(`${name}: console error: ${m.text()}`);

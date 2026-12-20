@@ -101,7 +101,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
           ? "#000000"
           : theme.id === "storm"
             ? "#080B10"
-            : meta.dataset.original;
+            : theme.id === "snow"
+              ? mode === "dark"
+                ? "#060B18"
+                : "#EAF0FB"
+              : meta.dataset.original;
     }
   }, [theme.id, mode]);
 
