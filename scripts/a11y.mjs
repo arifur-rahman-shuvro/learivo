@@ -86,6 +86,7 @@ try {
       }),
     );
     const page = await ctx.newPage();
+    page.setDefaultNavigationTimeout(60000); // slow CI runners
     if (BROWSER !== "chromium") {
       // Other engines: say what the page complained about, so a failure can be traced.
       page.on("console", (m) => m.type() === "error" && console.log(`[page error] ${m.text()}`));
