@@ -51,7 +51,8 @@ const expectText = async (text, scope = "main") => {
 
 try {
   step = "open Questions";
-  await page.goto(`${BASE}#/questions`, { waitUntil: "networkidle" });
+  // The first load of a cold dev server (every module is compiled on first request) is slow on CI.
+  await page.goto(`${BASE}#/questions`, { waitUntil: "networkidle", timeout: 40000 });
   await expectText("Add your first questions");
 
   step = "add three questions in the editor";
