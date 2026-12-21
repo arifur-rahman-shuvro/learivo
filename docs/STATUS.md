@@ -102,3 +102,9 @@ Checked (plain Postgres 16, run locally and in CI): 114 SQL checks in `ai_founda
 Two real bugs were found by these tests and fixed before merge: deleting the admin who approved a provider, or any admin with audit entries, would have failed (the audit log is append-only and the registry check needs the approver), so those two columns are plain ids without a foreign key.
 
 Not checked: nothing here has run on the live Supabase project; `ai_reap` has no schedule yet (pg_cron, Phase 2); the race tests prove exact totals on Postgres 16 with local connections, not under production latency; no provider, Edge Function, streaming or Supabase limit was exercised (Phase 2). The pool stays closed and no provider is eligible until the owner records a decision.
+
+## AI pool, Phase 2 (router, Edge Function, client module)
+
+Branch `feat/ai-phase2`. Added `ai-request` Edge Function (not deployed), router SQL, circuit breaker, a live-only reap schedule and `src/modules/ai/pool.ts`. Pool stays closed; students see no difference. Details and limits: `docs/AI_PLATFORM.md`.
+
+Checked: 30 + 4 vitest tests with a fake provider, 25 router SQL checks, 114 foundation checks, 206 schema audit checks, 7 parallel race tests (local Postgres 16). **Not checked:** real provider calls, deployed Edge Function, Supabase Edge limits, job worker (not built yet), the live database.

@@ -38,6 +38,24 @@ The tables live in the `private` schema, which the API does not expose, so stude
 
 One reviewed SQL statement run by the owner in the Supabase SQL editor: `insert into private.admin_users (user_id, role) values ('<the owner user id>', 'owner');`. No screen can create the first admin.
 
+## What Phase 2 added (router, Edge Function, client module)
+
+Still nothing applied to the live project, no real provider call, no visible change in the app: the pool is closed and no provider is eligible, so every pool request is refused before any provider is contacted.
+
+| Object                                                         | Purpose                                                                                                                                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `public.ai_pool_candidates(feature)` (server only)             | Models allowed to serve a feature now, best first: pool open, feature enabled, provider enabled and eligible, free-only respected, limits known, not resting |
+| `public.ai_model_report(model, outcome, retry_after)` (server) | Circuit breaker: `rate_limited` rests the model for retry-after (30 s to 1 h), `error` 30 s, `down` 5 min, `ok` clears                                       |
+| `supabase/functions/ai-request/` (`core.ts`, `index.ts`)       | Sign-in check, validation (24,000 characters, 4,000 output tokens), pick, atomic reserve, one provider call (45 s timeout), settle on every path             |
+| `src/modules/ai/pool.ts`                                       | Client: `loadAllowance`, `poolUsable`, `askPool`, `PoolError.offerOwnKey` (the app may show a "use my own key" button; it never switches by itself)          |
+| `20261221200100_ai_reap_schedule.sql` (**live only**, pg_cron) | Releases unsettled reservations every minute and trims old usage rows. Not run in CI (no pg_cron there)                                                      |
+
+Rules kept: the provider key is read from an Edge secret named in the registry and sent only to the provider; a failed provider call is never charged; a repeated request id is a 409; no automatic second model and no fallback to the student's own key.
+
+Tests: `src/modules/ai/server/aiRequest.test.ts` (30, fake provider and fake fetch), `src/modules/ai/pool.test.ts`, `supabase/tests/ai_router_check.sql` (25).
+
+**Not done in Phase 2 (honest limits):** the long-task job worker and cancellation (tables exist; worker comes next); Supabase Edge limits (body size, streaming, CPU) are not measured because no staging project was approved; the function is not deployed; no UI chooser yet (the feature screens move to the pool in Phase 4).
+
 ## Tests
 
 - `supabase/tests/ai_foundation_check.sql`: privacy, seeds, eligibility policy, plan and override resolution, grace and expiry, audit log, student-visible functions, every refusal reason, idempotency, settle and reap rules, account deletion.
