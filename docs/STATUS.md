@@ -92,3 +92,13 @@ Made the Thunderstorm scene follow any screen and any device: (1) it picks the p
 Built on the owner's phone pictures (Light 10 layers, Dark 11 layers, 14 extras). Light and Dark, phone picture set only: tablet and wide screens show the phone set cropped (the focus moves down so the cabin and lake stay in view) until their pictures exist; add them under `assets-src/snow/<mode>/<size>/`, run `python3 scripts/snow-layers.py` and add the size to `AVAILABLE` and `SIZES`. See DESIGN_SYSTEM.md (Snow) and `docs/SNOW_ASSETS.md` (prompts and manifest).
 
 Not checked: sound was never heard (made with Web Audio on the device); nothing was tried on a real phone or tablet; the 60-second idle frost was checked by setting its level by hand, not by waiting; the real offline download was tested with a mocked cache only.
+
+## AI platform foundation, Phase 1 (2026-12-21)
+
+Database foundation for plans, entitlements and a closed, policy-checked AI pool (see `docs/AI_PLATFORM.md`). Two migrations, `20261221000000_entitlements_core` and `20261221100000_ai_pool_foundation`; **not applied to the live project**, no Edge Function, no provider call, no app change. Students see no difference.
+
+Checked (plain Postgres 16, run locally and in CI): 114 SQL checks in `ai_foundation_check.sql` (privacy, eligibility policy, plan, grace and override resolution, every refusal reason, idempotency, settle and reap, account deletion), 196 checks in the extended schema audit, and 7 race checks with parallel connections in `ai_concurrency_check.sh` (exact counts under 50 parallel reserves, same-id duplicates, pool contention across 50 students, parallel settles, settle racing reap, concurrency cap, balanced cycles). The grants check also passes on a database without Supabase default privileges.
+
+Two real bugs were found by these tests and fixed before merge: deleting the admin who approved a provider, or any admin with audit entries, would have failed (the audit log is append-only and the registry check needs the approver), so those two columns are plain ids without a foreign key.
+
+Not checked: nothing here has run on the live Supabase project; `ai_reap` has no schedule yet (pg_cron, Phase 2); the race tests prove exact totals on Postgres 16 with local connections, not under production latency; no provider, Edge Function, streaming or Supabase limit was exercised (Phase 2). The pool stays closed and no provider is eligible until the owner records a decision.
