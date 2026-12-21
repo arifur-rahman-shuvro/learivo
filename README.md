@@ -44,6 +44,7 @@ Brand images are built from code, not edited by hand: `node scripts/brand.mjs` (
 | `docs/MIGRATIONS.md`    | Every database migration and how to undo it                                               |
 | `docs/PDF_READER.md`    | PDF reader: data files, security policy, highlight and pen, speed numbers, known limits   |
 | `docs/PUSH.md`          | Push notifications: how they work, set-up and checks                                      |
+| `docs/AI_PLATFORM.md`   | AI pool, plans and admin: decisions, Phase 1 database objects, tests, provider rules      |
 
 ## Licence
 

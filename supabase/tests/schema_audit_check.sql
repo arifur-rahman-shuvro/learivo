@@ -47,16 +47,39 @@ where n.nspname = 'public';
 -- 5. Functions that run with the owner's rights are an allow-list; a new one must be added here on purpose.
 insert into check_results
 select 'security definer function is expected: ' || p.proname,
-  p.proname in ('delete_my_account', 'handle_new_user', 'questions_after_write', 'push_secret', 'push_secret_init')
+  p.proname in ('delete_my_account', 'handle_new_user', 'questions_after_write', 'push_secret', 'push_secret_init',
+    'my_entitlements', 'list_plans', 'my_ai_allowance', 'my_ai_usage', 'confirm_ai_notice', 'withdraw_ai_notice',
+    'ai_reserve', 'ai_settle', 'ai_reap')
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public' and p.prosecdef;
 
--- 6. Of those, only delete_my_account may be called by a signed-in student.
+-- 6. Of those, only delete_my_account and the own-data AI/plan functions may be called by a signed-in
+-- student (each reads auth.uid() itself); the quota functions are for the server only.
 insert into check_results
 select 'signed-in students cannot call ' || p.proname,
   not has_function_privilege('authenticated', p.oid, 'execute')
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public' and p.prosecdef and p.proname <> 'delete_my_account';
+where n.nspname = 'public' and p.prosecdef
+  and p.proname not in ('delete_my_account', 'my_entitlements', 'list_plans', 'my_ai_allowance', 'my_ai_usage',
+    'confirm_ai_notice', 'withdraw_ai_notice');
+
+-- 7. The server-only quota functions cannot be called by students or visitors.
+insert into check_results
+select 'only the server can run ' || p.proname,
+  not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public' and p.proname in ('ai_reserve', 'ai_settle', 'ai_reap');
+
+-- 8. Every table in the private schema has row-level security forced and no grant to API roles.
+insert into check_results
+select 'private table is locked: ' || c.relname,
+  c.relrowsecurity and c.relforcerowsecurity
+  and not exists (select 1 from information_schema.role_table_grants g
+                   where g.table_schema = 'private' and g.table_name = c.relname
+                     and g.grantee in ('anon', 'authenticated', 'public'))
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+-- (push_secrets predates this rule: it has no grants at all and is only read by security definer functions.)
+where n.nspname = 'private' and c.relkind = 'r' and c.relname <> 'push_secrets';
 
 select name, ok from check_results where not ok order by name;
 select count(*) as checks from check_results;
