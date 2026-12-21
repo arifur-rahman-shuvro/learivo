@@ -49,7 +49,7 @@ insert into check_results
 select 'security definer function is expected: ' || p.proname,
   p.proname in ('delete_my_account', 'handle_new_user', 'questions_after_write', 'push_secret', 'push_secret_init',
     'my_entitlements', 'list_plans', 'my_ai_allowance', 'my_ai_usage', 'confirm_ai_notice', 'withdraw_ai_notice',
-    'ai_reserve', 'ai_settle', 'ai_reap')
+    'ai_reserve', 'ai_settle', 'ai_reap', 'ai_pool_candidates', 'ai_model_report')
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public' and p.prosecdef;
 
@@ -68,7 +68,7 @@ insert into check_results
 select 'only the server can run ' || p.proname,
   not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public' and p.proname in ('ai_reserve', 'ai_settle', 'ai_reap');
+where n.nspname = 'public' and p.proname in ('ai_reserve', 'ai_settle', 'ai_reap', 'ai_pool_candidates', 'ai_model_report');
 
 -- 8. Every table in the private schema has row-level security forced and no grant to API roles.
 insert into check_results
