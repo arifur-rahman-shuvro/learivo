@@ -91,10 +91,38 @@ insert into check_results values ('a provider without a key name offers nothing'
 update private.ai_providers set secret_name = 'FAKE_KEY', enabled = false where code = 'groq';
 insert into check_results values ('a disabled provider offers nothing', public.ai_pool_candidates('qgen.create') = '[]'::jsonb);
 
+-- 5. Flood guard: refused attempts stop being stored after 60 an hour; accepted students are not affected.
+do $$
+declare
+  u uuid := '0d000000-0000-0000-0000-000000000001';
+  r jsonb; n integer; ok_count integer := 0; rid uuid;
+begin
+  insert into auth.users (id, email) values (u, 'flood@example.test');
+  update private.system_settings set value = 'false'::jsonb where key = 'pool_enabled';   -- every attempt is refused
+  for i in 1..200 loop
+    r := public.ai_reserve(u, gen_random_uuid(), 'qgen.create', 500, null);
+    if (r ->> 'ok')::boolean then ok_count := ok_count + 1; end if;
+  end loop;
+  select count(*) into n from private.ai_reservations where user_id = u;
+  insert into check_results values ('a flood stores at most 60 refused rows an hour', n = 60);
+  insert into check_results values ('a flooded student is told too_many_attempts', r ->> 'reason' = 'too_many_attempts');
+  insert into check_results values ('nothing was accepted during the flood', ok_count = 0);
+  rid := gen_random_uuid();
+  insert into private.ai_reservations (user_id, request_id, feature, est_tokens, day_start, month_start, pool_day_start, pool_min_start, expires_at, status, refuse_reason)
+    values (u, rid, 'qgen.create', 500, current_date, current_date, now(), now(), now(), 'refused', 'pool_closed');
+  insert into check_results values ('a repeated known request id still returns its stored answer',
+    public.ai_reserve(u, rid, 'qgen.create', 500, null) ->> 'reason' = 'pool_closed');
+  insert into auth.users (id, email) values ('0d000000-0000-0000-0000-000000000002', 'calm@example.test');
+  insert into check_results values ('another student is not affected by the flood',
+    public.ai_reserve('0d000000-0000-0000-0000-000000000002', gen_random_uuid(), 'qgen.create', 500, null) ->> 'reason' = 'pool_closed');
+  insert into check_results values ('the core function is not callable by students',
+    not has_function_privilege('authenticated', 'private.ai_reserve_core(uuid,uuid,text,integer,uuid)', 'execute'));
+end $$;
+
 select name from check_results where not ok order by name;
 select count(*) as checks from check_results;
 do $$ begin
   if exists (select 1 from check_results where not ok) then raise exception 'AI router checks failed'; end if;
-  if (select count(*) from check_results) < 25 then raise exception 'AI router checks ran too few checks'; end if;
+  if (select count(*) from check_results) < 30 then raise exception 'AI router checks ran too few checks'; end if;
 end $$;
 rollback;
