@@ -7,12 +7,15 @@ import { useSharedProfile } from "../modules/profile/ui/ProfileContext.tsx";
 import { MemoryProfile } from "../modules/profile/data/memoryProfile.ts";
 import { useProfile } from "../modules/profile/ui/useProfile.ts";
 import { NotificationsPanel } from "../modules/notifications/ui/NotificationsPanel.tsx";
+import { useEntitlements } from "../core/entitlements.ts";
+import { usePoolAllowance } from "../modules/ai/usePool.ts";
 import { openAiConnection } from "../core/dialogs/ai.ts";
 import { openBackup } from "../core/dialogs/backup.ts";
 import { openGuide } from "../core/dialogs/guide.ts";
 import { autoFlashcardsOn, setAutoFlashcards } from "../core/autoCards.ts";
 import { SUPPORT_EMAIL, supportMailto } from "../core/support.ts";
 import { useDataRepo } from "../platform/offline/OfflineProvider.tsx";
+import { PlanSection } from "./sections/PlanSection.tsx";
 import { DetailsSection } from "./sections/DetailsSection.tsx";
 import { EmailSection } from "./sections/EmailSection.tsx";
 import { PasswordSection } from "./sections/PasswordSection.tsx";
@@ -172,6 +175,8 @@ export default function SettingsScreen({ onNavigate }: { onNavigate: (route: str
   const out = useSignOut();
   const hasData = useDataRepo() !== null;
   const [dataOpen, setDataOpen] = useState(false);
+  const plan = useEntitlements();
+  const { allowance } = usePoolAllowance();
   const page = pageFromHash(window.location.hash);
   if (page) return <SubPage page={page} onNavigate={onNavigate} />;
 
@@ -208,6 +213,8 @@ export default function SettingsScreen({ onNavigate }: { onNavigate: (route: str
           onClick={go("password")}
         />
       </Group>
+
+      <PlanSection plan={plan} allowance={allowance} />
 
       <Group title="Look and feel">
         <Row title="Appearance" hint="Theme, light or dark, effects" onClick={go("appearance")} />

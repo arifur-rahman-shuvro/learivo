@@ -126,3 +126,9 @@ Checked locally: 47 admin SQL checks, 114 foundation, 25 router, 36 jobs, 252 sc
 Branch `feat/ai-phase4`. Student-visible only when the pool is open, which it is not (closed by default, nothing applied to the live project). Details: `docs/AI_PLATFORM.md`.
 
 Checked locally: full unit suite (every module test), 9 new tests for the pool path and the screen. **Not checked:** a real pool answer (no provider, no deployed function), the screen against the live database, phone-sized screenshots of the new choice block.
+
+## AI pool, Phase 5 (plan foundation, nothing locked)
+
+Branch `feat/ai-phase5`. Decision (owner said "do what is best"): **no existing feature is locked and no paid plan is created yet**, because there is no payment path (Phase 6) and no new paid feature to sell. Added `src/core/entitlements.ts` (`useEntitlements`, `can`, `limitOf`) so any future feature can be gated by one line, and a "Your plan" card in Settings that appears only when the server has plans (today it does not, so nothing changes). No prices are shown anywhere.
+
+Checked locally: 6 new unit tests plus the account tests. **Not checked:** the card against a live database with plans. Paid features, prices and the payment provider stay open decisions (trade licence/TIN question).

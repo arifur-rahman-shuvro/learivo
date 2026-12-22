@@ -20,6 +20,7 @@ What each part does and the rules behind it, written from the code. For where fi
 - **Convert mode** copies existing questions from photos, PDF pages or text, keeping the wording; a missing key is solved and option counts are fixed, and the AI lists those question numbers in a NOTE line. The AI never adds tags: only the tags you enter are used.
 - **Review step:** "Add to every question" fills missing subject, chapter, tags, exam, institution, year and source. For failing questions, "Copy a fix request for the AI" asks for corrected JSON for only those.
 - **Connect your own AI** (optional): keys stay on the device and are removed at sign-out. Requests time out after 90 seconds. A usage counter and per-error advice are shown.
+- **Your plan** card in Settings (appears only when the server has plans; no prices, nothing locked).
 - **Learivo AI** (not open yet): when the owner opens it, adults who confirm the notice can write questions with a small free daily allowance instead of their own key. They choose between it and their own key; the app never switches by itself. Shown only while the pool is open.
 
 ## Practice and exams
