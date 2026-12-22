@@ -114,3 +114,9 @@ Checked: 30 + 4 vitest tests with a fake provider, 25 router SQL checks, 114 fou
 Branch `feat/ai-jobs`. Long tasks run as ordered steps with cancel; details in `docs/AI_PLATFORM.md`. Pool still closed, nothing applied to the live project, no UI change.
 
 Checked locally: 36 job SQL checks, 83 AI vitest tests, 114 foundation, 25 router, 225 schema audit, 7 parallel race tests. **Not checked:** deployed Edge Function, real providers, Supabase Edge limits (no staging project), the live database.
+
+## AI pool, Phase 3 (provider eligibility, pilot, pool switch)
+
+Branch `feat/ai-phase3`. Guarded admin functions; the pool stays closed and nothing is applied to the live project. Details and the pilot steps: `docs/AI_PLATFORM.md`.
+
+Checked locally: 47 admin SQL checks, 114 foundation, 25 router, 36 jobs, 252 schema audit, 7 parallel race tests. **Not checked:** the live database, a real provider, the SQL-editor recipe on the live project, and **Groq's written answer (not received; the owner has not confirmed sending the email)**.
