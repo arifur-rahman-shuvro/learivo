@@ -138,3 +138,9 @@ Checked locally: 6 new unit tests plus the account tests. **Not checked:** the c
 Branch `feat/payment-gateway`. Provider-neutral webhook and subscription logic only; no provider, no account, no credential, no price, no checkout. Details: `docs/AI_PLATFORM.md`.
 
 Checked locally: 25 gateway SQL checks, 17 webhook tests (signature, replay, idempotency path, closed-by-default), schema audit 258, typecheck, lint. **Not checked:** the live database, a real provider, the deployed function. A real provider adapter needs its terms, fees and Bangladesh payout verified first.
+
+## Admin center (Phase 7)
+
+Branch `feat/admin-center`. An admin screen in Settings for the owner, admins and support, with the roles enforced by the database. Invisible to everyone else, and to everyone today (the server has no admin tools until the migrations are applied). Details: `docs/AI_PLATFORM.md`.
+
+Checked locally: 60 admin SQL checks, 267 schema audit checks, 10 screen and helper tests, typecheck and lint. **Not checked:** the screen against the live database, phone-size screenshots of the admin page, the first-owner SQL on the live project.

@@ -116,6 +116,25 @@ Per the owner (2026-12-22): payments are paused; only the gateway layer is built
 - No plan is purchasable: there is no Plus plan row, no price, no checkout, no button.
 - Tests: `supabase/tests/payment_gateway_check.sql` (25), `src/modules/payments/server/webhook.test.ts` (17).
 
+## Admin center (Phase 7)
+
+Migration `20261222200000_admin_center` (not applied to the live project) and the screen **Settings, Administration, Admin** (`src/account/admin/`). It appears only for a signed-in student who has a row in `private.admin_users` (`am_i_admin()`); everyone else never sees the row and the page says it is for administrators. The screen only hides buttons by role; **the database enforces the same roles** on every function.
+
+| Section                                                     | Owner | Admin | Support |
+| ----------------------------------------------------------- | ----- | ----- | ------- |
+| Status (pool, providers, models, today's counts)            | yes   | yes   | yes     |
+| Emergency stop (two taps)                                   | yes   | yes   | yes     |
+| Open or close the pool                                      | yes   | no    | no      |
+| Provider terms, model and limits                            | yes   | yes   | no      |
+| Make a provider eligible or disable it                      | yes   | no    | no      |
+| Pilot students (found by exact email, audited)              | yes   | yes   | no      |
+| Free plan allowance                                         | yes   | no    | no      |
+| Recent changes (audit, shows the role, not the person's id) | yes   | yes   | yes     |
+
+Risky actions need a second tap. Server refusals are shown in plain words. The admin cannot read a student's questions, notes or answers: no function here exposes them.
+
+The first owner is still added once by hand with SQL (see "first admin" above). Tests: `ai_admin_check.sql` (60 checks now), `src/account/admin/AdminPanel.test.tsx` (10), schema audit 267.
+
 ## Tests
 
 - `supabase/tests/ai_foundation_check.sql`: privacy, seeds, eligibility policy, plan and override resolution, grace and expiry, audit log, student-visible functions, every refusal reason, idempotency, settle and reap rules, account deletion.
