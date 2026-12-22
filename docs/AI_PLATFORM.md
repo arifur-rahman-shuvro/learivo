@@ -106,6 +106,16 @@ The question generator (Import, "Generate with AI") can now write questions thro
 - Stop works between batches.
 - Tests: `generatePool.test.ts` (4), `PromptMakerPool.test.tsx` (5); the existing AI flow test still passes unchanged (with the pool closed).
 
+## Payment gateway layer (provider-neutral, no provider connected)
+
+Per the owner (2026-12-22): payments are paused; only the gateway layer is built and left ready. **No payment provider is connected, no account exists, no credential is held, nothing here moves money.** The owner has no TIN, so a Bangladesh local gateway is out for now; an international provider is the future path, and only after its terms, fees and payout to Bangladesh are verified.
+
+- `payments_apply_event(...)` (server only) turns one verified event into the student's subscription: `activated`, `renewed`, `payment_failed` (3 day grace, access kept), `canceled` (access until period end), `expired`, `refunded` (access ends now).
+- Idempotent by (provider, event id): a repeat changes nothing. An older renewal never shortens a period. A payment never overrides an admin or promo grant. Unknown users, unknown or inactive plans and past period ends are recorded and ignored. Events are audited with no card data and no raw payload.
+- Edge function `payments-webhook` (`core.ts`, `index.ts`, not deployed): HMAC-SHA256 signature over `timestamp.body`, 5 minute replay window, constant-time compare, 100 KB body cap. **Closed until the secret `PAYMENT_WEBHOOK_SECRET` is set** (503). Returns 200 for events it does not use, 500 on a recording failure so the provider retries. Only the neutral `generic` adapter exists; a real provider is added as one adapter after verification. Deploy with JWT verification off (the signature is the lock).
+- No plan is purchasable: there is no Plus plan row, no price, no checkout, no button.
+- Tests: `supabase/tests/payment_gateway_check.sql` (25), `src/modules/payments/server/webhook.test.ts` (17).
+
 ## Tests
 
 - `supabase/tests/ai_foundation_check.sql`: privacy, seeds, eligibility policy, plan and override resolution, grace and expiry, audit log, student-visible functions, every refusal reason, idempotency, settle and reap rules, account deletion.

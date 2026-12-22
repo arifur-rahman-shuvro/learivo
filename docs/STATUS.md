@@ -132,3 +132,9 @@ Checked locally: full unit suite (every module test), 9 new tests for the pool p
 Branch `feat/ai-phase5`. Decision (owner said "do what is best"): **no existing feature is locked and no paid plan is created yet**, because there is no payment path (Phase 6) and no new paid feature to sell. Added `src/core/entitlements.ts` (`useEntitlements`, `can`, `limitOf`) so any future feature can be gated by one line, and a "Your plan" card in Settings that appears only when the server has plans (today it does not, so nothing changes). No prices are shown anywhere.
 
 Checked locally: 6 new unit tests plus the account tests. **Not checked:** the card against a live database with plans. Paid features, prices and the payment provider stay open decisions (trade licence/TIN question).
+
+## Payment gateway layer (paused payments, gateway ready)
+
+Branch `feat/payment-gateway`. Provider-neutral webhook and subscription logic only; no provider, no account, no credential, no price, no checkout. Details: `docs/AI_PLATFORM.md`.
+
+Checked locally: 25 gateway SQL checks, 17 webhook tests (signature, replay, idempotency path, closed-by-default), schema audit 258, typecheck, lint. **Not checked:** the live database, a real provider, the deployed function. A real provider adapter needs its terms, fees and Bangladesh payout verified first.
