@@ -135,6 +135,28 @@ Risky actions need a second tap. Server refusals are shown in plain words. The a
 
 The first owner is still added once by hand with SQL (see "first admin" above). Tests: `ai_admin_check.sql` (60 checks now), `src/account/admin/AdminPanel.test.tsx` (10), schema audit 267.
 
+## Hardening and runbook (Phase 8)
+
+**What was hardened (all tested):**
+
+- `ai-request` reads at most 120,000 bytes (checked by header and while reading), CORS only for `https://learivo.pages.dev` and its preview subdomains (secret `ALLOWED_ORIGINS` can change the list), no database call before a login token is present.
+- The prompt, the provider's error text and the key never reach the answer, the usage record, the model report or the audit log (test with a provider that throws all three).
+- Flood guard (migration `20261222300000_ai_flood_guard`): found by measurement that 300 refused attempts left 300 rows. Now 60 refused attempts an hour per student, then `too_many_attempts` (429) and nothing stored. Known request ids still return their stored answer. The quota logic itself is unchanged (moved to `private.ai_reserve_core`).
+- Schema audit now also proves: every owner-rights function pins `search_path`, students and visitors cannot use the private schema, no function in `private` is callable by them (316 checks).
+
+**Limits that stay (not fixable in code):** a signed-in attacker can still make Supabase Edge invocations, which count against the monthly allowance of the plan (500,000 on Free). The quota stops AI use and storage growth, not the invocations themselves. Watch the Edge Function usage graph in the Supabase dashboard; the emergency stop and deleting the function are the brakes.
+
+**If something goes wrong (owner, from the phone):**
+
+1. _Strange AI use or a provider complaint:_ Settings, Administration, Admin, **Emergency stop** (two taps). Every pool request is refused at once. Students keep their own key.
+2. _A provider's key may have leaked:_ in the provider's dashboard revoke the key, then in Supabase, Edge Functions, Secrets, replace `<NAME>_API_KEY`. Never paste a key in chat. Then release the stop.
+3. _A provider changed its terms:_ Admin, Provider terms, save the new terms. The provider drops to "not eligible" on its own; the owner decides again.
+4. _A provider is down or rate-limiting:_ nothing to do. The model rests (30 seconds to 1 hour), students see "Learivo AI is resting" and can tap "Use my own AI key".
+5. _Students report wrong answers or limits:_ Admin, Recent changes shows who changed what and when.
+6. _Roll back a migration:_ each migration file starts with its own rollback SQL. Nothing is rolled back without the owner's approval.
+
+**Before the first student sees Learivo AI (all still open, none done):** owner approval of the exact SQL for migrations 20261221000000 to 20261222300000 on the live project; first owner row in `private.admin_users`; Groq's written answer recorded; provider key stored as an Edge secret; `ai-request` deployed and tested with one adult pilot student; Edge limits measured on a staging project (body size, streaming, CPU).
+
 ## Tests
 
 - `supabase/tests/ai_foundation_check.sql`: privacy, seeds, eligibility policy, plan and override resolution, grace and expiry, audit log, student-visible functions, every refusal reason, idempotency, settle and reap rules, account deletion.

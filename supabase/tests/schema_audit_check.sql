@@ -89,6 +89,22 @@ from pg_class c join pg_namespace n on n.oid = c.relnamespace
 -- (push_secrets predates this rule: it has no grants at all and is only read by security definer functions.)
 where n.nspname = 'private' and c.relkind = 'r' and c.relname <> 'push_secrets';
 
+-- 9. Hardening: every function that runs with the owner's rights pins its search path (no hijacking by a
+--    look-alike object), and students cannot even look into the private schema.
+insert into check_results
+select 'search_path is pinned: ' || n.nspname || '.' || p.proname,
+  coalesce(exists (select 1 from unnest(p.proconfig) c where c = 'search_path=""'), false)
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where p.prosecdef and n.nspname in ('public', 'private');
+insert into check_results values
+  ('students cannot use the private schema', not has_schema_privilege('authenticated', 'private', 'usage')),
+  ('visitors cannot use the private schema', not has_schema_privilege('anon', 'private', 'usage'));
+insert into check_results
+select 'no student-callable function in private: ' || p.proname,
+  not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'private';
+
 select name, ok from check_results where not ok order by name;
 select count(*) as checks from check_results;
 do $$ begin

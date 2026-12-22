@@ -144,3 +144,9 @@ Checked locally: 25 gateway SQL checks, 17 webhook tests (signature, replay, ide
 Branch `feat/admin-center`. An admin screen in Settings for the owner, admins and support, with the roles enforced by the database. Invisible to everyone else, and to everyone today (the server has no admin tools until the migrations are applied). Details: `docs/AI_PLATFORM.md`.
 
 Checked locally: 60 admin SQL checks, 267 schema audit checks, 10 screen and helper tests, typecheck and lint. **Not checked:** the screen against the live database, phone-size screenshots of the admin page, the first-owner SQL on the live project.
+
+## AI pool, Phase 8 (hardening)
+
+Branch `feat/ai-hardening`. Body-size cap and CORS allow-list on `ai-request`, no-leak tests, a flood guard found by measurement, extra database security audit, runbook. Details: `docs/AI_PLATFORM.md`.
+
+Checked locally: router SQL 31, foundation 115, jobs 36, admin 60, gateway 25, schema audit 316, 7 parallel race tests, 42 Edge tests, typecheck, lint. **Not checked:** a real attack or load against a deployed function, Supabase Edge limits, the live database. Phase 9 (production readiness) still needs the owner's approval of the exact SQL for live.

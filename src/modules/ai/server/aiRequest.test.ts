@@ -7,6 +7,9 @@ import {
   MAX_PROMPT_CHARS,
   ProviderFailure,
   validate,
+  allowedOrigin,
+  readLimited,
+  MAX_BODY_BYTES,
   type Candidate,
   type Deps,
 } from "../../../../supabase/functions/ai-request/core.ts";
@@ -255,5 +258,62 @@ describe("callOpenAiCompatible", () => {
       reply(500, { error: "SECRET" }),
     ).catch((x: Error) => x);
     expect(String((e as Error).message)).not.toContain("SECRET");
+  });
+});
+
+describe("hardening", () => {
+  it("never copies the prompt or the provider's error text into the answer, the settlement or the report", async () => {
+    const SECRET_PROMPT = "my private anatomy notes 12345";
+    const seen: string[] = [];
+    const { deps } = fake({
+      call: async () => {
+        throw new Error(`provider said: ${SECRET_PROMPT} sk-live-abcdef`);
+      },
+      settle: async (a) => void seen.push(JSON.stringify(a)),
+      report: async (m, o, r) => void seen.push(JSON.stringify([m, o, r])),
+    });
+    const r = await handleAiRequest("u", { ...body, prompt: SECRET_PROMPT }, deps);
+    const all = JSON.stringify(r) + seen.join("");
+    expect(all).not.toContain(SECRET_PROMPT);
+    expect(all).not.toContain("sk-live");
+    expect(all).not.toContain("provider said");
+  });
+  it("never lets the provider's reply text decide the status or reason", async () => {
+    const { deps } = fake({
+      call: async () => ({ text: "x".repeat(10), tokensIn: -5, tokensOut: Number.NaN }),
+    });
+    const r = await handleAiRequest("u", body, deps);
+    expect(r.status).toBe(200);
+  });
+  it("only the listed origins get a CORS header", () => {
+    const list = ["https://learivo.pages.dev", "*.learivo.pages.dev"];
+    expect(allowedOrigin("https://learivo.pages.dev", list)).toBe("https://learivo.pages.dev");
+    expect(allowedOrigin("https://abc123.learivo.pages.dev", list)).toBe(
+      "https://abc123.learivo.pages.dev",
+    );
+    expect(allowedOrigin("https://evil.example", list)).toBeNull();
+    expect(allowedOrigin("https://learivo.pages.dev.evil.example", list)).toBeNull();
+    expect(allowedOrigin("https://evil.com/.learivo.pages.dev", list)).toBeNull();
+    expect(allowedOrigin("http://abc.learivo.pages.dev", list)).toBeNull();
+    expect(allowedOrigin("https://a.b.learivo.pages.dev", list)).toBeNull();
+    expect(allowedOrigin(null, list)).toBeNull();
+  });
+  it("a body over the cap is refused, by header or by size, without reading it all", async () => {
+    const big = "x".repeat(MAX_BODY_BYTES + 10);
+    expect(
+      await readLimited(new Request("https://x.test", { method: "POST", body: big })),
+    ).toBeNull();
+    const liar = new Request("https://x.test", {
+      method: "POST",
+      body: "{}",
+      headers: { "content-length": String(MAX_BODY_BYTES + 1) },
+    });
+    expect(await readLimited(liar)).toBeNull();
+    expect(
+      await readLimited(new Request("https://x.test", { method: "POST", body: '{"a":1}' })),
+    ).toBe('{"a":1}');
+    expect(
+      await readLimited(new Request("https://x.test", { method: "POST", body: "বাংলা" })),
+    ).toBe("বাংলা");
   });
 });

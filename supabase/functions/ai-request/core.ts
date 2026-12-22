@@ -12,6 +12,53 @@ export const MAX_PROMPT_CHARS = 24_000;
 export const MAX_OUT_TOKENS = 4_000;
 export const DEFAULT_OUT_TOKENS = 2_000;
 export const PROVIDER_TIMEOUT_MS = 45_000;
+/** The largest request body read at all (24,000 characters can be 96,000 bytes in Bangla, plus the wrapper). */
+export const MAX_BODY_BYTES = 120_000;
+
+/**
+ * Origins allowed to call the function from a browser: exact matches, plus `https://*.host` entries
+ * written as `*.host` (for preview deployments). Anything else gets no CORS header, so a browser on
+ * another site cannot read the answer. The login token is still required either way.
+ */
+export function allowedOrigin(origin: string | null, list: string[]): string | null {
+  if (!origin) return null;
+  for (const a of list) {
+    if (a === origin) return origin;
+    if (a.startsWith("*.")) {
+      const host = a.slice(2);
+      const m = /^https:\/\/([a-z0-9-]+)\.(.+)$/i.exec(origin);
+      if (m && m[2]!.toLowerCase() === host.toLowerCase()) return origin;
+    }
+  }
+  return null;
+}
+
+/** Reads a body but refuses to hold more than the cap. Returns null when it is too big. */
+export async function readLimited(req: Request, max = MAX_BODY_BYTES): Promise<string | null> {
+  const declared = Number(req.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > max) return null;
+  const reader = req.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) {
+    all.set(c, off);
+    off += c.byteLength;
+  }
+  return new TextDecoder().decode(all);
+}
 
 export interface Candidate {
   model_id: string;
@@ -100,6 +147,7 @@ const REFUSALS: Record<string, [number, string]> = {
     "You have used today's Learivo AI allowance. It resets at midnight (Bangladesh time).",
   ],
   monthly_limit: [429, "You have used this month's Learivo AI allowance."],
+  too_many_attempts: [429, "Too many requests in a row. Wait a while and try again."],
   busy: [429, "You already have Learivo AI requests running. Wait for them to finish."],
   pool_full: [503, "Learivo AI is full for now. Try again later, or use your own AI key."],
 };

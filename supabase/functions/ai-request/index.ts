@@ -9,23 +9,36 @@
  */
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { callOpenAiCompatible, handleAiRequest, type Candidate, type Deps } from "./core.ts";
+import {
+  allowedOrigin,
+  callOpenAiCompatible,
+  handleAiRequest,
+  readLimited,
+  type Candidate,
+  type Deps,
+} from "./core.ts";
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
 const db = createClient(URL_BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type, apikey",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+// Comma separated list in the secret ALLOWED_ORIGINS, for example "https://learivo.pages.dev,*.learivo.pages.dev".
+const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://learivo.pages.dev,*.learivo.pages.dev")
+  .split(",")
+  .map((x) => x.trim())
+  .filter(Boolean);
+const headersFor = (req: Request) => {
+  const o = allowedOrigin(req.headers.get("origin"), ORIGINS);
+  return {
+    ...(o ? { "Access-Control-Allow-Origin": o, Vary: "Origin" } : { Vary: "Origin" }),
+    "Access-Control-Allow-Headers": "authorization, content-type, apikey",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Content-Type": "application/json",
+  };
 };
-const send = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS, "Content-Type": "application/json" },
-  });
+const send = (req: Request, status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: headersFor(req) });
 
 const deps = (userId: string): Deps => ({
   async candidates(feature) {
@@ -90,11 +103,20 @@ const deps = (userId: string): Deps => ({
 });
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-  if (req.method !== "POST") return send(405, { error: "POST only." });
+  if (req.method === "OPTIONS")
+    return new Response(null, { status: 204, headers: headersFor(req) });
+  if (req.method !== "POST") return send(req, 405, { error: "POST only." });
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /i, "");
-  const { data } = token ? await db.auth.getUser(token) : { data: { user: null } };
-  const body = await req.json().catch(() => null);
+  if (!token) return send(req, 401, { error: "Sign in to use Learivo AI." });
+  const raw = await readLimited(req);
+  if (raw === null) return send(req, 413, { error: "That request is too big." });
+  const { data } = await db.auth.getUser(token);
+  let body: unknown = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    /* handled as a bad request */
+  }
   const out = await handleAiRequest(data.user?.id ?? null, body, deps(data.user?.id ?? ""));
-  return send(out.status, out.body);
+  return send(req, out.status, out.body);
 });
