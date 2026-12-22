@@ -56,6 +56,17 @@ Tests: `src/modules/ai/server/aiRequest.test.ts` (30, fake provider and fake fet
 
 **Not done in Phase 2 (honest limits):** the long-task job worker and cancellation (tables exist; worker comes next); Supabase Edge limits (body size, streaming, CPU) are not measured because no staging project was approved; the function is not deployed; no UI chooser yet (the feature screens move to the pool in Phase 4).
 
+## What Phase 2b added (long tasks as jobs)
+
+Migration `20261221300000_ai_jobs` (not applied to the live project). A long task is split into steps (1 to 40); each step is one `ai-request` call with `job_id` and `step`, so no single call is long and the student can leave and come back.
+
+- Student functions: `ai_job_create(feature, steps)` (pool open, feature enabled, one active job; an abandoned job older than 15 minutes stops blocking), `ai_job_status(job)` (owner only), `ai_job_cancel(job)`.
+- Server functions: `ai_job_begin_step` (strict order, one step at a time, refused after cancel) and `ai_job_finish_step` (a failed step ends the job and keeps earlier answers; a step finishing after cancel is dropped without keeping its text).
+- Prompts stay in the browser. The server keeps state and answer text only; `ai_reap` deletes expired jobs (24 hours) and their answers.
+- A cancelled, finished or out-of-order step is refused with 409 before any quota is reserved or provider contacted. A refused reservation or failed provider call fails the step.
+- Client: `createJob`, `jobStatus`, `cancelJob`, `runSteps` in `src/modules/ai/pool.ts`.
+- Tests: `supabase/tests/ai_jobs_check.sql` (36), 4 Edge tests, 3 client tests.
+
 ## Tests
 
 - `supabase/tests/ai_foundation_check.sql`: privacy, seeds, eligibility policy, plan and override resolution, grace and expiry, audit log, student-visible functions, every refusal reason, idempotency, settle and reap rules, account deletion.

@@ -108,3 +108,9 @@ Not checked: nothing here has run on the live Supabase project; `ai_reap` has no
 Branch `feat/ai-phase2`. Added `ai-request` Edge Function (not deployed), router SQL, circuit breaker, a live-only reap schedule and `src/modules/ai/pool.ts`. Pool stays closed; students see no difference. Details and limits: `docs/AI_PLATFORM.md`.
 
 Checked: 30 + 4 vitest tests with a fake provider, 25 router SQL checks, 114 foundation checks, 206 schema audit checks, 7 parallel race tests (local Postgres 16). **Not checked:** real provider calls, deployed Edge Function, Supabase Edge limits, job worker (not built yet), the live database.
+
+## AI pool, Phase 2b (job worker and cancellation)
+
+Branch `feat/ai-jobs`. Long tasks run as ordered steps with cancel; details in `docs/AI_PLATFORM.md`. Pool still closed, nothing applied to the live project, no UI change.
+
+Checked locally: 36 job SQL checks, 83 AI vitest tests, 114 foundation, 25 router, 225 schema audit, 7 parallel race tests. **Not checked:** deployed Edge Function, real providers, Supabase Edge limits (no staging project), the live database.
