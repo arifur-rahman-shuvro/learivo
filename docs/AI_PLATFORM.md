@@ -67,6 +67,33 @@ Migration `20261221300000_ai_jobs` (not applied to the live project). A long tas
 - Client: `createJob`, `jobStatus`, `cancelJob`, `runSteps` in `src/modules/ai/pool.ts`.
 - Tests: `supabase/tests/ai_jobs_check.sql` (36), 4 Edge tests, 3 client tests.
 
+## What Phase 3 added (provider eligibility, pilot, pool switch)
+
+Migration `20261222000000_ai_admin_controls` (not applied to the live project). Nothing here calls a provider and nothing opens the pool by itself.
+
+| Function (signed-in caller, role checked inside)                                              | Who                   | Rule                                                                                                       |
+| --------------------------------------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `admin_provider_terms(code, commercial_ok, human_review, trains, retention, terms_url, note)` | owner, admin          | Records what the terms say, dated today. **Always removes eligibility and enablement** until decided again |
+| `admin_provider_decide(code, eligible, enabled)`                                              | owner                 | The database policy refuses unfavourable terms (for example Gemini free). Records who decided              |
+| `admin_model_set(...)`                                                                        | owner, admin          | An enabled model needs price class free, a source link, tasks and all four limits                          |
+| `admin_pool_set(open)`                                                                        | owner                 | Cannot open without an eligible, enabled provider that has an enabled, fully described free model          |
+| `admin_emergency_stop(on)`                                                                    | owner, admin, support | Stops every pool request at once                                                                           |
+| `admin_pilot_grant(student, per_day 1-50, days 1-90)` / `admin_pilot_revoke`                  | owner, admin          | A time-limited allowance for named students                                                                |
+| `admin_plan_allowance(plan, key, value)`                                                      | owner                 | Setting the free plan's `ai.pool_daily_requests` to 0 makes the pool pilot-only                            |
+| `admin_ai_status()`                                                                           | owner, admin, support | Providers, models, health, today's counts (no keys, no prompts)                                            |
+
+Every change is written to the append-only audit log. Students and visitors are refused.
+
+**How a pilot would go (each step needs the owner's go-ahead; none is done yet):**
+
+1. The owner sends the Groq email (draft below) and keeps the written answer.
+2. If Groq confirms in writing that a student-facing app may use the free plan: record the terms, decide eligibility, describe the model with the limits from Groq's page, set the free plan allowance to 0, add the Groq key as an Edge secret named `GROQ_API_KEY` (in the Supabase dashboard, never in chat), deploy `ai-request`, open the pool, grant the pilot to a few adult students.
+3. If Groq does not confirm: the pool stays closed. Students keep their own key and the copy-and-paste route. Nothing is lost.
+
+There is no admin screen yet (Phase 7). Until then the owner would run these functions in the Supabase SQL editor with the owner's id set for the session, for example: `select set_config('request.jwt.claims', '{"sub":"<owner user id>","role":"authenticated"}', false); select public.admin_ai_status();`. This recipe is tested only on plain Postgres, **not on the live project**.
+
+Tests: `supabase/tests/ai_admin_check.sql` (47 checks, including an end-to-end run with a pilot student and a non-pilot student).
+
 ## Tests
 
 - `supabase/tests/ai_foundation_check.sql`: privacy, seeds, eligibility policy, plan and override resolution, grace and expiry, audit log, student-visible functions, every refusal reason, idempotency, settle and reap rules, account deletion.
