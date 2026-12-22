@@ -66,6 +66,9 @@ export interface Deps {
     maxTokens: number,
     signal: AbortSignal,
   ): Promise<ProviderReply>;
+  /** Long tasks only: take step `idx` of the student's job (in order, one at a time). */
+  beginStep(jobId: string, idx: number): Promise<{ ok: boolean; state?: string }>;
+  finishStep(jobId: string, idx: number, ok: boolean, text: string | null): Promise<void>;
   now(): number;
 }
 
@@ -101,10 +104,15 @@ const REFUSALS: Record<string, [number, string]> = {
   pool_full: [503, "Learivo AI is full for now. Try again later, or use your own AI key."],
 };
 
-export function validate(
-  input: unknown,
-):
-  | { ok: true; requestId: string; feature: string; prompt: string; maxOut: number }
+export function validate(input: unknown):
+  | {
+      ok: true;
+      requestId: string;
+      feature: string;
+      prompt: string;
+      maxOut: number;
+      job: { id: string; step: number } | null;
+    }
   | { ok: false; error: string } {
   if (typeof input !== "object" || input === null) return { ok: false, error: "Bad request." };
   const b = input as Record<string, unknown>;
@@ -122,12 +130,21 @@ export function validate(
       return { ok: false, error: "Bad max_tokens." };
     maxOut = Math.min(b.max_tokens as number, MAX_OUT_TOKENS);
   }
+  let job: { id: string; step: number } | null = null;
+  if (b.job_id !== undefined || b.step !== undefined) {
+    if (typeof b.job_id !== "string" || !UUID.test(b.job_id))
+      return { ok: false, error: "Bad job id." };
+    if (!Number.isInteger(b.step) || (b.step as number) < 0 || (b.step as number) > 199)
+      return { ok: false, error: "Bad step." };
+    job = { id: b.job_id.toLowerCase(), step: b.step as number };
+  }
   return {
     ok: true,
     requestId: b.request_id.toLowerCase(),
     feature: b.feature,
     prompt: b.prompt,
     maxOut,
+    job,
   };
 }
 
@@ -146,9 +163,25 @@ export async function handleAiRequest(
     return { status: 503, body: { error: REFUSALS.pool_closed![1], reason: "pool_unavailable" } };
   }
 
+  if (v.job) {
+    const b = await deps.beginStep(v.job.id, v.job.step);
+    if (!b.ok)
+      return {
+        status: 409,
+        body: {
+          error: "This step cannot run now (cancelled, finished or out of order).",
+          reason: `job_${b.state ?? "state"}`,
+        },
+      };
+  }
+  const endStep = async (ok: boolean, text: string | null) => {
+    if (v.job) await deps.finishStep(v.job.id, v.job.step, ok, text).catch(() => {});
+  };
+
   const est = estimateTokens(v.prompt, v.maxOut);
   const r = await deps.reserve(v.feature, v.requestId, est, pick.model_id);
   if (!r.ok) {
+    await endStep(false, null);
     if (r.state === "in_progress")
       return {
         status: 409,
@@ -179,6 +212,7 @@ export async function handleAiRequest(
       ms: deps.now() - started,
     });
     await deps.report(pick.model_id, "ok", null).catch(() => {});
+    await endStep(true, reply.text);
     return { status: 200, body: { text: reply.text, provider: pick.provider, model: pick.model } };
   } catch (e) {
     const timedOut = ctl.signal.aborted;
@@ -195,6 +229,7 @@ export async function handleAiRequest(
         ms: deps.now() - started,
       })
       .catch(() => {});
+    await endStep(false, null);
     if (kind !== "user_error") {
       const outcome = timedOut ? "error" : (kind as "rate_limited" | "error" | "down");
       await deps

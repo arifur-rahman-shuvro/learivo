@@ -1,6 +1,7 @@
 /**
  * Learivo AI pool: POST /functions/v1/ai-request  (signed-in students only)
- * Body: { request_id: uuid, feature: "qgen.create", prompt: string, max_tokens?: number }
+ * Body: { request_id: uuid, feature: "qgen.create", prompt: string, max_tokens?: number,
+ *         job_id?: uuid, step?: number }   (job_id and step: one step of a long task)
  *
  * The provider keys are Edge Function secrets named in the database registry; they are never sent to
  * a browser and never stored in a table. Until an administrator opens the pool and a provider's terms
@@ -66,6 +67,24 @@ const deps = (userId: string): Deps => ({
     const key = Deno.env.get(c.secret_name);
     if (!key) throw new Error("no key");
     return callOpenAiCompatible(c, key, prompt, maxTokens, signal);
+  },
+  async beginStep(jobId, idx) {
+    const { data, error } = await db.rpc("ai_job_begin_step", {
+      p_user: userId,
+      p_job: jobId,
+      p_idx: idx,
+    });
+    if (error) return { ok: false, state: "error" };
+    return data as { ok: boolean; state?: string };
+  },
+  async finishStep(jobId, idx, ok, text) {
+    await db.rpc("ai_job_finish_step", {
+      p_user: userId,
+      p_job: jobId,
+      p_idx: idx,
+      p_ok: ok,
+      p_text: text,
+    });
   },
   now: () => Date.now(),
 });

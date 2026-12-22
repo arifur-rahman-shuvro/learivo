@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../../core/supabase.ts", () => ({ supabase: {} }));
 
-import { askPool, PoolError, poolUsable, type PoolAllowance } from "./pool.ts";
+import { askPool, PoolError, poolUsable, runSteps, type PoolAllowance } from "./pool.ts";
 
 const allowance = (o: Partial<PoolAllowance>): PoolAllowance => ({
   pool_open: true,
@@ -67,5 +67,39 @@ describe("askPool", () => {
     const invoke = async () => ({ data: null, error: new Error("fetch failed") });
     const e = (await askPool("f.x", "p", { invoke }).catch((x: PoolError) => x)) as PoolError;
     expect(e.reason).toBe("network");
+  });
+});
+
+describe("runSteps", () => {
+  const ok = (t: string) => ({ text: t, provider: "p", model: "m" });
+  it("runs the prompts in order and collects the answers", async () => {
+    const seen: number[] = [];
+    const r = await runSteps("j", "f.x", ["a", "b", "c"], {
+      ask: async (i, p) => (seen.push(i), ok(p.toUpperCase())),
+    });
+    expect(seen).toEqual([0, 1, 2]);
+    expect(r).toEqual({ texts: ["A", "B", "C"], error: null, canceled: false });
+  });
+  it("stops at the first failure and keeps earlier answers", async () => {
+    const r = await runSteps("j", "f.x", ["a", "b", "c"], {
+      ask: async (i) => {
+        if (i === 1) throw new PoolError("daily_limit", "Used up.");
+        return ok("x");
+      },
+    });
+    expect(r.texts).toEqual(["x"]);
+    expect(r.error?.reason).toBe("daily_limit");
+  });
+  it("cancel stops before the next step and tells the server", async () => {
+    let stop = false;
+    const cancel = vi.fn(async () => "canceled");
+    const r = await runSteps("j", "f.x", ["a", "b", "c"], {
+      ask: async () => ((stop = true), ok("x")),
+      isCanceled: () => stop,
+      cancel,
+    });
+    expect(r.texts).toEqual(["x"]);
+    expect(r.canceled).toBe(true);
+    expect(cancel).toHaveBeenCalledWith("j");
   });
 });

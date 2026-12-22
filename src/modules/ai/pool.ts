@@ -77,7 +77,12 @@ export class PoolError extends AiError {
 export async function askPool(
   feature: string,
   prompt: string,
-  opts: { maxTokens?: number; requestId?: string; invoke?: Invoke } = {},
+  opts: {
+    maxTokens?: number;
+    requestId?: string;
+    invoke?: Invoke;
+    job?: { id: string; step: number };
+  } = {},
 ): Promise<PoolReply> {
   const invoke: Invoke =
     opts.invoke ?? ((n, o) => supabase.functions.invoke(n, o) as ReturnType<Invoke>);
@@ -87,6 +92,7 @@ export async function askPool(
       feature,
       prompt,
       ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}),
+      ...(opts.job ? { job_id: opts.job.id, step: opts.job.step } : {}),
     },
   });
   if (!error) {
@@ -103,4 +109,86 @@ export async function askPool(
     if (b?.error) message = b.error;
   }
   throw new PoolError(reason, message);
+}
+
+export interface PoolJob {
+  id: string;
+  status: "pending" | "running" | "done" | "failed" | "canceled";
+  total: number;
+  cursor: number;
+  cancel_requested: boolean;
+  steps: { idx: number; status: string; text: string | null }[];
+}
+
+export async function createJob(feature: string, steps: number): Promise<string> {
+  const { data, error } = await supabase.rpc("ai_job_create", {
+    p_feature: feature,
+    p_steps: steps,
+  });
+  if (error || typeof data !== "string") {
+    const why = error?.message ?? "";
+    const text =
+      why === "job_active"
+        ? "You already have a Learivo AI job running. Wait for it or cancel it."
+        : "Learivo AI is not available right now.";
+    throw new PoolError(why || "pool_unavailable", text);
+  }
+  return data;
+}
+
+export async function jobStatus(id: string): Promise<PoolJob | null> {
+  const { data } = await supabase.rpc("ai_job_status", { p_job: id });
+  return (data as PoolJob | null) ?? null;
+}
+
+export async function cancelJob(id: string): Promise<string> {
+  const { data } = await supabase.rpc("ai_job_cancel", { p_job: id });
+  return typeof data === "string" ? data : "not_found";
+}
+
+/**
+ * Runs the prompts one after another, one request per step. Stops at the first failure, and as soon as
+ * `isCanceled()` is true (then the server is told to cancel too). Returns the answers collected so far.
+ */
+export async function runSteps(
+  jobId: string,
+  feature: string,
+  prompts: string[],
+  hooks: {
+    ask?: (step: number, prompt: string) => Promise<PoolReply>;
+    cancel?: (id: string) => Promise<unknown>;
+    isCanceled?: () => boolean;
+    onStep?: (step: number, text: string) => void;
+  } = {},
+): Promise<{ texts: string[]; error: PoolError | null; canceled: boolean }> {
+  const texts: string[] = [];
+  const ask = hooks.ask ?? ((i, p) => askPoolStep(feature, p, jobId, i));
+  const cancel = hooks.cancel ?? cancelJob;
+  for (let i = 0; i < prompts.length; i++) {
+    if (hooks.isCanceled?.()) {
+      await cancel(jobId);
+      return { texts, error: null, canceled: true };
+    }
+    try {
+      const r = await ask(i, prompts[i]!);
+      texts.push(r.text);
+      hooks.onStep?.(i, r.text);
+    } catch (e) {
+      return {
+        texts,
+        error: e instanceof PoolError ? e : new PoolError("error", "Learivo AI failed."),
+        canceled: false,
+      };
+    }
+  }
+  return { texts, error: null, canceled: false };
+}
+
+async function askPoolStep(
+  feature: string,
+  prompt: string,
+  jobId: string,
+  step: number,
+): Promise<PoolReply> {
+  return askPool(feature, prompt, { job: { id: jobId, step } });
 }

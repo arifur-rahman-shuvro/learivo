@@ -29,6 +29,8 @@ function fake(over: Partial<Deps> = {}) {
     settle: async (a) => void log.push(`settle:${a.status}:${a.tokensIn}:${a.tokensOut}`),
     report: async (_m, o) => void log.push(`report:${o}`),
     call: async () => ({ text: "hello", tokensIn: 10, tokensOut: 5 }),
+    beginStep: async () => ({ ok: true }),
+    finishStep: async (_j, i, ok) => void log.push(`step:${i}:${ok}`),
     now: () => 0,
     ...over,
   };
@@ -158,6 +160,48 @@ describe("handleAiRequest", () => {
       },
     });
     expect((await handleAiRequest("u", body, deps)).status).toBe(502);
+  });
+});
+
+describe("job steps", () => {
+  const JOB = "22222222-2222-4222-8222-222222222222";
+  const jb = { ...body, job_id: JOB, step: 2 };
+  it("validates job fields together", () => {
+    expect(validate({ ...body, job_id: JOB }).ok).toBe(false);
+    expect(validate({ ...body, step: 1 }).ok).toBe(false);
+    expect(validate({ ...jb, step: -1 }).ok).toBe(false);
+    expect(validate({ ...jb, step: 200 }).ok).toBe(false);
+    expect(validate(jb).ok).toBe(true);
+  });
+  it("a successful step is recorded with the answer", async () => {
+    const { deps, log } = fake();
+    expect((await handleAiRequest("u", jb, deps)).status).toBe(200);
+    expect(log).toContain("step:2:true");
+  });
+  it("a cancelled or out-of-order step never reaches the provider or the quota", async () => {
+    let reserved = false;
+    let called = false;
+    const { deps } = fake({
+      beginStep: async () => ({ ok: false, state: "canceled" }),
+      reserve: async () => ((reserved = true), { ok: true }),
+      call: async () => ((called = true), { text: "x", tokensIn: 1, tokensOut: 1 }),
+    });
+    const r = await handleAiRequest("u", jb, deps);
+    expect(r.status).toBe(409);
+    expect(r.body.reason).toBe("job_canceled");
+    expect([reserved, called]).toEqual([false, false]);
+  });
+  it("a refused reservation or a failed provider call fails the step", async () => {
+    const a = fake({ reserve: async () => ({ ok: false, reason: "daily_limit" }) });
+    await handleAiRequest("u", jb, a.deps);
+    expect(a.log).toContain("step:2:false");
+    const b = fake({
+      call: async () => {
+        throw new ProviderFailure("error");
+      },
+    });
+    await handleAiRequest("u", jb, b.deps);
+    expect(b.log).toContain("step:2:false");
   });
 });
 
