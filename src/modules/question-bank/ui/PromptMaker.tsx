@@ -1,6 +1,14 @@
 import { useRef, useState } from "react";
 import { Button, Picker, Segmented } from "../../../ui-kit/index.ts";
-import { generateMany, type Progress } from "../../ai/generate.ts";
+import { POOL_BATCH, generateMany, type AiSource, type Progress } from "../../ai/generate.ts";
+import { PoolError, poolUsable } from "../../ai/pool.ts";
+import {
+  confirmNotice,
+  readChoice,
+  saveChoice,
+  usePoolAllowance,
+  type AiChoice,
+} from "../../ai/usePool.ts";
 import { activeConfig, useAiState } from "../../ai/keys.ts";
 import { openAiConnection } from "../../../core/dialogs/ai.ts";
 import { AiError, providerOf } from "../../ai/providers.ts";
@@ -71,6 +79,18 @@ export function PromptMaker({
 }) {
   const ai = useAiState();
   const cfg = activeConfig(ai);
+  const { allowance, refresh } = usePoolAllowance();
+  const [choice, setChoice] = useState<AiChoice>(readChoice);
+  const [adult, setAdult] = useState(false);
+  const [ownKeyOffer, setOwnKeyOffer] = useState(false);
+  // Learivo AI is shown only while the pool is open. With it closed the screen is exactly as before.
+  const poolOffered = !!allowance && allowance.pool_open;
+  const usePoolNow = poolOffered && choice === "pool";
+  const source: AiSource | null = usePoolNow
+    ? poolUsable(allowance)
+      ? { pool: true }
+      : null
+    : cfg;
   const [working, setWorking] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
   const [genNote, setGenNote] = useState<string | null>(null);
@@ -93,15 +113,16 @@ export function PromptMaker({
   const convert = spec.mode === "convert";
 
   async function generate() {
-    if (!cfg || !onGenerated) return;
+    if (!source || !onGenerated) return;
     setGenError(null);
+    setOwnKeyOffer(false);
     setGenNote(null);
     setProgress(null);
     setWorking(true);
     const ctl = new AbortController();
     abort.current = ctl;
     try {
-      const out = await generateMany(cfg, spec, {
+      const out = await generateMany(source, spec, {
         signal: AbortSignal.any([ctl.signal, AbortSignal.timeout(180000 * 8)]),
         onProgress: setProgress,
         onWait: (seconds, why) =>
@@ -119,6 +140,7 @@ export function PromptMaker({
           `Got ${out.asked} of ${out.wanted} questions. The next batch failed: ${out.stoppedBecause}`,
         );
     } catch (e) {
+      setOwnKeyOffer(e instanceof PoolError && e.offerOwnKey);
       setGenError(
         e instanceof AiError
           ? e.message
@@ -128,7 +150,14 @@ export function PromptMaker({
       abort.current = null;
       setProgress(null);
       setWorking(false);
+      if (usePoolNow) refresh();
     }
+  }
+
+  async function accept() {
+    const err = await confirmNotice();
+    if (err) setGenError(err);
+    else refresh();
   }
 
   async function copy() {
@@ -412,14 +441,64 @@ export function PromptMaker({
           className="flex flex-col gap-2 rounded-control border border-line p-3"
         >
           <h3 className="m-0 text-base font-semibold">Generate with AI</h3>
-          {cfg ? (
-            <>
+          {poolOffered && (
+            <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
+              <legend className="text-sm font-medium">Which AI?</legend>
+              {(["pool", "own"] as const).map((c) => (
+                <label key={c} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="ai-source"
+                    checked={choice === c}
+                    onChange={() => {
+                      setChoice(c);
+                      saveChoice(c);
+                      setGenError(null);
+                    }}
+                  />
+                  {c === "pool" ? "Learivo AI (free daily allowance)" : "My own AI key"}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {usePoolNow && allowance && !allowance.consented && (
+            <div className="flex flex-col gap-2">
               <p className="m-0 text-sm text-muted">
-                Uses your {providerOf(cfg.provider).label} account ({cfg.model}). Questions are
-                written in batches of {BATCH_SIZE}, up to {spec.autoCount ? COVERAGE_MAX : 200} in
-                one go. This may use your credit or daily limit. You will see the questions before
-                anything is saved.
+                Learivo AI sends your request text to an outside AI service to write the answer. Do
+                not include personal details. It is for people aged 18 or older.
               </p>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={adult}
+                  onChange={(e) => setAdult(e.target.checked)}
+                />
+                I am 18 or older and I have read this
+              </label>
+              <div>
+                <Button disabled={!adult} onClick={() => void accept()}>
+                  Confirm
+                </Button>
+              </div>
+            </div>
+          )}
+          {usePoolNow && allowance?.consented && (
+            <p className="m-0 text-sm text-muted">
+              Used today: {allowance.day.requests_used} of {allowance.day.requests_limit} requests.
+              Questions are written {POOL_BATCH} at a time. It resets at midnight, Bangladesh time.
+              You will see the questions before anything is saved.
+            </p>
+          )}
+          {source ? (
+            <>
+              {!usePoolNow && cfg && (
+                <p className="m-0 text-sm text-muted">
+                  Uses your {providerOf(cfg.provider).label} account ({cfg.model}). Questions are
+                  written in batches of {BATCH_SIZE}, up to {spec.autoCount ? COVERAGE_MAX : 200} in
+                  one go. This may use your credit or daily limit. You will see the questions before
+                  anything is saved.
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-2">
                 <Button loading={working} onClick={() => void generate()}>
                   {working
@@ -435,15 +514,17 @@ export function PromptMaker({
                     Stop
                   </Button>
                 )}
-                <Button variant="ghost" onClick={openAiConnection}>
-                  AI connection
-                </Button>
+                {!usePoolNow && (
+                  <Button variant="ghost" onClick={openAiConnection}>
+                    AI connection
+                  </Button>
+                )}
                 <Button variant="ghost" onClick={() => setSpec(DEFAULT_SPEC)}>
                   Reset form
                 </Button>
               </div>
             </>
-          ) : (
+          ) : usePoolNow ? null : (
             <>
               <p className="m-0 text-sm text-muted">
                 Connect your own AI account and Learivo writes the questions for you, with no copy
@@ -455,6 +536,21 @@ export function PromptMaker({
                 </Button>
               </div>
             </>
+          )}
+          {ownKeyOffer && (
+            <div>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setChoice("own");
+                  saveChoice("own");
+                  setOwnKeyOffer(false);
+                  setGenError(null);
+                }}
+              >
+                Use my own AI key instead
+              </Button>
+            </div>
           )}
           {genNote && (
             <p role="status" className="m-0 text-sm text-muted">

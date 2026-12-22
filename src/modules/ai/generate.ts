@@ -6,7 +6,30 @@ import {
   buildPrompt,
   type PromptSpec,
 } from "../question-bank/domain/promptBuilder.ts";
+import { askPool } from "./pool.ts";
 import { askAi, type AiConfig, type AskOptions } from "./providers.ts";
+
+/** Learivo's own AI pool as the source of answers (the student's key is not used). */
+export interface PoolSource {
+  pool: true;
+}
+export type AiSource = AiConfig | PoolSource;
+export const isPool = (s: AiSource): s is PoolSource => "pool" in s;
+
+/** The pool answers at most this many output tokens, so it writes smaller batches than a student's own key. */
+export const POOL_BATCH = 10;
+const batchSizeOf = (s: AiSource) => (isPool(s) ? POOL_BATCH : BATCH_SIZE);
+
+/** One request to whichever source the student chose. Never switches source by itself. */
+export function askSource(
+  src: AiSource,
+  prompt: string,
+  opts: AskOptions,
+  feature: "qgen.create" | "qgen.plan",
+): Promise<string> {
+  if (isPool(src)) return askPool(feature, prompt, { maxTokens: 4000 }).then((r) => r.text);
+  return askAi(src, prompt, opts);
+}
 
 export interface Generated {
   /** The AI's reply, ready for the import checker. */
@@ -23,16 +46,16 @@ export interface Generated {
  * preview, so nothing is saved without the student seeing it.
  */
 export async function generateQuestions(
-  cfg: AiConfig,
+  cfg: AiSource,
   spec: PromptSpec,
   opts: AskOptions = {},
 ): Promise<Generated> {
   const asked =
     spec.mode === "create"
-      ? Math.min(Math.max(1, Math.round(spec.count) || 1), BATCH_SIZE)
-      : BATCH_SIZE;
+      ? Math.min(Math.max(1, Math.round(spec.count) || 1), batchSizeOf(cfg))
+      : batchSizeOf(cfg);
   const prompt = buildPrompt({ ...spec, count: asked });
-  const first = await askAi(cfg, prompt, opts);
+  const first = await askSource(cfg, prompt, opts, "qgen.create");
   const rep = analyzeImport(first, "json", new Set());
   if (rep.ok && rep.rows.length > 0) return { text: first, retried: false, asked };
 
@@ -42,10 +65,11 @@ export async function generateQuestions(
         .map((e) => `- Question ${e.row}: ${e.message}`)
         .join("\n")
     : rep.message;
-  const second = await askAi(
+  const second = await askSource(
     cfg,
     `${prompt}\n\nYour last reply could not be used:\n${why}\n\nReply again with the complete, corrected JSON only.`,
     opts,
+    "qgen.create",
   );
   return { text: second, retried: true, asked };
 }
@@ -87,18 +111,19 @@ export function parsePlan(text: string): PlanItem[] | null {
 
 /** Asks the AI what the topic needs, once more if the first reply cannot be read. */
 export async function planCoverage(
-  cfg: AiConfig,
+  cfg: AiSource,
   spec: PromptSpec,
   opts: AskOptions = {},
 ): Promise<PlanItem[]> {
   const prompt = buildPlanPrompt(spec);
-  const first = parsePlan(await askAi(cfg, prompt, opts));
+  const first = parsePlan(await askSource(cfg, prompt, opts, "qgen.plan"));
   if (first) return first;
   const second = parsePlan(
-    await askAi(
+    await askSource(
       cfg,
       `${prompt}\n\nYour last reply could not be used. Reply again with the JSON only.`,
       opts,
+      "qgen.plan",
     ),
   );
   if (second) return second;
@@ -106,12 +131,12 @@ export async function planCoverage(
 }
 
 /** Groups plan points into batches of at most BATCH_SIZE questions, keeping the plan order. */
-export function planBatches(plan: PlanItem[]): PlanItem[][] {
+export function planBatches(plan: PlanItem[], max: number = BATCH_SIZE): PlanItem[][] {
   const batches: PlanItem[][] = [];
   let current: PlanItem[] = [];
   let size = 0;
   for (const item of plan) {
-    if (size + item.questions > BATCH_SIZE && current.length > 0) {
+    if (size + item.questions > max && current.length > 0) {
       batches.push(current);
       current = [];
       size = 0;
@@ -145,7 +170,7 @@ export interface GeneratedMany extends Generated {
  * collected so far are kept and the reason is returned.
  */
 export async function generateMany(
-  cfg: AiConfig,
+  cfg: AiSource,
   spec: PromptSpec,
   opts: AskOptions & { onProgress?: (p: Progress) => void } = {},
 ): Promise<GeneratedMany> {
@@ -154,24 +179,29 @@ export async function generateMany(
   let plan: PlanItem[][] | null = null;
   if (auto) {
     onProgress?.({ phase: "plan", batch: 0, batches: 0, have: 0 });
-    plan = planBatches(await planCoverage(cfg, spec, ask));
+    plan = planBatches(await planCoverage(cfg, spec, ask), batchSizeOf(cfg));
   }
   const wanted = plan
     ? plan.flat().reduce((n, i) => n + i.questions, 0)
     : spec.mode === "create"
       ? Math.min(Math.max(1, Math.round(spec.count) || 1), 200)
-      : BATCH_SIZE;
-  const batches = plan ? plan.length : Math.ceil(wanted / BATCH_SIZE);
+      : batchSizeOf(cfg);
+  const batches = plan ? plan.length : Math.ceil(wanted / batchSizeOf(cfg));
   const records: Record<string, unknown>[] = [];
   let retried = false;
   let stoppedBecause: string | null = null;
 
   for (let b = 0; b < batches; b++) {
+    if (ask.signal?.aborted) {
+      if (records.length === 0) throw new Error("Stopped.");
+      stoppedBecause = "Stopped.";
+      break;
+    }
     onProgress?.({ phase: "write", batch: b + 1, batches, have: records.length });
     const part = plan?.[b];
     const count = part
       ? part.reduce((n, i) => n + i.questions, 0)
-      : Math.min(BATCH_SIZE, wanted - records.length);
+      : Math.min(batchSizeOf(cfg), wanted - records.length);
     const cover = part
       ? `Write exactly these questions, the number for each point in brackets:\n${part.map((i) => `- ${i.point} (${i.questions})`).join("\n")}`
       : "";

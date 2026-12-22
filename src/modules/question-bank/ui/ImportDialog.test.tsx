@@ -31,6 +31,12 @@ const check = () => fireEvent.click(screen.getByRole("button", { name: "Check qu
 
 afterEach(cleanup);
 
+// The pool is closed in these tests: the screen must look exactly as it did before Learivo AI existed.
+vi.mock("../../ai/usePool.ts", async (orig) => ({
+  ...(await orig<typeof import("../../ai/usePool.ts")>()),
+  usePoolAllowance: () => ({ allowance: null, refresh: () => undefined }),
+}));
+
 describe("Smart import", () => {
   it("opens on Paste JSON, and Check is disabled until something is pasted", () => {
     open();
