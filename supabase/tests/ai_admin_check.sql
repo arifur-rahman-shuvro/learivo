@@ -117,6 +117,26 @@ begin
     (select not eligible and not enabled and eligible_by is null from private.ai_providers where code = 'groq'));
   insert into check_results values ('and the router offers nothing', public.ai_pool_candidates('qgen.create') = '[]'::jsonb);
 
+  -- Admin center helpers.
+  perform pg_temp.as_user(4);
+  insert into check_results values
+    ('a student is not an admin', public.am_i_admin() is null),
+    ('a student cannot read the audit', pg_temp.denied('select public.admin_audit_recent(10)')),
+    ('a student cannot look up another student', pg_temp.denied($q$select public.admin_student_by_email('pilot@example.test')$q$));
+  perform pg_temp.as_user(3);
+  insert into check_results values
+    ('support is told its role', public.am_i_admin() = 'support'),
+    ('support can read the audit', jsonb_array_length(public.admin_audit_recent(10)) between 1 and 10),
+    ('support cannot look up students', pg_temp.denied($q$select public.admin_student_by_email('pilot@example.test')$q$));
+  perform pg_temp.as_user(2);
+  insert into check_results values
+    ('an admin finds a student by exact email, ignoring case',
+      public.admin_student_by_email(' PILOT@example.test ') = '0a000000-0000-0000-0000-000000000005'),
+    ('an unknown email finds nothing', public.admin_student_by_email('nobody@example.test') is null),
+    ('the audit limit is capped at 100', jsonb_array_length(public.admin_audit_recent(100000)) <= 100);
+  insert into check_results values ('lookups are audited', (select count(*) = 2 from private.admin_audit where action = 'student.lookup'));
+  insert into check_results values ('the audit view carries a role, not an actor id', public.admin_audit_recent(5)::text !~ '"actor"');
+
   -- Audit.
   insert into check_results values ('every action was audited',
     (select count(distinct action) >= 8 from private.admin_audit));

@@ -51,6 +51,7 @@ select 'security definer function is expected: ' || p.proname,
     'my_entitlements', 'list_plans', 'my_ai_allowance', 'my_ai_usage', 'confirm_ai_notice', 'withdraw_ai_notice',
     'ai_reserve', 'ai_settle', 'ai_reap', 'ai_pool_candidates', 'ai_model_report',
     'ai_job_create', 'ai_job_status', 'ai_job_cancel', 'ai_job_begin_step', 'ai_job_finish_step', 'payments_apply_event',
+    'am_i_admin', 'admin_audit_recent', 'admin_student_by_email',
     'admin_provider_terms', 'admin_provider_decide', 'admin_model_set', 'admin_pool_set', 'admin_emergency_stop',
     'admin_pilot_grant', 'admin_pilot_revoke', 'admin_plan_allowance', 'admin_ai_status')
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -65,6 +66,7 @@ from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public' and p.prosecdef
   and p.proname not in ('delete_my_account', 'my_entitlements', 'list_plans', 'my_ai_allowance', 'my_ai_usage',
     'confirm_ai_notice', 'withdraw_ai_notice', 'ai_job_create', 'ai_job_status', 'ai_job_cancel',
+    'am_i_admin', 'admin_audit_recent', 'admin_student_by_email',
     'admin_provider_terms', 'admin_provider_decide', 'admin_model_set', 'admin_pool_set', 'admin_emergency_stop',
     'admin_pilot_grant', 'admin_pilot_revoke', 'admin_plan_allowance', 'admin_ai_status');
 

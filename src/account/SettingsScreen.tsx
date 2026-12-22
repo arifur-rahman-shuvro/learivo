@@ -15,6 +15,8 @@ import { openGuide } from "../core/dialogs/guide.ts";
 import { autoFlashcardsOn, setAutoFlashcards } from "../core/autoCards.ts";
 import { SUPPORT_EMAIL, supportMailto } from "../core/support.ts";
 import { useDataRepo } from "../platform/offline/OfflineProvider.tsx";
+import { AdminPanel } from "./admin/AdminPanel.tsx";
+import { useAdminRole } from "./admin/adminApi.ts";
 import { PlanSection } from "./sections/PlanSection.tsx";
 import { DetailsSection } from "./sections/DetailsSection.tsx";
 import { EmailSection } from "./sections/EmailSection.tsx";
@@ -24,7 +26,7 @@ import { useSignOut } from "./useSignOut.tsx";
 import DataDialog from "./DataDialog.tsx";
 
 const ROOT = "#/settings";
-const PAGES = ["profile", "password", "appearance", "study", "notifications"] as const;
+const PAGES = ["profile", "password", "appearance", "study", "notifications", "admin"] as const;
 type Page = (typeof PAGES)[number];
 
 const TITLES: Record<Page, string> = {
@@ -33,6 +35,7 @@ const TITLES: Record<Page, string> = {
   appearance: "Appearance",
   study: "Revision",
   notifications: "Notifications",
+  admin: "Admin",
 };
 
 /** Which sub-page the address points to: "#/settings/password" is "password". */
@@ -97,6 +100,7 @@ function SubPage({ page, onNavigate }: { page: Page; onNavigate: (r: string) => 
   const own = useProfile(new MemoryProfile(), { skip: shared !== null });
   const { profile, save } = shared ?? own;
   const [autoCards, setAutoCards] = useState(autoFlashcardsOn);
+  const adminRole = useAdminRole();
   const card = "lv-card flex flex-col gap-4 p-4 sm:p-5";
   return (
     <div className="flex flex-col gap-4">
@@ -155,6 +159,10 @@ function SubPage({ page, onNavigate }: { page: Page; onNavigate: (r: string) => 
           </label>
         </div>
       )}
+      {page === "admin" && adminRole && <AdminPanel role={adminRole} />}
+      {page === "admin" && !adminRole && (
+        <p className="m-0 text-muted">This page is for administrators.</p>
+      )}
       {page === "notifications" && user && (
         <div className={card}>
           <NotificationsPanel userId={user.id} />
@@ -176,6 +184,7 @@ export default function SettingsScreen({ onNavigate }: { onNavigate: (route: str
   const hasData = useDataRepo() !== null;
   const [dataOpen, setDataOpen] = useState(false);
   const plan = useEntitlements();
+  const adminRole = useAdminRole();
   const { allowance } = usePoolAllowance();
   const page = pageFromHash(window.location.hash);
   if (page) return <SubPage page={page} onNavigate={onNavigate} />;
@@ -251,6 +260,12 @@ export default function SettingsScreen({ onNavigate }: { onNavigate: (route: str
           />
         )}
       </Group>
+
+      {adminRole && (
+        <Group title="Administration">
+          <Row title="Admin" hint="Learivo AI controls, pilot, audit" onClick={go("admin")} />
+        </Group>
+      )}
 
       <Group title="Help">
         <Row
