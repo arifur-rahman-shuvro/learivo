@@ -120,3 +120,9 @@ Checked locally: 36 job SQL checks, 83 AI vitest tests, 114 foundation, 25 route
 Branch `feat/ai-phase3`. Guarded admin functions; the pool stays closed and nothing is applied to the live project. Details and the pilot steps: `docs/AI_PLATFORM.md`.
 
 Checked locally: 47 admin SQL checks, 114 foundation, 25 router, 36 jobs, 252 schema audit, 7 parallel race tests. **Not checked:** the live database, a real provider, the SQL-editor recipe on the live project, and **Groq's written answer (not received; the owner has not confirmed sending the email)**.
+
+## AI pool, Phase 4 (Question Generator can use Learivo AI)
+
+Branch `feat/ai-phase4`. Student-visible only when the pool is open, which it is not (closed by default, nothing applied to the live project). Details: `docs/AI_PLATFORM.md`.
+
+Checked locally: full unit suite (every module test), 9 new tests for the pool path and the screen. **Not checked:** a real pool answer (no provider, no deployed function), the screen against the live database, phone-sized screenshots of the new choice block.

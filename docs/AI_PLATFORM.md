@@ -94,6 +94,18 @@ There is no admin screen yet (Phase 7). Until then the owner would run these fun
 
 Tests: `supabase/tests/ai_admin_check.sql` (47 checks, including an end-to-end run with a pilot student and a non-pilot student).
 
+## What Phase 4 added (Question Generator uses the pool)
+
+The question generator (Import, "Generate with AI") can now write questions through Learivo AI. **It is invisible while the pool is closed**: with `pool_open` false (the default) the screen is exactly as before.
+
+- With the pool open the student sees "Which AI?": "Learivo AI (free daily allowance)" or "My own AI key". The screen always starts on the student's own key; the choice is remembered on the device and changed only by a tap.
+- First use of Learivo AI asks for the adult (18 or older) and notice confirmation (`confirm_ai_notice`). Without it no request is sent.
+- Pool batches are **10 questions** (not 25) because one pool answer is capped at 4,000 output tokens. The coverage plan uses feature `qgen.plan`, writing uses `qgen.create`. **Models must list both tasks `generate` and `plan`** when set up with `admin_model_set`.
+- The screen shows "Used today: x of y requests" and the reset time (midnight, Bangladesh).
+- When the pool refuses (daily limit, busy, closed, a failing provider) the message is shown, questions already written are kept, and a **"Use my own AI key instead"** button appears. The app never switches source on its own and never retries on the other path.
+- Stop works between batches.
+- Tests: `generatePool.test.ts` (4), `PromptMakerPool.test.tsx` (5); the existing AI flow test still passes unchanged (with the pool closed).
+
 ## Tests
 
 - `supabase/tests/ai_foundation_check.sql`: privacy, seeds, eligibility policy, plan and override resolution, grace and expiry, audit log, student-visible functions, every refusal reason, idempotency, settle and reap rules, account deletion.
