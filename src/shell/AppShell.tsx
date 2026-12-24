@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import App from "../App.tsx";
+import { LogoLoader } from "../ui-kit/brand/Logo.tsx";
 import { useAuth } from "../auth/AuthProvider.tsx";
 import SetNewPassword from "../auth/SetNewPassword.tsx";
 import AuthScreen from "../auth/AuthScreen.tsx";
@@ -41,7 +42,13 @@ export default function AppShell({
   const [hash, go] = useHash();
   const { status, user, recovering, notice } = useAuth();
   if (hash === LAB_ROUTE) return <App />;
-  if (status === "loading") return <div role="status" aria-label="Loading" className="min-h-dvh" />;
+  if (status === "loading") {
+    return (
+      <div className="grid min-h-dvh place-items-center" aria-label="Loading Learivo">
+        <LogoLoader size={52} />
+      </div>
+    );
+  }
   if (status === "signed-in" && recovering) return <SetNewPassword />;
   if (status === "signed-out") {
     // Someone who has used Learivo on this device, or whose session just ended, goes straight to sign-in.
@@ -49,7 +56,13 @@ export default function AppShell({
       hash === SIGN_IN_ROUTE || hash === CREATE_ROUTE || notice !== null || isReturning();
     if (!direct) {
       return (
-        <Suspense fallback={<div role="status" aria-label="Loading" className="min-h-dvh" />}>
+        <Suspense
+          fallback={
+            <div className="grid min-h-dvh place-items-center" aria-label="Loading Learivo">
+              <LogoLoader size={52} />
+            </div>
+          }
+        >
           <Landing onSignIn={() => go(SIGN_IN_ROUTE)} onCreate={() => go(CREATE_ROUTE)} />
         </Suspense>
       );
@@ -64,7 +77,13 @@ export default function AppShell({
   }
 
   return (
-    <Suspense fallback={<div role="status" aria-label="Loading" className="min-h-dvh" />}>
+    <Suspense
+      fallback={
+        <div className="grid min-h-dvh place-items-center" aria-label="Loading Learivo">
+          <LogoLoader size={52} />
+        </div>
+      }
+    >
       <SignedInApp
         hash={hash}
         go={go}
