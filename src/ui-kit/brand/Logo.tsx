@@ -78,6 +78,15 @@ export function LogoMark({
   );
 }
 
+export function LogoLoader({ size = 44, label = "Loading" }: { size?: number; label?: string }) {
+  return (
+    <span className="inline-flex flex-col items-center gap-2" role="status" aria-label={label}>
+      <LogoMark size={size} animated title={label} />
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
 export function LogoWordmark({ size = 28 }: { size?: number }) {
   return (
     <span className="inline-flex items-center gap-2" style={{ fontFamily: "var(--lv-font-heading)" }}>
