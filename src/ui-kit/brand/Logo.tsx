@@ -17,7 +17,7 @@ export function LogoMark({
   title = "Learivo",
   animated = false,
 }: LogoMarkProps) {
-  // prettier-ignore — keep the authored SVG geometry and animation markup stable.
+  // prettier-ignore
   return (
     <svg
       width={size}
@@ -92,8 +92,8 @@ export function LogoLoader({
   size?: number;
   label?: string;
 }) {
-  // prettier-ignore — keep the compact loader markup stable.
-  // prettier-ignore — keep the compact wordmark markup stable.
+  // prettier-ignore
+  // prettier-ignore
   return (
     <span
       className="inline-flex flex-col items-center gap-2"
