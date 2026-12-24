@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 const font = readFileSync("src/ui-kit/themes/fonts/inter-latin-wght-normal.woff2").toString(
   "base64",
 );
-const mark = `<svg width="64" height="64" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><g fill="#fff"><path d="M18 10h7a4 4 0 0 1 4 4v24l-7 5-8-5V14a4 4 0 0 1 4-4Z"/><path d="M17 43h29a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z"/><circle cx="47" cy="21" r="6"/></g></svg>`;
+const mark = `<svg width="64" height="64" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#6366F1"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><g fill="#fff"><path d="M18 10h7a4 4 0 0 1 4 4v24l-7 5-8-5V14a4 4 0 0 1 4-4Z"/><path d="M17 43h29a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z"/><circle cx="47" cy="21" r="6"/></g></svg>`;
 const rows = ["Option A", "Option B", "Option C", "Option D"]
   .map(
     (_, i) =>
@@ -19,7 +19,7 @@ const page = (w, h, lockup) => `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Inter;src:url(data:font/woff2;base64,${font}) format("woff2-variations");font-weight:100 900}
 *{box-sizing:border-box;margin:0}
 body{width:${w}px;height:${h}px;font-family:Inter,sans-serif;color:#12142B;background:#F8F9FC;position:relative;overflow:hidden}
-.glow{position:absolute;inset:0;background:radial-gradient(520px 360px at 8% 0%,rgba(79,70,229,.14),transparent 70%),radial-gradient(520px 360px at 96% 0%,rgba(14,116,144,.10),transparent 70%)}
+.glow{position:absolute;inset:0;background:radial-gradient(520px 360px at 8% 0%,rgba(99,102,241,.14),transparent 70%),radial-gradient(520px 360px at 96% 0%,rgba(79,70,229,.08),transparent 70%)}
 .left{position:absolute;left:80px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center;gap:28px}
 .brand{display:flex;align-items:center;gap:16px;font-weight:800;font-size:34px;letter-spacing:-.02em}
 h1{font-size:${lockup ? 0 : 68}px;line-height:1.04;letter-spacing:-.03em;font-weight:800;max-width:600px}
@@ -46,7 +46,7 @@ async function shot(name, w, h, lockup) {
   ]);
 }
 const MARK = `<g fill="#fff"><path d="M18 10h7a4 4 0 0 1 4 4v24l-7 5-8-5V14a4 4 0 0 1 4-4Z"/><path d="M17 43h29a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z"/><circle cx="47" cy="21" r="6"/></g>`;
-const GRAD = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs>`;
+const GRAD = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#6366F1"/></linearGradient></defs>`;
 /** rounded: the "any" icon with transparent corners. Otherwise full-bleed, with the mark scaled by k about its centre. */
 async function icon(name, size, rounded, k = 1) {
   const bg = rounded
