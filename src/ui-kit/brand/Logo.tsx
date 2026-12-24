@@ -29,23 +29,12 @@ export function LogoMark({
       {tile && (
         <>
           <defs>
-            <linearGradient
-              id="learivo-logo-tile"
-              x1="0"
-              y1="0"
-              x2="1"
-              y2="1"
-            >
+            <linearGradient id="learivo-logo-tile" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#6366F1" />
               <stop offset="1" stopColor="#4F46E5" />
             </linearGradient>
           </defs>
-          <rect
-            width="64"
-            height="64"
-            rx="16"
-            fill="url(#learivo-logo-tile)"
-          />
+          <rect width="64" height="64" rx="16" fill="url(#learivo-logo-tile)" />
         </>
       )}
       <g fill={tile ? "#FFFFFF" : "var(--lv-accent, #6366F1)"}>
@@ -57,12 +46,7 @@ export function LogoMark({
           className="logo-piece logo-piece--base"
           d="M17 43h29a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z"
         />
-        <circle
-          className="logo-piece logo-piece--node"
-          cx="47"
-          cy="21"
-          r="6"
-        />
+        <circle className="logo-piece logo-piece--node" cx="47" cy="21" r="6" />
       </g>
       {animated && (
         <style>{`
