@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 const font = readFileSync("src/ui-kit/themes/fonts/inter-latin-wght-normal.woff2").toString(
   "base64",
 );
-const mark = `<svg width="64" height="64" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#0E7490"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><g fill="#fff"><path d="M17 10h10v30l-5-5-5 5z"/><path d="M17 44h30a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z"/><circle cx="47" cy="22" r="6"/></g></svg>`;
+const mark = `<svg width="64" height="64" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><g fill="#fff"><path d="M18 10h7a4 4 0 0 1 4 4v24l-7 5-8-5V14a4 4 0 0 1 4-4Z"/><path d="M17 43h29a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z"/><circle cx="47" cy="21" r="6"/></g></svg>`;
 const rows = ["Option A", "Option B", "Option C", "Option D"]
   .map(
     (_, i) =>
@@ -28,7 +28,7 @@ p{font-size:26px;line-height:1.35;color:#4B5173;max-width:560px}
 .q{height:14px;border-radius:7px;background:#D5D9EA}.q.s{width:70%}
 .row{display:flex;align-items:center;gap:14px;border:1.5px solid #D5D9EA;border-radius:12px;height:52px;padding:0 16px}
 .row i{width:20px;height:20px;border-radius:50%;border:2px solid #7A81A6}.row b{height:10px;border-radius:5px;background:#E6E9F3}
-.row.on{border-color:#4F46E5;background:#F3F2FE}.row.on i{background:#4F46E5;border-color:#4F46E5;box-shadow:inset 0 0 0 4px #F3F2FE}
+.row.on{border-color:#6366F1;background:#F3F2FE}.row.on i{background:#6366F1;border-color:#6366F1;box-shadow:inset 0 0 0 4px #F3F2FE}
 </style><div class="glow"></div><div class="left"><div class="brand">${mark}learivo</div>
 ${lockup ? "" : "<h1>Practise the way the exam asks.</h1><p>Your private question bank and exam practice, in sync on every device.</p>"}
 </div><div class="card"><div class="q"></div><div class="q s"></div>${rows}</div>`;
@@ -45,8 +45,8 @@ async function shot(name, w, h, lockup) {
     `from PIL import Image;i=Image.open("${name}").convert("RGB").quantize(256,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.FLOYDSTEINBERG);i.save("${name}",optimize=True)`,
   ]);
 }
-const MARK = `<g fill="#fff"><path d="M17 10h10v30l-5-5-5 5z"/><path d="M17 44h30a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z"/><circle cx="47" cy="22" r="6"/></g>`;
-const GRAD = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#0E7490"/></linearGradient></defs>`;
+const MARK = `<g fill="#fff"><path d="M18 10h7a4 4 0 0 1 4 4v24l-7 5-8-5V14a4 4 0 0 1 4-4Z"/><path d="M17 43h29a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z"/><circle cx="47" cy="21" r="6"/></g>`;
+const GRAD = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs>`;
 /** rounded: the "any" icon with transparent corners. Otherwise full-bleed, with the mark scaled by k about its centre. */
 async function icon(name, size, rounded, k = 1) {
   const bg = rounded
