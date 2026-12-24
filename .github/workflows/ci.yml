@@ -25,6 +25,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Temporary Prettier canonicalization diagnostic
+        run: |
+          pnpm exec prettier --write src/ui-kit/brand/Logo.tsx
+          git --no-pager diff -- src/ui-kit/brand/Logo.tsx
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm audit --audit-level=high
