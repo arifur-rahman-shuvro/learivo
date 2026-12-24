@@ -38,8 +38,14 @@ export function LogoMark({
         </>
       )}
       <g fill={tile ? "#FFFFFF" : "var(--lv-accent, #6366F1)"}>
-        <path className="logo-piece logo-piece--upright" d="M18 10h7a4 4 0 0 1 4 4v24l-7 5-8-5V14a4 4 0 0 1 4-4Z" />
-        <path className="logo-piece logo-piece--base" d="M17 43h29a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z" />
+        <path
+          className="logo-piece logo-piece--upright"
+          d="M18 10h7a4 4 0 0 1 4 4v24l-7 5-8-5V14a4 4 0 0 1 4-4Z"
+        />
+        <path
+          className="logo-piece logo-piece--base"
+          d="M17 43h29a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z"
+        />
         <circle className="logo-piece logo-piece--node" cx="47" cy="21" r="6" />
       </g>
       {animated && (
