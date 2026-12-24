@@ -57,7 +57,12 @@ export function LogoMark({
           className="logo-piece logo-piece--base"
           d="M17 43h29a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z"
         />
-        <circle className="logo-piece logo-piece--node" cx="47" cy="21" r="6" />
+        <circle
+          className="logo-piece logo-piece--node"
+          cx="47"
+          cy="21"
+          r="6"
+        />
       </g>
       {animated && (
         <style>{`
