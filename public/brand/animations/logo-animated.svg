@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Learivo</title>
+  <style>
+    .piece { transform-box: fill-box; }
+    .upright { transform-origin: 50% 100%; animation: upright 1.8s cubic-bezier(.2,.75,.25,1) infinite; }
+    .base { transform-origin: 0% 50%; animation: base 1.8s cubic-bezier(.2,.75,.25,1) infinite; }
+    .node { transform-origin: center; animation: node 1.8s cubic-bezier(.2,.75,.25,1) infinite; }
+    @keyframes upright { 0%,12%,78%,100%{transform:translate(0,0) rotate(0)} 35%,55%{transform:translate(-3px,-4px) rotate(-7deg)} }
+    @keyframes base { 0%,12%,78%,100%{transform:translate(0,0) rotate(0)} 35%,55%{transform:translate(4px,3px) rotate(5deg)} }
+    @keyframes node { 0%,12%,78%,100%{transform:translate(0,0) scale(1)} 35%,55%{transform:translate(4px,-5px) scale(.88)} }
+    @media(prefers-reduced-motion:reduce){.piece{animation:none!important}}
+  </style>
+  <g fill="#6366F1">
+    <path class="piece upright" d="M18 10h7a4 4 0 0 1 4 4v24l-7 5-8-5V14a4 4 0 0 1 4-4Z"/>
+    <path class="piece base" d="M17 43h29a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z"/>
+    <circle class="piece node" cx="47" cy="21" r="6"/>
+  </g>
+</svg>
