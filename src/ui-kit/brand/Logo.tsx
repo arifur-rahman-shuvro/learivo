@@ -29,12 +29,23 @@ export function LogoMark({
       {tile && (
         <>
           <defs>
-            <linearGradient id="learivo-logo-tile" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient
+              id="learivo-logo-tile"
+              x1="0"
+              y1="0"
+              x2="1"
+              y2="1"
+            >
               <stop offset="0" stopColor="#6366F1" />
               <stop offset="1" stopColor="#4F46E5" />
             </linearGradient>
           </defs>
-          <rect width="64" height="64" rx="16" fill="url(#learivo-logo-tile)" />
+          <rect
+            width="64"
+            height="64"
+            rx="16"
+            fill="url(#learivo-logo-tile)"
+          />
         </>
       )}
       <g fill={tile ? "#FFFFFF" : "var(--lv-accent, #6366F1)"}>
@@ -84,9 +95,19 @@ export function LogoMark({
   );
 }
 
-export function LogoLoader({ size = 44, label = "Loading" }: { size?: number; label?: string }) {
+export function LogoLoader({
+  size = 44,
+  label = "Loading",
+}: {
+  size?: number;
+  label?: string;
+}) {
   return (
-    <span className="inline-flex flex-col items-center gap-2" role="status" aria-label={label}>
+    <span
+      className="inline-flex flex-col items-center gap-2"
+      role="status"
+      aria-label={label}
+    >
       <LogoMark size={size} animated title={label} />
       <span className="sr-only">{label}</span>
     </span>
@@ -95,9 +116,18 @@ export function LogoLoader({ size = 44, label = "Loading" }: { size?: number; la
 
 export function LogoWordmark({ size = 28 }: { size?: number }) {
   return (
-    <span className="inline-flex items-center gap-2" style={{ fontFamily: "var(--lv-font-heading)" }}>
+    <span
+      className="inline-flex items-center gap-2"
+      style={{ fontFamily: "var(--lv-font-heading)" }}
+    >
       <LogoMark size={size} />
-      <span style={{ fontSize: size * 0.72, fontWeight: 750, letterSpacing: "-0.035em" }}>
+      <span
+        style={{
+          fontSize: size * 0.72,
+          fontWeight: 750,
+          letterSpacing: "-0.035em",
+        }}
+      >
         learivo
       </span>
     </span>
